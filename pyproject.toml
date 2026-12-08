@@ -35,3 +35,7 @@ build-backend = "hatchling.build"
 [tool.ruff.lint]
 # Keep the pre-0.17 default rule set; ruff 0.17 expanded the defaults.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# The launchers put the source tree on sys.path before importing fwbackups.
+"bin/*.py" = ["E402"]

@@ -1,0 +1,50 @@
+# Git hooks, run with prek (https://prek.j178.dev); pre-commit works too.
+# Install them once with `prek install`, or run them all with
+# `prek run --all-files`.
+# CI runs every hook in this file, so the versions here are the ones CI uses.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  # Keep this in step with the ruff version in uv.lock, so `uv run ruff`
+  # and the hook agree. The rules are set in pyproject.toml.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+
+  # Checks that uv.lock still matches pyproject.toml.
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.13
+    hooks:
+      - id: uv-lock
+        args: [--check]
+
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: v0.4.1
+    hooks:
+      - id: rumdl-check
+
+  - repo: https://github.com/lycheeverse/lychee
+    rev: lychee-v0.24.2
+    hooks:
+      - id: lychee
+        args: ["--no-progress", "--config", "lychee.toml"]
+        types: [markdown]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor

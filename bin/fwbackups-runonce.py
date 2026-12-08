@@ -167,7 +167,7 @@ if __name__ == "__main__":
         usage(_('Requires at least one path to backup and a destination'))
         sys.exit(1)
     prefs = config.PrefsConf(create=True)
-    if verbose == True or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
+    if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
         level = fwlogger.L_DEBUG
     else:
         level = fwlogger.L_INFO

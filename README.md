@@ -7,6 +7,7 @@ one-off or recurring scheduled basis. It is compatible with MacOS and Linux syst
 ***Note: fwbackups is in maintenance only mode.*** See below for details.
 
 Table of contents:
+
 - [Features](#features)
 - [User guide](#user-guide)
 - [Building \& Installation](#building--installation)
@@ -15,7 +16,6 @@ Table of contents:
 - [Known Issues](#known-issues)
   - [Linux-specific](#linux-specific)
 - [Maintenance status](#maintenance-status)
-
 
 ## Features
 
@@ -31,7 +31,7 @@ Table of contents:
 
 ## User guide
 
-The most recent version of user guide is available online, in HTML or PDF, [here](https://www.diffingo.com/oss/fwbackups/documentation).
+The most recent version of the user guide is available online, in HTML or PDF, on the [fwbackups documentation page](https://www.diffingo.com/oss/fwbackups/documentation).
 
 ## Building & Installation
 

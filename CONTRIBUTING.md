@@ -3,6 +3,7 @@
 ## Making a releases
 
 To release a new version, please:
+
 * Add `ChangeLog` entries
 * Update version in `meson.build`
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`

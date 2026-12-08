@@ -86,7 +86,7 @@ meson install -C _build
 ### Customized Python installations
 
 On MacOS and systems with customized Python installations outside `/usr`, meson
-may incorrectly identify the installation path due to [this issue]( https://github.com/mesonbuild/meson/issues/10459).
+may incorrectly identify the installation path due to [this issue](https://github.com/mesonbuild/meson/issues/10459).
 
 In these situations, the `force_system_python` build option should be enabled
 to ensure the package folder for the detected python installation is used:

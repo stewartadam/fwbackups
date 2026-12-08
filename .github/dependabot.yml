@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Keep the workflows' actions current. After a bump, run `gh actions-lock`
+  # on the branch so .github/workflows/actions.lock matches.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
