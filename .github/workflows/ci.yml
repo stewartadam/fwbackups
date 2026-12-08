@@ -174,7 +174,7 @@ jobs:
           persist-credentials: false
 
       - name: Run prek hooks
-        uses: j178/prek-action@v3.1.1
+        uses: j178/prek-action@v3.1.2
         with:
           prek-version: '0.6.1'
           extra-args: --all-files
