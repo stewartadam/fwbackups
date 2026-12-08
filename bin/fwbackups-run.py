@@ -103,7 +103,7 @@ if __name__ == "__main__":
         usage(_('Invalid usage: Requires at least one set name to backup'))
         sys.exit(1)
     prefs = config.PrefsConf(create=True)
-    if verbose == True or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
+    if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
         level = fwlogger.L_DEBUG
     else:
         level = fwlogger.L_INFO
@@ -122,7 +122,7 @@ if __name__ == "__main__":
         try:
             backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun)
             backupThread = fwbackups.FuncAsThread(backupHandle.start, {})
-        except Exception as error:
+        except Exception:
             import traceback
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))

@@ -1,0 +1,13 @@
+# rumdl (Markdown linter) configuration, used by CI and the prek hooks.
+# Rules: https://rumdl.dev/rules/
+
+[global]
+# Prose is written one paragraph per line; don't wrap it.
+# The GitHub issue template and INSTALL.md don't open with a title heading.
+disable = ["MD013", "MD041"]
+exclude = ["_build"]
+
+[per-file-ignores]
+# These use several top-level headings as their main sections.
+"INSTALL.md" = ["MD025"]
+"TODO.md" = ["MD025"]

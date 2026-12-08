@@ -1,8 +1,15 @@
 # Contributing
 
+## Checks
+
+Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a faster drop-in for pre-commit), from `.pre-commit-config.yaml`. Install the hooks once with `prek install`, or run them all with `prek run --all-files`. CI runs the same hooks, plus a meson build, an import of every module and the Docker SSH operations test (see `INSTALL.md`).
+
+Actions in `.github/workflows/` are locked in `.github/workflows/actions.lock`. After changing a `uses:` line, run `gh actions-lock` (install it with `gh extension install github/gh-actions-lock`) and commit the lockfile.
+
 ## Making a releases
 
 To release a new version, please:
+
 * Add `ChangeLog` entries
 * Update version in `meson.build`
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`

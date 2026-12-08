@@ -1,4 +1,5 @@
 # General
+
 * Disk space checks when restoring/backing up
 * File System restores files to their original location... But on Windows?
 * Check permissions in testConnection()
@@ -7,6 +8,7 @@
 * Fix the cross-os uploading / problem (happens on return sftp.put(src, os.path.join(dst, os.path.basename(src)) in sftp.py)
 
 # Future
+
 * Possibility of interactive mode, when set to False disables -v for speedups
 * Perserve permissions on receiving folder?
 * Split the overlapping parts of operations/* into engines/*

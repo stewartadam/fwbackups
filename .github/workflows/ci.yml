@@ -1,0 +1,205 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  # No branch filter, so stacked pull requests (based on another PR's branch) get CI too.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Decides which of the jobs below a change needs. Pushes to main always run everything.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      # dorny/paths-filter lists a pull request's changed files through the API.
+      pull-requests: read
+    outputs:
+      code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      build: ${{ github.event_name != 'pull_request' || steps.filter.outputs.build == 'true' }}
+      lint: ${{ github.event_name != 'pull_request' || steps.filter.outputs.lint == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@v4.0.3
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            # Anything the Python code, its dependencies or the SSH test read.
+            code:
+              - 'fwbackups/**'
+              - 'bin/**'
+              - 'test/**'
+              - 'docker/**'
+              - 'docker-compose.test.yml'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/ci.yml'
+            # Anything meson builds or installs.
+            build:
+              - 'fwbackups/**'
+              - 'bin/**'
+              - 'data/**'
+              - 'po/**'
+              - '**/meson.build'
+              - 'meson_options.txt'
+              - 'fwbackups.spec.in'
+              - '.github/workflows/ci.yml'
+            # Every file the prek hooks check.
+            lint:
+              - '**/*.py'
+              - '**/*.md'
+              - '**/*.json'
+              - '**/*.toml'
+              - '**/*.yml'
+              - '**/*.yaml'
+              - 'uv.lock'
+              - '.pre-commit-config.yaml'
+              - '.rumdl.toml'
+              - 'lychee.toml'
+
+  # Installs the locked dependencies with uv and imports every module, which
+  # catches syntax errors, broken imports and missing GObject introspection
+  # data for GTK 4 and libadwaita.
+  python:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # PyGObject builds from source, so it needs the GObject introspection and
+      # cairo headers; the typelibs are for importing the UI modules.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgirepository-2.0-dev libcairo2-dev pkg-config \
+            gir1.2-gtk-4.0 gir1.2-adw-1
+
+      - name: Install uv
+        run: pipx install uv==0.13.13
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Import every module
+        run: |
+          uv run --locked python - <<'PY'
+          import importlib
+          import pkgutil
+
+          import fwbackups
+
+          for module in pkgutil.walk_packages(fwbackups.__path__, "fwbackups."):
+              if module.name == "fwbackups.__main__":
+                  continue
+              importlib.import_module(module.name)
+              print("imported", module.name)
+          PY
+
+  # Builds and installs with meson, then validates the installed desktop file
+  # and AppStream metadata.
+  meson:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            meson gettext libglib2.0-bin desktop-file-utils appstream
+
+      - name: Build
+        run: |
+          meson setup _build
+          meson compile -C _build
+
+      - name: Install
+        run: DESTDIR="$RUNNER_TEMP/destdir" meson install -C _build
+
+      - name: Validate the desktop file
+        run: desktop-file-validate "$RUNNER_TEMP"/destdir/usr/local/share/applications/*.desktop
+
+      - name: Validate the AppStream metadata
+        run: appstreamcli validate --no-net --explain "$RUNNER_TEMP"/destdir/usr/local/share/metainfo/*.metainfo.xml
+
+  # Runs test/test.operations.py against a temporary OpenSSH server in Docker,
+  # as described in INSTALL.md.
+  ssh-operations-test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the SSH operations test
+        run: docker compose -f docker-compose.test.yml run --rm --build ssh-operations-test
+
+  # Checks that .github/workflows/actions.lock matches the workflows and that
+  # every locked action commit still verifies upstream. After changing a
+  # `uses:` line, run `gh actions-lock` to update the lockfile.
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+
+  # Runs every hook in .pre-commit-config.yaml (at the versions pinned there,
+  # so CI matches local runs): ruff, the uv.lock check, rumdl and lychee for
+  # Markdown, actionlint and zizmor for the workflows, and basic file checks.
+  lint:
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run prek hooks
+        uses: j178/prek-action@v3.1.1
+        with:
+          prek-version: '0.6.1'
+          extra-args: --all-files
+        env:
+          # Authenticated requests avoid GitHub's rate limits when installing
+          # the tools and checking github.com links (GITHUB_TOKEN), and turn on
+          # zizmor's online audits (GH_TOKEN).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The single required status check. Jobs skipped by the path filter count as
+  # passing; a failed or cancelled job (including `changes`) fails this one.
+  all-checks:
+    needs: [changes, python, meson, ssh-operations-test, lockfile, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "A required job did not succeed."; exit 1 ;;
+            esac
+          done
