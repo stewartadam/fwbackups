@@ -15,3 +15,8 @@ max_retries = 3
 timeout = 30
 
 exclude_path = ["_build"]
+
+exclude = [
+    # Hosted Weblate answers automated requests with 403 Forbidden.
+    '^https://hosted\.weblate\.org/',
+]
