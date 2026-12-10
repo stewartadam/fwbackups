@@ -12,7 +12,7 @@
 	  <p>A feature-rich user backup program that allows you to backup your documents on a one-off or recurring scheduled basis.</p>
 	</description>
 	<url type="homepage">https://diffingo.com/oss/fwbackups</url>
-    <url type="translate">https://github.com/stewartadam/fwbackups/tree/master/po</url>
+    <url type="translate">https://github.com/stewartadam/fwbackups/tree/main/po</url>
     <url type="bugtracker">https://github.com/stewartadam/fwbackups/issues</url>
     <url type="vcs-browser">https://github.com/stewartadam/fwbackups</url>
     <launchable type="desktop-id">com.diffingo.fwbackups.desktop</launchable>
