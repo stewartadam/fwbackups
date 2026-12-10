@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<component type="desktop">
+<component type="desktop-application">
 	<id>com.diffingo.fwbackups.desktop</id>
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>GPL-2.0-or-later</project_license>
 	<name translatable="no">fwbackups</name>
-	<developer_name translatable="no">Stewart Adam</developer_name>
-  <summary>A feature-rich, user-friendly backup program</summary>
+	<developer id="com.diffingo">
+      <name translatable="no">Stewart Adam</name>
+    </developer>
+    <summary>A feature-rich, user-friendly backup program</summary>
 	<description>
 	  <p>A feature-rich user backup program that allows you to backup your documents on a one-off or recurring scheduled basis.</p>
 	</description>
+	<url type="homepage">https://diffingo.com/oss/fwbackups</url>
+    <url type="translate">https://github.com/stewartadam/fwbackups/tree/main/po</url>
+    <url type="bugtracker">https://github.com/stewartadam/fwbackups/issues</url>
+    <url type="vcs-browser">https://github.com/stewartadam/fwbackups</url>
+    <launchable type="desktop-id">com.diffingo.fwbackups.desktop</launchable>
+	<content_rating type="oars-1.1" />    
 	<screenshots>
     <screenshot type="default">
       <caption>Main window</caption>
@@ -27,11 +35,6 @@
       <image>https://diffingo.com/oss/sites/default/files/screenshots/fwbackups/LogViewer.png</image>
     </screenshot>
   </screenshots>
-  <launchable type="desktop-id">com.diffingo.fwbackups.desktop</launchable>
-	<url type="homepage">https://diffingo.com/oss/fwbackups/</url>
-  <url type="translate">https://github.com/stewartadam/fwbackups/tree/master/po</url>
-  <url type="bugtracker">https://github.com/stewartadam/fwbackups/issues</url>
-	<content_rating type="oars-1.1" />
   <releases>
     <release date="2026-11-04" version="1.43.8" />
     <release date="2025-11-02" version="1.43.8~rc4" type="development" />
@@ -39,9 +42,4 @@
     <release date="2023-06-26" version="1.43.8~rc2" type="development" />
     <release date="2023-01-17" version="1.43.8~rc1" type="development" />
   </releases>
-  <categories>
-    <category>Utility</category>
-    <category>Archiving</category>
-    <category>GTK</category>
-  </categories>
 </component>
