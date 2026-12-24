@@ -429,6 +429,18 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('INFO', _('fwbackups administrator started'))
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         self.ui.main.show()
+        self._checkCronAvailable(prefs)
+
+    def _checkCronAvailable(self, prefs):
+        """Warn if cron is not installed, as scheduled backups will not run"""
+        if constants.MSWINDOWS or cron.is_available():
+            return
+        self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
+        if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
+            return
+        dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."), dontShowMe=True)
+        if dontShowMe:
+            prefs.set('Preferences', 'DontShowMe_CronMissing', 1)
 
     def _checkLogSize(self):
         """Check the log size, clear if needed"""
@@ -456,9 +468,11 @@ class fwbackupsApp(Adw.Application):
             dialog.destroy()
             return
 
-    def displayError(self, parent, primaryText, secondaryText):
-        """Wrapper for displaying the confirm dialog"""
-        dialog = widgets.ErrorDia(self.ui.error_dia, parent, self.ui.errorDiaLabel, primaryText, secondaryText)
+    def displayError(self, parent, primaryText, secondaryText, details=None):
+        """Wrapper for displaying the error dialog. Optional details are shown
+        in a collapsed expander."""
+        dialog = widgets.ErrorDia(self.ui.error_dia, parent, self.ui.errorDiaLabel, primaryText, secondaryText,
+                                  details, self.ui.errorDiaDetailsExpander, self.ui.errorDiaDetailsTextView)
         dialog.run()
         dialog.destroy()
 
@@ -593,7 +607,7 @@ class fwbackupsApp(Adw.Application):
             # Write the new crontab
             success = cron.write(fwbackupCronLines)
             if not success:
-                raise ValueError()  # just to trigger catch
+                raise IOError(_("The temporary crontab file could not be written."))
         except cron.ValidationError:
             raise
         except Exception as error:
@@ -601,13 +615,16 @@ class fwbackupsApp(Adw.Application):
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
             self.logger.logmsg('WARNING', _("Unable to write new crontab: %s" % tracebackText))
-            self.displayError(self.ui.main, _("Error saving backup schedule to crontab"), _("Changes made to the backup schedule may not have been correctly saved. If you are using custom cron entry for a backup set, verify the values are valid.\n\n") + error.args[0])
-            # Restore backup
+            # Restore backup first, so the crontab is not left empty while the dialog is open
             try:
                 cron.write(originalCronLines)
                 self.logger.logmsg('INFO', _("A backup of the crontab was restored; the latest changes to the backup schedule not have been saved."))
-            except Exception as error:
-                self.logger.logmsg('ERROR', _("A backup of the crontab could not be restored: {error}").format(error=error))
+            except Exception as restoreError:
+                self.logger.logmsg('ERROR', _("A backup of the crontab could not be restored: {error}").format(error=restoreError))
+            failedCrontab = getattr(error, 'crontab', None)
+            self.displayError(self.ui.main, _("Error saving backup schedule to crontab"),
+                              _("Changes made to the backup schedule may not have been correctly saved. If you are using custom cron entry for a backup set, verify the values are valid.\n\n") + str(error.args[0] if error.args else error),
+                              failedCrontab)
 
     def main_close(self, widget=None, event=None):
         """Wrapper for quitting"""
