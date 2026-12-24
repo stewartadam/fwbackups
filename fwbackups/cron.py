@@ -125,6 +125,20 @@ class crontabLine(rawCrontabLine):
         return ' '.join(fields).rstrip() + '\n'
 
 
+def is_available():
+    """Returns False if the 'crontab' command is not installed, in which case
+    backups cannot be scheduled. Under Flatpak, this checks the host system."""
+    # Checking via a shell started by execute() looks in the same place as the
+    # other functions here: on the host when running under Flatpak. The result is
+    # printed because flatpak-spawn's own failures also exit with a non-zero
+    # status, and those do not tell us whether cron is missing.
+    try:
+        retval, stdout, stderr = execute(['sh', '-c', 'command -v crontab >/dev/null || echo missing'], stdoutfd=subprocess.PIPE)
+    except OSError:
+        return True
+    return stdout.read().strip() != 'missing'
+
+
 def read():
     """Read in crontab entires from a crontab-formatted file. Returns a list of
     rawCrontabLine objects, one for each line."""
