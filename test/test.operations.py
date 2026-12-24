@@ -348,15 +348,16 @@ if not operation.start():
 print('\n')
 
 # A backup with errors
-for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
-  print(_("*** Running local backup of a missing path with engine %s" % engine))
-  backupOptions["DestinationType"] = "local"
-  backupOptions["Engine"] = engine
-  SETPATH = os.path.join(TESTDIR, "backup-missing-path-%s.conf" % engine)
-  setConf = config.BackupSetConf(SETPATH, create=True)
-  setConf.save(paths + [os.path.join(TESTDIR, "missing")], backupOptions, times)
-  operation = backup.SetBackupOperation(SETPATH)
-  operation.logger.setPrintToo(True)
-  if operation.start():
-    raise OperationError(_("Backup with errors was reported as successful!"))
-  print('\n')
+for destType in ["local", "remote (ssh)"]:
+  for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+    print(_("*** Running %(a)s backup of a missing path with engine %(b)s" % {'a': destType, 'b': engine}))
+    backupOptions["DestinationType"] = destType
+    backupOptions["Engine"] = engine
+    SETPATH = os.path.join(TESTDIR, "backup-missing-path-%s-%s.conf" % (destType, engine))
+    setConf = config.BackupSetConf(SETPATH, create=True)
+    setConf.save(paths + [os.path.join(TESTDIR, "missing")], backupOptions, times)
+    operation = backup.SetBackupOperation(SETPATH)
+    operation.logger.setPrintToo(True)
+    if operation.start():
+      raise OperationError(_("Backup with errors was reported as successful!"))
+    print('\n')
