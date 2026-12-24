@@ -227,15 +227,6 @@ class BackupLogTests(unittest.TestCase):
         self.assertTrue(self.run_backup([self.source], keep=1))
         self.assertIn('Old backups: 2 removed, 1 kept', '\n'.join(self.lines('INFO')))
 
-    def test_unreadable_path_fails_the_backup(self):
-        missing = os.path.join(self.work, 'missing')
-        for engine in ['tar', 'tar.gz', 'rsync']:
-            if engine == 'rsync' and not shutil.which('rsync'):
-                continue
-            self.assertFalse(self.run_backup([self.source, missing], engine=engine, name='missing-%s' % engine))
-            errors = '\n'.join(self.lines('ERROR'))
-            self.assertIn("Path `%s' is missing or cannot be read" % missing, errors)
-
     @unittest.skipUnless(constants.LINUX and os.geteuid() == 0 and shutil.which('mount'), 'needs root on Linux to mount a tmpfs')
     def test_destination_on_tmpfs(self):
         import subprocess

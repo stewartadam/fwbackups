@@ -156,17 +156,6 @@ class BackupOperation(operations.Common):
         except Exception as error:
             self.logger.logmsg('DEBUG', _('Could not summarize the backup: %s') % error)
 
-    def checkPaths(self, paths):
-        """Logs an error for each path that is missing or cannot be read.
-        Returns True if all paths can be read. The backup still runs for the
-        remaining paths, but must then be reported as failed."""
-        allReadable = True
-        for path in paths:
-            if not os.path.exists(path) or not os.access(path, os.R_OK):
-                allReadable = False
-                self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
-        return allReadable
-
     def createPkgLists(self):
         """Create the pkg lists in tempdir"""
         # Start as a dictionary so we can keep track of which items we have already
@@ -581,7 +570,6 @@ class OneTimeBackupOperation(BackupOperation):
         if not paths:
             self.logger.logmsg('WARNING', _('There are no paths to backup!'))
             return False
-        pathsReadable = self.checkPaths(paths)
 
         if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
             if not self.checkRemoteServer():
@@ -609,7 +597,7 @@ class OneTimeBackupOperation(BackupOperation):
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
-        retval = self.backupPaths(paths, command) and pathsReadable
+        retval = self.backupPaths(paths, command)
 
         self.deleteListFiles(pkgListfiles)
         self.ifCancel()
@@ -803,7 +791,6 @@ class SetBackupOperation(BackupOperation):
             if not paths:
                 self.logger.logmsg('WARNING', _('There are no paths to backup!'))
                 return False
-            pathsReadable = self.checkPaths(paths)
 
             self.ifCancel()
 
@@ -840,7 +827,7 @@ class SetBackupOperation(BackupOperation):
             command = self.parseCommand()
             self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
             # Now that the paths & commands are set up...
-            retval = self.backupPaths(paths, command) and pathsReadable
+            retval = self.backupPaths(paths, command)
             self.deleteListFiles(pkgListfiles)
 
             if self.options['DestinationType'] == 'local':

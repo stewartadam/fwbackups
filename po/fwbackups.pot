@@ -1585,11 +1585,6 @@ msgstr ""
 msgid "Could not summarize the backup: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:164
-#, python-format
-msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
-msgstr ""
-
 #: fwbackups/operations/backup.py:174
 msgid "rpm - Package list"
 msgstr ""
