@@ -25,6 +25,27 @@ import stat
 from fwbackups.i18n import _
 
 
+class UploadError(IOError):
+    """Raised when one or more files could not be uploaded. `errors` is a list
+    with one message per file."""
+    def __init__(self, errors):
+        IOError.__init__(self, '\n'.join(errors))
+        self.errors = errors
+
+
+def _upload(sftp, src, dst, stats=None):
+    """Uploads the local file src to the remote path dst. paramiko compares the
+    size of the remote file to the local one afterwards and raises an IOError
+    if they differ. If stats is a dictionary, the file is counted in its
+    'files', 'localBytes' and 'remoteBytes' entries."""
+    attributes = sftp.put(src, dst)
+    if stats is not None:
+        stats['files'] = stats.get('files', 0) + 1
+        stats['localBytes'] = stats.get('localBytes', 0) + os.path.getsize(src)
+        stats['remoteBytes'] = stats.get('remoteBytes', 0) + (attributes.st_size or 0)
+    return attributes
+
+
 def connect(host, username, password, port=22, timeout=120):
     """Opens a SSH connection and returns the SFTP client object"""
     port = int(port)
@@ -122,15 +143,19 @@ def receiveFolder(sftp, src, dst):
     return True
 
 
-def put(sftp, src, dst, symlinks=False, excludes=[]):
-    """Transfers the local file or folder src to folder dst on the remote host."""
+def put(sftp, src, dst, symlinks=False, excludes=[], stats=None):
+    """Transfers the local file or folder src to folder dst on the remote host.
+    Returns False if src or dst cannot be used at all. Raises an UploadError
+    (or the IOError from the transfer of a single file) if anything could not
+    be uploaded; a folder is uploaded as far as possible first. See _upload()
+    for stats."""
     mkdir_p(sftp, dst)
     if not isFolder(sftp, dst):
         return False
     if os.path.isdir(src):
-        putFolder(sftp, src, dst, symlinks, excludes)
+        putFolder(sftp, src, dst, symlinks, excludes, stats)
     elif os.path.isfile(src):
-        putFile(sftp, src, dst, symlinks, excludes)
+        putFile(sftp, src, dst, symlinks, excludes, stats)
     else:
         return False
     return True
@@ -171,7 +196,7 @@ def myglob(pattern, folder):
     return list(iglob(pattern, folder))
 
 
-def putFile(sftp, src, dst, symlinks=False, excludes=[]):
+def putFile(sftp, src, dst, symlinks=False, excludes=[], stats=None):
     """Moves src (local) to dst (remote). Assumes dst exists and is a folder"""
     for exclude in excludes:
         if src in myglob(exclude, os.path.dirname(src)):
@@ -181,11 +206,21 @@ def putFile(sftp, src, dst, symlinks=False, excludes=[]):
         linkto = os.readlink(src)
         return sftp.symlink(linkto, dst)
     else:
-        return sftp.put(src, os.path.join(dst, os.path.basename(src)))
+        return _upload(sftp, src, os.path.join(dst, os.path.basename(src)), stats)
 
 
-def putFolder(sftp, src, dst, symlinks=False, excludes=[]):
-    """Copies src (local) to dst/[src] (remote). Folder dst must exist"""
+def putFolder(sftp, src, dst, symlinks=False, excludes=[], stats=None):
+    """Copies src (local) to dst/[src] (remote). Folder dst must exist. Every
+    file is attempted; if any failed, an UploadError listing them is raised at
+    the end."""
+    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats)
+    if errors:
+        raise UploadError(errors)
+
+
+def _putFolder(sftp, src, dst, symlinks, excludes, stats):
+    """Does the work of putFolder(). Returns a list of error messages, one for
+    each file or folder that could not be uploaded."""
     # Check if the src itself is an exclude
     # FIXME: This means we check any subdirectory against excludes 2x
     SKIPME = 0
@@ -194,13 +229,16 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=[]):
             SKIPME = 1
             break  # it is pointless to process further excludes
     if SKIPME:
-        return
+        return []
     errors = []
     dst = os.path.join(dst, os.path.basename(src))
-    if not exists(sftp, dst):
-        sftp.mkdir(dst)
-    # sftp.chdir(dst)
-    for item in os.listdir(src):
+    try:
+        if not exists(sftp, dst):
+            sftp.mkdir(dst)
+        items = os.listdir(src)
+    except (IOError, os.error) as reason:
+        return ['%s --> %s: %s' % (src, dst, reason)]
+    for item in items:
         # make absolute paths
         src_abs = os.path.join(src, item)
         dst_abs = os.path.join(dst, item)
@@ -218,17 +256,15 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=[]):
                 sftp.symlink(linkto, dst_abs)
             elif os.path.isdir(src_abs):
                 # run this again in the subfolder, uploading to the parent folder
-                putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes)
+                errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats)
             elif os.path.isfile(src_abs):
-                sftp.put(src_abs, dst_abs)
+                _upload(sftp, src_abs, dst_abs, stats)
             else:
                 print(_('`%s\' is not a file, folder or link! Skipping.') % src_abs)
         except (IOError, os.error) as reason:
             # don't halt the entire copy, just print the errors at the end
             errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
-    if errors:
-        print(_('Could not copy some files due to errors:'))
-        print('\n'.join(errors))
+    return errors
 
 
 def testConnection(host, username, password, port, path):
