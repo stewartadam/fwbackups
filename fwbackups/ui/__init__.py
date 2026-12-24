@@ -1242,6 +1242,8 @@ class fwbackupsApp(Adw.Application):
         elif response == Gtk.ResponseType.YES:
             try:
                 os.remove(setPath)
+                if os.path.exists(config.backupPath(setPath)):
+                    os.remove(config.backupPath(setPath))
             except OSError as error:
                 message = _('An error occured while removing set `%(a)s\':\n%(b)s' % {'a': setName, 'b': error})
                 self.displayError(self.ui.main, _("Could not remove backup set '%s'") % setName, message)
@@ -2164,7 +2166,10 @@ class fwbackupsApp(Adw.Application):
         for root, dirs, files in os.walk(constants.SETLOC):
             files.sort()
             for name in files:
-                if name.endswith('.conf') and not name.startswith('.conf') and not name == 'temporary_config.conf':
+                if name.startswith('.'):
+                    # Not sets: what config.py keeps beside them
+                    continue
+                if name.endswith('.conf') and not name == 'temporary_config.conf':
 
                     pixbuf = None
                     icon_theme = Gtk.IconTheme.get_for_display(self.ui.main2Iconview.get_display())

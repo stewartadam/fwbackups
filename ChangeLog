@@ -2,6 +2,12 @@
 # various versions dating all the way back from the very beginning.
 || Version 1.43.8 changes ||
   * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
+    - Describe each configuration file once and number its migrations, so
+      that a file missing an option is filled in instead of refused
+    - Save configuration files in one step, and keep a copy of a file from
+      before it is migrated
+    - Fix fwbackups-runonce failing with "KeyError: 'SingleFilesystem'"
+    - Fix saving a set whose commands contain a percent sign
     - Write backups under a temporary name until they are finished, so that an
       interrupted backup no longer replaces the last good one
     - Keep the last good backup until the new one is finished, also when the

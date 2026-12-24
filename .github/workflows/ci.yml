@@ -117,6 +117,10 @@ jobs:
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py
 
+      # Needs tar, but no SSH server; everything is in a temporary folder.
+      - name: Run the configuration tests
+        run: uv run --locked python test/test.config.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:

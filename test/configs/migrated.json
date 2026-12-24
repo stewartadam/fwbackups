@@ -1,0 +1,562 @@
+{
+ "1.43.0.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0beta1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0beta2.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0beta3.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0rc1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0rc2.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.0rc3.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run"
+  }
+ },
+ "1.43.1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "1",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "0.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "22",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * * fwbackups-run '1.43.1'"
+  }
+ },
+ "1.43.2.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.2beta1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.2beta3.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.2rc1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.2rc2.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.2rc3.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.3rc1.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ },
+ "1.43.3rc2.conf": {
+  "General": {
+   "Type": "Set",
+   "Version": "1.43.8-rc4"
+  },
+  "Options": {
+   "BackupHidden": "1",
+   "CommandAfter": "",
+   "CommandBefore": "",
+   "Destination": "/home/user",
+   "DestinationType": "local",
+   "DiskInfoToFile": "0",
+   "Enabled": "1",
+   "Engine": "tar",
+   "Excludes": "",
+   "FollowLinks": "0",
+   "Incremental": "0",
+   "Nice": "0",
+   "OldToKeep": "1.0",
+   "PkgListsToFile": "1",
+   "Recursive": "1",
+   "RemoteFolder": "",
+   "RemoteHost": "",
+   "RemotePassword": "",
+   "RemotePort": "",
+   "RemoteUsername": "",
+   "SingleFilesystem": "0",
+   "Sparse": "0"
+  },
+  "Paths": {},
+  "Times": {
+   "Custom": "False",
+   "Entry": "0 0 * * *"
+  }
+ }
+}
