@@ -156,6 +156,17 @@ class BackupOperation(operations.Common):
         except Exception as error:
             self.logger.logmsg('DEBUG', _('Could not summarize the backup: %s') % error)
 
+    def checkPaths(self, paths):
+        """Logs an error for each path that is missing or cannot be read.
+        Returns True if all paths can be read. The backup still runs for the
+        remaining paths, but must then be reported as failed."""
+        allReadable = True
+        for path in paths:
+            if not os.path.exists(path) or not os.access(path, os.R_OK):
+                allReadable = False
+                self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
+        return allReadable
+
     def createPkgLists(self):
         """Create the pkg lists in tempdir"""
         # Start as a dictionary so we can keep track of which items we have already
@@ -466,8 +477,7 @@ class BackupOperation(operations.Common):
                             break
                         self._current += 1
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                        if not os.path.exists(path):
-                            self.logger.logmsg('WARNING', _("Path %s is missing or cannot be read and will be excluded from the backup.") % path)
+                        # a missing path was already reported by checkPaths(); put() skips it
                         sftp.put(sftpClient, path, os.path.normpath(self.options['RemoteFolder'] + os.sep + os.path.basename(self.dest) + os.sep + os.path.dirname(path)), symlinks=not self.options['FollowLinks'], excludes=self.options['Excludes'].split('\n'))
                 sftpClient.close()
                 client.close()
@@ -570,6 +580,7 @@ class OneTimeBackupOperation(BackupOperation):
         if not paths:
             self.logger.logmsg('WARNING', _('There are no paths to backup!'))
             return False
+        pathsReadable = self.checkPaths(paths)
 
         if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
             if not self.checkRemoteServer():
@@ -597,7 +608,7 @@ class OneTimeBackupOperation(BackupOperation):
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
-        retval = self.backupPaths(paths, command)
+        retval = self.backupPaths(paths, command) and pathsReadable
 
         self.deleteListFiles(pkgListfiles)
         self.ifCancel()
@@ -791,6 +802,7 @@ class SetBackupOperation(BackupOperation):
             if not paths:
                 self.logger.logmsg('WARNING', _('There are no paths to backup!'))
                 return False
+            pathsReadable = self.checkPaths(paths)
 
             self.ifCancel()
 
@@ -827,7 +839,7 @@ class SetBackupOperation(BackupOperation):
             command = self.parseCommand()
             self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
             # Now that the paths & commands are set up...
-            retval = self.backupPaths(paths, command)
+            retval = self.backupPaths(paths, command) and pathsReadable
             self.deleteListFiles(pkgListfiles)
 
             if self.options['DestinationType'] == 'local':
