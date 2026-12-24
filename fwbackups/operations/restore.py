@@ -27,6 +27,7 @@ from enum import Enum
 import fwbackups
 from fwbackups.i18n import _
 from fwbackups import config
+from fwbackups import diagnostics
 from fwbackups import operations
 from fwbackups import shutil_modded
 from fwbackups import sftp
@@ -71,6 +72,7 @@ class RestoreOperation(operations.Common):
     def start(self):
         """Restores a backup"""
         wasErrors = False
+        self.logger.logmsg('INFO', diagnostics.runtime_summary())
         if self.options['RemoteSource']:  # check if server settings are OK
             self.logger.logmsg('DEBUG', _('Attempting to connect to server'))
             thread = fwbackups.runFuncAsThread(sftp.testConnection,
@@ -115,6 +117,7 @@ class RestoreOperation(operations.Common):
         # don't need source type logic, /destination/ is always a folder
         if not self.prepareDestinationFolder(self.options['Destination']):
             return False
+        self.logger.logmsg('INFO', _('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
         # Receive files from remote server
         if self.options['RemoteSource']:
             self.logger.logmsg('INFO', _('Receiving files from server'))

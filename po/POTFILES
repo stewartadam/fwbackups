@@ -25,6 +25,7 @@ fwbackups/i18n.py
 fwbackups/sftp.py
 fwbackups/__main__.py
 fwbackups/const.py
+fwbackups/diagnostics.py
 fwbackups/shutil_modded.py
 fwbackups/fwlogger.py
 bin/fwbackups-runonce.py
