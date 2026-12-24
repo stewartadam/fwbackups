@@ -102,7 +102,7 @@ class fwLogger(logging.Logger):
         date = datetime.datetime.now().strftime('%b %d %H:%M:%S')
         level = self.getEffectiveLevel()
         if level <= LEVELS[severity]:
-            entry = '%s :: %s : %s' % (date, _(severity), message)
+            entry = '%s :: %s : %s' % (date, severity, message)
             self.log(LEVELS[severity], entry)
             if self.__printToo:
                 print(entry)
