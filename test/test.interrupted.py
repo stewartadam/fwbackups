@@ -23,7 +23,7 @@ Run with: python test/test.interrupted.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
-import fcntl
+import errno
 import os
 import shutil
 import signal
@@ -32,6 +32,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 # Use a throwaway home so the real configuration and log are left alone. This
 # must happen before fwbackups is imported: it reads the home folder on import.
@@ -44,6 +45,7 @@ sys.path.insert(0, ROOT)
 
 from fwbackups import config  # noqa: E402
 from fwbackups import const as constants  # noqa: E402
+from fwbackups.operations import backup  # noqa: E402
 
 SOURCE = os.path.join(SCRATCH, 'source')
 SHIMS = os.path.join(SCRATCH, 'shims')
@@ -56,14 +58,15 @@ def setUpModule():
     os.mkdir(SOURCE)
     with open(os.path.join(SOURCE, 'file'), 'w') as fh:
         fh.write('new')
-    # Stand-ins that do the work, but then hang as if there was more to do
+    # Stand-ins that do the work, but then hang as if there was more to do,
+    # until the file 'hanging' is removed
     os.mkdir(SHIMS)
     for tool in ['tar', 'rsync']:
         path = os.path.join(SHIMS, tool)
         with open(path, 'w') as fh:
             fh.write('#!/bin/sh\n%s "$@"\n' % shutil.which(tool))
             fh.write('[ "$1" = --version ] && exit\n')  # only asked for the log
-            fh.write('touch "%s/hanging"\nexec sleep 60\n' % SCRATCH)
+            fh.write('touch "{0}/hanging"\nwhile [ -e "{0}/hanging" ]; do sleep 0.1; done\n'.format(SCRATCH))
         os.chmod(path, 0o755)
 
 
@@ -79,6 +82,7 @@ class InterruptedBackupTests(unittest.TestCase):
     def tearDown(self):
         for process in self.processes:
             self.killGroup(process)
+        self.stopHanging()
 
     def killGroup(self, process):
         try:
@@ -118,14 +122,27 @@ class InterruptedBackupTests(unittest.TestCase):
     def startHanging(self, *names):
         """Starts a backup and returns once it is half way"""
         marker = os.path.join(SCRATCH, 'hanging')
-        if os.path.exists(marker):
-            os.remove(marker)
+        self.stopHanging()
         process = self.start(*names, hang=True)
         deadline = time.time() + 20
         while not os.path.exists(marker):
             self.assertLess(time.time(), deadline, 'The backup did not start')
             time.sleep(0.05)
         return process
+
+    def stopHanging(self):
+        marker = os.path.join(SCRATCH, 'hanging')
+        if os.path.exists(marker):
+            os.remove(marker)
+            time.sleep(0.3)  # until the stand-in has noticed
+
+    def operation(self):
+        """Returns the operation of the set 'docs', to run in this process"""
+        return backup.SetBackupOperation(os.path.join(SETS, 'docs.conf'))
+
+    def log(self):
+        with open(constants.LOGLOC) as fh:
+            return fh.read()
 
     def run_(self, *names):
         self.assertEqual(self.start(*names).wait(30), 0)
@@ -166,6 +183,8 @@ class InterruptedBackupTests(unittest.TestCase):
                     process.send_signal(number)
                     process.wait(20)
                     self.assertEqual(self.listing(), [GOOD + extension])
+                    # tar or rsync must be gone too, not only its shell
+                    self.assertNotEqual(subprocess.call(['pgrep', '-f', self.destination], stdout=subprocess.DEVNULL), 0)
 
     def test_tool_killed(self):
         """tar or rsync being killed is an interruption, not a finished backup"""
@@ -303,16 +322,82 @@ class InterruptedBackupTests(unittest.TestCase):
         for name in others:
             self.assertIn(name + '.tar', self.listing())
 
-    def test_running_backup_is_not_a_leftover(self):
+    def test_second_run_is_skipped(self):
+        """A set isn't backed up twice at the same time"""
+        for engine, incremental in [('tar', 0), ('rsync', 1)]:
+            with self.subTest(engine=engine):
+                self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                self.saveSet(engine, incremental=incremental, paths=[SOURCE, SHIMS])
+                self.addBackup(GOOD, engine)
+                first = self.startHanging('docs')
+                before = self.listing()
+                self.run_('docs')
+                self.assertEqual(self.listing(), before)
+                self.assertIn("Another backup of set `docs' is still running", self.log())
+                while first.poll() is None:  # it hangs once for each path
+                    self.stopHanging()
+                self.assertEqual(self.listing('Incomplete-'), [])
+                newest = os.path.join(self.destination, self.listing()[-1])
+                self.assertNotIn(GOOD, newest)
+                for path in [SOURCE, SHIMS]:
+                    path = path.lstrip('/')
+                    if engine == 'tar':
+                        self.assertIn(path, subprocess.check_output(['tar', 'tf', newest], text=True))
+                    else:
+                        self.assertTrue(os.path.isdir(os.path.join(newest, path)))
+
+    def test_orphaned_tool_holds_the_lock(self):
+        """If only fwbackups is killed, its tar may still be writing"""
         self.saveSet('tar')
-        name = 'Incomplete-' + GOOD
-        self.addBackup(name)
-        with open(constants.LOC / '.docs.lock', 'w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_SH)
-            self.run_('docs')
-            self.assertIn(name + '.tar', self.listing())
+        self.addBackup(GOOD)
+        process = self.startHanging('docs')
+        process.kill()
+        process.wait()
+        before = self.listing()
         self.run_('docs')
-        self.assertNotIn(name + '.tar', self.listing())
+        self.assertEqual(self.listing(), before)
+        self.stopHanging()
+        self.run_('docs')
+        self.assertEqual(self.listing('Incomplete-'), [])
+        self.assertEqual(len(self.listing('Backup-')), 2)
+
+    def test_no_lock_support(self):
+        """Without file locks, backups work but nothing incomplete is removed"""
+        for engine, incremental in [('tar', 0), ('rsync', 1)]:
+            with self.subTest(engine=engine):
+                self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                self.saveSet(engine, keep=0, incremental=incremental)
+                self.addBackup(GOOD, engine)
+                self.addBackup('Incomplete-' + OLDER, engine)
+                with mock.patch('fcntl.flock', side_effect=OSError(errno.ENOLCK, 'No locks available')):
+                    self.assertTrue(self.operation().start())
+                self.assertEqual(len(self.listing('Backup-')), 1)
+                self.assertEqual(self.listing('Incomplete-'), ['Incomplete-' + OLDER + EXTENSIONS[engine]])
+
+    def test_missing_list_file(self):
+        """A temporary file that is gone doesn't cost a finished backup"""
+        self.saveSet('tar')
+        operation = self.operation()
+        with mock.patch.object(operation, 'createPkgLists', return_value=[]), \
+                mock.patch.object(operation, 'addListFilesToBackup', side_effect=lambda files, *args: files.append(os.path.join(SCRATCH, 'gone'))):
+            operation.options['PkgListsToFile'] = True
+            self.assertTrue(operation.start())
+        self.assertEqual(len(self.listing('Backup-')), 1)
+
+    def test_one_time_same_minute(self):
+        """A second one-time backup doesn't write to the first one's file"""
+        options = {'BackupHidden': 1, 'Destination': self.destination, 'DestinationType': 'local',
+                   'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
+                   'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
+                   'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        config.OneTimeConf(constants.ONETIMELOC, True).save([SOURCE], options)
+        operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+        open(operation.workDest, 'w').close()
+        self.assertFalse(operation.start())
+        self.assertEqual(self.listing(), [os.path.basename(operation.workDest)])
+        os.remove(operation.workDest)
+        self.assertTrue(operation.start())
+        self.assertEqual(self.listing(), [os.path.basename(operation.dest)])
 
     def test_command_after(self):
         """The command after the backup finds it under its final name"""

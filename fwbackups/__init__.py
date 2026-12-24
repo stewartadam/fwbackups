@@ -60,8 +60,9 @@ def execute(*args, **kwargs):
     return sub.wait(), sub.stdout, sub.stderr
 
 
-def executeSub(command, env=None, shell=False, stdoutfd=None, text=True):
-    """Execute a command in the background"""
+def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fds=()):
+    """Execute a command in the background. pass_fds is a sequence of file
+    descriptors to share with it (not on Windows)."""
     if env is None:
         # default behavior of subprocess is to copy, but we preempt it here so
         # as to remove environment variables harmful to flatpak operation below
@@ -84,7 +85,7 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True):
         else:
             command = f'{flatpak_spawn} --host {command}'
 
-    sub = subprocess.Popen(encode(command), stdin=subprocess.PIPE, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text)
+    sub = subprocess.Popen(encode(command), stdin=subprocess.PIPE, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub
 
 

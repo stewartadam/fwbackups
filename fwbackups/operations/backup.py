@@ -93,6 +93,7 @@ class BackupOperation(operations.Common):
         self.interrupted = False
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
+        self.lockFile = None
 
     def incompletePath(self, path):
         """Returns the path to use for the backup 'path' until it is finished"""
@@ -417,7 +418,10 @@ class BackupOperation(operations.Common):
         """Delete the list files in the tempdir"""
         self.ifCancel()
         for file in pkgListfiles:
-            os.remove(file)
+            try:
+                os.remove(file)
+            except OSError as error:  # no reason to give up a finished backup
+                self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
 
     def checkRemoteServer(self):
         """Checks if a connection to the remote server can be established"""
@@ -471,7 +475,13 @@ class BackupOperation(operations.Common):
         """Runs a backup command in a shell and waits for it to finish, while
         letting it be cancelled. Logs its exit status and anything it printed
         to stderr. Returns True if it exited successfully."""
-        sub = fwbackups.executeSub(command, env=self.environment, shell=True)
+        # The command shares the lock of the set: if fwbackups is killed, it keeps
+        # writing, and no other backup of the set may start until it has ended.
+        locks = (self.lockFile.fileno(),) if self.lockFile else ()
+        if not constants.IS_FLATPAK and not constants.MSWINDOWS:
+            # Replace the shell, or cancelling only kills that and not the command
+            command = 'exec ' + command
+        sub = fwbackups.executeSub(command, env=self.environment, shell=True, pass_fds=locks)
         self.pids.append(sub.pid)
         self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
         # track stderr, using nonblocking I/O
@@ -707,6 +717,20 @@ class OneTimeBackupOperation(BackupOperation):
             self.dest += '.tar.bz2'
         self.workDest = self.incompletePath(self.dest)
 
+    def incompleteInUse(self):
+        """Returns True if the name to write to is already taken. It has the
+        time in it, so most likely by a backup that is still running."""
+        if os.path.exists(self.workDest):
+            return True
+        if self.options['DestinationType'] != 'remote (ssh)':
+            return False
+        client, sftpClient = self.connectRemote()
+        try:
+            return sftp.exists(sftpClient, os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
+        finally:
+            sftpClient.close()
+            client.close()
+
     def start(self):
         """One-time backup"""
         startTime = time.time()
@@ -732,13 +756,14 @@ class OneTimeBackupOperation(BackupOperation):
                 not self.options['DestinationType'] == 'remote (ssh)':
             if not self.prepareDestinationFolder(self.options['Destination']):
                 return False
-            if os.path.exists(self.workDest):  # tar would append to it
-                shutil_modded.rmtree(self.workDest, onerror=self.onError)
         self.ifCancel()
         self.logDestinationDiagnostics()
         self.ifCancel()
 
         command = self.parseCommand()
+        if self.incompleteInUse():
+            self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
+            return False
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
@@ -875,34 +900,24 @@ class SetBackupOperation(BackupOperation):
 
     def acquireLock(self):
         """Marks this set as being backed up until releaseLock() is called.
-        self.onlyRun tells if no other process is backing it up right now;
-        only then an incomplete backup is known to be a leftover."""
-        self.lockFile = None
+        Returns False if another process is backing it up right now."""
+        # True if anything incomplete is known to be a leftover
         self.onlyRun = fcntl is None
         if fcntl is None:
-            return
+            return True
         # The system drops the lock when the process ends, however it ends
         try:
             # Not the configuration itself: saving a set replaces that file
             self.lockFile = open(constants.LOC / ('.%s.lock' % self.config.getSetName()), 'w')
-            self.onlyRun = self.tryExclusiveLock()
-        except OSError as error:
-            self.logger.logmsg('DEBUG', _('Could not lock the backup set: %s') % error)
-
-    def tryExclusiveLock(self):
-        """Returns True if no other process is backing up this set"""
-        if self.lockFile is None:
-            return fcntl is None
-        try:
             fcntl.flock(self.lockFile, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return True
+            self.onlyRun = True
         except BlockingIOError:
+            self.releaseLock()
             return False
-
-    def shareLock(self):
-        """Lets other processes back up this set too, but not clean up"""
-        if self.lockFile is not None:
-            fcntl.flock(self.lockFile, fcntl.LOCK_SH)
+        except OSError as error:  # not supported by every filesystem
+            self.releaseLock()
+            self.logger.logmsg('WARNING', _('Could not check if another backup of this set is running, so incomplete backups will not be cleaned up: %s') % error)
+        return True
 
     def releaseLock(self):
         """Undoes acquireLock()"""
@@ -1015,10 +1030,7 @@ class SetBackupOperation(BackupOperation):
             try:
                 if not self.updatesInPlace():
                     self.removeSurplus(includingFull=True)
-                elif self.tryExclusiveLock():
-                    # The updated folder replaces them all. Not if another run
-                    # is updating a folder too: that one may not be complete.
-                    self.onlyRun = True
+                else:  # the updated folder replaces them all
                     self.removeOld([backup[0] for backup in self.oldBackups])
                     self.removeBackups(self.findLeftovers(self.listDestination()))
             except Exception as error:  # the backup itself is fine
@@ -1036,7 +1048,9 @@ class SetBackupOperation(BackupOperation):
         """Start the backup process. Should be called after executing user command."""
         if not self.options['Enabled']:  # set is disabled
             return True
-        self.acquireLock()
+        if not self.acquireLock():
+            self.logger.logmsg('WARNING', _('Another backup of set `%s\' is still running, so this one was skipped.') % self.config.getSetName())
+            return False
         try:
             return self.runBackup()
         finally:
@@ -1082,7 +1096,6 @@ class SetBackupOperation(BackupOperation):
                 self.prepareInPlace()
             else:
                 self.prepareDestination()
-            self.shareLock()
             self.ifCancel()
             # After the cleanup, so the free space is what the backup gets
             self.logDestinationDiagnostics()
