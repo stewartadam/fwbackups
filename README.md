@@ -25,7 +25,7 @@ Table of contents:
   - Incremental backup support (directory copy only)
   - Compression (archive format only)
   - Exclude files or folders
-- Send backups to remote hosts with SFTP/SSH
+- Send backups to remote hosts with SFTP/SSH, using the hosts in your `~/.ssh/config`
 - Automatic backup organization and cleanup
 - Restore existing backup sets
 

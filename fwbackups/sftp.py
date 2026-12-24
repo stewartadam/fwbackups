@@ -22,6 +22,7 @@ import os
 import paramiko
 import stat
 
+from fwbackups import sshconfig
 from fwbackups.i18n import _
 
 
@@ -47,12 +48,13 @@ def _upload(sftp, src, dst, stats=None):
 
 
 def connect(host, username, password, port=22, timeout=120):
-    """Opens a SSH connection and returns the SFTP client object"""
-    port = int(port)
+    """Opens a SSH connection and returns the SFTP client object. The user's
+    ~/.ssh/config applies, see sshconfig.resolve()."""
+    host, username, port, keys = sshconfig.resolve(host, username, password, port)
     client = paramiko.SSHClient()
     client.load_system_host_keys()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(host, port, username, password, timeout=timeout)
+    client.connect(host, port, username, password, key_filename=keys, timeout=timeout)
     try:
         transport = client.get_transport()
         transport.use_compression(True)

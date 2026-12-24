@@ -29,6 +29,7 @@ from fwbackups import cron
 from fwbackups import config
 from fwbackups import diagnostics
 from fwbackups import fwlogger
+from fwbackups import sshconfig
 from fwbackups import widgets
 from fwbackups.i18n import _
 from .. import const as constants
@@ -1090,7 +1091,7 @@ class fwbackupsApp(Adw.Application):
         password = self.ui.backupset2PasswordEntry.get_text()
         port = self.ui.backupset2PortSpin.get_value_as_int()
         folder = self.ui.backupset2RemoteFolderEntry.get_text()
-        if not (host and username and port and folder):
+        if not (host and (username or sshconfig.configuredUsername(host)) and port and folder):
             self.displayInfo(self.ui.backupset, _("Missing information"), _("Please complete the host, username, folder and port fields."))
             return False
         self.testConnection(self.ui.backupset, self.backupset2TestSettingsProgress, host, username, password, port, folder)
@@ -1357,7 +1358,8 @@ class fwbackupsApp(Adw.Application):
                     self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
                     return
             elif active == 1:  # remote
-                if not self.ui.main3HostEntry.get_text() or not self.ui.main3UsernameEntry.get_text()\
+                host = self.ui.main3HostEntry.get_text()
+                if not host or not (self.ui.main3UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
                         or not self.ui.main3PortSpin.get_value_as_int() or not self.ui.main3RemoteFolderEntry.get_text():
                     self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username, Port and Folder fields.'))
                     return
@@ -1449,7 +1451,7 @@ class fwbackupsApp(Adw.Application):
         password = self.ui.main3PasswordEntry.get_text()
         port = self.ui.main3PortSpin.get_value_as_int()
         folder = self.ui.main3RemoteFolderEntry.get_text()
-        if not (host and username and port and folder):
+        if not (host and (username or sshconfig.configuredUsername(host)) and port and folder):
             self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
             return False
         self.testConnection(self.ui.main, self.main3TestSettingsProgress, host, username, password, port, folder)
@@ -1621,7 +1623,7 @@ class fwbackupsApp(Adw.Application):
         password = self.ui.restore1PasswordEntry.get_text()
         port = self.ui.restore1PortSpin.get_value_as_int()
         path = self.ui.restore1PathEntry.get_text()
-        if not (host and username and port and path):
+        if not (host and (username or sshconfig.configuredUsername(host)) and port and path):
             self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
             return False
         if self.ui.restore1SourceTypeCombobox.get_active() == 3:
@@ -1723,7 +1725,7 @@ class fwbackupsApp(Adw.Application):
             username = self.ui.restore1UsernameEntry.get_text()
             port = self.ui.restore1PortSpin.get_value_as_int()
             path = self.ui.restore1PathEntry.get_text()
-            if not (host and username and port and path):
+            if not (host and (username or sshconfig.configuredUsername(host)) and port and path):
                 self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
                 return False
             if not self.saveRestoreConfiguration(restoreConfig):
@@ -2207,7 +2209,8 @@ class fwbackupsApp(Adw.Application):
                 self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
                 return
         elif active == 1:  # remote
-            if not self.ui.backupset2HostEntry.get_text() or not self.ui.backupset2UsernameEntry.get_text()\
+            host = self.ui.backupset2HostEntry.get_text()
+            if not host or not (self.ui.backupset2UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
                     or not self.ui.backupset2PortSpin.get_value_as_int() or not self.ui.backupset2RemoteFolderEntry.get_text():
                 self.displayInfo(self.ui.backupset, _('Missing information'), _('Please fill in the Host, Username, Port and Folder fields.'))
                 return
