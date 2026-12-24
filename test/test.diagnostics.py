@@ -142,6 +142,21 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(diagnostics.filesystem_info(os.path.join(SCRATCH, 'not', 'yet', 'there'))[0], fstype)
         self.assertNotIn(SCRATCH, diagnostics.describe_filesystem(SCRATCH))
 
+    def test_missing_files_do_not_raise(self):
+        # e.g. /run/host/os-release on a Flatpak too old to provide it
+        from unittest import mock
+        missing = os.path.join(SCRATCH, 'does-not-exist')
+        with mock.patch.object(diagnostics, 'OS_RELEASE_FILES', [missing]), \
+                mock.patch.object(diagnostics, 'FLATPAK_HOST_OS_RELEASE_FILES', [missing]), \
+                mock.patch.object(diagnostics, 'FLATPAK_INFO', missing), \
+                mock.patch.object(diagnostics, 'MOUNTINFO', missing), \
+                mock.patch.object(constants, 'IS_FLATPAK', True), \
+                mock.patch.object(diagnostics, '_run', return_value=None):
+            self.assertTrue(diagnostics.os_description())
+            self.assertIn('Flatpak', diagnostics.packaging_description())
+            self.assertIn('fwbackups', diagnostics.runtime_summary())
+            self.assertGreater(diagnostics.filesystem_info(SCRATCH)[2], 0)
+
     def test_missing_tool(self):
         # must not raise, whatever the tool
         self.assertIn('fwbackups-no-such-tool', diagnostics.tool_version('fwbackups-no-such-tool'))
@@ -219,6 +234,22 @@ class BackupLogTests(unittest.TestCase):
         # Privacy: none of the new lines may carry a path
         for line in self.lines('INFO') + [i for i in self.lines('DEBUG') if 'Set options' in i]:
             self.assertNotIn(self.work, line)
+
+    def test_failing_diagnostics_do_not_fail_the_backup(self):
+        from unittest import mock
+
+        def broken(*args, **kwargs):
+            raise RuntimeError('diagnostics are broken')
+        probes = ['runtime_summary', 'run_context', 'tool_versions', 'describe_filesystem',
+                  'free_space', 'format_duration', 'format_size']
+        with mock.patch.multiple(diagnostics, **{probe: broken for probe in probes}):
+            self.assertTrue(self.run_backup([self.source]))
+        info = '\n'.join(self.lines('INFO'))
+        self.assertNotIn('Environment:', info)
+        self.assertIn('Finished automatic backup operation', info)
+        self.assertEqual(self.lines('ERROR'), [])
+        self.assertEqual(self.lines('WARNING'), [])
+        self.assertIn('diagnostics are broken', '\n'.join(self.lines('DEBUG')))
 
     def test_cleanup_count(self):
         for name in ['Backup-diagnostics-2001-01-01_00-00.tar.gz', 'Backup-diagnostics-2002-01-01_00-00.tar.gz',
