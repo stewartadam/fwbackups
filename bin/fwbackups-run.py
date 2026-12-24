@@ -112,6 +112,11 @@ if __name__ == "__main__":
     logger.setPrintToo(printToo)
     # handle ctrl + c
     signal.signal(signal.SIGINT, handleStop)
+    # For the log: cron and other schedulers run us without a terminal
+    try:
+        trigger = 'command-line' if sys.stdin.isatty() else 'scheduled'
+    except (AttributeError, ValueError):  # stdin is closed or missing
+        trigger = 'scheduled'
     for setPath in sets:
         if constants.MSWINDOWS:
             setPath = setPath.strip("'")
@@ -120,7 +125,7 @@ if __name__ == "__main__":
             logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping." % setPath))
             continue
         try:
-            backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun)
+            backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun, trigger=trigger)
             backupThread = fwbackups.FuncAsThread(backupHandle.start, {})
         except Exception:
             import traceback
