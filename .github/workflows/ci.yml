@@ -109,6 +109,10 @@ jobs:
       - name: Run the interrupted backup tests
         run: uv run --locked python test/test.interrupted.py
 
+      # Also needs only tar and rsync.
+      - name: Run the exclusion tests
+        run: uv run --locked python test/test_exclusions.py
+
       # Needs no SSH server; runs real local backups in a temporary folder.
       - name: Run the diagnostics tests
         run: uv run --locked python test/test.diagnostics.py
