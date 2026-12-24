@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:15+0000\n"
+"POT-Creation-Date: 2026-12-24 11:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1047,8 +1047,8 @@ msgstr ""
 
 #. fmt: Backup-SetName from Backup-Setname-2009-03-22_20-46[.tar[.gz|.bz2]]
 #: fwbackups/ui/__init__.py:1585 fwbackups/ui/__init__.py:1648
-#: fwbackups/ui/__init__.py:1650 fwbackups/operations/backup.py:685
-#: fwbackups/operations/backup.py:772 fwbackups/operations/backup.py:910
+#: fwbackups/ui/__init__.py:1650 fwbackups/operations/backup.py:653
+#: fwbackups/operations/backup.py:740 fwbackups/operations/backup.py:878
 msgid "Backup"
 msgstr ""
 
@@ -1248,7 +1248,7 @@ msgid "Thread returned with retval %s"
 msgstr ""
 
 #: fwbackups/ui/__init__.py:2336 fwbackups/ui/__init__.py:2501
-#: fwbackups/operations/backup.py:1082 bin/fwbackups-runonce.py:207
+#: fwbackups/operations/backup.py:1050 bin/fwbackups-runonce.py:207
 #: bin/fwbackups-run.py:161
 msgid "There was an error while performing the backup!"
 msgstr ""
@@ -1695,8 +1695,41 @@ msgstr ""
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr ""
 
-#: fwbackups/operations/backup.py:453 fwbackups/operations/backup.py:493
-#: fwbackups/operations/backup.py:538
+#: fwbackups/operations/backup.py:447 fwbackups/operations/backup.py:812
+#, python-format
+msgid "Starting subprocess with PID %s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:463
+#, python-format
+msgid "Subprocess with PID %(a)s exited with status %(b)s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:467 fwbackups/operations/backup.py:828
+#, python-format
+msgid "Process exited with status %(a)s. Errors: %(b)s"
+msgstr ""
+
+#. e.g. tar: "file changed as we read it", "socket ignored"
+#: fwbackups/operations/backup.py:471
+#, python-format
+msgid ""
+"The backup command succeeded, but printed these messages:\n"
+"%s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:481
+#, python-format
+msgid "%(status)s (%(count)i times)"
+msgstr ""
+
+#: fwbackups/operations/backup.py:484
+#, python-format
+msgid "Exit status of %(tool)s: %(statuses)s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:499 fwbackups/operations/backup.py:520
+#: fwbackups/operations/backup.py:545
 #, python-format
 msgid ""
 "Using %s on Windows: Cancel function will only take effect after a path has "
@@ -1704,157 +1737,137 @@ msgid ""
 msgstr ""
 
 #. let's deal with real paths
-#: fwbackups/operations/backup.py:459 fwbackups/operations/backup.py:499
-#: fwbackups/operations/backup.py:509 fwbackups/operations/backup.py:544
-#: fwbackups/operations/backup.py:554 fwbackups/operations/backup.py:593
-#: fwbackups/operations/backup.py:608
+#: fwbackups/operations/backup.py:505 fwbackups/operations/backup.py:526
+#: fwbackups/operations/backup.py:536 fwbackups/operations/backup.py:551
+#: fwbackups/operations/backup.py:561 fwbackups/operations/backup.py:580
+#: fwbackups/operations/backup.py:595
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:467
+#: fwbackups/operations/backup.py:513
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s '%(c)s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:470 fwbackups/operations/backup.py:514
-#: fwbackups/operations/backup.py:559 fwbackups/operations/backup.py:615
-#: fwbackups/operations/backup.py:844
-#, python-format
-msgid "Starting subprocess with PID %s"
-msgstr ""
-
-#: fwbackups/operations/backup.py:482 fwbackups/operations/backup.py:527
-#: fwbackups/operations/backup.py:572 fwbackups/operations/backup.py:628
-#, python-format
-msgid "Subprocess with PID %(a)s exited with status %(b)s"
-msgstr ""
-
-#: fwbackups/operations/backup.py:488 fwbackups/operations/backup.py:533
-#: fwbackups/operations/backup.py:578 fwbackups/operations/backup.py:634
-#: fwbackups/operations/backup.py:860
-#, python-format
-msgid "Process exited with status %(a)s. Errors: %(b)s"
-msgstr ""
-
-#: fwbackups/operations/backup.py:501 fwbackups/operations/backup.py:546
+#: fwbackups/operations/backup.py:528 fwbackups/operations/backup.py:553
 #, python-format
 msgid "Adding path `%s' to the archive"
 msgstr ""
 
-#: fwbackups/operations/backup.py:508 fwbackups/operations/backup.py:553
+#: fwbackups/operations/backup.py:535 fwbackups/operations/backup.py:560
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
 "disabled."
 msgstr ""
 
-#: fwbackups/operations/backup.py:510 fwbackups/operations/backup.py:555
+#: fwbackups/operations/backup.py:537 fwbackups/operations/backup.py:562
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:584
+#: fwbackups/operations/backup.py:571
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
 
-#: fwbackups/operations/backup.py:612
+#: fwbackups/operations/backup.py:599
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:641
+#: fwbackups/operations/backup.py:609
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
 
-#: fwbackups/operations/backup.py:644
+#: fwbackups/operations/backup.py:612
 msgid "Sending files to server via SFTP"
 msgstr ""
 
 #. the uploaded file is cut off
-#: fwbackups/operations/backup.py:655
+#: fwbackups/operations/backup.py:623
 msgid "Could not send file(s) or folder to server:"
 msgstr ""
 
-#: fwbackups/operations/backup.py:669
+#: fwbackups/operations/backup.py:637
 msgid "This function is designed to be subclassed"
 msgstr ""
 
-#: fwbackups/operations/backup.py:680
+#: fwbackups/operations/backup.py:648
 msgid "Starting one-time backup operation"
 msgstr ""
 
-#: fwbackups/operations/backup.py:685
+#: fwbackups/operations/backup.py:653
 msgid "OneTime"
 msgstr ""
 
-#: fwbackups/operations/backup.py:702 fwbackups/operations/backup.py:1018
+#: fwbackups/operations/backup.py:670 fwbackups/operations/backup.py:986
 msgid "There are no paths to backup!"
 msgstr ""
 
-#: fwbackups/operations/backup.py:750
+#: fwbackups/operations/backup.py:718
 msgid "Finished one-time backup"
 msgstr ""
 
 #. Execute the command
-#: fwbackups/operations/backup.py:841
+#: fwbackups/operations/backup.py:809
 #, python-format
 msgid "Executing '%s' command"
 msgstr ""
 
-#: fwbackups/operations/backup.py:859
+#: fwbackups/operations/backup.py:827
 msgid "Command returned with a non-zero exit status!"
 msgstr ""
 
-#: fwbackups/operations/backup.py:876
+#: fwbackups/operations/backup.py:844
 #, python-format
 msgid "Could not lock the backup set: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:917
+#: fwbackups/operations/backup.py:885
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:937
+#: fwbackups/operations/backup.py:905
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:949
+#: fwbackups/operations/backup.py:917
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr ""
 
 #. Keeps its name until the update is finished. If that is cut off,
 #. it is still there to restore from and for the next run to update.
-#: fwbackups/operations/backup.py:965
+#: fwbackups/operations/backup.py:933
 #, python-format
 msgid "Updating the previous backup `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:971
+#: fwbackups/operations/backup.py:939
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:979
+#: fwbackups/operations/backup.py:947
 #, python-format
 msgid "Moving  `%s' to `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:1004
+#: fwbackups/operations/backup.py:972
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:1096
+#: fwbackups/operations/backup.py:1064
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr ""
