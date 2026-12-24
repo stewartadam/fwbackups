@@ -13,6 +13,8 @@
     - Log the environment, tool versions, destination filesystem and free
       space, and a summary for each backup (#23)
     - Report a backup as failed when one of its paths is missing or unreadable
+    - Log the exit status of tar and rsync, and any messages they print when
+      they succeed
 
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)

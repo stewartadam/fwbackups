@@ -467,6 +467,51 @@ class BackupOperation(operations.Common):
 
             return False
 
+    def runBackupCommand(self, command, path):
+        """Runs a backup command in a shell and waits for it to finish, while
+        letting it be cancelled. Logs its exit status and anything it printed
+        to stderr. Returns True if it exited successfully."""
+        sub = fwbackups.executeSub(command, env=self.environment, shell=True)
+        self.pids.append(sub.pid)
+        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
+        # track stderr, using nonblocking I/O
+        errors = []
+        os.set_blocking(sub.stderr.fileno(), False)
+        while sub.poll() in ["", None]:
+            time.sleep(0.01)
+            data = sub.stderr.readline()
+            if data:
+                errors.append(data)
+        errors += sub.stderr.readlines()
+        self.pids.remove(sub.pid)
+        retval = sub.poll()
+        self.commandStatuses.append(retval)
+        # Backup paths are absolute, so tar says "Removing leading `/' from member
+        # names" for every archive. It tells us nothing, so leave it out.
+        output = ''.join(line for line in ''.join(errors).splitlines(True) if 'Removing leading' not in line).strip()
+        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
+        if retval != constants.EXIT_STATUS_OK:
+            self.checkInterrupted(retval)
+            self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
+            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': output}))
+            return False
+        if output:
+            # e.g. tar: "file changed as we read it", "socket ignored"
+            self.logger.logmsg('INFO', _('The backup command succeeded, but printed these messages:\n%s') % output)
+        return True
+
+    def logCommandStatuses(self):
+        """Logs the exit statuses of the backup commands that ran, in one line"""
+        if not self.commandStatuses:
+            return
+        counts = {}
+        for status in self.commandStatuses:
+            counts[status] = counts.get(status, 0) + 1
+        summary = ', '.join(_('%(status)s (%(count)i times)') % {'status': status, 'count': count} if count > 1 else str(status)
+                            for status, count in sorted(counts.items(), key=lambda item: str(item[0])))
+        tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
+        self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
+
     def backupPaths(self, paths, command):
         """Does the actual copying dirty work"""
         # this is in common
@@ -477,6 +522,7 @@ class BackupOperation(operations.Common):
         self._status = BackupStatus.BACKING_UP
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
+        self.commandStatuses = []
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
                 self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
@@ -494,27 +540,8 @@ class BackupOperation(operations.Common):
                     self.ifCancel()
                     self._current += 1
                     self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s '%(c)s'" % {'a': self.options['Nice'], 'b': command, 'c': path}))
-                    sub = fwbackups.executeSub("nice -n %i %s '%s'" % (self.options['Nice'], command, path), env=self.environment, shell=True)
-                    self.pids.append(sub.pid)
-                    self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-                    # track stdout
-                    errors = []
-                    os.set_blocking(sub.stderr.fileno(), False)
-                    while sub.poll() in ["", None]:
-                        time.sleep(0.01)
-                        data = sub.stderr.readline()
-                        if data:
-                            errors += data
-                    errors += sub.stderr.readlines()
-                    self.pids.remove(sub.pid)
-                    retval = sub.poll()
-                    self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
-                    # Something wrong?
-                    if retval != constants.EXIT_STATUS_OK:
+                    if not self.runBackupCommand("nice -n %i %s '%s'" % (self.options['Nice'], command, path), path):
                         wasAnError = True
-                        self.checkInterrupted(retval)
-                        self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-                        self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
 
         elif self.options['Engine'] == 'tar.gz':
             self._total = 1
@@ -538,28 +565,8 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path.replace("'", '')})
                 self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': path}))
                 # Don't wrap i in quotes; we did this above already when mering the paths
-                sub = fwbackups.executeSub("nice -n %i %s %s" % (self.options['Nice'], command, path), env=self.environment, shell=True)
-                self.pids.append(sub.pid)
-                self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-                # track stdout
-                errors = []
-                # use nonblocking I/O
-                os.set_blocking(sub.stderr.fileno(), False)
-                while sub.poll() in ["", None]:
-                    time.sleep(0.01)
-                    data = sub.stderr.readline()
-                    if data:
-                        errors += data
-                errors += sub.stderr.readlines()
-                self.pids.remove(sub.pid)
-                retval = sub.poll()
-                self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
-                # Something wrong?
-                if retval != constants.EXIT_STATUS_OK:
+                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, path), path):
                     wasAnError = True
-                    self.checkInterrupted(retval)
-                    self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-                    self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
 
         elif self.options['Engine'] == 'tar.bz2':
             self._total = 1
@@ -583,28 +590,8 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                 self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': path}))
                 # Don't wrap i in quotes; we did this above already when mering the paths
-                sub = fwbackups.executeSub("nice -n %i %s %s" % (self.options['Nice'], command, path), env=self.environment, shell=True)
-                self.pids.append(sub.pid)
-                self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-                # track stdout
-                errors = []
-                # use nonblocking I/O
-                os.set_blocking(sub.stderr.fileno(), False)
-                while sub.poll() in ["", None]:
-                    time.sleep(0.01)
-                    data = sub.stderr.readline()
-                    if data:
-                        errors += data
-                errors += sub.stderr.readlines()
-                self.pids.remove(sub.pid)
-                retval = sub.poll()
-                self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
-                # Something wrong?
-                if retval != constants.EXIT_STATUS_OK:
+                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, path), path):
                     wasAnError = True
-                    self.checkInterrupted(retval)
-                    self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-                    self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
 
         elif self.options['Engine'] == 'rsync':
             # in this case, self.{folderdest,dest} both need to be created
@@ -639,29 +626,10 @@ class BackupOperation(operations.Common):
                     else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
                         path = fwbackups.escapeQuotes(path, 1)
                         self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'" % {'a': self.options['Nice'], 'b': command, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)}))
-                        sub = fwbackups.executeSub("nice -n %i %s '%s' '%s'" % (self.options['Nice'], command, path, fwbackups.escapeQuotes(self.workDest, 1)), env=self.environment, shell=True)
-                        self.pids.append(sub.pid)
-                        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-                        # track stdout
-                        errors = []
-                        # use nonblocking I/O
-                        os.set_blocking(sub.stderr.fileno(), False)
-                        while sub.poll() in ["", None]:
-                            time.sleep(0.01)
-                            data = sub.stderr.readline()
-                            if data:
-                                errors += data
-                        errors += sub.stderr.readlines()
-                        self.pids.remove(sub.pid)
-                        retval = sub.poll()
-                        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
-                        # Something wrong?
-                        if retval != constants.EXIT_STATUS_OK:
+                        if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], command, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
                             wasAnError = True
-                            self.checkInterrupted(retval)
-                            self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-                            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
 
+        self.logCommandStatuses()
         self.ifCancel()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.
