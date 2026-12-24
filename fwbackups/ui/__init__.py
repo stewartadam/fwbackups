@@ -427,6 +427,18 @@ class fwbackupsApp(Adw.Application):
         self.operationInProgress = False
         self.logger.logmsg('INFO', _('fwbackups administrator started'))
         self.ui.main.show()
+        self._checkCronAvailable(prefs)
+
+    def _checkCronAvailable(self, prefs):
+        """Warn if cron is not installed, as scheduled backups will not run"""
+        if constants.MSWINDOWS or cron.is_available():
+            return
+        self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
+        if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
+            return
+        dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("fwbackups uses cron to run backups on a schedule, but cron was not found on your system.\nTo use scheduled backups, install a cron service (such as cronie) from your package manager and make sure it is running.\nYou can still run backups manually."), dontShowMe=True)
+        if dontShowMe:
+            prefs.set('Preferences', 'DontShowMe_CronMissing', 1)
 
     def _checkLogSize(self):
         """Check the log size, clear if needed"""
