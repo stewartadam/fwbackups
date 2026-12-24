@@ -21,6 +21,7 @@ import base64
 import configparser
 import contextlib
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -94,6 +95,24 @@ class _PercentInterpolation(configparser.BasicInterpolation):
         return value.replace('%', '%%')
 
 
+def _withoutComments(lines):
+    """Yields the lines of a configuration file that are not comments. The
+       ConfigParser class sees a comment in any line that starts with `#' or `;',
+       even when it is an exclusion such as `#*#'. When writing a value with
+       several lines, it puts a tab before each line after the first, so lines
+       with a tab that belong to the exclusions are not comments."""
+    inExcludes = False
+    for line in lines:
+        isComment = line.lstrip().startswith(('#', ';'))
+        if isComment and not (inExcludes and line.startswith('\t')):
+            continue
+        # Indented and blank lines don't start a new option or section
+        if not line[0].isspace():
+            # The name was in lowercase until 1.43.2
+            inExcludes = re.split('[=:]', line)[0].strip().lower() == 'excludes'
+        yield line
+
+
 class ConfigFile(configparser.ConfigParser):
     """A more sane implementation of the ConfigParser objects. It commits any
        changes to files immediately, except inside a transaction(), which
@@ -103,7 +122,8 @@ class ConfigFile(configparser.ConfigParser):
        will be created."""
 
     def __init__(self, conffile, create=False):
-        configparser.ConfigParser.__init__(self, interpolation=_PercentInterpolation())
+        # _withoutComments() takes care of the comments
+        configparser.ConfigParser.__init__(self, comment_prefixes=(), interpolation=_PercentInterpolation())
         self.__inTransaction = False
         self.__writePending = False
         # Renders options case-sensitive
@@ -127,7 +147,7 @@ class ConfigFile(configparser.ConfigParser):
     def read(self):
         """Read and parse the configuration file's data."""
         with open(self.__conffile, 'r', encoding="UTF-8") as fh:
-            configparser.ConfigParser.read_file(self, fh)
+            configparser.ConfigParser.read_file(self, _withoutComments(fh))
 
     def generateDict(self, sections=None):
         """Dumps the configuration settings into a multi-level dictionary object.
