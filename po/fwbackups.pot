@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:28+0000\n"
+"POT-Creation-Date: 2026-12-24 11:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1698,26 +1698,26 @@ msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr ""
 
-#: fwbackups/operations/backup.py:450 fwbackups/operations/restore.py:94
+#: fwbackups/operations/backup.py:450 fwbackups/operations/restore.py:115
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
 msgstr ""
 
-#: fwbackups/operations/backup.py:454 fwbackups/operations/restore.py:104
+#: fwbackups/operations/backup.py:454 fwbackups/operations/restore.py:125
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
 msgstr ""
 
-#: fwbackups/operations/backup.py:457 fwbackups/operations/restore.py:99
+#: fwbackups/operations/backup.py:457 fwbackups/operations/restore.py:120
 #, python-format
 msgid ""
 "A connection to the server could not be established.\n"
 "Error %(a)s: %(b)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:461 fwbackups/operations/restore.py:108
+#: fwbackups/operations/backup.py:461 fwbackups/operations/restore.py:129
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
@@ -2005,31 +2005,31 @@ msgid ""
 "backed up system files, this operation may fail."
 msgstr ""
 
-#: fwbackups/operations/restore.py:47
+#: fwbackups/operations/restore.py:68
 msgid "Starting restore operation"
 msgstr ""
 
 #. check if server settings are OK
-#: fwbackups/operations/restore.py:77
+#: fwbackups/operations/restore.py:98
 msgid "Attempting to connect to server"
 msgstr ""
 
-#: fwbackups/operations/restore.py:90
+#: fwbackups/operations/restore.py:111
 msgid ""
 "The restore source was either not found or it cannot be read due to "
 "insufficient permissions."
 msgstr ""
 
-#: fwbackups/operations/restore.py:120
+#: fwbackups/operations/restore.py:141
 #, python-format
 msgid "Restoring to: local folder on %s"
 msgstr ""
 
-#: fwbackups/operations/restore.py:123
+#: fwbackups/operations/restore.py:144
 msgid "Receiving files from server"
 msgstr ""
 
-#: fwbackups/operations/restore.py:134
+#: fwbackups/operations/restore.py:155
 #, python-format
 msgid "Could not receive file from server: %s"
 msgstr ""
@@ -2037,28 +2037,35 @@ msgstr ""
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
-#: fwbackups/operations/restore.py:139 fwbackups/operations/restore.py:184
+#: fwbackups/operations/restore.py:160 fwbackups/operations/restore.py:210
 msgid "Finished restore operation"
 msgstr ""
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:151
+#: fwbackups/operations/restore.py:172
 #, python-format
 msgid "Source `%s' is not a file or folder!"
 msgstr ""
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:160
+#: fwbackups/operations/restore.py:181
 #, python-format
 msgid "Source `%s' is not an archive!"
 msgstr ""
 
-#: fwbackups/operations/restore.py:164
+#: fwbackups/operations/restore.py:185
 #, python-format
 msgid "Source `%s' is not a folder"
 msgstr ""
 
-#: fwbackups/operations/restore.py:180
+#: fwbackups/operations/restore.py:198
+#, python-format
+msgid ""
+"Some files or folders could not be restored:\n"
+"%s"
+msgstr ""
+
+#: fwbackups/operations/restore.py:206
 #, python-format
 msgid "Traceback: %s"
 msgstr ""
@@ -2212,12 +2219,12 @@ msgstr ""
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
 msgstr ""
 
-#: fwbackups/shutil_modded.py:135
+#: fwbackups/shutil_modded.py:156
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
 msgstr ""
 
-#: fwbackups/shutil_modded.py:146
+#: fwbackups/shutil_modded.py:191
 msgid "Couldn't copy some files due to errors:"
 msgstr ""
 

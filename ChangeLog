@@ -19,6 +19,10 @@
       they succeed
     - Report a backup as failed when files could not be uploaded to a remote
       host, and log how much was uploaded
+    - Report a restore as failed when some files of a folder could not be
+      restored, and log which ones
+    - Restore symbolic links in a folder as links, including broken ones
+    - Fix restoring archives with links to absolute paths under Python 3.14
 
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)

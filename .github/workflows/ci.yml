@@ -117,6 +117,10 @@ jobs:
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py
 
+      # Restores local folders and archives in a temporary folder.
+      - name: Run the restore tests
+        run: uv run --locked python test/test_restore.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:
