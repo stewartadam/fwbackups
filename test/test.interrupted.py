@@ -144,8 +144,8 @@ class InterruptedBackupTests(unittest.TestCase):
         with open(constants.LOGLOC) as fh:
             return fh.read()
 
-    def run_(self, *names):
-        self.assertEqual(self.start(*names).wait(30), 0)
+    def run_(self, *names, status=constants.EXIT_STATUS_OK):
+        self.assertEqual(self.start(*names).wait(30), status)
 
     def listing(self, prefix=''):
         return sorted(name for name in os.listdir(self.destination) if name.startswith(prefix))
@@ -216,7 +216,7 @@ class InterruptedBackupTests(unittest.TestCase):
         paths = [SOURCE] if full else [SOURCE, os.path.join(SCRATCH, 'missing')]
         self.saveSet('tar', keep=self.keep, paths=paths)
         before = set(self.listing())
-        self.run_('docs')
+        self.run_('docs', status=constants.EXIT_STATUS_OK if full else constants.EXIT_STATUS_PARTIAL)
         new = [name for name in self.listing() if name not in before]
         self.assertEqual(len(new), 1)
         self.assertEqual(new[0].startswith('Backup-'), full)
@@ -237,7 +237,7 @@ class InterruptedBackupTests(unittest.TestCase):
                 self.saveSet(engine, keep=0, paths=[SOURCE, os.path.join(SCRATCH, 'missing')],
                              after='ls -d "[destination]/[backup]" > "%s"' % output)
                 self.addBackup(GOOD, engine)
-                self.run_('docs')
+                self.run_('docs', status=constants.EXIT_STATUS_PARTIAL)
                 self.assertEqual(self.listing('Backup-'), [GOOD + extension])
                 self.assertEqual(len(self.listing('Partial-Backup-docs-')), 1)
                 self.assertEqual(self.listing('Incomplete-'), [])
@@ -283,7 +283,7 @@ class InterruptedBackupTests(unittest.TestCase):
         self.saveSet('rsync', keep=0, incremental=1, paths=[SOURCE, os.path.join(SCRATCH, 'missing')])
         self.addBackup(OLDER, 'tar')
         self.addBackup(GOOD, 'rsync')
-        self.run_('docs')
+        self.run_('docs', status=constants.EXIT_STATUS_PARTIAL)
         self.assertEqual(self.listing('Backup-'), [OLDER + '.tar'])
         self.assertEqual(len(self.listing('Partial-Backup-docs-')), 1)
         self.saveSet('rsync', keep=0, incremental=1)
@@ -331,7 +331,7 @@ class InterruptedBackupTests(unittest.TestCase):
                 self.addBackup(GOOD, engine)
                 first = self.startHanging('docs')
                 before = self.listing()
-                self.run_('docs')
+                self.run_('docs', status=constants.EXIT_STATUS_FAILED)
                 self.assertEqual(self.listing(), before)
                 self.assertIn("Another backup of set `docs' is still running", self.log())
                 while first.poll() is None:  # it hangs once for each path
@@ -354,7 +354,7 @@ class InterruptedBackupTests(unittest.TestCase):
         process.kill()
         process.wait()
         before = self.listing()
-        self.run_('docs')
+        self.run_('docs', status=constants.EXIT_STATUS_FAILED)
         self.assertEqual(self.listing(), before)
         self.stopHanging()
         self.run_('docs')

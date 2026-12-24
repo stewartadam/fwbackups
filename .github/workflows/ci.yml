@@ -113,6 +113,10 @@ jobs:
       - name: Run the diagnostics tests
         run: uv run --locked python test/test.diagnostics.py
 
+      # Runs fwbackups-run and fwbackups-runonce; needs tar and rsync, but no SSH server.
+      - name: Run the command-line tool tests
+        run: uv run --locked python test/test_cli.py
+
       # Uploads against a stand-in for the server; needs no SSH server either.
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py

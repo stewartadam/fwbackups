@@ -83,7 +83,7 @@
 	<section id="sect-fwbackups-User_Guide-Technical_Information-Command_line_interface">
 		<title>Command-line interface</title>
 		<para>
-			fwbackups offers limited command-line tooling to run one-time backups or start a backup of an existing backup set. <command>fwbackups-run SetName</command> will execute an immediate backup using the settings configured for the named backup set. <command>fwbackups-runonce SrcPath DstPath</command> will run a one-time backup of the specified paths to the specified destination. Execute either command with the <code>--help</code> parameter for full options and usage details.
+			fwbackups offers limited command-line tooling to run one-time backups or start a backup of an existing backup set. <command>fwbackups-run SetName</command> will execute an immediate backup using the settings configured for the named backup set. <command>fwbackups-runonce SrcPath DstPath</command> will run a one-time backup of the specified paths to the specified destination. Execute either command with the <code>--help</code> parameter for full options and usage details. Both commands exit with status 0 if everything was backed up, 1 if a backup failed or was cancelled, and 3 if a backup finished with errors and was saved as a partial backup.
 		</para>
 	</section>
 
