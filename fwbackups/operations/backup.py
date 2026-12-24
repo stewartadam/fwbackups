@@ -30,6 +30,7 @@ import fwbackups
 from .. import const as constants
 from fwbackups.i18n import _
 from fwbackups import config
+from fwbackups import diagnostics
 from fwbackups import operations
 from fwbackups import shutil_modded
 from fwbackups import sftp
@@ -74,6 +75,86 @@ class BackupOperation(operations.Common):
         for path in config.getPaths():
             paths.append(path)
         return paths
+
+    def logDiagnostics(self, trigger):
+        """Logs the environment this backup runs in. See fwbackups.diagnostics:
+        none of this can fail the backup, and none of it includes paths."""
+        try:
+            remote = self.options['DestinationType'] == 'remote (ssh)'
+            self.logger.logmsg('INFO', diagnostics.runtime_summary())
+            self.logger.logmsg('INFO', diagnostics.run_context(trigger))
+            # The rsync engine uploads over SFTP itself when the destination is remote
+            engine = None if (remote and self.options['Engine'] == 'rsync') else self.options['Engine']
+            tools = diagnostics.tool_versions(engine, self.environment, remote=remote)
+            if tools:
+                self.logger.logmsg('INFO', tools)
+        except Exception as error:
+            self.logger.logmsg('DEBUG', _('Could not collect environment diagnostics: %s') % error)
+        try:
+            summary = ['%s=%s' % (option, self.options[option]) for option in
+                       ['Engine', 'DestinationType', 'Incremental', 'Recursive', 'BackupHidden',
+                        'FollowLinks', 'Sparse', 'SingleFilesystem', 'PkgListsToFile',
+                        'DiskInfoToFile', 'Nice', 'OldToKeep'] if option in self.options]
+            summary.append('Paths=%i' % len(self.config.getPaths()))
+            summary.append('Excludes=%i' % len([i for i in (self.options.get('Excludes') or '').split('\n') if i]))
+            summary.append('CommandBefore=%s' % bool(self.options.get('CommandBefore')))
+            summary.append('CommandAfter=%s' % bool(self.options.get('CommandAfter')))
+            self.logger.logmsg('DEBUG', _('Set options: %s') % ', '.join(summary))
+        except Exception as error:
+            self.logger.logmsg('DEBUG', _('Could not summarize the set options: %s') % error)
+
+    def usesStagingFolder(self):
+        """Returns True if the backup is first written to a local temporary
+        folder and then uploaded (archives sent to a remote host)"""
+        return self.options['DestinationType'] == 'remote (ssh)' and self.options['Engine'].startswith('tar')
+
+    def getStagingFolder(self):
+        """Returns the local temporary folder where archives are built before
+        they are uploaded to a remote host."""
+        prefs = config.PrefsConf(create=True)
+        return prefs.get('Preferences', 'TempDir') or tempfile.gettempdir()
+
+    def logDestinationDiagnostics(self):
+        """Logs the filesystem type and free space of where the backup will be
+        written to. Never fails the backup."""
+        try:
+            if self.options['DestinationType'] != 'remote (ssh)':
+                self.logger.logmsg('INFO', _('Destination: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
+                return
+            if self.usesStagingFolder():
+                # The whole archive is written here first, so it needs the room
+                self.logger.logmsg('INFO', _('Staging folder: local folder on %s') % diagnostics.describe_filesystem(self.getStagingFolder(), self.environment))
+            client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=30)
+            try:
+                session = diagnostics.describe_ssh_session(client)
+                if session:
+                    self.logger.logmsg('DEBUG', session)
+                description = diagnostics.describe_remote_filesystem(client, self.options['RemoteFolder'])
+                if description:
+                    self.logger.logmsg('INFO', _('Destination: remote folder (SSH) on %s') % description)
+                else:
+                    self.logger.logmsg('INFO', _('Destination: remote folder (SSH); the server did not report its filesystem or free space'))
+            finally:
+                sftpClient.close()
+                client.close()
+        except Exception as error:
+            self.logger.logmsg('DEBUG', _('Could not collect destination diagnostics: %s') % error)
+
+    def logSummary(self, startTime):
+        """Logs how long the backup took and, where it is cheap to tell, how
+        large it is and how much space is left. Never fails the backup."""
+        try:
+            parts = [_('Backup took %s') % diagnostics.format_duration(time.time() - startTime)]
+            if self.options['DestinationType'] != 'remote (ssh)':
+                # Only archives: sizing a folder means walking all of it
+                if self.options['Engine'].startswith('tar') and os.path.isfile(self.dest):
+                    parts.append(_('archive size %s') % diagnostics.format_size(os.path.getsize(self.dest)))
+                free = diagnostics.free_space(self.options['Destination'], self.environment)
+                if free:
+                    parts.append(_('%s free at the destination') % free)
+            self.logger.logmsg('INFO', '; '.join(parts))
+        except Exception as error:
+            self.logger.logmsg('DEBUG', _('Could not summarize the backup: %s') % error)
 
     def checkPaths(self, paths):
         """Logs an error for each path that is missing or cannot be read.
@@ -138,9 +219,7 @@ class BackupOperation(operations.Common):
         """Parse options to retrieve the correct command"""
         self.options = self.getOptions(self.config)
         if self.options['DestinationType'] == 'remote (ssh)':
-            prefs = config.PrefsConf(create=True)
-            tempDir = prefs.get('Preferences', 'TempDir') or tempfile.gettempdir()
-            self.dest = os.path.join(tempDir, os.path.split(fwbackups.escapeQuotes(self.dest, 1))[1])
+            self.dest = os.path.join(self.getStagingFolder(), os.path.split(fwbackups.escapeQuotes(self.dest, 1))[1])
         if self.options['Engine'] == 'rsync':
             command = 'rsync -g -o -p -t -R'
             if self.options['Incremental']:
@@ -495,6 +574,8 @@ class OneTimeBackupOperation(BackupOperation):
 
     def start(self):
         """One-time backup"""
+        startTime = time.time()
+        self.logDiagnostics('one-time')
         paths = self.parsePaths(self.config)
         if not paths:
             self.logger.logmsg('WARNING', _('There are no paths to backup!'))
@@ -520,6 +601,8 @@ class OneTimeBackupOperation(BackupOperation):
                 self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % self.dest)
                 shutil_modded.rmtree(self.dest, onerror=self.onError)
         self.ifCancel()
+        self.logDestinationDiagnostics()
+        self.ifCancel()
 
         command = self.parseCommand()
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
@@ -538,6 +621,7 @@ class OneTimeBackupOperation(BackupOperation):
                 pass  # might be ntfs
 
         # All done!
+        self.logSummary(startTime)
         self.logger.logmsg('INFO', _('Finished one-time backup'))
         return retval
 
@@ -548,10 +632,13 @@ class OneTimeBackupOperation(BackupOperation):
 class SetBackupOperation(BackupOperation):
     """Automated set backup operation"""
 
-    def __init__(self, setPath, logger=None, forceRun=False):
+    def __init__(self, setPath, logger=None, forceRun=False, trigger='scheduled'):
         """Initializes the automatic backup operation of set defined at setPath.
-        If no logger is supplied, a new one will be created."""
+        If no logger is supplied, a new one will be created. trigger says how
+        the backup was started, for the log: 'scheduled', 'command-line' or
+        'manual'."""
         BackupOperation.__init__(self, logger)
+        self.trigger = trigger
         self.config = config.BackupSetConf(setPath)
         self.options = self.getOptions(self.config, forceEnabled=forceRun)
         # Parse backup folder format
@@ -661,8 +748,10 @@ class SetBackupOperation(BackupOperation):
                 oldbackups.append(path)
         # ...And remove them.
         oldbackups.reverse()
+        removed = 0
         if self.options['DestinationType'] == 'remote (ssh)':
             for path in oldbackups[self.options['OldToKeep']:]:
+                removed += 1
                 remoteBackup = os.path.join(self.options['RemoteFolder'], path)
                 self.logger.logmsg('DEBUG', _('Removing old backup `%(a)s\' on %(b)s') % {'a': remoteBackup, 'b': self.options['RemoteHost']})
                 sftp.remove(sftpClient, remoteBackup)
@@ -671,6 +760,7 @@ class SetBackupOperation(BackupOperation):
         else:
             if self.options['Engine'] == 'rsync' and self.options['Incremental'] and oldbackups:
                 for path in oldbackups[:-1]:
+                    removed += 1
                     self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % path)
                     path = os.path.join(self.options['Destination'], path)
                     shutil_modded.rmtree(path, onerror=self.onError)
@@ -682,11 +772,14 @@ class SetBackupOperation(BackupOperation):
                 else:  # source = is not a rsync backup - remove it and start fresh
                     self.logger.logmsg('DEBUG', _('`%s\' is not an rsync backup - removing.') % oldIncrementalBackup)
                     shutil_modded.rmtree(oldIncrementalBackup, onerror=self.onError)
+                    removed += 1
             else:
                 for path in oldbackups[self.options['OldToKeep']:]:
+                    removed += 1
                     self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % path)
                     path = os.path.join(self.options['Destination'], path)
                     shutil_modded.rmtree(path, onerror=self.onError)
+        self.logger.logmsg('INFO', _('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': removed, 'kept': len(oldbackups) - removed})
 
     def start(self):
         """Start the backup process. Should be called after executing user command."""
@@ -694,6 +787,8 @@ class SetBackupOperation(BackupOperation):
             return True
 
         self.logger.logmsg('INFO', _('Starting automatic backup operation of set `%s\'') % self.config.getSetName())
+        startTime = time.time()
+        self.logDiagnostics(self.trigger)
 
         if self.options["CommandBefore"]:
             self._status = BackupStatus.EXECING_USER_COMMAND
@@ -728,6 +823,9 @@ class SetBackupOperation(BackupOperation):
 
             # Remove old stuff
             self.removeOldBackups()
+            self.ifCancel()
+            # After the cleanup, so the free space is what the backup gets
+            self.logDestinationDiagnostics()
             self.ifCancel()
 
             self._status = BackupStatus.INITIALIZING
@@ -772,5 +870,6 @@ class SetBackupOperation(BackupOperation):
             self.execute_user_command(2, tokenized_command)
 
         # All done!
+        self.logSummary(startTime)
         self.logger.logmsg('INFO', _("Finished automatic backup operation of set '%s'") % self.config.getSetName())
         return retval

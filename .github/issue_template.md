@@ -7,6 +7,11 @@ Required information
 - fwbackups version:
 - OS name and version:
 
+<!--
+You can skip both if you include the fwbackups log below: each backup logs an
+"Environment" line with these details.
+-->
+
 ### Issue description
 
 Provide an overview of the issue here.
@@ -25,7 +30,11 @@ Observed results:
 
 Expected results:
 
-If the fwbackups log has any relevant information, include a snippet below:
+Include the fwbackups log for the affected backup below, from its "Starting"
+line through its "Finished" line. It records the fwbackups version, operating
+system, tool versions, and the destination's filesystem type and free space.
+It may contain the names of your backup sets and paths: remove any you would
+rather not share.
 
 ```text
 Log snippet here

@@ -27,6 +27,7 @@ import fwbackups
 from fwbackups import shutil_modded
 from fwbackups import cron
 from fwbackups import config
+from fwbackups import diagnostics
 from fwbackups import fwlogger
 from fwbackups import widgets
 from fwbackups.i18n import _
@@ -426,6 +427,7 @@ class fwbackupsApp(Adw.Application):
         # Welcome...
         self.operationInProgress = False
         self.logger.logmsg('INFO', _('fwbackups administrator started'))
+        self.logger.logmsg('INFO', diagnostics.runtime_summary())
         self.ui.main.show()
 
     def _checkLogSize(self):
@@ -2314,7 +2316,7 @@ class fwbackupsApp(Adw.Application):
         self.main2BackupProgress.startPulse()
         self.main2BackupProgress.set_text(_('Please wait...'))
         try:
-            self.backupHandle = backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True)
+            self.backupHandle = backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger='manual')
             self.backupThread = fwbackups.runFuncAsThread(self.backupHandle.start)
             self.ui.main2CancelBackupButton.show()
             self.ui.main2CancelBackupButton.set_sensitive(True)

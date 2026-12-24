@@ -2,6 +2,8 @@
 # various versions dating all the way back from the very beginning.
 || Version 1.43.8 changes ||
   * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
+    - Log the environment, tool versions, destination filesystem and free
+      space, and a summary for each backup (#23)
     - Report a backup as failed when one of its paths is missing or unreadable
 
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
