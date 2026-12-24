@@ -19,6 +19,8 @@
       they succeed
     - Report a backup as failed when files could not be uploaded to a remote
       host, and log how much was uploaded
+    - Fix translations not being loaded, and always use the English names for
+      backups and log levels so that they are recognised in any language
     - Fix losing the user's own crontab entries when the crontab could not be
       read, or when installing the new one failed
 

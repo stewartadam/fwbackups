@@ -82,7 +82,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libgirepository-2.0-dev libcairo2-dev pkg-config \
-            gir1.2-gtk-4.0 gir1.2-adw-1
+            gir1.2-gtk-4.0 gir1.2-adw-1 gettext locales
 
       - name: Install uv
         run: pipx install uv==0.13.13
@@ -117,6 +117,10 @@ jobs:
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py
 
+      # Compiles a small catalog with msgfmt and checks that it is used.
+      - name: Run the translation tests
+        run: uv run --locked python test/test_translations.py
+
       # Uses a stand-in for the crontab command, so the real crontab is not touched.
       - name: Run the crontab tests
         run: uv run --locked python test/test_cron.py
@@ -145,6 +149,13 @@ jobs:
 
       - name: Install
         run: DESTDIR="$RUNNER_TEMP/destdir" meson install -C _build
+
+      # fwbackups finds its translations through the generated localedir.py.
+      - name: Check that fwbackups knows where the translations are
+        run: |
+          module=$(find "$RUNNER_TEMP/destdir" -name localedir.py)
+          localedir=$(sed -n "s/^LOCALEDIR = '\(.*\)'$/\1/p" "$module")
+          test -f "$RUNNER_TEMP/destdir$localedir/de/LC_MESSAGES/fwbackups.mo"
 
       - name: Validate the desktop file
         run: desktop-file-validate "$RUNNER_TEMP"/destdir/usr/local/share/applications/*.desktop
