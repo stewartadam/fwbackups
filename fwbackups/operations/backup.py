@@ -275,11 +275,12 @@ class BackupOperation(operations.Common):
                         data = sub.stderr.readline()
                         if data:
                             errors += data
+                    errors += sub.stderr.readlines()
                     self.pids.remove(sub.pid)
                     retval = sub.poll()
                     self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
                     # Something wrong?
-                    if retval != constants.EXIT_STATUS_OK and retval != 2:
+                    if retval != constants.EXIT_STATUS_OK:
                         wasAnError = True
                         self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
                         self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
@@ -318,11 +319,12 @@ class BackupOperation(operations.Common):
                     data = sub.stderr.readline()
                     if data:
                         errors += data
+                errors += sub.stderr.readlines()
                 self.pids.remove(sub.pid)
                 retval = sub.poll()
                 self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
                 # Something wrong?
-                if retval != constants.EXIT_STATUS_OK and retval != 2:
+                if retval != constants.EXIT_STATUS_OK:
                     wasAnError = True
                     self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
                     self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
@@ -361,11 +363,12 @@ class BackupOperation(operations.Common):
                     data = sub.stderr.readline()
                     if data:
                         errors += data
+                errors += sub.stderr.readlines()
                 self.pids.remove(sub.pid)
                 retval = sub.poll()
                 self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
                 # Something wrong?
-                if retval != constants.EXIT_STATUS_OK and retval != 2:
+                if retval != constants.EXIT_STATUS_OK:
                     wasAnError = True
                     self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
                     self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
@@ -412,11 +415,12 @@ class BackupOperation(operations.Common):
                             data = sub.stderr.readline()
                             if data:
                                 errors += data
+                        errors += sub.stderr.readlines()
                         self.pids.remove(sub.pid)
                         retval = sub.poll()
                         self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
                         # Something wrong?
-                        if retval not in [constants.EXIT_STATUS_OK, 2]:
+                        if retval != constants.EXIT_STATUS_OK:
                             wasAnError = True
                             self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
                             self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
@@ -623,6 +627,7 @@ class SetBackupOperation(BackupOperation):
             data = sub.stderr.readline()
             if data:
                 errors += data
+        errors += sub.stderr.readlines()
         self.pids.remove(sub.pid)
         retval = sub.poll()
         # Something wrong?

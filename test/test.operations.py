@@ -148,6 +148,7 @@ options["SingleFilesystem"] = 0
 times = {}
 times["Custom"] = "False"
 times["Entry"] = "0 0 * 1 0"
+backupOptions = options
 
 for destType in ["remote (ssh)", "local"]:
   for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
@@ -345,3 +346,17 @@ operation.logger.setPrintToo(True)
 if not operation.start():
   raise OperationError(_("Restore failed!"))
 print('\n')
+
+# A backup with errors
+for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+  print(_("*** Running local backup of a missing path with engine %s" % engine))
+  backupOptions["DestinationType"] = "local"
+  backupOptions["Engine"] = engine
+  SETPATH = os.path.join(TESTDIR, "backup-missing-path-%s.conf" % engine)
+  setConf = config.BackupSetConf(SETPATH, create=True)
+  setConf.save(paths + [os.path.join(TESTDIR, "missing")], backupOptions, times)
+  operation = backup.SetBackupOperation(SETPATH)
+  operation.logger.setPrintToo(True)
+  if operation.start():
+    raise OperationError(_("Backup with errors was reported as successful!"))
+  print('\n')
