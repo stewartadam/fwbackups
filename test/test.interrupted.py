@@ -60,7 +60,9 @@ def setUpModule():
     for tool in ['tar', 'rsync']:
         path = os.path.join(SHIMS, tool)
         with open(path, 'w') as fh:
-            fh.write('#!/bin/sh\n%s "$@"\ntouch "%s/hanging"\nexec sleep 60\n' % (shutil.which(tool), SCRATCH))
+            fh.write('#!/bin/sh\n%s "$@"\n' % shutil.which(tool))
+            fh.write('[ "$1" = --version ] && exit\n')  # only asked for the log
+            fh.write('touch "%s/hanging"\nexec sleep 60\n' % SCRATCH)
         os.chmod(path, 0o755)
 
 

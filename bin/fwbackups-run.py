@@ -124,6 +124,11 @@ if __name__ == "__main__":
     terminated = False
     signal.signal(signal.SIGINT, handleStop)
     signal.signal(signal.SIGTERM, handleTerminate)
+    # For the log: cron and other schedulers run us without a terminal
+    try:
+        trigger = 'command-line' if sys.stdin.isatty() else 'scheduled'
+    except (AttributeError, ValueError):  # stdin is closed or missing
+        trigger = 'scheduled'
     for setPath in sets:
         if terminated:
             break
@@ -134,7 +139,7 @@ if __name__ == "__main__":
             logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping." % setPath))
             continue
         try:
-            backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun)
+            backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun, trigger=trigger)
             backupThread = fwbackups.FuncAsThread(backupHandle.start, {})
         except Exception:
             import traceback
