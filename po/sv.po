@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:07+0000\n"
+"POT-Creation-Date: 2026-12-24 11:14+0000\n"
 "PO-Revision-Date: 2026-12-20 20:42+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -1138,8 +1138,8 @@ msgstr ""
 
 #. fmt: Backup-SetName from Backup-Setname-2009-03-22_20-46[.tar[.gz|.bz2]]
 #: fwbackups/ui/__init__.py:1585 fwbackups/ui/__init__.py:1648
-#: fwbackups/ui/__init__.py:1650 fwbackups/operations/backup.py:565
-#: fwbackups/operations/backup.py:647 fwbackups/operations/backup.py:746
+#: fwbackups/ui/__init__.py:1650 fwbackups/operations/backup.py:536
+#: fwbackups/operations/backup.py:618 fwbackups/operations/backup.py:717
 msgid "Backup"
 msgstr "Säkerhetskopiera"
 
@@ -1352,7 +1352,7 @@ msgid "Thread returned with retval %s"
 msgstr "Tråden returnerade retval %s"
 
 #: fwbackups/ui/__init__.py:2336 fwbackups/ui/__init__.py:2501
-#: fwbackups/operations/backup.py:861 bin/fwbackups-runonce.py:206
+#: fwbackups/operations/backup.py:832 bin/fwbackups-runonce.py:206
 #: bin/fwbackups-run.py:147
 msgid "There was an error while performing the backup!"
 msgstr "Ett fel inträffade under säkerhetskopieringen!"
@@ -1811,8 +1811,41 @@ msgstr ""
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr "Anslutningen till SFTP-servern {RemoteHost} misslyckades:"
 
-#: fwbackups/operations/backup.py:342 fwbackups/operations/backup.py:381
-#: fwbackups/operations/backup.py:425
+#: fwbackups/operations/backup.py:337 fwbackups/operations/backup.py:689
+#, python-format
+msgid "Starting subprocess with PID %s"
+msgstr "Startar subprocess med PID %s"
+
+#: fwbackups/operations/backup.py:353
+#, python-format
+msgid "Subprocess with PID %(a)s exited with status %(b)s"
+msgstr "Subprocess med PID %(a)s avslutade med status %(b)s"
+
+#: fwbackups/operations/backup.py:356 fwbackups/operations/backup.py:705
+#, python-format
+msgid "Process exited with status %(a)s. Errors: %(b)s"
+msgstr "Process avslutade med status %(a)s. Fel: %(b)s"
+
+#. e.g. tar: "file changed as we read it", "socket ignored"
+#: fwbackups/operations/backup.py:360
+#, python-format
+msgid ""
+"The backup command succeeded, but printed these messages:\n"
+"%s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:370
+#, python-format
+msgid "%(status)s (%(count)i times)"
+msgstr ""
+
+#: fwbackups/operations/backup.py:373
+#, python-format
+msgid "Exit status of %(tool)s: %(statuses)s"
+msgstr ""
+
+#: fwbackups/operations/backup.py:387 fwbackups/operations/backup.py:408
+#: fwbackups/operations/backup.py:433
 #, python-format
 msgid ""
 "Using %s on Windows: Cancel function will only take effect after a path has "
@@ -1822,45 +1855,25 @@ msgstr ""
 "slutförts."
 
 #. let's deal with real paths
-#: fwbackups/operations/backup.py:348 fwbackups/operations/backup.py:387
-#: fwbackups/operations/backup.py:397 fwbackups/operations/backup.py:431
-#: fwbackups/operations/backup.py:441 fwbackups/operations/backup.py:479
-#: fwbackups/operations/backup.py:490
+#: fwbackups/operations/backup.py:393 fwbackups/operations/backup.py:414
+#: fwbackups/operations/backup.py:424 fwbackups/operations/backup.py:439
+#: fwbackups/operations/backup.py:449 fwbackups/operations/backup.py:468
+#: fwbackups/operations/backup.py:479
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr "Tar säkerhetskopia av sökväg %(a)i/%(b)i: %(c)s"
 
-#: fwbackups/operations/backup.py:356
+#: fwbackups/operations/backup.py:401
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s '%(c)s'"
 msgstr "Kör kommando: nice -n %(a)i %(b)s '%(c)s'"
 
-#: fwbackups/operations/backup.py:359 fwbackups/operations/backup.py:402
-#: fwbackups/operations/backup.py:446 fwbackups/operations/backup.py:497
-#: fwbackups/operations/backup.py:718
-#, python-format
-msgid "Starting subprocess with PID %s"
-msgstr "Startar subprocess med PID %s"
-
-#: fwbackups/operations/backup.py:371 fwbackups/operations/backup.py:415
-#: fwbackups/operations/backup.py:459 fwbackups/operations/backup.py:510
-#, python-format
-msgid "Subprocess with PID %(a)s exited with status %(b)s"
-msgstr "Subprocess med PID %(a)s avslutade med status %(b)s"
-
-#: fwbackups/operations/backup.py:376 fwbackups/operations/backup.py:420
-#: fwbackups/operations/backup.py:464 fwbackups/operations/backup.py:515
-#: fwbackups/operations/backup.py:734
-#, python-format
-msgid "Process exited with status %(a)s. Errors: %(b)s"
-msgstr "Process avslutade med status %(a)s. Fel: %(b)s"
-
-#: fwbackups/operations/backup.py:389 fwbackups/operations/backup.py:433
+#: fwbackups/operations/backup.py:416 fwbackups/operations/backup.py:441
 #, python-format
 msgid "Adding path `%s' to the archive"
 msgstr "Lägger till sökväg '%s' till arkivet"
 
-#: fwbackups/operations/backup.py:396 fwbackups/operations/backup.py:440
+#: fwbackups/operations/backup.py:423 fwbackups/operations/backup.py:448
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
@@ -1869,12 +1882,12 @@ msgstr ""
 "Använder %s: Måste ta säkerhetskopia på alla sökvägar samtidigt - "
 "Förloppsavisering kommer avaktiveras."
 
-#: fwbackups/operations/backup.py:398 fwbackups/operations/backup.py:442
+#: fwbackups/operations/backup.py:425 fwbackups/operations/backup.py:450
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr "Kör kommando: nice -n %(a)i %(b)s %(c)s"
 
-#: fwbackups/operations/backup.py:470
+#: fwbackups/operations/backup.py:459
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
@@ -1883,12 +1896,12 @@ msgstr ""
 "Ansluten till SFTP-servern {RemoteHost}; säkerhetskopierar sökvägar direkt "
 "till fjärrvärden."
 
-#: fwbackups/operations/backup.py:494
+#: fwbackups/operations/backup.py:483
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr "Kör kommando: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
-#: fwbackups/operations/backup.py:522
+#: fwbackups/operations/backup.py:493
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
@@ -1897,82 +1910,82 @@ msgstr ""
 "Det gick inte att skicka säkerhetskopieringsarkivet till fjärrservern "
 "eftersom det tillfälliga målet '{dest}' inte hittades"
 
-#: fwbackups/operations/backup.py:525
+#: fwbackups/operations/backup.py:496
 msgid "Sending files to server via SFTP"
 msgstr "Skickar filer till server via SFTP"
 
-#: fwbackups/operations/backup.py:535
+#: fwbackups/operations/backup.py:506
 msgid "Could not send file(s) or folder to server:"
 msgstr "Kunde inte skicka fil(er) eller mapp till server:"
 
-#: fwbackups/operations/backup.py:549
+#: fwbackups/operations/backup.py:520
 msgid "This function is designed to be subclassed"
 msgstr "Den här funktionen utformades för att vara en delklass"
 
-#: fwbackups/operations/backup.py:560
+#: fwbackups/operations/backup.py:531
 msgid "Starting one-time backup operation"
 msgstr "Startar one-time säkerhetskopiering"
 
-#: fwbackups/operations/backup.py:565
+#: fwbackups/operations/backup.py:536
 msgid "OneTime"
 msgstr "OneTime"
 
-#: fwbackups/operations/backup.py:581 fwbackups/operations/backup.py:803
+#: fwbackups/operations/backup.py:552 fwbackups/operations/backup.py:774
 msgid "There are no paths to backup!"
 msgstr "Det finns inga sökvägar att säkerhetskopiera!"
 
-#: fwbackups/operations/backup.py:601 fwbackups/operations/backup.py:820
+#: fwbackups/operations/backup.py:572 fwbackups/operations/backup.py:791
 #, python-format
 msgid "`%s' exists and will be overwritten."
 msgstr "'%s' finns och kommer skrivas över."
 
-#: fwbackups/operations/backup.py:625
+#: fwbackups/operations/backup.py:596
 msgid "Finished one-time backup"
 msgstr "Slutförde one-time säkerhetskopiering"
 
 #. Execute the command
-#: fwbackups/operations/backup.py:715
+#: fwbackups/operations/backup.py:686
 #, python-format
 msgid "Executing '%s' command"
 msgstr "Kör kommandot '%s'"
 
-#: fwbackups/operations/backup.py:733
+#: fwbackups/operations/backup.py:704
 msgid "Command returned with a non-zero exit status!"
 msgstr "Kommandot returnerade en avslutningsstatus annan än 0!"
 
-#: fwbackups/operations/backup.py:756
+#: fwbackups/operations/backup.py:727
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr "Tar bort gammal säkerhetskopia '%(a)s' på %(b)s"
 
-#: fwbackups/operations/backup.py:764 fwbackups/operations/backup.py:779
+#: fwbackups/operations/backup.py:735 fwbackups/operations/backup.py:750
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr "Tar bort gammal säkerhetskopia '%s'"
 
 #. oldIncrementalBackup = rsync
-#: fwbackups/operations/backup.py:770
+#: fwbackups/operations/backup.py:741
 #, python-format
 msgid "Moving  `%s' to `%s'"
 msgstr "Flyttar '%s' till '%s'"
 
 #. source = is not a rsync backup - remove it and start fresh
-#: fwbackups/operations/backup.py:773
+#: fwbackups/operations/backup.py:744
 #, python-format
 msgid "`%s' is not an rsync backup - removing."
 msgstr "'%s' är inte en rsync-kopia - tar bort."
 
-#: fwbackups/operations/backup.py:782
+#: fwbackups/operations/backup.py:753
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr ""
 
-#: fwbackups/operations/backup.py:789
+#: fwbackups/operations/backup.py:760
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr "Startar automatisk säkerhetskopiering av set '%s'"
 
-#: fwbackups/operations/backup.py:874
+#: fwbackups/operations/backup.py:845
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr "Slutförde automatisk säkerhetskopiering av set '%s'"
