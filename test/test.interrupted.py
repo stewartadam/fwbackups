@@ -1,0 +1,274 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests that a backup which is cut off never replaces a finished one.
+
+Run with: python test/test.interrupted.py
+Needs tar and rsync, but no network and no SSH server. Everything is written to
+a temporary folder, including the fwbackups configuration and log.
+"""
+import fcntl
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+# Use a throwaway home so the real configuration and log are left alone. This
+# must happen before fwbackups is imported: it reads the home folder on import.
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
+os.environ['HOME'] = SCRATCH
+SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
+os.makedirs(SETS)
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+sys.path.insert(0, ROOT)
+
+from fwbackups import config  # noqa: E402
+from fwbackups import const as constants  # noqa: E402
+
+SOURCE = os.path.join(SCRATCH, 'source')
+SHIMS = os.path.join(SCRATCH, 'shims')
+GOOD = 'Backup-docs-2026-01-02_10-00'
+OLDER = 'Backup-docs-2026-01-01_10-00'
+EXTENSIONS = {'rsync': '', 'tar': '.tar', 'tar.gz': '.tar.gz', 'tar.bz2': '.tar.bz2'}
+
+
+def setUpModule():
+    os.mkdir(SOURCE)
+    with open(os.path.join(SOURCE, 'file'), 'w') as fh:
+        fh.write('new')
+    # Stand-ins that do the work, but then hang as if there was more to do
+    os.mkdir(SHIMS)
+    for tool in ['tar', 'rsync']:
+        path = os.path.join(SHIMS, tool)
+        with open(path, 'w') as fh:
+            fh.write('#!/bin/sh\n%s "$@"\ntouch "%s/hanging"\nexec sleep 60\n' % (shutil.which(tool), SCRATCH))
+        os.chmod(path, 0o755)
+
+
+def tearDownModule():
+    shutil.rmtree(SCRATCH)
+
+
+class InterruptedBackupTests(unittest.TestCase):
+    def setUp(self):
+        self.destination = tempfile.mkdtemp(dir=SCRATCH)
+        self.processes = []
+
+    def tearDown(self):
+        for process in self.processes:
+            self.killGroup(process)
+
+    def killGroup(self, process):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+
+    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after=''):
+        options = {'BackupHidden': 1, 'CommandAfter': after, 'CommandBefore': '',
+                   'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
+                   'Enabled': 1, 'Engine': engine, 'Excludes': '', 'FollowLinks': 0,
+                   'Incremental': incremental, 'Nice': 0, 'OldToKeep': keep, 'PkgListsToFile': 0,
+                   'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
+                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        setConf = config.BackupSetConf(os.path.join(SETS, '%s.conf' % name), create=True)
+        setConf.save(list(paths), options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+
+    def addBackup(self, name, engine='tar'):
+        """Creates a stand-in for a backup that an earlier run made"""
+        path = os.path.join(self.destination, name + EXTENSIONS[engine])
+        if engine == 'rsync':
+            os.mkdir(path)
+            path = os.path.join(path, 'old')
+        with open(path, 'w') as fh:
+            fh.write('old')
+
+    def start(self, *names, hang=False):
+        env = dict(os.environ)
+        if hang:
+            env['PATH'] = SHIMS + os.pathsep + env['PATH']
+        process = subprocess.Popen([sys.executable, os.path.join(ROOT, 'bin', 'fwbackups-run.py'), '-l', *names],
+                                   env=env, stdout=subprocess.DEVNULL, start_new_session=True)
+        self.processes.append(process)
+        return process
+
+    def startHanging(self, *names):
+        """Starts a backup and returns once it is half way"""
+        marker = os.path.join(SCRATCH, 'hanging')
+        if os.path.exists(marker):
+            os.remove(marker)
+        process = self.start(*names, hang=True)
+        deadline = time.time() + 20
+        while not os.path.exists(marker):
+            self.assertLess(time.time(), deadline, 'The backup did not start')
+            time.sleep(0.05)
+        return process
+
+    def run_(self, *names):
+        self.assertEqual(self.start(*names).wait(30), 0)
+
+    def listing(self, prefix=''):
+        return sorted(name for name in os.listdir(self.destination) if name.startswith(prefix))
+
+    def test_killed(self):
+        """A killed backup isn't counted, and the next run cleans it up"""
+        for engine, extension in EXTENSIONS.items():
+            for keep in [0, 1]:
+                with self.subTest(engine=engine, keep=keep):
+                    self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                    self.saveSet(engine, keep=keep)
+                    self.addBackup(GOOD, engine)
+                    self.killGroup(self.startHanging('docs'))
+                    self.assertEqual(self.listing('Backup-'), [GOOD + extension])
+                    self.assertEqual(len(self.listing('Incomplete-Backup-docs-')), 1)
+                    # A second one must not get to the good one either
+                    self.killGroup(self.startHanging('docs'))
+                    self.assertEqual(self.listing('Backup-'), [GOOD + extension])
+                    self.assertEqual(len(self.listing('Incomplete-')), 1)
+                    self.run_('docs')
+                    self.assertEqual(self.listing('Incomplete-'), [])
+                    backups = self.listing()
+                    self.assertEqual(len(backups), keep + 1)
+                    self.assertEqual(GOOD + extension in backups, keep == 1)
+
+    def test_cancelled(self):
+        """Cancelling, also by logging out, removes what was written so far"""
+        for engine, extension in EXTENSIONS.items():
+            for number in [signal.SIGINT, signal.SIGTERM]:
+                with self.subTest(engine=engine, signal=number):
+                    self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                    self.saveSet(engine)
+                    self.addBackup(GOOD, engine)
+                    process = self.startHanging('docs')
+                    process.send_signal(number)
+                    process.wait(20)
+                    self.assertEqual(self.listing(), [GOOD + extension])
+
+    def test_tool_killed(self):
+        """tar or rsync being killed is an interruption, not a finished backup"""
+        for engine, extension in EXTENSIONS.items():
+            with self.subTest(engine=engine):
+                self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                self.saveSet(engine)
+                self.addBackup(GOOD, engine)
+                process = self.startHanging('docs')
+                subprocess.check_call(['pkill', '-TERM', '-P', str(process.pid)])
+                process.wait(20)
+                self.assertEqual(self.listing(), [GOOD + extension])
+
+    def test_terminate_skips_remaining_sets(self):
+        self.saveSet('tar')
+        self.saveSet('tar', name='other')
+        process = self.startHanging('docs', 'other')
+        process.terminate()
+        process.wait(20)
+        self.assertEqual(self.listing(), [])
+
+    def test_errors_keep_backup(self):
+        """A backup that ran to the end is kept, even if a path was missing"""
+        for engine in EXTENSIONS:
+            with self.subTest(engine=engine):
+                self.destination = tempfile.mkdtemp(dir=SCRATCH)
+                self.saveSet(engine, paths=[SOURCE, os.path.join(SCRATCH, 'missing')])
+                self.run_('docs')
+                self.assertEqual(len(self.listing('Backup-docs-')), 1)
+                self.assertEqual(self.listing('Incomplete-'), [])
+
+    def test_retention(self):
+        """The number of old backups to keep doesn't include the new one"""
+        self.saveSet('tar', keep=1)
+        self.addBackup(OLDER)
+        self.addBackup(GOOD)
+        self.run_('docs')
+        self.assertEqual(len(self.listing()), 2)
+        self.assertIn(GOOD + '.tar', self.listing())
+
+    def test_same_minute(self):
+        """A second run in the same minute replaces the first, and only that"""
+        self.saveSet('tar')
+        self.addBackup(GOOD)
+        if time.localtime().tm_sec > 45:  # don't let the minute change in between
+            time.sleep(61 - time.localtime().tm_sec)
+        self.run_('docs')
+        self.run_('docs')
+        self.assertIn(GOOD + '.tar', self.listing())
+        self.assertEqual(len(self.listing()), 2)
+
+    def test_other_set(self):
+        """Set `docs' leaves the backups of a set named `docs-old' alone"""
+        others = ['Backup-docs-old-2026-01-0%i_10-00' % day for day in [1, 2, 3]]
+        others.append('Incomplete-Backup-docs-old-2026-01-04_10-00')
+        for name in others:
+            self.addBackup(name)
+        self.saveSet('tar', keep=0)
+        self.run_('docs')
+        for name in others:
+            self.assertIn(name + '.tar', self.listing())
+
+    def test_running_backup_is_not_a_leftover(self):
+        self.saveSet('tar')
+        name = 'Incomplete-' + GOOD
+        self.addBackup(name)
+        with open(constants.LOC / '.docs.lock', 'w') as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH)
+            self.run_('docs')
+            self.assertIn(name + '.tar', self.listing())
+        self.run_('docs')
+        self.assertNotIn(name + '.tar', self.listing())
+
+    def test_command_after(self):
+        """The command after the backup finds it under its final name"""
+        output = os.path.join(SCRATCH, 'after')
+        self.saveSet('tar', after='ls "[destination]/[backup]" > "%s"' % output)
+        self.run_('docs')
+        with open(output) as fh:
+            self.assertEqual(fh.read().strip(), os.path.join(self.destination, self.listing()[0]))
+
+    def test_incremental(self):
+        """An incremental backup keeps the previous name until it is updated"""
+        self.saveSet('rsync', keep=0, incremental=1)
+        self.addBackup(OLDER, 'tar')
+        self.addBackup(GOOD, 'rsync')
+        for stop in [self.killGroup, lambda process: (process.terminate(), process.wait(20))]:
+            stop(self.startHanging('docs'))
+            self.assertEqual(self.listing(), [OLDER + '.tar', GOOD])
+        self.run_('docs')
+        self.assertEqual(len(self.listing()), 1)
+        backup = self.listing('Backup-docs-')[0]
+        self.assertNotEqual(backup, GOOD)
+        self.assertTrue(os.path.exists(os.path.join(self.destination, backup, SOURCE.lstrip('/'), 'file')))
+
+    def test_first_incremental_continues(self):
+        """A first incremental backup that is cut off isn't started over"""
+        self.saveSet('rsync', keep=0, incremental=1)
+        self.killGroup(self.startHanging('docs'))
+        partial = self.listing('Incomplete-')
+        self.assertEqual(self.listing(), partial)
+        inode = os.stat(os.path.join(self.destination, partial[0])).st_ino
+        self.run_('docs')
+        self.assertEqual(self.listing(), self.listing('Backup-docs-'))
+        self.assertEqual(os.stat(os.path.join(self.destination, self.listing()[0])).st_ino, inode)
+
+
+if __name__ == '__main__':
+    unittest.main()

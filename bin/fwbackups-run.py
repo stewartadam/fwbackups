@@ -61,7 +61,16 @@ Set_Name(s) is space-seperated list of set names to run backups of."""))
 
 def handleStop(arg1, arg2):
     """ Handles a sigint """
-    backupHandle.cancelOperation()
+    if backupHandle is not None:
+        backupHandle.cancelOperation()
+
+
+def handleTerminate(arg1, arg2):
+    """ Handles a sigterm, for example when logging out: also skip the
+    remaining sets """
+    global terminated
+    terminated = True
+    handleStop(arg1, arg2)
 
 
 # Only if we're in main execution
@@ -111,8 +120,13 @@ if __name__ == "__main__":
     logger.setLevel(level)
     logger.setPrintToo(printToo)
     # handle ctrl + c
+    backupHandle = None
+    terminated = False
     signal.signal(signal.SIGINT, handleStop)
+    signal.signal(signal.SIGTERM, handleTerminate)
     for setPath in sets:
+        if terminated:
+            break
         if constants.MSWINDOWS:
             setPath = setPath.strip("'")
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setPath)

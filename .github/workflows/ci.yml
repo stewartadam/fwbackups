@@ -105,6 +105,10 @@ jobs:
               print("imported", module.name)
           PY
 
+      # Needs tar and rsync, but no SSH server; everything is in a temporary folder.
+      - name: Run the interrupted backup tests
+        run: uv run --locked python test/test.interrupted.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:

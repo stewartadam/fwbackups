@@ -1,6 +1,14 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
 || Version 1.43.8 changes ||
+  * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
+    - Write backups under a temporary name until they are finished, so that an
+      interrupted backup no longer replaces the last good one
+    - Keep the last good backup until the new one is finished, also when the
+      number of old backups to keep is 0
+    - Fix a set removing the backups of sets whose name starts with its own name
+    - Cancel command line backups cleanly on SIGTERM, such as when logging out
+
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)
 

@@ -77,7 +77,7 @@ Supplying --remote* will have no effect unless thedestination type is
 
 
 def handleStop(arg1, arg2):
-    """ Handles a sigint """
+    """ Handles a sigint or sigterm """
     backupHandle.cancelOperation()
 
 
@@ -163,6 +163,7 @@ if __name__ == "__main__":
     # handle ctrl + c
     options["Excludes"] = '\n'.join(excludes)
     signal.signal(signal.SIGINT, handleStop)
+    signal.signal(signal.SIGTERM, handleStop)
     if len(paths) < 2:
         usage(_('Requires at least one path to backup and a destination'))
         sys.exit(1)
