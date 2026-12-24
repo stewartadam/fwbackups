@@ -361,3 +361,73 @@ for destType in ["local", "remote (ssh)"]:
     if operation.start():
       raise OperationError(_("Backup with errors was reported as successful!"))
     print('\n')
+
+# Remote backups that are cut off must not count as finished ones
+def remote_listing():
+  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  try:
+    return sorted(sftpClient.listdir(interruptedFolder))
+  finally:
+    sftpClient.close()
+    client.close()
+
+
+def cut_off_put(sftpClient, src, dst, **kwargs):
+  """Uploads, but loses the connection before it is done"""
+  sent = real_put(sftpClient, src, dst, **kwargs)
+  sftpClient.get_channel().get_transport().close()
+  if backupOptions["Engine"] != "rsync":  # else sftp.put() doesn't raise an error
+    raise EOFError("connection lost")
+  return sent
+
+
+def cancelled_put(sftpClient, src, dst, **kwargs):
+  """Uploads, while the user cancels"""
+  sent = real_put(sftpClient, src, dst, **kwargs)
+  operation.cancelOperation()
+  return sent
+
+
+real_put = sftp.put
+interruptedFolder = os.path.join(remotefolder, "interrupted")
+backupOptions["DestinationType"] = "remote (ssh)"
+backupOptions["RemoteFolder"] = interruptedFolder
+backupOptions["OldToKeep"] = 0
+for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+  print(_("*** Running interrupted remote backups with engine %s" % engine))
+  backupOptions["Engine"] = engine
+  setName = "backup-interrupted-%s" % engine
+  SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
+  setConf = config.BackupSetConf(SETPATH, create=True)
+  setConf.save(paths, backupOptions, times)
+  extension = "" if engine == "rsync" else ".%s" % engine
+  good = "%s-%s-2026-01-01_10-00%s" % (_("Backup"), setName, extension)
+  leftover = "Incomplete-%s-%s-2026-01-02_10-00%s" % (_("Backup"), setName, extension)
+  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  if sftp.exists(sftpClient, interruptedFolder):
+    sftp.rmtree(sftpClient, interruptedFolder)
+  sftp.mkdir_p(sftpClient, interruptedFolder)
+  for name in [good, leftover]:
+    sftpClient.mkdir(os.path.join(interruptedFolder, name))
+  sftpClient.close()
+  client.close()
+
+  for put, expected in [(cut_off_put, False), (cancelled_put, -2)]:
+    sftp.put = put
+    operation = backup.SetBackupOperation(SETPATH)
+    operation.logger.setPrintToo(True)
+    retval = operation.start()
+    sftp.put = real_put
+    if retval != expected:
+      raise OperationError(_("Interrupted backup returned %s" % retval))
+    if remote_listing() != [good]:
+      raise OperationError(_("Unexpected backups after an interruption: %s" % remote_listing()))
+    if os.path.exists(operation.workDest):
+      raise OperationError(_("The temporary archive was left behind"))
+  # OldToKeep is 0, so only a finished backup may replace the good one
+  operation = backup.SetBackupOperation(SETPATH)
+  if not operation.start():
+    raise OperationError(_("Backup failed!"))
+  if remote_listing() != [os.path.basename(operation.dest)]:
+    raise OperationError(_("Unexpected backups after a finished backup: %s" % remote_listing()))
+  print('\n')

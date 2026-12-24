@@ -105,6 +105,10 @@ jobs:
               print("imported", module.name)
           PY
 
+      # Needs tar and rsync, but no SSH server; everything is in a temporary folder.
+      - name: Run the interrupted backup tests
+        run: uv run --locked python test/test.interrupted.py
+
       # Needs no SSH server; runs real local backups in a temporary folder.
       - name: Run the diagnostics tests
         run: uv run --locked python test/test.diagnostics.py

@@ -2,6 +2,14 @@
 # various versions dating all the way back from the very beginning.
 || Version 1.43.8 changes ||
   * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
+    - Write backups under a temporary name until they are finished, so that an
+      interrupted backup no longer replaces the last good one
+    - Keep the last good backup until the new one is finished, also when the
+      number of old backups to keep is 0
+    - Fix cancelling a backup leaving tar or rsync running
+    - Skip a backup of a set while another one of the same set is running
+    - Fix a set removing the backups of sets whose name starts with its own name
+    - Cancel command line backups cleanly on SIGTERM, such as when logging out
     - Log the environment, tool versions, destination filesystem and free
       space, and a summary for each backup (#23)
     - Report a backup as failed when one of its paths is missing or unreadable
