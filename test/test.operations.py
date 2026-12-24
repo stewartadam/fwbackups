@@ -191,7 +191,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   sftpClient.close()
   client.close()
   for backupName in listing:
-    if backupName.startswith("%s-%s" % (_("Backup"), setName)):
+    if backupName.startswith("%s-%s" % ('Backup', setName)):
       options["RemoteSource"] = os.path.join(remoteFolder, backupName)
       # Restore into a subdir with backup name
       restoreDestination = os.path.join(DESTDIR_RESTORE, setName)
@@ -221,7 +221,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
   listing = os.listdir(DESTDIR_BACKUP)
   for backupName in listing:
-    if backupName.startswith("%s-%s" % (_("Backup"), setName)):
+    if backupName.startswith("%s-%s" % ('Backup', setName)):
       # Restore into a subdir with backup name
       restoreDestination = os.path.join(DESTDIR_RESTORE, setName)
       os.mkdir(restoreDestination)
@@ -401,8 +401,8 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setConf = config.BackupSetConf(SETPATH, create=True)
   setConf.save(paths, backupOptions, times)
   extension = "" if engine == "rsync" else ".%s" % engine
-  good = "%s-%s-2026-01-01_10-00%s" % (_("Backup"), setName, extension)
-  leftover = "Incomplete-%s-%s-2026-01-02_10-00%s" % (_("Backup"), setName, extension)
+  good = "%s-%s-2026-01-01_10-00%s" % ('Backup', setName, extension)
+  leftover = "Incomplete-%s-%s-2026-01-02_10-00%s" % ('Backup', setName, extension)
   client, sftpClient = sftp.connect(hostname, username, raw_password, port)
   if sftp.exists(sftpClient, interruptedFolder):
     sftp.rmtree(sftpClient, interruptedFolder)
@@ -451,7 +451,7 @@ for engine in ["rsync", "tar"]:
   client, sftpClient = sftp.connect(hostname, username, raw_password, port)
   sftp.rmtree(sftpClient, interruptedFolder)
   sftp.mkdir_p(sftpClient, interruptedFolder)
-  prefix = "%s-%s-2026-01-" % (_("Backup"), setName)
+  prefix = "%s-%s-2026-01-" % ('Backup', setName)
   fullBackups = ["%s0%i_10-00%s" % (prefix, day, extension) for day in [1, 2]]
   for name in fullBackups + ["Partial-%s03_10-00%s" % (prefix, extension)]:
     sftpClient.mkdir(os.path.join(interruptedFolder, name))
