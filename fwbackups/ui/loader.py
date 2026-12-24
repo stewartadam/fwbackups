@@ -23,6 +23,8 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk  # noqa: E402
 
+from fwbackups.i18n import DOMAIN  # noqa: E402
+
 
 class UILoader:
     """
@@ -38,6 +40,7 @@ class UILoader:
             handlers.update(methods)
 
         self._builder = Gtk.Builder() if handlers is None else Gtk.Builder(handlers)
+        self._builder.set_translation_domain(DOMAIN)
         for filename in filenames:
             self._builder.add_from_file(filename)
 
