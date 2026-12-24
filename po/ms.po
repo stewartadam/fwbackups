@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:16+0000\n"
+"POT-Creation-Date: 2026-12-24 11:21+0000\n"
 "PO-Revision-Date: 2017-09-22 11:45+0000\n"
 "Last-Translator: abuyop <abuyop@gmail.com>\n"
 "Language-Team: Malay <https://hosted.weblate.org/projects/fwbackups/"
@@ -30,6 +30,12 @@ msgstr ""
 "<span size=\"larger\" weight=\"bold\">Teks utama</span>\n"
 "\n"
 "Teks sekunder"
+
+#: fwbackups/ui/gtk/error_dia.ui:48
+#, fuzzy
+#| msgid "_Details"
+msgid "Details"
+msgstr "Per_incian"
 
 #: fwbackups/ui/gtk/BugReport.ui:69
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
@@ -53,7 +59,7 @@ msgstr "Per_incian"
 msgid "Don't show me this message again"
 msgstr "Jangan tunjuk mesej ini lagi"
 
-#: fwbackups/ui/gtk/export_dia.ui:10 fwbackups/ui/__init__.py:775
+#: fwbackups/ui/gtk/export_dia.ui:10 fwbackups/ui/__init__.py:780
 msgid "Export Sets"
 msgstr "Eksport Set"
 
@@ -536,13 +542,13 @@ msgstr "<b>Selamat Datang</b>"
 
 #. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
-#: fwbackups/ui/__init__.py:308 fwbackups/ui/__init__.py:1277
-#: fwbackups/ui/__init__.py:1382 fwbackups/ui/__init__.py:1764
+#: fwbackups/ui/__init__.py:308 fwbackups/ui/__init__.py:1282
+#: fwbackups/ui/__init__.py:1387 fwbackups/ui/__init__.py:1769
 msgid "Idle"
 msgstr "Melahu"
 
 #. Default progressbars...
-#: fwbackups/ui/__init__.py:313 fwbackups/ui/__init__.py:1276
+#: fwbackups/ui/__init__.py:313 fwbackups/ui/__init__.py:1281
 msgid "Click 'Backup Set Now' to begin"
 msgstr "Klik 'Sandar Set Sekarang' untuk mula"
 
@@ -657,33 +663,33 @@ msgstr ""
 "Fail log menjadi terlalu besar (%s). Anda mahu mengosongkannya? Tindakan ini "
 "akan membuang semua masukan secara kekal daripada log."
 
-#: fwbackups/ui/__init__.py:557
+#: fwbackups/ui/__init__.py:559
 msgid "Regenerating crontab"
 msgstr "Menjana semula crontab"
 
-#: fwbackups/ui/__init__.py:558
+#: fwbackups/ui/__init__.py:560
 msgid "Please wait... Regenerating crontab"
 msgstr "Tunggu sebentar... Menjana semula crontab"
 
-#: fwbackups/ui/__init__.py:564
+#: fwbackups/ui/__init__.py:566
 #, fuzzy
 #| msgid "Failed backup runs:"
 msgid "Failed to schedule backups"
 msgstr "Sandar dijalankan gagal:"
 
-#: fwbackups/ui/__init__.py:564
+#: fwbackups/ui/__init__.py:566
 msgid ""
 "A cron service was not found on your system, and fwbackups will be unable to "
 "schedule backups as a result.\n"
 "Please install a cron service from your package manager and try again."
 msgstr ""
 
-#: fwbackups/ui/__init__.py:575
+#: fwbackups/ui/__init__.py:577
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
 msgstr "Tidak dapat hurai konfigurasi untuk set '%s'"
 
-#: fwbackups/ui/__init__.py:576
+#: fwbackups/ui/__init__.py:578
 #, python-format
 msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
@@ -692,7 +698,7 @@ msgstr ""
 "Fail konfigurasi set '%s' gagal disahkan, oleh itu ia tidak dapat "
 "dijadualkan dengan baik. Set-set lain tidak dipengaruhi oleh ralat ini."
 
-#: fwbackups/ui/__init__.py:583
+#: fwbackups/ui/__init__.py:585
 #, python-format
 msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
@@ -701,19 +707,19 @@ msgstr ""
 "Ralat dalaman: masukan dijana untuk set '%s' yang tidak boleh dihurai. Sila "
 "serahkan laporan pepijat."
 
-#: fwbackups/ui/__init__.py:586
+#: fwbackups/ui/__init__.py:588
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
 msgstr "Tidak dapat jadualkan sandar berautomatik bagi set '%s'"
 
-#: fwbackups/ui/__init__.py:587
+#: fwbackups/ui/__init__.py:589
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
 "fwbackups tidak dapat jana semulakan masukan crontab kerana satu ralat "
 "berlaku:\n"
 
-#: fwbackups/ui/__init__.py:588
+#: fwbackups/ui/__init__.py:590
 #, python-format
 msgid ""
 "%(a)s\n"
@@ -727,30 +733,23 @@ msgstr ""
 "%(b)s"
 
 #. After all is done, log an message
-#: fwbackups/ui/__init__.py:591
+#: fwbackups/ui/__init__.py:593
 #, python-format
 msgid "Saving set `%s' to the crontab"
 msgstr "Menyimpan set '%s' ke crontab"
 
-#: fwbackups/ui/__init__.py:603
+#: fwbackups/ui/__init__.py:598
+#, fuzzy
+#| msgid "A backup of /etc/crontab could not be created"
+msgid "The temporary crontab file could not be written."
+msgstr "Satu sandar /etc/crontab tidak dapat dicipta"
+
+#: fwbackups/ui/__init__.py:605
 #, python-format
 msgid "Unable to write new crontab: %s"
 msgstr "Tidak boleh tulis crontab baharu: %s"
 
-#: fwbackups/ui/__init__.py:604
-#, fuzzy
-msgid "Error saving backup schedule to crontab"
-msgstr "Tidak boleh simpan jadual sandar ke crontab"
-
-#: fwbackups/ui/__init__.py:604
-msgid ""
-"Changes made to the backup schedule may not have been correctly saved. If "
-"you are using custom cron entry for a backup set, verify the values are "
-"valid.\n"
-"\n"
-msgstr ""
-
-#: fwbackups/ui/__init__.py:608
+#: fwbackups/ui/__init__.py:609
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
@@ -758,49 +757,62 @@ msgstr ""
 "Satu sandar dengan crontab telah dipulihkan; perubahan terakhir jadual "
 "sandar tidak dapat disimpan."
 
-#: fwbackups/ui/__init__.py:610
+#: fwbackups/ui/__init__.py:611
 #, fuzzy, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
 msgstr "Satu sandar crontab tidak dapat dipulihkan"
 
-#: fwbackups/ui/__init__.py:616
+#: fwbackups/ui/__init__.py:613
+#, fuzzy
+msgid "Error saving backup schedule to crontab"
+msgstr "Tidak boleh simpan jadual sandar ke crontab"
+
+#: fwbackups/ui/__init__.py:614
+msgid ""
+"Changes made to the backup schedule may not have been correctly saved. If "
+"you are using custom cron entry for a backup set, verify the values are "
+"valid.\n"
+"\n"
+msgstr ""
+
+#: fwbackups/ui/__init__.py:621
 msgid "fwbackups is working"
 msgstr "fwbackups telah berjalan"
 
-#: fwbackups/ui/__init__.py:617
+#: fwbackups/ui/__init__.py:622
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
 msgstr "Satu operasi sedang berjalan. Anda mahu batalkannya dan keluar jua?"
 
-#: fwbackups/ui/__init__.py:619
+#: fwbackups/ui/__init__.py:624
 msgid "Please wait... Canceling operations"
 msgstr "Tunggu sebentar... Membatalkan operasi"
 
-#: fwbackups/ui/__init__.py:632
+#: fwbackups/ui/__init__.py:637
 msgid "fwbackups detected more than one alive threads!"
 msgstr "fwbackups mengesan lebih dari satu bebenang hidup!"
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:642
 #, python-format
 msgid "Closed dead Paramiko thread: %s"
 msgstr "Bebenang Paramiko mati telah ditutup: %s"
 
 #. FIXME: Figure out how to kill other thread types. For now, just log.
-#: fwbackups/ui/__init__.py:640
+#: fwbackups/ui/__init__.py:645
 #, python-format
 msgid "Could not close thread %s!"
 msgstr "Tidak dapat menutup bebenang %s!"
 
-#: fwbackups/ui/__init__.py:641
+#: fwbackups/ui/__init__.py:646
 msgid "Please submit a bug report and include this message."
 msgstr "Sila serahkan laporan pepijat dan sertakan mesej ini."
 
-#: fwbackups/ui/__init__.py:650 fwbackups/ui/__init__.py:2251
+#: fwbackups/ui/__init__.py:655 fwbackups/ui/__init__.py:2256
 msgid "Could not save backup schedule"
 msgstr "Tidak dapat simpan jadual sandar"
 
-#: fwbackups/ui/__init__.py:650
+#: fwbackups/ui/__init__.py:655
 msgid ""
 "fwbackups was unable to save the backup scheduling information to the "
 "crontab. If you are using manual times entry in one of your sets, please "
@@ -811,41 +823,41 @@ msgstr ""
 "set anda, sila sahkan kesemua lima medan menggunakan sintaks yang betul."
 
 #. Shutdown logging & quit the GTK mainloop
-#: fwbackups/ui/__init__.py:652
+#: fwbackups/ui/__init__.py:657
 msgid "fwbackups administrator closed"
 msgstr "pentadbir fwbackups ditutup"
 
-#: fwbackups/ui/__init__.py:663
+#: fwbackups/ui/__init__.py:668
 msgid "Creating thread"
 msgstr "Mencipta bebenang"
 
-#: fwbackups/ui/__init__.py:664
+#: fwbackups/ui/__init__.py:669
 msgid "testConnection(): Creating thread"
 msgstr "testConnection(): Mencipta bebenang"
 
-#: fwbackups/ui/__init__.py:667
+#: fwbackups/ui/__init__.py:672
 msgid "Attempting to connect"
 msgstr "Percubaan untuk menyambung"
 
-#: fwbackups/ui/__init__.py:671
+#: fwbackups/ui/__init__.py:676
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
 msgstr "testConnection(): Bebenang dikembalikan dengan retval %s"
 
-#: fwbackups/ui/__init__.py:673
+#: fwbackups/ui/__init__.py:678
 msgid "Success!"
 msgstr "Berjaya!"
 
-#: fwbackups/ui/__init__.py:673
+#: fwbackups/ui/__init__.py:678
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
 msgstr "fwbackups dapat disambungkan dan disahihkan pada '%s'."
 
-#: fwbackups/ui/__init__.py:675
+#: fwbackups/ui/__init__.py:680
 msgid "Remote destination is not usable"
 msgstr "Destiansi jauh tidak boleh digunakan"
 
-#: fwbackups/ui/__init__.py:675
+#: fwbackups/ui/__init__.py:680
 #, python-format
 msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
@@ -854,11 +866,11 @@ msgstr ""
 "Folder '%(a)s' pada '%(b)s' sama ada tidak wujud atau bukan sebuah folder. "
 "Sila sahkan tetapan anda dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:677 fwbackups/ui/__init__.py:1553
+#: fwbackups/ui/__init__.py:682 fwbackups/ui/__init__.py:1558
 msgid "Authentication failed"
 msgstr "Pengesahihan gagal"
 
-#: fwbackups/ui/__init__.py:677
+#: fwbackups/ui/__init__.py:682
 #, python-format
 msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
@@ -867,147 +879,147 @@ msgstr ""
 "Satu sambungan ke '%s' telah dijalinkan, tetapi pengesahihan gagal. Sila "
 "sahkan nama pengguna dan kata laluan dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:679 fwbackups/ui/__init__.py:683
+#: fwbackups/ui/__init__.py:684 fwbackups/ui/__init__.py:688
 #, python-format
 msgid "A connection to '%s' could not be established"
 msgstr "Satu sambungan ke '%s' tidak dapat dijalinkan"
 
-#: fwbackups/ui/__init__.py:679
+#: fwbackups/ui/__init__.py:684
 #, python-format
 msgid "Error %(a)s: %(b)s"
 msgstr "Ralat %(a)s: %(b)s"
 
-#: fwbackups/ui/__init__.py:681
+#: fwbackups/ui/__init__.py:686
 #, python-format
 msgid "The server '%s' is not responding"
 msgstr "Pelayan '%s' tidak memberi respon"
 
-#: fwbackups/ui/__init__.py:681 fwbackups/ui/__init__.py:1560
+#: fwbackups/ui/__init__.py:686 fwbackups/ui/__init__.py:1565
 msgid "Please verify your settings and try again."
 msgstr "Sila sahkan tetapan anda dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:683
+#: fwbackups/ui/__init__.py:688
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
 msgstr "Ralat: %s. Sila sahkan tetapan anda dan cuba lagi."
 
-#: fwbackups/ui/__init__.py:685 fwbackups/ui/__init__.py:1252
-#: fwbackups/ui/__init__.py:1565
+#: fwbackups/ui/__init__.py:690 fwbackups/ui/__init__.py:1257
+#: fwbackups/ui/__init__.py:1570
 msgid "Unexpected error"
 msgstr "Ralat tidak dijangka"
 
-#: fwbackups/ui/__init__.py:685
+#: fwbackups/ui/__init__.py:690
 #, fuzzy
 msgid "An unknown error occurred while testing for connectivity."
 msgstr "Satu ralat berlaku ketika mengimport gtk/gobject."
 
-#: fwbackups/ui/__init__.py:698 fwbackups/ui/__init__.py:701
-#: fwbackups/ui/__init__.py:987 fwbackups/widgets.py:551
-#: fwbackups/widgets.py:554 fwbackups/widgets.py:672
+#: fwbackups/ui/__init__.py:703 fwbackups/ui/__init__.py:706
+#: fwbackups/ui/__init__.py:992 fwbackups/widgets.py:559
+#: fwbackups/widgets.py:562 fwbackups/widgets.py:680
 msgid "Choose file(s)"
 msgstr "Pilih fail(s)"
 
-#: fwbackups/ui/__init__.py:700 fwbackups/ui/__init__.py:782
-#: fwbackups/ui/__init__.py:989 fwbackups/ui/__init__.py:1059
-#: fwbackups/ui/__init__.py:1418 fwbackups/ui/__init__.py:1778
-#: fwbackups/ui/__init__.py:1792 fwbackups/ui/__init__.py:1806
-#: fwbackups/widgets.py:553 fwbackups/widgets.py:564
+#: fwbackups/ui/__init__.py:705 fwbackups/ui/__init__.py:787
+#: fwbackups/ui/__init__.py:994 fwbackups/ui/__init__.py:1064
+#: fwbackups/ui/__init__.py:1423 fwbackups/ui/__init__.py:1783
+#: fwbackups/ui/__init__.py:1797 fwbackups/ui/__init__.py:1811
+#: fwbackups/widgets.py:561 fwbackups/widgets.py:572
 msgid "_Open"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:700 fwbackups/ui/__init__.py:782
-#: fwbackups/ui/__init__.py:989 fwbackups/ui/__init__.py:1059
-#: fwbackups/ui/__init__.py:1418 fwbackups/ui/__init__.py:1778
-#: fwbackups/ui/__init__.py:1792 fwbackups/ui/__init__.py:1806
-#: fwbackups/widgets.py:553 fwbackups/widgets.py:564 fwbackups/widgets.py:671
+#: fwbackups/ui/__init__.py:705 fwbackups/ui/__init__.py:787
+#: fwbackups/ui/__init__.py:994 fwbackups/ui/__init__.py:1064
+#: fwbackups/ui/__init__.py:1423 fwbackups/ui/__init__.py:1783
+#: fwbackups/ui/__init__.py:1797 fwbackups/ui/__init__.py:1811
+#: fwbackups/widgets.py:561 fwbackups/widgets.py:572 fwbackups/widgets.py:679
 #, fuzzy
 msgid "_Cancel"
 msgstr "Membatalkan..."
 
-#: fwbackups/ui/__init__.py:702
+#: fwbackups/ui/__init__.py:707
 msgid "Configuration files (*.conf)"
 msgstr "Fail konfigurasi (*.conf)"
 
-#: fwbackups/ui/__init__.py:763
+#: fwbackups/ui/__init__.py:768
 msgid "File Exists"
 msgstr "Fail Wujud"
 
-#: fwbackups/ui/__init__.py:764
+#: fwbackups/ui/__init__.py:769
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
 msgstr "'%s.conf' telah wujud! Anda mahu menulis-ganti ia?"
 
-#: fwbackups/ui/__init__.py:770
+#: fwbackups/ui/__init__.py:775
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
 msgstr "Set dieksport `%(a)s' ke `%(b)s'"
 
-#: fwbackups/ui/__init__.py:780 fwbackups/ui/__init__.py:783
-#: fwbackups/ui/__init__.py:990 fwbackups/ui/__init__.py:1057
-#: fwbackups/ui/__init__.py:1060 fwbackups/ui/__init__.py:1416
-#: fwbackups/ui/__init__.py:1419 fwbackups/widgets.py:562
-#: fwbackups/widgets.py:565
+#: fwbackups/ui/__init__.py:785 fwbackups/ui/__init__.py:788
+#: fwbackups/ui/__init__.py:995 fwbackups/ui/__init__.py:1062
+#: fwbackups/ui/__init__.py:1065 fwbackups/ui/__init__.py:1421
+#: fwbackups/ui/__init__.py:1424 fwbackups/widgets.py:570
+#: fwbackups/widgets.py:573
 msgid "Choose folder(s)"
 msgstr "Pilih folder(s)"
 
-#: fwbackups/ui/__init__.py:790
+#: fwbackups/ui/__init__.py:795
 msgid "Sets exported"
 msgstr "Set dieksport"
 
-#: fwbackups/ui/__init__.py:790
+#: fwbackups/ui/__init__.py:795
 msgid "The selected sets were exported successfully."
 msgstr "Set terpilih telah berjaya dieskportkan."
 
-#: fwbackups/ui/__init__.py:817 fwbackups/ui/__init__.py:1203
-#: fwbackups/ui/__init__.py:1220 fwbackups/ui/__init__.py:1294
-#: fwbackups/ui/__init__.py:2306
+#: fwbackups/ui/__init__.py:822 fwbackups/ui/__init__.py:1208
+#: fwbackups/ui/__init__.py:1225 fwbackups/ui/__init__.py:1299
+#: fwbackups/ui/__init__.py:2311
 msgid "No set has been selected"
 msgstr "Tiada set telah dipilih"
 
-#: fwbackups/ui/__init__.py:817
+#: fwbackups/ui/__init__.py:822
 msgid "You must select a set to duplicate."
 msgstr "Anda mesti pilih satu set untuk diduplikasikan."
 
-#: fwbackups/ui/__init__.py:821
+#: fwbackups/ui/__init__.py:826
 msgid "_copy"
 msgstr "_salin"
 
-#: fwbackups/ui/__init__.py:931
+#: fwbackups/ui/__init__.py:936
 #, fuzzy
 msgid "A feature-rich user backup program"
 msgstr "Sebuah program sandar pengguna banyak fiturnya"
 
-#: fwbackups/ui/__init__.py:976
+#: fwbackups/ui/__init__.py:981
 #, python-format
 msgid "Resetting preference '%(a)s' to 0"
 msgstr "Menetap semula keutamaan '%(a)s' ke 0"
 
-#: fwbackups/ui/__init__.py:1077 fwbackups/ui/__init__.py:1340
-#: fwbackups/ui/__init__.py:1345 fwbackups/ui/__init__.py:1436
-#: fwbackups/ui/__init__.py:1619 fwbackups/ui/__init__.py:1694
-#: fwbackups/ui/__init__.py:1731 fwbackups/ui/__init__.py:2211
-#: fwbackups/ui/__init__.py:2216
+#: fwbackups/ui/__init__.py:1082 fwbackups/ui/__init__.py:1345
+#: fwbackups/ui/__init__.py:1350 fwbackups/ui/__init__.py:1441
+#: fwbackups/ui/__init__.py:1624 fwbackups/ui/__init__.py:1699
+#: fwbackups/ui/__init__.py:1736 fwbackups/ui/__init__.py:2216
+#: fwbackups/ui/__init__.py:2221
 msgid "Missing information"
 msgstr "Maklumat hilang"
 
-#: fwbackups/ui/__init__.py:1077
+#: fwbackups/ui/__init__.py:1082
 msgid "Please complete the host, username, folder and port fields."
 msgstr "Sila lengkapkan medan hos, nama pengguna, folder dan port."
 
-#: fwbackups/ui/__init__.py:1203
+#: fwbackups/ui/__init__.py:1208
 msgid "You must select a set to edit."
 msgstr "Anda mesti pilih satu set untuk disunting."
 
-#: fwbackups/ui/__init__.py:1220
+#: fwbackups/ui/__init__.py:1225
 msgid "You must select a set to remove."
 msgstr "Anda mesti pilih satu set untuk dibuang."
 
-#: fwbackups/ui/__init__.py:1222
+#: fwbackups/ui/__init__.py:1227
 #, python-format
 msgid "Delete backup set '%s'?"
 msgstr "Padam set sandar '%s'?"
 
-#: fwbackups/ui/__init__.py:1222
+#: fwbackups/ui/__init__.py:1227
 #, fuzzy
 msgid ""
 "This action will permanently delete the backup set configuration. This "
@@ -1017,7 +1029,7 @@ msgstr ""
 "Tindakan ini akan memadam konfigurasi set sandar secara kekal. Sebaliknya "
 "tindakan ini tidak memadam mana-mana sandar atau fail."
 
-#: fwbackups/ui/__init__.py:1229 fwbackups/ui/__init__.py:1237
+#: fwbackups/ui/__init__.py:1234 fwbackups/ui/__init__.py:1242
 #, python-format
 msgid ""
 "An error occured while removing set `%(a)s':\n"
@@ -1026,22 +1038,22 @@ msgstr ""
 "Satu ralat berlaku ketika membuang set '%(a)s':\n"
 "%(b)s"
 
-#: fwbackups/ui/__init__.py:1230
+#: fwbackups/ui/__init__.py:1235
 #, python-format
 msgid "Could not remove backup set '%s'"
 msgstr "Tidak dapat buang set sandar '%s'"
 
-#: fwbackups/ui/__init__.py:1238
+#: fwbackups/ui/__init__.py:1243
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
 msgstr "Tidak dapat buang jadual sandar berautomatik bagi set '%s'"
 
-#: fwbackups/ui/__init__.py:1242
+#: fwbackups/ui/__init__.py:1247
 #, python-format
 msgid "Removing set `%s'"
 msgstr "Membuang set '%s'"
 
-#: fwbackups/ui/__init__.py:1252
+#: fwbackups/ui/__init__.py:1257
 #, python-format
 msgid ""
 "An unexpected error occured while attempting to obtain the selected set:\n"
@@ -1050,50 +1062,50 @@ msgstr ""
 "Satu ralat tidak dijangka berlaku ketika cuba mendapatkan set terpilih:\n"
 "%s"
 
-#: fwbackups/ui/__init__.py:1294
+#: fwbackups/ui/__init__.py:1299
 msgid "You must select a set to restore."
 msgstr "Anda mesti pilih satu setu untuk dipulihkan."
 
-#: fwbackups/ui/__init__.py:1340 fwbackups/ui/__init__.py:2211
+#: fwbackups/ui/__init__.py:1345 fwbackups/ui/__init__.py:2216
 msgid "Please fill in the Folder field."
 msgstr "Sila isi medan Folder."
 
-#: fwbackups/ui/__init__.py:1345 fwbackups/ui/__init__.py:2216
+#: fwbackups/ui/__init__.py:1350 fwbackups/ui/__init__.py:2221
 msgid "Please fill in the Host, Username, Port and Folder fields."
 msgstr "Sila isi medan Hos, Nama Pengguna, Port dan Folder."
 
-#: fwbackups/ui/__init__.py:1436 fwbackups/ui/__init__.py:1619
-#: fwbackups/ui/__init__.py:1731
+#: fwbackups/ui/__init__.py:1441 fwbackups/ui/__init__.py:1624
+#: fwbackups/ui/__init__.py:1736
 msgid "Please complete all of the host, username, folder and port fields."
 msgstr "Sila lengkapkan semua medan hos, nama pengguna, folder dan port."
 
-#: fwbackups/ui/__init__.py:1460
+#: fwbackups/ui/__init__.py:1465
 msgid "Log cleared"
 msgstr "Log dikosongkan"
 
-#: fwbackups/ui/__init__.py:1465
+#: fwbackups/ui/__init__.py:1470
 msgid "Clear the old log entries?"
 msgstr "Kosongkan masukan log lama?"
 
-#: fwbackups/ui/__init__.py:1466
+#: fwbackups/ui/__init__.py:1471
 msgid "This action will permanently remove all log entries."
 msgstr "Tindakan ini akan membuang semua masukan log secara kekal."
 
-#: fwbackups/ui/__init__.py:1484
+#: fwbackups/ui/__init__.py:1489
 #, python-format
 msgid "Log saved to file `%s'"
 msgstr "Log disimpan ke dalam fail '%s'"
 
-#: fwbackups/ui/__init__.py:1550
+#: fwbackups/ui/__init__.py:1555
 msgid "Previous backups could not be found"
 msgstr "Sandar terdahulu tidak ditemui"
 
-#: fwbackups/ui/__init__.py:1551
+#: fwbackups/ui/__init__.py:1556
 #, python-format
 msgid "The destination folder for set '%s' was not found."
 msgstr "Folder destinasi untuk set '%s' tidak ditemui."
 
-#: fwbackups/ui/__init__.py:1554
+#: fwbackups/ui/__init__.py:1559
 #, python-format
 msgid ""
 "fwbackups was unable to authenticate on the remote server. Please verify the "
@@ -1102,11 +1114,11 @@ msgstr ""
 "fwbackups tidak berupaya disahihkan pada pelayan jauh. Sila sahkan nama "
 "pengguna dan kata laluan dan untuk set '%s' dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:1556 fwbackups/ui/__init__.py:1562
+#: fwbackups/ui/__init__.py:1561 fwbackups/ui/__init__.py:1567
 msgid "Connection failed"
 msgstr "Sambungan gagal"
 
-#: fwbackups/ui/__init__.py:1557
+#: fwbackups/ui/__init__.py:1562
 #, python-format
 msgid ""
 "A connection to the server could not be established:\n"
@@ -1117,11 +1129,11 @@ msgstr ""
 "Ralat %(a)s: %(b)s\n"
 "Sila sahkan tetapan anda dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:1559
+#: fwbackups/ui/__init__.py:1564
 msgid "Remote server is not responding"
 msgstr "Pelayan jauh tidak memberi respon"
 
-#: fwbackups/ui/__init__.py:1563
+#: fwbackups/ui/__init__.py:1568
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
@@ -1132,7 +1144,7 @@ msgstr ""
 "berlaku: %s\n"
 "Sila sahkan tetapan anda dan cuba sekali lagi."
 
-#: fwbackups/ui/__init__.py:1577
+#: fwbackups/ui/__init__.py:1582
 #, python-format
 msgid ""
 "Error obtaining file listing in destination %(a)s:\n"
@@ -1141,12 +1153,12 @@ msgstr ""
 "Ralat mendapatkan senarai fail dalam destinasi %(a)s:\n"
 "%(b)s"
 
-#: fwbackups/ui/__init__.py:1578
+#: fwbackups/ui/__init__.py:1583
 #, python-format
 msgid "Could not get a list of old backups for set '%s'"
 msgstr "Tidak memperoleh satu senarai sandar lama bagi set '%s'"
 
-#: fwbackups/ui/__init__.py:1578
+#: fwbackups/ui/__init__.py:1583
 msgid ""
 "If the destination is on removable media such as an external hard disk, "
 "please attach it and try again."
@@ -1155,23 +1167,23 @@ msgstr ""
 "palamkannya semula dan cuba lagi sekali."
 
 #. fmt: Backup-SetName from Backup-Setname-2009-03-22_20-46[.tar[.gz|.bz2]]
-#: fwbackups/ui/__init__.py:1585 fwbackups/ui/__init__.py:1648
-#: fwbackups/ui/__init__.py:1650 fwbackups/operations/backup.py:553
+#: fwbackups/ui/__init__.py:1590 fwbackups/ui/__init__.py:1653
+#: fwbackups/ui/__init__.py:1655 fwbackups/operations/backup.py:553
 #: fwbackups/operations/backup.py:635 fwbackups/operations/backup.py:734
 msgid "Backup"
 msgstr "Sandar"
 
 #. We can't start a restore if there are no set dates
-#: fwbackups/ui/__init__.py:1588 fwbackups/ui/__init__.py:1702
-#: fwbackups/ui/__init__.py:1703
+#: fwbackups/ui/__init__.py:1593 fwbackups/ui/__init__.py:1707
+#: fwbackups/ui/__init__.py:1708
 msgid "No backups found"
 msgstr "Tiada sandar ditemui"
 
-#: fwbackups/ui/__init__.py:1694
+#: fwbackups/ui/__init__.py:1699
 msgid "Please select a backup date."
 msgstr "Sila pilih satu tarikh sandar."
 
-#: fwbackups/ui/__init__.py:1703
+#: fwbackups/ui/__init__.py:1708
 #, python-format
 msgid ""
 "The backup set '%s' does not have any stored backups yet! Choose another "
@@ -1180,19 +1192,19 @@ msgstr ""
 "Set sandar '%s' tidak mempunyai apa-apa sandar tersimpan lagi! Pilih set "
 "lain, atau sebagai pengganti pilih satu sumber pulih yang lain."
 
-#: fwbackups/ui/__init__.py:1710 fwbackups/ui/__init__.py:1721
+#: fwbackups/ui/__init__.py:1715 fwbackups/ui/__init__.py:1726
 msgid "Restore source"
 msgstr "Pulih sumber"
 
-#: fwbackups/ui/__init__.py:1710
+#: fwbackups/ui/__init__.py:1715
 msgid "Please enter the location of the local archive."
 msgstr "Sila masukkan lokasi bagi arkib setempat."
 
-#: fwbackups/ui/__init__.py:1713
+#: fwbackups/ui/__init__.py:1718
 msgid "Wrong file type"
 msgstr "Jenis fail salah"
 
-#: fwbackups/ui/__init__.py:1714
+#: fwbackups/ui/__init__.py:1719
 msgid ""
 "The file you selected is not a supported archive.\n"
 "Supported archives types are tar with no, gzip or bzip2 compression."
@@ -1200,36 +1212,36 @@ msgstr ""
 "Fail yang anda pilih bukan arkib yang disokong.\n"
 "Jenis arkib yang disokong adalah tar tanpa pemampatan, gzip atau bzip2."
 
-#: fwbackups/ui/__init__.py:1721
+#: fwbackups/ui/__init__.py:1726
 msgid "Please enter the location of the local folder."
 msgstr "Sila masukkan lokasi bagi folder setempat."
 
-#: fwbackups/ui/__init__.py:1776 fwbackups/ui/__init__.py:1779
-#: fwbackups/ui/__init__.py:1790 fwbackups/ui/__init__.py:1793
-#: fwbackups/ui/__init__.py:1804 fwbackups/ui/__init__.py:1807
+#: fwbackups/ui/__init__.py:1781 fwbackups/ui/__init__.py:1784
+#: fwbackups/ui/__init__.py:1795 fwbackups/ui/__init__.py:1798
+#: fwbackups/ui/__init__.py:1809 fwbackups/ui/__init__.py:1812
 msgid "Select a Folder"
 msgstr "Pilih satu Folder"
 
-#: fwbackups/ui/__init__.py:1821 fwbackups/ui/__init__.py:1824
+#: fwbackups/ui/__init__.py:1826 fwbackups/ui/__init__.py:1829
 msgid "Invalid set name"
 msgstr "Nama set tidak sah"
 
-#: fwbackups/ui/__init__.py:1821
+#: fwbackups/ui/__init__.py:1826
 msgid "Please enter a set name."
 msgstr "Sila masukkan satu nama set."
 
-#: fwbackups/ui/__init__.py:1824
+#: fwbackups/ui/__init__.py:1829
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr ""
 "'temporary_name' adalah nama simpanan. Sila pilih nama lain untuk set ini."
 
-#: fwbackups/ui/__init__.py:1828
+#: fwbackups/ui/__init__.py:1833
 #, python-format
 msgid "Overwrite settings for set '%s'?"
 msgstr "Tulis ganti tetapan untuk set '%s'?"
 
-#: fwbackups/ui/__init__.py:1829
+#: fwbackups/ui/__init__.py:1834
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
@@ -1237,24 +1249,24 @@ msgstr ""
 "Tindakan ini akan menulis-ganti tetapan tersimpan dengan yang semasa. Anda "
 "pasti mahu teruskan?"
 
-#: fwbackups/ui/__init__.py:1940
+#: fwbackups/ui/__init__.py:1945
 msgid "Error parsing configuration file"
 msgstr "Ralat menghurai fail konfigurasi"
 
-#: fwbackups/ui/__init__.py:1941
+#: fwbackups/ui/__init__.py:1946
 msgid "fwbackups will using the default times instead."
 msgstr "fwbackups akan menggunakan masa lalai sebagai ganti."
 
-#: fwbackups/ui/__init__.py:1954
+#: fwbackups/ui/__init__.py:1959
 #, python-format
 msgid "Unknown destination type `%s'"
 msgstr "Jenis destinasi '%s' tidak diketahui"
 
-#: fwbackups/ui/__init__.py:2131
+#: fwbackups/ui/__init__.py:2136
 msgid "Error creating the automated backup schedules"
 msgstr "Ralat mencipta jadual sandar berautomatik"
 
-#: fwbackups/ui/__init__.py:2132
+#: fwbackups/ui/__init__.py:2137
 #, python-format
 msgid ""
 "The crontab could not be written because an error occured:\n"
@@ -1263,45 +1275,45 @@ msgstr ""
 "Crontab tidak dapat ditulis kerana ralat berlaku:\n"
 "%s"
 
-#: fwbackups/ui/__init__.py:2167 fwbackups/widgets.py:643
+#: fwbackups/ui/__init__.py:2172 fwbackups/widgets.py:651
 msgid "Parsing configuration files"
 msgstr "Menghurai fail konfigurasi"
 
-#: fwbackups/ui/__init__.py:2182 fwbackups/widgets.py:649
+#: fwbackups/ui/__init__.py:2187 fwbackups/widgets.py:657
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
 "Menafikan penghuraian fail '%s': Fail konfigurasi mesti berakhir dengan "
 "'.conf'"
 
-#: fwbackups/ui/__init__.py:2234
+#: fwbackups/ui/__init__.py:2239
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
 msgstr "Menamakan semula set `%(a)s' menjadi `%(b)s"
 
-#: fwbackups/ui/__init__.py:2236
+#: fwbackups/ui/__init__.py:2241
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
 msgstr "Penamaan semula set `%(a)s' ke `%(b)s telah gagal: %(c)s"
 
-#: fwbackups/ui/__init__.py:2237
+#: fwbackups/ui/__init__.py:2242
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgstr "Tidak dapat menamakan semula set '%(a)s' ke '%(b)s'"
 
 #. creating a set
-#: fwbackups/ui/__init__.py:2243
+#: fwbackups/ui/__init__.py:2248
 #, python-format
 msgid "Creating set `%s'"
 msgstr "Mencipta set `%s'"
 
 #. editing a set
-#: fwbackups/ui/__init__.py:2247
+#: fwbackups/ui/__init__.py:2252
 #, python-format
 msgid "Saving changes to set `%s'"
 msgstr "Menyimpan perubahan bagi set `%s'"
 
-#: fwbackups/ui/__init__.py:2251
+#: fwbackups/ui/__init__.py:2256
 msgid ""
 "Your set configuration changes were saved, but fwbackups was unable to save "
 "the backup scheduling information to the crontab. If you are using manual "
@@ -1312,109 +1324,109 @@ msgstr ""
 "menggunakan masukan waktu secara manual dalam salah satu set anda, sila "
 "sahkan kesemua lima medan menggunakan sintaks yang betul."
 
-#: fwbackups/ui/__init__.py:2289 fwbackups/ui/__init__.py:2457
+#: fwbackups/ui/__init__.py:2294 fwbackups/ui/__init__.py:2462
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up: %(c)s"
 msgstr "[%(a)i/%(b)i] Menyandar: %(c)s"
 
-#: fwbackups/ui/__init__.py:2292 fwbackups/ui/__init__.py:2460
+#: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2465
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up files... Please wait"
 msgstr "[%(a)i/%(b)i] Menyandar fail... Tunggu sebentar"
 
-#: fwbackups/ui/__init__.py:2294 fwbackups/ui/__init__.py:2462
+#: fwbackups/ui/__init__.py:2299 fwbackups/ui/__init__.py:2467
 msgid "Cleaning old backups"
 msgstr "Membersihkan sandar lama"
 
-#: fwbackups/ui/__init__.py:2296 fwbackups/ui/__init__.py:2464
+#: fwbackups/ui/__init__.py:2301 fwbackups/ui/__init__.py:2469
 msgid "Sending files to remote server"
 msgstr "Menghantar fail ke pelayan jauh"
 
-#: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2466
+#: fwbackups/ui/__init__.py:2303 fwbackups/ui/__init__.py:2471
 msgid "Executing user command"
 msgstr "Melakukan perintah pengguna"
 
-#: fwbackups/ui/__init__.py:2306
+#: fwbackups/ui/__init__.py:2311
 msgid "You must select to initiate a manual set backup."
 msgstr "Anda mesti pilih untuk awalkan sandar set manual."
 
-#: fwbackups/ui/__init__.py:2312 fwbackups/ui/__init__.py:2475
-#: fwbackups/ui/__init__.py:2571
+#: fwbackups/ui/__init__.py:2317 fwbackups/ui/__init__.py:2480
+#: fwbackups/ui/__init__.py:2576
 msgid "Initializing"
 msgstr "Mengawalkan"
 
-#: fwbackups/ui/__init__.py:2314 fwbackups/ui/__init__.py:2477
+#: fwbackups/ui/__init__.py:2319 fwbackups/ui/__init__.py:2482
 #, fuzzy
 msgid "Backup started"
 msgstr "Sandar gagal!"
 
-#: fwbackups/ui/__init__.py:2314
+#: fwbackups/ui/__init__.py:2319
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
 msgstr "Memulakan operasi sandar set bagi '%(a)s'"
 
-#: fwbackups/ui/__init__.py:2317 fwbackups/ui/__init__.py:2381
-#: fwbackups/ui/__init__.py:2484 fwbackups/ui/__init__.py:2550
-#: fwbackups/ui/__init__.py:2576 fwbackups/ui/__init__.py:2640
+#: fwbackups/ui/__init__.py:2322 fwbackups/ui/__init__.py:2386
+#: fwbackups/ui/__init__.py:2489 fwbackups/ui/__init__.py:2555
+#: fwbackups/ui/__init__.py:2581 fwbackups/ui/__init__.py:2645
 msgid "Please wait..."
 msgstr "Tunggu sebentar..."
 
-#: fwbackups/ui/__init__.py:2323 fwbackups/ui/__init__.py:2488
-#: fwbackups/ui/__init__.py:2581
+#: fwbackups/ui/__init__.py:2328 fwbackups/ui/__init__.py:2493
+#: fwbackups/ui/__init__.py:2586
 msgid "Working"
 msgstr "Bekerja"
 
 #. thread returned
-#: fwbackups/ui/__init__.py:2331 fwbackups/ui/__init__.py:2496
-#: fwbackups/ui/__init__.py:2589 bin/fwbackups-runonce.py:204
+#: fwbackups/ui/__init__.py:2336 fwbackups/ui/__init__.py:2501
+#: fwbackups/ui/__init__.py:2594 bin/fwbackups-runonce.py:204
 #: bin/fwbackups-run.py:145
 #, python-format
 msgid "Thread returned with retval %s"
 msgstr "Bebenang dikembalikan dengan retval %s"
 
-#: fwbackups/ui/__init__.py:2336 fwbackups/ui/__init__.py:2501
+#: fwbackups/ui/__init__.py:2341 fwbackups/ui/__init__.py:2506
 #: fwbackups/operations/backup.py:849 bin/fwbackups-runonce.py:206
 #: bin/fwbackups-run.py:147
 msgid "There was an error while performing the backup!"
 msgstr "Terdapat ralat ketika membuat sandar!"
 
 #. error
-#: fwbackups/ui/__init__.py:2340 fwbackups/ui/__init__.py:2364
-#: fwbackups/ui/__init__.py:2505 fwbackups/ui/__init__.py:2530
-#: fwbackups/ui/__init__.py:2595 fwbackups/ui/__init__.py:2621
+#: fwbackups/ui/__init__.py:2345 fwbackups/ui/__init__.py:2369
+#: fwbackups/ui/__init__.py:2510 fwbackups/ui/__init__.py:2535
+#: fwbackups/ui/__init__.py:2600 fwbackups/ui/__init__.py:2626
 msgid "<span color=\"Red\">Error</span>"
 msgstr "<span color=\"Red\">Ralat</span>"
 
-#: fwbackups/ui/__init__.py:2341 fwbackups/ui/__init__.py:2509
+#: fwbackups/ui/__init__.py:2346 fwbackups/ui/__init__.py:2514
 #, python-format
 msgid "An error occurred while initializing the backup operation: %s"
 msgstr "Satu ralat berlaku ketika mengawalkan operasi sandar: %s"
 
-#: fwbackups/ui/__init__.py:2345 fwbackups/ui/__init__.py:2510
+#: fwbackups/ui/__init__.py:2350 fwbackups/ui/__init__.py:2515
 msgid "Error initializing backup"
 msgstr "Ralat mengawalkan sandar"
 
-#: fwbackups/ui/__init__.py:2361 fwbackups/ui/__init__.py:2527
+#: fwbackups/ui/__init__.py:2366 fwbackups/ui/__init__.py:2532
 #, fuzzy
 msgid "Backup complete"
 msgstr "Sandar Set"
 
-#: fwbackups/ui/__init__.py:2361
+#: fwbackups/ui/__init__.py:2366
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
 msgstr "Selesai operasi sandar berautomatik bagi set `%(a)s'"
 
-#: fwbackups/ui/__init__.py:2362 fwbackups/ui/__init__.py:2528
-#: fwbackups/ui/__init__.py:2618
+#: fwbackups/ui/__init__.py:2367 fwbackups/ui/__init__.py:2533
+#: fwbackups/ui/__init__.py:2623
 msgid "<span color=\"dark green\">Operation complete</span>"
 msgstr "<span color=\"dark green\">Operasi selesai</span>"
 
-#: fwbackups/ui/__init__.py:2366 fwbackups/ui/__init__.py:2532
+#: fwbackups/ui/__init__.py:2371 fwbackups/ui/__init__.py:2537
 #, fuzzy
 msgid "Error during backup"
 msgstr "Ralat mengawalkan sandar"
 
-#: fwbackups/ui/__init__.py:2366
+#: fwbackups/ui/__init__.py:2371
 #, python-format
 msgid ""
 "An error occured while performing the automatic backup operation of set "
@@ -1423,68 +1435,68 @@ msgstr ""
 "Satu ralat berlaku ketika melakukan operasi sandar berautomatik bagi set "
 "`%(a)s'"
 
-#: fwbackups/ui/__init__.py:2369 fwbackups/ui/__init__.py:2537
+#: fwbackups/ui/__init__.py:2374 fwbackups/ui/__init__.py:2542
 #, fuzzy
 msgid "Backup cancelled"
 msgstr "Sandar gagal!"
 
-#: fwbackups/ui/__init__.py:2369
+#: fwbackups/ui/__init__.py:2374
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
 msgstr "Operasi sandar berautomatik bagi set `%(a)s' telah dibatalkan"
 
-#: fwbackups/ui/__init__.py:2370 fwbackups/ui/__init__.py:2538
-#: fwbackups/ui/__init__.py:2629
+#: fwbackups/ui/__init__.py:2375 fwbackups/ui/__init__.py:2543
+#: fwbackups/ui/__init__.py:2634
 msgid "<span color=\"red\">Operation cancelled</span>"
 msgstr "<span color=\"red\">Operasi dibatalkan</span>"
 
-#: fwbackups/ui/__init__.py:2371 fwbackups/ui/__init__.py:2539
-#: fwbackups/ui/__init__.py:2630
+#: fwbackups/ui/__init__.py:2376 fwbackups/ui/__init__.py:2544
+#: fwbackups/ui/__init__.py:2635
 msgid "Operation cancelled"
 msgstr "Operasi dibatalkan"
 
-#: fwbackups/ui/__init__.py:2382 fwbackups/ui/__init__.py:2551
-#: fwbackups/ui/__init__.py:2641
+#: fwbackups/ui/__init__.py:2387 fwbackups/ui/__init__.py:2556
+#: fwbackups/ui/__init__.py:2646
 msgid "Cancelling..."
 msgstr "Membatalkan..."
 
-#: fwbackups/ui/__init__.py:2477
+#: fwbackups/ui/__init__.py:2482
 msgid "Starting a one-time backup operation"
 msgstr "Mulakan operasi sandar sekali-sahaja"
 
-#: fwbackups/ui/__init__.py:2527
+#: fwbackups/ui/__init__.py:2532
 msgid "Finished the one-time backup operation"
 msgstr "Selesai operasi sandar sekali-sahaja"
 
-#: fwbackups/ui/__init__.py:2532
+#: fwbackups/ui/__init__.py:2537
 msgid "An error occured while performing the one-time backup operation"
 msgstr "Satu ralat berlaku ketika melakukan operasi sandar sekali-sahaja"
 
-#: fwbackups/ui/__init__.py:2537
+#: fwbackups/ui/__init__.py:2542
 msgid "The one-time backup operation was cancelled"
 msgstr "Operasi sandar sekali-sahaja telah dibatalkan"
 
 #. no "current file" yet
-#: fwbackups/ui/__init__.py:2563
+#: fwbackups/ui/__init__.py:2568
 msgid "Receiving files from remote server"
 msgstr "Menerima fail dari pelayan jauh"
 
 #. we have a 'current file'
-#: fwbackups/ui/__init__.py:2565
+#: fwbackups/ui/__init__.py:2570
 #, python-format
 msgid "Restoring: %s"
 msgstr "Memulihkan: %s"
 
-#: fwbackups/ui/__init__.py:2573
+#: fwbackups/ui/__init__.py:2578
 #, fuzzy
 msgid "Restore started"
 msgstr "Pulih sumber"
 
-#: fwbackups/ui/__init__.py:2573
+#: fwbackups/ui/__init__.py:2578
 msgid "Starting a restore operation"
 msgstr "Memulakan satu operasi pemulihan"
 
-#: fwbackups/ui/__init__.py:2591
+#: fwbackups/ui/__init__.py:2596
 msgid ""
 "There was an error while performing the restore! Enable debug messages for "
 "more information."
@@ -1492,39 +1504,39 @@ msgstr ""
 "Terdapat ralat ketika memulakan pemulihan! Benarkan mesej nyahpepijat untuk "
 "maklumat lanjut."
 
-#: fwbackups/ui/__init__.py:2598
+#: fwbackups/ui/__init__.py:2603
 #, python-format
 msgid "An error occurred while initializing the restore operation: %s"
 msgstr "Satu ralat berlaku ketika mengawalkan operasi pulih: %s"
 
-#: fwbackups/ui/__init__.py:2599
+#: fwbackups/ui/__init__.py:2604
 msgid "Error initializing restore operation"
 msgstr "Ralat mengawalkan operasi pulih"
 
-#: fwbackups/ui/__init__.py:2617
+#: fwbackups/ui/__init__.py:2622
 #, fuzzy
 msgid "Restore finished"
 msgstr "Pemulihan gagal!"
 
-#: fwbackups/ui/__init__.py:2617
+#: fwbackups/ui/__init__.py:2622
 msgid "Finished the restore operation"
 msgstr "Selesai operasi pulih"
 
-#: fwbackups/ui/__init__.py:2623
+#: fwbackups/ui/__init__.py:2628
 #, fuzzy
 msgid "Error during restore"
 msgstr "Ralat mengawalkan operasi pulih"
 
-#: fwbackups/ui/__init__.py:2623
+#: fwbackups/ui/__init__.py:2628
 msgid "An error occured while performing the restore operation"
 msgstr "Satu ralat berlaku ketika melakukan operasi pulih"
 
-#: fwbackups/ui/__init__.py:2628
+#: fwbackups/ui/__init__.py:2633
 #, fuzzy
 msgid "Restore cancelled"
 msgstr "Pemulihan gagal!"
 
-#: fwbackups/ui/__init__.py:2628
+#: fwbackups/ui/__init__.py:2633
 msgid "The restore operation was cancelled"
 msgstr "Operasi pulih telah dibatalkan"
 
@@ -2182,37 +2194,37 @@ msgstr "Tiada mesej log terdahulu untuk dipaparkan"
 msgid "Current session's log messages"
 msgstr "Mesej log sesi semasa"
 
-#: fwbackups/widgets.py:531
+#: fwbackups/widgets.py:539
 msgid "Access"
 msgstr "Capai"
 
-#: fwbackups/widgets.py:537
+#: fwbackups/widgets.py:545
 msgid "Path"
 msgstr "Laluan"
 
-#: fwbackups/widgets.py:589
+#: fwbackups/widgets.py:597
 msgid "Please select a path before choosing an action."
 msgstr "Sila pilih satu laluan sebelum memilih satu tindakan."
 
-#: fwbackups/widgets.py:622
+#: fwbackups/widgets.py:630
 msgid "Export"
 msgstr "Eksport"
 
-#: fwbackups/widgets.py:628
+#: fwbackups/widgets.py:636
 msgid "Set"
 msgstr "Set"
 
-#: fwbackups/widgets.py:663
+#: fwbackups/widgets.py:671
 msgid "Bug Report"
 msgstr "Laporan Pepijat"
 
-#: fwbackups/widgets.py:669
+#: fwbackups/widgets.py:677
 #, fuzzy
 #| msgid "Destination"
 msgid "Choose a destination"
 msgstr "Destinasi"
 
-#: fwbackups/widgets.py:671
+#: fwbackups/widgets.py:679
 msgid "_Save"
 msgstr ""
 
@@ -2503,7 +2515,7 @@ msgstr ""
 msgid "backup;archive;archiving;"
 msgstr ""
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:7
+#: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
 msgstr ""
 
