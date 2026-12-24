@@ -1,0 +1,300 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests that folder backups to a remote host (the rsync engine over SSH) follow
+the options of the set, and keep permissions and dates.
+
+Run with: python test/test_ssh_folder.py
+Needs rsync, to compare exclusions with a local backup. The SSH server runs
+inside the test, on a free local port. Everything is written to a temporary
+folder, including the fwbackups configuration and log.
+"""
+import base64
+import logging
+import os
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+# Use a throwaway home so the real configuration and log are left alone. This
+# must happen before fwbackups is imported: it reads the home folder on import.
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
+os.environ['HOME'] = SCRATCH
+SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
+os.makedirs(SETS)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+
+import paramiko  # noqa: E402
+
+from fwbackups import config  # noqa: E402
+from fwbackups import sftp  # noqa: E402
+from fwbackups.operations import backup  # noqa: E402
+
+OLD = 1000000000  # 2001-09-09
+
+# The server logs each connection that fwbackups closes as an error
+logging.getLogger('paramiko').addHandler(logging.NullHandler())
+
+
+class SSHServer(paramiko.ServerInterface):
+    """Lets anyone in"""
+
+    def check_auth_password(self, username, password):
+        return paramiko.AUTH_SUCCESSFUL
+
+    def get_allowed_auths(self, username):
+        return 'password'
+
+    def check_channel_request(self, kind, chanid):
+        return paramiko.OPEN_SUCCEEDED
+
+
+def reply(function, *args):
+    """Runs function and returns the SFTP status for its result"""
+    try:
+        function(*args)
+        return paramiko.SFTP_OK
+    except OSError as error:
+        return paramiko.SFTPServer.convert_errno(error.errno)
+
+
+class FileServer(paramiko.SFTPServerInterface):
+    """Serves the real filesystem"""
+    refuseAttributes = False
+
+    def list_folder(self, path):
+        try:
+            return [paramiko.SFTPAttributes.from_stat(os.lstat(os.path.join(path, name)), name)
+                    for name in os.listdir(path)]
+        except OSError as error:
+            return paramiko.SFTPServer.convert_errno(error.errno)
+
+    def _stat(self, function, path):
+        try:
+            return paramiko.SFTPAttributes.from_stat(function(path))
+        except OSError as error:
+            return paramiko.SFTPServer.convert_errno(error.errno)
+
+    def stat(self, path):
+        return self._stat(os.stat, path)
+
+    def lstat(self, path):
+        return self._stat(os.lstat, path)
+
+    def open(self, path, flags, attr):
+        # root may write to read-only files, but most servers aren't used as root
+        if os.path.exists(path) and not os.stat(path).st_mode & stat.S_IWUSR:
+            return paramiko.SFTP_PERMISSION_DENIED
+        try:
+            handle = paramiko.SFTPHandle(flags)
+            handle.writefile = handle.readfile = os.fdopen(os.open(path, flags, 0o666), 'wb')
+        except OSError as error:
+            return paramiko.SFTPServer.convert_errno(error.errno)
+        handle.stat = lambda: self.stat(path)
+        return handle
+
+    def mkdir(self, path, attr):
+        return reply(os.mkdir, path)
+
+    def rmdir(self, path):
+        return reply(os.rmdir, path)
+
+    def remove(self, path):
+        if not os.stat(os.path.dirname(path)).st_mode & stat.S_IWUSR:
+            return paramiko.SFTP_PERMISSION_DENIED
+        return reply(os.remove, path)
+
+    def rename(self, old, new):
+        return reply(os.rename, old, new)
+
+    def symlink(self, target, path):
+        return reply(os.symlink, target, path)
+
+    def chattr(self, path, attr):
+        if self.refuseAttributes:
+            return paramiko.SFTP_OP_UNSUPPORTED
+        return reply(paramiko.SFTPServer.set_file_attr, path, attr)
+
+
+def serve(listener, key):
+    while True:
+        try:
+            connection = listener.accept()[0]
+        except OSError:  # closed
+            return
+        transport = paramiko.Transport(connection)
+        transport.add_server_key(key)
+        transport.set_subsystem_handler('sftp', paramiko.SFTPServer, FileServer)
+        transport.start_server(server=SSHServer())
+
+
+def setUpModule():
+    global listener
+    listener = socket.create_server(('127.0.0.1', 0))
+    threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+
+
+def tearDownModule():
+    listener.close()
+    # The read-only folders in it can't be emptied
+    for folder, _folders, _files in os.walk(SCRATCH):
+        os.chmod(folder, 0o700)
+    shutil.rmtree(SCRATCH, ignore_errors=True)
+
+
+def write(path, mode=0o644):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as fh:
+        fh.write(path)
+    os.chmod(path, mode)
+    os.utime(path, (OLD, OLD))
+
+
+def tree(folder):
+    """Returns the paths of everything in folder, relative to it"""
+    return sorted(os.path.relpath(os.path.join(parent, name), folder)
+                  for parent, folders, files in os.walk(folder) for name in folders + files)
+
+
+class SSHFolderTests(unittest.TestCase):
+    def setUp(self):
+        self.work = tempfile.mkdtemp(dir=SCRATCH)
+        self.source = os.path.join(self.work, 'home', 'docs')
+        self.remote = os.path.join(self.work, 'remote')
+        os.mkdir(self.remote)
+        for name in ['a.png', 'c.txt', '.hidden', '.config/app', 'sub/a.png', 'sub/d.txt', 'sub/deep/e.txt', 'sub/.f']:
+            write(os.path.join(self.source, name))
+        os.symlink('sub', os.path.join(self.source, 'link'))
+
+    def backup(self, paths=None, expected=True, **changes):
+        """Backs up to the server and returns the folder there which stands
+        for the root folder of this computer"""
+        options = {
+            'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
+            'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'rsync',
+            'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
+            'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
+            'RemotePassword': base64.b64encode(b'secret').decode('ascii'),
+            'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user', 'Sparse': 0,
+            'SingleFilesystem': 0}
+        options.update(changes)
+        path = os.path.join(SETS, 'docs.conf')
+        if os.path.exists(path):
+            os.remove(path)
+        config.BackupSetConf(path, create=True).save(
+            paths or [self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        operation = backup.SetBackupOperation(path)
+        messages = []
+        logmsg = operation.logger.logmsg
+        operation.logger.logmsg = lambda level, message: (messages.append((level, message)), logmsg(level, message))
+        self.assertEqual(operation.start(), expected, messages)
+        self.messages = messages
+        return os.path.join(self.remote, os.path.basename(operation.dest))
+
+    def uploaded(self, folder):
+        return tree(folder + self.source)
+
+    def test_everything_is_uploaded_by_default(self):
+        self.assertEqual(self.uploaded(self.backup()), tree(self.source))
+
+    def test_hidden_files_are_left_out(self):
+        self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [
+            'a.png', 'c.txt', 'link', 'sub', 'sub/a.png', 'sub/d.txt', 'sub/deep', 'sub/deep/e.txt'])
+
+    def test_hidden_path_of_the_set_is_kept(self):
+        folder = self.backup(paths=[os.path.join(self.source, '.config')], BackupHidden=0)
+        self.assertEqual(self.uploaded(folder), ['.config', '.config/app'])
+
+    def test_subfolders_are_left_out(self):
+        self.assertEqual(self.uploaded(self.backup(Recursive=0)), ['.hidden', 'a.png', 'c.txt', 'link'])
+
+    def test_exclusions_of_the_set(self):
+        # The wildcard in the folder part used to raise a TypeError
+        folder = self.backup(Excludes='\n%s/*/deep\n  \n*.png\n' % os.path.dirname(self.source) +
+                             '%s/*/d.txt\n' % self.source)
+        self.assertEqual(self.uploaded(folder), [
+            '.config', '.config/app', '.hidden', 'c.txt', 'link', 'sub', 'sub/.f', 'sub/deep', 'sub/deep/e.txt'])
+
+    def test_exclusions_match_like_local_rsync(self):
+        write(os.path.join(self.source, 'we[ird]'))
+        write(os.path.join(self.source, 'back\\slash'))
+        home = os.path.dirname(self.source)
+        client, sftpClient = sftp.connect('127.0.0.1', 'user', 'secret', listener.getsockname()[1])
+        self.addCleanup(client.close)
+        for number, pattern in enumerate([
+                '*.png', '*', '**', 'sub', 'sub/', 'link', 'link/', 'a.png/', '.*', 'app', 'docs', 'home',
+                home, home + '/', self.source, self.source + '/', self.source + '/*', self.source + '/**',
+                self.source + '/***', self.source + '/*/', home + '/*/sub', home + '/*/*.png', home + '/**/*.txt',
+                'docs/*.png', 'sub/a.png', 'ub/a.png', '*/a.png', 'sub/**', 'sub/***', 'docs/**/e.txt', '**/deep',
+                's**.txt', '?.txt', '??txt', '[ac].*', '[!a]*.txt', '[^a]*.txt', '[a-c].txt', '[]c].txt',
+                'docs[/]sub', 'docs?sub', 'we[ird]', 'we\\[ird\\]', 'we[[]*', 'back\\slash', 'back\\\\*', '*.PNG',
+                ' ', '/', 'c.txt ', '{a,c}.*', 'a+.png']):
+            for symlinks in [True, False]:
+                with self.subTest(pattern=pattern, symlinks=symlinks):
+                    local = os.path.join(self.work, 'local-%i-%s' % (number, symlinks))
+                    remote = os.path.join(self.remote, '%i-%s' % (number, symlinks))
+                    os.mkdir(local)
+                    subprocess.run(['rsync', '-rptR', '-l' if symlinks else '-L', '--exclude=' + pattern,
+                                    self.source, local], check=True)
+                    sftp.put(sftpClient, self.source, remote + home, symlinks=symlinks, excludes=[pattern])
+                    self.assertEqual(self.uploaded(remote), self.uploaded(local))
+
+    def test_permissions_and_dates_are_kept(self):
+        write(os.path.join(self.source, 'script'), 0o750)
+        write(os.path.join(self.source, 'sub', 'secret'), 0o400)
+        ancient = os.path.join(self.source, 'ancient')
+        write(ancient)
+        os.utime(ancient, (-5, -5))  # before 1970, which SFTP can't store
+        folders = {'sub/deep': 0o500, 'sub': 0o550, '': 0o700, '..': 0o711}
+        for name, mode in folders.items():
+            os.utime(os.path.join(self.source, name), (OLD, OLD))
+            os.chmod(os.path.join(self.source, name), mode)
+        # Overlapping paths upload the read-only files and folders twice
+        paths = [self.source, os.path.join(self.source, 'sub', 'secret')]
+        folder = self.backup(paths=paths)
+        self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
+        for name in ['script', 'c.txt', 'sub/secret', *folders]:
+            with self.subTest(name=name):
+                local = os.stat(os.path.join(self.source, name))
+                remote = os.stat(folder + os.path.join(self.source, name))
+                self.assertEqual(oct(remote.st_mode), oct(local.st_mode))
+                self.assertEqual(remote.st_mtime, OLD)
+        self.assertEqual(os.stat(folder + ancient).st_mtime, 0)
+
+        # The next backup must be able to remove a read-only one
+        older = os.path.join(self.remote, 'Backup-docs-2026-01-01_10-00')
+        os.rename(folder, older)
+        folder = self.backup(paths=paths)
+        self.assertEqual(os.listdir(self.remote), [os.path.basename(folder)])
+
+    def test_server_without_permissions_is_only_a_warning(self):
+        FileServer.refuseAttributes = True
+        self.addCleanup(setattr, FileServer, 'refuseAttributes', False)
+        self.assertEqual(self.uploaded(self.backup()), tree(self.source))
+        warnings = [message for level, message in self.messages if level == 'WARNING']
+        self.assertEqual(len(warnings), 1)
+        self.assertIn('Could not keep the permissions or date', warnings[0])
+
+
+if __name__ == '__main__':
+    unittest.main()
