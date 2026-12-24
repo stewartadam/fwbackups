@@ -125,6 +125,10 @@ jobs:
       - name: Run the one-time backup window tests
         run: uv run --locked python test/test_onetime_window.py
 
+      # Uses a stand-in for the crontab command, so the real crontab is not touched.
+      - name: Run the crontab tests
+        run: uv run --locked python test/test_cron.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:
