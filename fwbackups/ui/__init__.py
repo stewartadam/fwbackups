@@ -2536,7 +2536,7 @@ class fwbackupsApp(Adw.Application):
             self.backupHandle.cancelOperation()
         else:
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The one-time backup operation was cancelled', category='transfer.error'))
+                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The one-time backup operation was cancelled'), category='transfer.error')
             self.setStatus(_('<span color="red">Operation cancelled</span>'))
             self.main3BackupProgress.set_text(_('Operation cancelled'))
         self.ui.main3FinishButton.show()

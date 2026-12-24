@@ -121,6 +121,10 @@ jobs:
       - name: Run the translation tests
         run: uv run --locked python test/test_translations.py
 
+      # Runs the window's code against stand-ins, so it needs no display.
+      - name: Run the one-time backup window tests
+        run: uv run --locked python test/test_onetime_window.py
+
       # Uses a stand-in for the crontab command, so the real crontab is not touched.
       - name: Run the crontab tests
         run: uv run --locked python test/test_cron.py
