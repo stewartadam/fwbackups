@@ -113,6 +113,10 @@ jobs:
       - name: Run the diagnostics tests
         run: uv run --locked python test/test.diagnostics.py
 
+      # Needs only tar and rsync, too.
+      - name: Run the subfolder tests
+        run: uv run --locked python test/test_subfolders.py
+
       # Uploads against a stand-in for the server; needs no SSH server either.
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py
