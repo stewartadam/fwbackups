@@ -4,6 +4,7 @@
   * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
     - Log the environment, tool versions, destination filesystem and free
       space, and a summary for each backup (#23)
+    - Report a backup as failed when one of its paths is missing or unreadable
     - Report a backup as failed when files could not be uploaded to a remote
       host, and log how much was uploaded
 
