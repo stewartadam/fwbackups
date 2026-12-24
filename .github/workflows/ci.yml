@@ -121,6 +121,10 @@ jobs:
       - name: Run the translation tests
         run: uv run --locked python test/test_translations.py
 
+      # Runs the window's code against stand-ins, so it needs no display.
+      - name: Run the one-time backup window tests
+        run: uv run --locked python test/test_onetime_window.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:
