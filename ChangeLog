@@ -6,6 +6,8 @@
       interrupted backup no longer replaces the last good one
     - Keep the last good backup until the new one is finished, also when the
       number of old backups to keep is 0
+    - Save a backup that finished with errors as a partial backup, and never
+      remove a full backup to make room for one
     - Fix cancelling a backup leaving tar or rsync running
     - Skip a backup of a set while another one of the same set is running
     - Fix a set removing the backups of sets whose name starts with its own name

@@ -49,16 +49,41 @@ class BackupStatus(Enum):
     EXECING_USER_COMMAND = 4
 
 
+# At the start of the name, so that these don't look like 'Backup-...' to anything
+# that looks for finished backups.
+INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
+PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
+
+
+def parseBackupName(name, setName, prefix=''):
+    """Returns (date, engine) if name is a backup of the set setName with the
+    given prefix, or None if it isn't"""
+    # Match the date as well. Otherwise the set 'docs' would also claim the
+    # backups of a set named 'docs-old'.
+    match = re.fullmatch(r'%s%s-%s-(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})(?:\.(tar|tar\.gz|tar\.bz2))?' % (
+        re.escape(prefix), re.escape(_('Backup')), re.escape(setName)), name)
+    return (match.group(1), match.group(2) or 'rsync') if match else None
+
+
+def listBackups(names, setName):
+    """Returns the names that are finished backups of the set, newest first,
+    as a list of (name, date, engine, partial)"""
+    backups = []
+    for name in names:
+        for prefix in ['', PARTIAL_PREFIX]:
+            parsed = parseBackupName(name, setName, prefix)
+            if parsed:
+                backups.append((name, *parsed, prefix == PARTIAL_PREFIX))
+    return sorted(backups, key=lambda backup: (backup[1], not backup[3]), reverse=True)
+
+
 class BackupOperation(operations.Common):
     """A parent class for all backups operations.
 
     self.dest is the backup's final name. Until the backup has run to the end
     it is written to self.workDest instead, so that a backup which was cut off
-    (cancelled, killed, power loss) can't be mistaken for a finished one."""
-
-    # At the start of the name, so that it no longer looks like 'Backup-...' to
-    # the cleanup of old backups and to the list of backups to restore.
-    INCOMPLETE_PREFIX = 'Incomplete-'
+    (cancelled, killed, power loss) can't be mistaken for a finished one. If it
+    finishes with errors, self.dest changes to the name of a partial backup."""
 
     def __init__(self, logger=None):
         """Initalizes the class. If no logger is specified, a new one will be
@@ -73,7 +98,7 @@ class BackupOperation(operations.Common):
     def incompletePath(self, path):
         """Returns the path to use for the backup 'path' until it is finished"""
         folder, name = os.path.split(path)
-        return os.path.join(folder, self.INCOMPLETE_PREFIX + name)
+        return os.path.join(folder, INCOMPLETE_PREFIX + name)
 
     def connectRemote(self, timeout=120):
         """Connects to the set's remote host. Returns (client, sftpClient)"""
@@ -97,12 +122,14 @@ class BackupOperation(operations.Common):
             return False
         # It is complete from here on: don't delete it if the renaming fails
         self.incompleteExists = False
+        finalName = os.path.basename(self.dest)
+        if not retval:
+            self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
         if self.workDest == self.dest:  # updated in place
             return retval
         if self.options['DestinationType'] == 'remote (ssh)':
-            name = os.path.basename(self.dest)
-            dest = os.path.join(self.options['RemoteFolder'], name)
-            workDest = self.incompletePath(dest)
+            dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
+            workDest = self.incompletePath(os.path.join(self.options['RemoteFolder'], finalName))
             client, sftpClient = self.connectRemote()
             try:
                 found = sftp.exists(sftpClient, workDest)
@@ -128,6 +155,8 @@ class BackupOperation(operations.Common):
         if not found:
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
             return False
+        if not retval:
+            self.logger.logmsg('WARNING', _('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
         return retval
 
     def syncFile(self, path):
@@ -901,85 +930,113 @@ class SetBackupOperation(BackupOperation):
         return self.options['Engine'] == 'rsync' and self.options['Incremental'] and \
             self.options['DestinationType'] != 'remote (ssh)'
 
-    def filterBackups(self, listing, incomplete=False):
-        """Returns the names in listing that are backups of this set, newest
-        first: the finished ones, or the incomplete ones."""
-        # Match the date as well. Otherwise the set 'docs' would also claim the
-        # backups of a set named 'docs-old'.
-        pattern = re.compile(r'%s%s-%s-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(\.tar|\.tar\.gz|\.tar\.bz2)?' % (
-            self.INCOMPLETE_PREFIX if incomplete else '', re.escape(_('Backup')), re.escape(self.config.getSetName())))
-        return sorted([name for name in listing if pattern.fullmatch(name)], reverse=True)
+    def listDestination(self):
+        """Returns the names of all files and folders at the destination"""
+        if self.options['DestinationType'] != 'remote (ssh)':
+            return os.listdir(self.options['Destination'])
+        client, sftpClient = self.connectRemote()
+        try:
+            return sftpClient.listdir(self.options['RemoteFolder'])
+        finally:
+            sftpClient.close()
+            client.close()
 
-    def removeLocal(self, names, folder=None):
-        """Removes the named backups from the local destination"""
+    def removeLocal(self, names, folder):
+        """Removes the named backups from a local folder"""
         for name in names:
-            path = os.path.join(folder or self.options['Destination'], name)
+            path = os.path.join(folder, name)
             self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % path)
             shutil_modded.rmtree(path, onerror=self.onError)
 
-    def removeOldBackups(self, keep):
-        """Removes all but the newest 'keep' finished backups of this set, not
-        counting the one being made, and what interrupted backups left behind"""
-        current = os.path.basename(self.dest)
-        if self.options['DestinationType'] == 'remote (ssh)':
-            if self.onlyRun:
-                staging = self.getStagingFolder()
-                self.removeLocal(self.filterBackups(os.listdir(staging), incomplete=True), staging)
+    def removeBackups(self, names):
+        """Removes the named backups from the destination"""
+        if self.options['DestinationType'] != 'remote (ssh)':
+            self.removeLocal(names, self.options['Destination'])
+        elif names:
             client, sftpClient = self.connectRemote()
             try:
-                listing = sftpClient.listdir(self.options['RemoteFolder'])
-                finished = [name for name in self.filterBackups(listing) if name != current]
-                old = finished[keep:]
-                if self.onlyRun:
-                    old += self.filterBackups(listing, incomplete=True)
-                for name in old:
+                for name in names:
                     remoteBackup = os.path.join(self.options['RemoteFolder'], name)
                     self.logger.logmsg('DEBUG', _('Removing old backup `%(a)s\' on %(b)s') % {'a': remoteBackup, 'b': self.options['RemoteHost']})
                     sftp.remove(sftpClient, remoteBackup)
             finally:
                 sftpClient.close()
                 client.close()
-        else:
-            listing = os.listdir(self.options['Destination'])
-            finished = [name for name in self.filterBackups(listing) if name != current]
-            old = finished[keep:]
-            if self.onlyRun:
-                old += self.filterBackups(listing, incomplete=True)
-            self.removeLocal(old)
-        self.logger.logmsg('INFO', _('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': len(finished[keep:]), 'kept': len(finished[:keep])})
+
+    def findLeftovers(self, listing):
+        """Returns the names in listing that interrupted backups of this set
+        left behind, newest first"""
+        if not self.onlyRun:
+            return []
+        return sorted([name for name in listing if parseBackupName(name, self.config.getSetName(), INCOMPLETE_PREFIX)], reverse=True)
+
+    def removeSurplus(self, includingFull):
+        """Removes old backups until only OldToKeep are left, the oldest partial
+        backups first. A full backup is only removed if includingFull is True:
+        that is once the new backup turned out to be a full one as well."""
+        names = [backup[0] for backup in reversed(self.oldBackups) if backup[3]]
+        if includingFull:
+            names += [backup[0] for backup in reversed(self.oldBackups) if not backup[3]]
+        self.removeOld(names[:max(len(self.oldBackups) - self.options['OldToKeep'], 0)])
+
+    def removeOld(self, names):
+        """Removes the named backups and forgets about them"""
+        self.removeBackups(names)
+        self.oldBackups = [backup for backup in self.oldBackups if backup[0] not in names]
+        self.removedCount += len(names)
+
+    def prepareDestination(self):
+        """Makes room for the new backup. Partial backups that have to go in any
+        case are removed now; full ones have to wait, see finishBackup()"""
+        if self.options['DestinationType'] == 'remote (ssh)':
+            staging = self.getStagingFolder()
+            self.removeLocal(self.findLeftovers(os.listdir(staging)), staging)
+        listing = self.listDestination()
+        self.removeBackups(self.findLeftovers(listing))
+        # A backup from this same minute isn't an old one: it gets replaced
+        self.oldBackups = [backup for backup in listBackups(listing, self.config.getSetName())
+                           if backup[0] != os.path.basename(self.dest)]
+        self.removeSurplus(includingFull=False)
+        if self.options['DestinationType'] != 'remote (ssh)' and os.path.exists(self.workDest):
+            # From another run in this same minute; tar would append to it
+            shutil_modded.rmtree(self.workDest, onerror=self.onError)
 
     def prepareInPlace(self):
         """Finds the folder that an incremental backup has to update"""
-        def newestFolder(names):
-            for name in names:
-                path = os.path.join(self.options['Destination'], name)
-                if not name.endswith(('.tar', '.tar.gz', '.tar.bz2')) and os.path.isdir(path):
-                    return path
-            return None
-
-        listing = os.listdir(self.options['Destination'])
-        previous = newestFolder(self.filterBackups(listing))
+        folder = self.options['Destination']
+        listing = self.listDestination()
+        self.oldBackups = listBackups(listing, self.config.getSetName())
+        # May also be a partial backup: this run completes it
+        previous = [backup for backup in self.oldBackups
+                    if backup[2] == 'rsync' and os.path.isdir(os.path.join(folder, backup[0]))]
+        leftovers = [name for name in self.findLeftovers(listing) if os.path.isdir(os.path.join(folder, name))]
         if previous:
             # Keeps its name until the update is finished. If that is cut off,
             # it is still there to restore from and for the next run to update.
-            self.logger.logmsg('DEBUG', _('Updating the previous backup `%s\'') % previous)
-            self.workDest = previous
-        elif self.onlyRun:
+            self.oldBackups.remove(previous[0])
+            self.workDest = os.path.join(folder, previous[0][0])
+            self.logger.logmsg('DEBUG', _('Updating the previous backup `%s\'') % self.workDest)
+        elif leftovers:
             # The first backup was cut off: continue instead of starting over
-            leftover = newestFolder(self.filterBackups(listing, incomplete=True))
-            if leftover:
-                self.logger.logmsg('DEBUG', _('Continuing the incomplete backup `%s\'') % leftover)
-                os.rename(leftover, self.workDest)
+            leftover = os.path.join(folder, leftovers[0])
+            self.logger.logmsg('DEBUG', _('Continuing the incomplete backup `%s\'') % leftover)
+            os.rename(leftover, self.workDest)
 
     def finishBackup(self, retval):
         """Gives the backup its final name, then removes the old backups that
         had to be kept until now"""
-        if self.workDest != self.dest and self.updatesInPlace() and not self.interrupted and \
-                os.path.exists(self.workDest):
-            self.logger.logmsg('DEBUG', _('Moving  `%s\' to `%s\'') % (self.workDest, self.dest))
         retval = BackupOperation.finishBackup(self, retval)
-        if retval and (self.updatesInPlace() or self.options['OldToKeep'] == 0):
-            self.removeOldBackups(0)
+        if retval:
+            try:
+                if not self.updatesInPlace():
+                    self.removeSurplus(includingFull=True)
+                else:  # the updated folder replaces them all
+                    self.removeOld([backup[0] for backup in self.oldBackups])
+                    self.removeBackups(self.findLeftovers(self.listDestination()))
+            except Exception as error:  # the backup itself is fine
+                self.logger.logmsg('WARNING', _('Could not remove old backups: %s') % error)
+        if not self.interrupted:
+            self.logger.logmsg('INFO', _('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': self.removedCount, 'kept': len(self.oldBackups)})
         return retval
 
     def discardIncomplete(self):
@@ -1032,15 +1089,13 @@ class SetBackupOperation(BackupOperation):
                     return False
             self.ifCancel()
 
-            # Remove old stuff, but never the last finished backup: until this
-            # one is finished too, it is the only one. See finishBackup().
+            # Remove old stuff
+            self.oldBackups = []
+            self.removedCount = 0
             if self.updatesInPlace():
                 self.prepareInPlace()
             else:
-                self.removeOldBackups(max(self.options['OldToKeep'], 1))
-                if self.options['DestinationType'] != 'remote (ssh)' and os.path.exists(self.workDest):
-                    # From another run in this same minute; tar would append to it
-                    shutil_modded.rmtree(self.workDest, onerror=self.onError)
+                self.prepareDestination()
             self.ifCancel()
             # After the cleanup, so the free space is what the backup gets
             self.logDestinationDiagnostics()
