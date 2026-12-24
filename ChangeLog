@@ -19,6 +19,7 @@
       they succeed
     - Report a backup as failed when files could not be uploaded to a remote
       host, and log how much was uploaded
+    - Keep file permissions and dates when restoring a folder from a remote host
 
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)

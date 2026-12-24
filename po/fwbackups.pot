@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:28+0000\n"
+"POT-Creation-Date: 2026-12-24 12:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2029,7 +2029,15 @@ msgstr ""
 msgid "Receiving files from server"
 msgstr ""
 
-#: fwbackups/operations/restore.py:134
+#. Not an error: some filesystems don't support it, and no data is missing
+#: fwbackups/operations/restore.py:132
+#, python-format
+msgid ""
+"Could not restore the permissions or date of %(count)i files or folders. The "
+"first one: %(error)s"
+msgstr ""
+
+#: fwbackups/operations/restore.py:139
 #, python-format
 msgid "Could not receive file from server: %s"
 msgstr ""
@@ -2037,28 +2045,28 @@ msgstr ""
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
-#: fwbackups/operations/restore.py:139 fwbackups/operations/restore.py:184
+#: fwbackups/operations/restore.py:144 fwbackups/operations/restore.py:189
 msgid "Finished restore operation"
 msgstr ""
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:151
+#: fwbackups/operations/restore.py:156
 #, python-format
 msgid "Source `%s' is not a file or folder!"
 msgstr ""
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:160
+#: fwbackups/operations/restore.py:165
 #, python-format
 msgid "Source `%s' is not an archive!"
 msgstr ""
 
-#: fwbackups/operations/restore.py:164
+#: fwbackups/operations/restore.py:169
 #, python-format
 msgid "Source `%s' is not a folder"
 msgstr ""
 
-#: fwbackups/operations/restore.py:180
+#: fwbackups/operations/restore.py:185
 #, python-format
 msgid "Traceback: %s"
 msgstr ""
@@ -2119,7 +2127,7 @@ msgstr ""
 msgid "_Save"
 msgstr ""
 
-#: fwbackups/sftp.py:263
+#: fwbackups/sftp.py:310
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
 msgstr ""
