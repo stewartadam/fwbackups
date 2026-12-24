@@ -251,6 +251,27 @@ class BackupLogTests(unittest.TestCase):
         self.assertEqual(self.lines('WARNING'), [])
         self.assertIn('diagnostics are broken', '\n'.join(self.lines('DEBUG')))
 
+    def test_command_status_and_warnings(self):
+        # GNU and BSD tar both warn on stderr about absolute paths, and succeed
+        self.assertTrue(self.run_backup([self.source]))
+        info = '\n'.join(self.lines('INFO'))
+        self.assertIn('Exit status of tar: 0', info)
+        self.assertIn('The backup command succeeded, but printed these messages:', info)
+        self.assertIn('tar: ', info)
+
+    def test_command_status_per_path(self):
+        other = os.path.join(self.work, 'other')
+        os.mkdir(other)
+        self.assertTrue(self.run_backup([self.source, other], engine='tar'))
+        self.assertIn('Exit status of tar: 0 (2 times)', '\n'.join(self.lines('INFO')))
+
+    def test_command_status_on_failure(self):
+        self.assertFalse(self.run_backup([self.source, os.path.join(self.work, 'missing')]))
+        statuses = [line for line in self.lines('INFO') if 'Exit status of tar: ' in line]
+        self.assertEqual(len(statuses), 1)
+        self.assertFalse(statuses[0].endswith(': 0'))
+        self.assertIn('Process exited with status', '\n'.join(self.lines('ERROR')))
+
     def test_cleanup_count(self):
         for name in ['Backup-diagnostics-2001-01-01_00-00.tar.gz', 'Backup-diagnostics-2002-01-01_00-00.tar.gz',
                      'Backup-diagnostics-2003-01-01_00-00.tar.gz']:
