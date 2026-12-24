@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:28+0000\n"
+"POT-Creation-Date: 2026-12-24 12:16+0000\n"
 "PO-Revision-Date: 2017-09-22 11:45+0000\n"
 "Last-Translator: AlexL <loginov.alex.valer@gmail.com>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/fwbackups/"
@@ -1400,7 +1400,7 @@ msgid "Thread returned with retval %s"
 msgstr "Поток вернул ошибку %s"
 
 #: fwbackups/ui/__init__.py:2332 fwbackups/ui/__init__.py:2497
-#: fwbackups/operations/backup.py:1136 bin/fwbackups-runonce.py:207
+#: fwbackups/operations/backup.py:1139 bin/fwbackups-runonce.py:207
 #: bin/fwbackups-run.py:161
 msgid "There was an error while performing the backup!"
 msgstr "Ошибка при выполнении резервирования!"
@@ -1694,118 +1694,113 @@ msgid ""
 msgstr ""
 "Секция 'Options' файла настроек не прошла проверку: Пропущен параметр '%s'"
 
-#: fwbackups/operations/backup.py:64 fwbackups/operations/backup.py:709
-#: fwbackups/operations/backup.py:811
-msgid "Backup"
-msgstr "Резервная копия"
-
-#: fwbackups/operations/backup.py:120
+#: fwbackups/operations/backup.py:123
 msgid "The backup was interrupted before it finished."
 msgstr ""
 
-#: fwbackups/operations/backup.py:138 fwbackups/operations/backup.py:151
+#: fwbackups/operations/backup.py:141 fwbackups/operations/backup.py:154
 #, python-format
 msgid "`%s' exists and will be overwritten."
 msgstr "`%s' существует и будет перезаписан."
 
-#: fwbackups/operations/backup.py:156
+#: fwbackups/operations/backup.py:159
 #, python-format
 msgid "No backup was created at `%s'."
 msgstr ""
 
-#: fwbackups/operations/backup.py:159
+#: fwbackups/operations/backup.py:162
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
 
 #. not supported by every filesystem
-#: fwbackups/operations/backup.py:169
+#: fwbackups/operations/backup.py:172
 #, fuzzy, python-format
 #| msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgid "Could not sync `%(a)s' to disk: %(b)s"
 msgstr "Невозможно переименовать набор '%(a)s' в '%(b)s'"
 
-#: fwbackups/operations/backup.py:180 fwbackups/operations/backup.py:187
+#: fwbackups/operations/backup.py:183 fwbackups/operations/backup.py:190
 #, fuzzy, python-format
 #| msgid "Removing old backup `%s'"
 msgid "Removing incomplete backup `%s'"
 msgstr "Удаление старой резервной копии `%s'"
 
-#: fwbackups/operations/backup.py:193
+#: fwbackups/operations/backup.py:196
 #, fuzzy, python-format
 #| msgid "Could not remove backup set '%s'"
 msgid "Could not remove the incomplete backup: %s"
 msgstr "Невозможно удалить набор резервирования '%s'"
 
-#: fwbackups/operations/backup.py:232
+#: fwbackups/operations/backup.py:235
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:242
+#: fwbackups/operations/backup.py:245
 #, fuzzy, python-format
 #| msgid "Restoring: %s"
 msgid "Set options: %s"
 msgstr "Восстановление: %s"
 
-#: fwbackups/operations/backup.py:244
+#: fwbackups/operations/backup.py:247
 #, fuzzy, python-format
 #| msgid "Could not parse the configuration for set '%s'"
 msgid "Could not summarize the set options: %s"
 msgstr "Невозможно прочитать конфигурацию для набора '%s'"
 
-#: fwbackups/operations/backup.py:262
+#: fwbackups/operations/backup.py:265
 #, fuzzy, python-format
 #| msgid "Destination folder `%s' exists"
 msgid "Destination: local folder on %s"
 msgstr "Папка назначения `%s'  уже существует"
 
 #. The whole archive is written here first, so it needs the room
-#: fwbackups/operations/backup.py:266
+#: fwbackups/operations/backup.py:269
 #, python-format
 msgid "Staging folder: local folder on %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:274
+#: fwbackups/operations/backup.py:277
 #, fuzzy, python-format
 #| msgid "Destination folder `%s' exists"
 msgid "Destination: remote folder (SSH) on %s"
 msgstr "Папка назначения `%s'  уже существует"
 
-#: fwbackups/operations/backup.py:276
+#: fwbackups/operations/backup.py:279
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
 
-#: fwbackups/operations/backup.py:281
+#: fwbackups/operations/backup.py:284
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:287
+#: fwbackups/operations/backup.py:290
 #, fuzzy, python-format
 msgid "Backup took %s"
 msgstr "Наборы"
 
-#: fwbackups/operations/backup.py:291
+#: fwbackups/operations/backup.py:294
 #, python-format
 msgid "archive size %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:294
+#: fwbackups/operations/backup.py:297
 #, fuzzy, python-format
 #| msgid "Destination"
 msgid "%s free at the destination"
 msgstr "Назначение"
 
-#: fwbackups/operations/backup.py:297
+#: fwbackups/operations/backup.py:300
 #, fuzzy, python-format
 #| msgid "Could not remove backup set '%s'"
 msgid "Could not summarize the backup: %s"
 msgstr "Невозможно удалить набор резервирования '%s'"
 
-#: fwbackups/operations/backup.py:307
+#: fwbackups/operations/backup.py:310
 #, fuzzy, python-format
 #| msgid ""
 #| "Path %s is missing or cannot be read and will be excluded from the backup."
@@ -1814,53 +1809,37 @@ msgstr ""
 "Путь %s отсутствует или не может быть прочитан и будет исключен из "
 "резервирования."
 
-#: fwbackups/operations/backup.py:317
-msgid "rpm - Package list"
-msgstr "rpm - список пакетов"
-
-#: fwbackups/operations/backup.py:336
-msgid "Pacman - Package list"
-msgstr "Pacman - список пакетов"
-
-#: fwbackups/operations/backup.py:342
-msgid "dpkg - Package list"
-msgstr "dpkg - список пакетов"
-
-#: fwbackups/operations/backup.py:352
-msgid "Disk Information"
-msgstr "Сведения о диске"
-
-#: fwbackups/operations/backup.py:402
+#: fwbackups/operations/backup.py:405
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
 msgstr ""
 
 #. no reason to give up a finished backup
-#: fwbackups/operations/backup.py:424
+#: fwbackups/operations/backup.py:427
 #, fuzzy, python-format
 #| msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgid "Could not remove temporary file `%(a)s': %(b)s"
 msgstr "Невозможно переименовать набор '%(a)s' в '%(b)s'"
 
-#: fwbackups/operations/backup.py:432
+#: fwbackups/operations/backup.py:435
 #, fuzzy, python-format
 #| msgid "Attempting to connect to server %s..."
 msgid "Attempting to connect to SFTP server %s..."
 msgstr "Попытка соединения с сервером %s..."
 
-#: fwbackups/operations/backup.py:444
+#: fwbackups/operations/backup.py:447
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
 msgstr ""
 
-#: fwbackups/operations/backup.py:448
+#: fwbackups/operations/backup.py:451
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr ""
 
-#: fwbackups/operations/backup.py:450 fwbackups/operations/restore.py:94
+#: fwbackups/operations/backup.py:453 fwbackups/operations/restore.py:94
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
@@ -1868,7 +1847,7 @@ msgstr ""
 "Соединение установлено, но аутенфикация не прошла. Проверьте имя "
 "пользователя и пароль."
 
-#: fwbackups/operations/backup.py:454 fwbackups/operations/restore.py:104
+#: fwbackups/operations/backup.py:457 fwbackups/operations/restore.py:104
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
@@ -1876,7 +1855,7 @@ msgstr ""
 "Соединение с сервером достигло таймаута. Пожалуйста, проверьте ваши "
 "настройки и попробуйте снова."
 
-#: fwbackups/operations/backup.py:457 fwbackups/operations/restore.py:99
+#: fwbackups/operations/backup.py:460 fwbackups/operations/restore.py:99
 #, python-format
 msgid ""
 "A connection to the server could not be established.\n"
@@ -1885,14 +1864,14 @@ msgstr ""
 "Соединение с сервером не может быть выполнено.\n"
 "Ошибка %(a)s: %(b)s"
 
-#: fwbackups/operations/backup.py:461 fwbackups/operations/restore.py:108
+#: fwbackups/operations/backup.py:464 fwbackups/operations/restore.py:108
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
 "occurred: %s"
 msgstr "Соединение с сервером не установлено из-за ошибки: %s"
 
-#: fwbackups/operations/backup.py:465
+#: fwbackups/operations/backup.py:468
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
@@ -1900,46 +1879,46 @@ msgstr ""
 "Назначение для резервирования либо не было найдено, либо не может быть "
 "записано из-за недостаточных прав."
 
-#: fwbackups/operations/backup.py:470
+#: fwbackups/operations/backup.py:473
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr ""
 
-#: fwbackups/operations/backup.py:486 fwbackups/operations/backup.py:883
+#: fwbackups/operations/backup.py:489 fwbackups/operations/backup.py:886
 #, python-format
 msgid "Starting subprocess with PID %s"
 msgstr "Запуск подпроцесса с PID %s"
 
-#: fwbackups/operations/backup.py:502
+#: fwbackups/operations/backup.py:505
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
 msgstr "Подпроцесс с PID %(a)s завершился со статусом %(b)s"
 
-#: fwbackups/operations/backup.py:506 fwbackups/operations/backup.py:899
+#: fwbackups/operations/backup.py:509 fwbackups/operations/backup.py:902
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
 msgstr "Процесс завершен со статусом %(a)s. Ошибка: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
-#: fwbackups/operations/backup.py:510
+#: fwbackups/operations/backup.py:513
 #, python-format
 msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:520
+#: fwbackups/operations/backup.py:523
 #, python-format
 msgid "%(status)s (%(count)i times)"
 msgstr ""
 
-#: fwbackups/operations/backup.py:523
+#: fwbackups/operations/backup.py:526
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:538 fwbackups/operations/backup.py:559
-#: fwbackups/operations/backup.py:584
+#: fwbackups/operations/backup.py:541 fwbackups/operations/backup.py:562
+#: fwbackups/operations/backup.py:587
 #, python-format
 msgid ""
 "Using %s on Windows: Cancel function will only take effect after a path has "
@@ -1949,25 +1928,25 @@ msgstr ""
 "завершения пути."
 
 #. let's deal with real paths
-#: fwbackups/operations/backup.py:544 fwbackups/operations/backup.py:565
-#: fwbackups/operations/backup.py:575 fwbackups/operations/backup.py:590
-#: fwbackups/operations/backup.py:600 fwbackups/operations/backup.py:620
-#: fwbackups/operations/backup.py:646
+#: fwbackups/operations/backup.py:547 fwbackups/operations/backup.py:568
+#: fwbackups/operations/backup.py:578 fwbackups/operations/backup.py:593
+#: fwbackups/operations/backup.py:603 fwbackups/operations/backup.py:623
+#: fwbackups/operations/backup.py:649
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr "Резервировать путь %(a)i/%(b)i: %(c)s"
 
-#: fwbackups/operations/backup.py:552
+#: fwbackups/operations/backup.py:555
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s '%(c)s'"
 msgstr "Запуск команды: nice -n %(a)i %(b)s '%(c)s'"
 
-#: fwbackups/operations/backup.py:567 fwbackups/operations/backup.py:592
+#: fwbackups/operations/backup.py:570 fwbackups/operations/backup.py:595
 #, python-format
 msgid "Adding path `%s' to the archive"
 msgstr "Добавление пути `%s' в архив"
 
-#: fwbackups/operations/backup.py:574 fwbackups/operations/backup.py:599
+#: fwbackups/operations/backup.py:577 fwbackups/operations/backup.py:602
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
@@ -1976,25 +1955,25 @@ msgstr ""
 "Используйте %s: Должно зарезервировать все пути за раз - вывод прогресса "
 "операции отключен."
 
-#: fwbackups/operations/backup.py:576 fwbackups/operations/backup.py:601
+#: fwbackups/operations/backup.py:579 fwbackups/operations/backup.py:604
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr "Запуск команды: nice -n %(a)i %(b)s %(c)s"
 
-#: fwbackups/operations/backup.py:610
+#: fwbackups/operations/backup.py:613
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
 
-#: fwbackups/operations/backup.py:625
+#: fwbackups/operations/backup.py:628
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
 
-#: fwbackups/operations/backup.py:629
+#: fwbackups/operations/backup.py:632
 #, fuzzy, python-format
 #| msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgid ""
@@ -2002,133 +1981,129 @@ msgid ""
 "%(b)s"
 msgstr "Невозможно переименовать набор '%(a)s' в '%(b)s'"
 
-#: fwbackups/operations/backup.py:634
+#: fwbackups/operations/backup.py:637
 #, python-format
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
 
-#: fwbackups/operations/backup.py:650
+#: fwbackups/operations/backup.py:653
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr "Запуск команды: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
-#: fwbackups/operations/backup.py:660
+#: fwbackups/operations/backup.py:663
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
 
-#: fwbackups/operations/backup.py:663
+#: fwbackups/operations/backup.py:666
 msgid "Sending files to server via SFTP"
 msgstr "Посылка файлов на сервер через SFTP"
 
-#: fwbackups/operations/backup.py:669
+#: fwbackups/operations/backup.py:672
 #, fuzzy
 #| msgid "The destination folder `%(a)s' could not be created: %(b)s"
 msgid "The destination folder on the server could not be used."
 msgstr "Папка назначения `%(a)s' не может быть создана: %(b)s"
 
-#: fwbackups/operations/backup.py:670
+#: fwbackups/operations/backup.py:673
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
 msgstr ""
 
 #. the uploaded file is cut off
-#: fwbackups/operations/backup.py:679
+#: fwbackups/operations/backup.py:682
 #, fuzzy, python-format
 #| msgid "Could not receive file from server: %s"
 msgid "Could not upload the archive to the server: %s"
 msgstr "Невозможно принять файлы с сервера: %s"
 
-#: fwbackups/operations/backup.py:693
+#: fwbackups/operations/backup.py:696
 msgid "This function is designed to be subclassed"
 msgstr "Эта функция спроектирована как подкласс"
 
-#: fwbackups/operations/backup.py:704
+#: fwbackups/operations/backup.py:707
 msgid "Starting one-time backup operation"
 msgstr "Запуск разового резервирования"
 
-#: fwbackups/operations/backup.py:709
-msgid "OneTime"
-msgstr "Разовое"
-
-#: fwbackups/operations/backup.py:740 fwbackups/operations/backup.py:1075
+#: fwbackups/operations/backup.py:743 fwbackups/operations/backup.py:1078
 msgid "There are no paths to backup!"
 msgstr "Нет путей для резервирования!"
 
-#: fwbackups/operations/backup.py:765
+#: fwbackups/operations/backup.py:768
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
 
-#: fwbackups/operations/backup.py:789
+#: fwbackups/operations/backup.py:792
 msgid "Finished one-time backup"
 msgstr "Завершено разовое резервирование"
 
 #. Execute the command
-#: fwbackups/operations/backup.py:880
+#: fwbackups/operations/backup.py:883
 #, python-format
 msgid "Executing '%s' command"
 msgstr "Выполнение команды '%s'"
 
-#: fwbackups/operations/backup.py:898
+#: fwbackups/operations/backup.py:901
 msgid "Command returned with a non-zero exit status!"
 msgstr "Команда вернула ненулевой статус завершения!"
 
-#: fwbackups/operations/backup.py:919
+#: fwbackups/operations/backup.py:922
 #, python-format
 msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:948
+#: fwbackups/operations/backup.py:951
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr "Удаление старой резервной копии `%s'"
 
-#: fwbackups/operations/backup.py:960
+#: fwbackups/operations/backup.py:963
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr "Удаление старой резервной копии: `%(a)s' на %(b)s"
 
-#: fwbackups/operations/backup.py:1018
+#: fwbackups/operations/backup.py:1021
 #, python-format
 msgid "Updating the previous backup `%s'"
 msgstr ""
 
-#: fwbackups/operations/backup.py:1022
+#: fwbackups/operations/backup.py:1025
 #, fuzzy, python-format
 #| msgid "Removing old backup `%s'"
 msgid "Continuing the incomplete backup `%s'"
 msgstr "Удаление старой резервной копии `%s'"
 
 #. the backup itself is fine
-#: fwbackups/operations/backup.py:1037
+#: fwbackups/operations/backup.py:1040
 #, fuzzy, python-format
 #| msgid "Could not remove backup set '%s'"
 msgid "Could not remove old backups: %s"
 msgstr "Невозможно удалить набор резервирования '%s'"
 
-#: fwbackups/operations/backup.py:1039
+#: fwbackups/operations/backup.py:1042
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr ""
 
-#: fwbackups/operations/backup.py:1052
+#: fwbackups/operations/backup.py:1055
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
 
-#: fwbackups/operations/backup.py:1061
+#: fwbackups/operations/backup.py:1064
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr "Запуск автоматического резервирования для набора `%s'"
 
-#: fwbackups/operations/backup.py:1150
+#: fwbackups/operations/backup.py:1153
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr "Завершено автоматическое резервирование для набора '%s'"
@@ -2249,18 +2224,6 @@ msgstr "Источник `%s' не папка"
 #, python-format
 msgid "Traceback: %s"
 msgstr "Traceback: %s"
-
-#: fwbackups/widgets.py:144 fwbackups/widgets.py:187
-msgid "CRITICAL"
-msgstr "КРИТИЧНО"
-
-#: fwbackups/widgets.py:144 fwbackups/widgets.py:187
-msgid "ERROR"
-msgstr "ОШИБКА"
-
-#: fwbackups/widgets.py:146 fwbackups/widgets.py:189
-msgid "WARNING"
-msgstr "ПРЕДУПРЕЖДЕНИЕ"
 
 #: fwbackups/widgets.py:159 fwbackups/widgets.py:183
 msgid "Previous log messages"
