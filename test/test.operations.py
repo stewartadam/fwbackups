@@ -374,16 +374,18 @@ def remote_listing():
 
 def cut_off_put(sftpClient, src, dst, **kwargs):
   """Uploads, but loses the connection before it is done"""
-  real_put(sftpClient, src, dst, **kwargs)
+  sent = real_put(sftpClient, src, dst, **kwargs)
   sftpClient.get_channel().get_transport().close()
   if backupOptions["Engine"] != "rsync":  # else sftp.put() doesn't raise an error
     raise EOFError("connection lost")
+  return sent
 
 
 def cancelled_put(sftpClient, src, dst, **kwargs):
   """Uploads, while the user cancels"""
-  real_put(sftpClient, src, dst, **kwargs)
+  sent = real_put(sftpClient, src, dst, **kwargs)
   operation.cancelOperation()
+  return sent
 
 
 real_put = sftp.put
@@ -431,28 +433,43 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   print('\n')
 
 # A remote backup that finishes with errors is a partial one, and never replaces a full one
-print(_("*** Running remote backups with errors"))
-backupOptions["Engine"] = "tar"
+def failing_upload(sftpClient, src, dst, stats=None):
+  """Uploads all files but one"""
+  if os.path.basename(src) == utf8_filenames[0]:
+    raise IOError("this file can't be uploaded")
+  return real_upload(sftpClient, src, dst, stats)
+
+
+real_upload = sftp._upload
 backupOptions["OldToKeep"] = 1
-setName = "backup-partial"
-SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
-client, sftpClient = sftp.connect(hostname, username, raw_password, port)
-sftp.rmtree(sftpClient, interruptedFolder)
-sftp.mkdir_p(sftpClient, interruptedFolder)
-prefix = "%s-%s-2026-01-" % (_("Backup"), setName)
-fullBackups = ["%s0%i_10-00.tar" % (prefix, day) for day in [1, 2]]
-for name in fullBackups + ["Partial-%s03_10-00.tar" % prefix]:
-  sftpClient.mkdir(os.path.join(interruptedFolder, name))
-sftpClient.close()
-client.close()
-for missing in [[os.path.join(TESTDIR, "missing")], []]:
-  setConf = config.BackupSetConf(SETPATH, create=True)
-  setConf.save(paths + missing, backupOptions, times)
-  operation = backup.SetBackupOperation(SETPATH)
-  operation.logger.setPrintToo(True)
-  if operation.start() != (not missing):
-    raise OperationError(_("Backup did not return the expected result"))
-  expected = [os.path.basename(operation.dest)] + (fullBackups if missing else fullBackups[1:])
-  if operation.dest.count("Partial-") != len(missing) or remote_listing() != sorted(expected):
-    raise OperationError(_("Unexpected backups: %s" % remote_listing()))
-print('\n')
+for engine in ["rsync", "tar"]:
+  print(_("*** Running remote backups with errors with engine %s" % engine))
+  backupOptions["Engine"] = engine
+  extension = "" if engine == "rsync" else ".%s" % engine
+  setName = "backup-partial-%s" % engine
+  SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
+  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  sftp.rmtree(sftpClient, interruptedFolder)
+  sftp.mkdir_p(sftpClient, interruptedFolder)
+  prefix = "%s-%s-2026-01-" % (_("Backup"), setName)
+  fullBackups = ["%s0%i_10-00%s" % (prefix, day, extension) for day in [1, 2]]
+  for name in fullBackups + ["Partial-%s03_10-00%s" % (prefix, extension)]:
+    sftpClient.mkdir(os.path.join(interruptedFolder, name))
+  sftpClient.close()
+  client.close()
+  for errors in [True, False]:
+    # An archive can't lose a single file on the way, so leave out a path instead
+    missing = [os.path.join(TESTDIR, "missing")] if errors and engine == "tar" else []
+    sftp._upload = failing_upload if errors and engine == "rsync" else real_upload
+    setConf = config.BackupSetConf(SETPATH, create=True)
+    setConf.save(paths + missing, backupOptions, times)
+    operation = backup.SetBackupOperation(SETPATH)
+    operation.logger.setPrintToo(True)
+    retval = operation.start()
+    sftp._upload = real_upload
+    if retval != (not errors):
+      raise OperationError(_("Backup did not return the expected result"))
+    expected = [os.path.basename(operation.dest)] + (fullBackups if errors else fullBackups[1:])
+    if operation.dest.count("Partial-") != int(errors) or remote_listing() != sorted(expected):
+      raise OperationError(_("Unexpected backups: %s" % remote_listing()))
+  print('\n')
