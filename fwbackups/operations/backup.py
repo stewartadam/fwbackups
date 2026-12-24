@@ -336,14 +336,16 @@ class BackupOperation(operations.Common):
         self.pids.remove(sub.pid)
         retval = sub.poll()
         self.commandStatuses.append(retval)
-        output = ''.join(errors).strip()
+        # Backup paths are absolute, so tar says "Removing leading `/' from member
+        # names" for every archive. It tells us nothing, so leave it out.
+        output = ''.join(line for line in ''.join(errors).splitlines(True) if 'Removing leading' not in line).strip()
         self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
         if retval != constants.EXIT_STATUS_OK:
             self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
             self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': output}))
             return False
         if output:
-            # e.g. tar: "file changed as we read it", "Removing leading `/'"
+            # e.g. tar: "file changed as we read it", "socket ignored"
             self.logger.logmsg('INFO', _('The backup command succeeded, but printed these messages:\n%s') % output)
         return True
 

@@ -251,13 +251,30 @@ class BackupLogTests(unittest.TestCase):
         self.assertEqual(self.lines('WARNING'), [])
         self.assertIn('diagnostics are broken', '\n'.join(self.lines('DEBUG')))
 
-    def test_command_status_and_warnings(self):
-        # GNU and BSD tar both warn on stderr about absolute paths, and succeed
+    def test_command_status(self):
         self.assertTrue(self.run_backup([self.source]))
         info = '\n'.join(self.lines('INFO'))
         self.assertIn('Exit status of tar: 0', info)
+        # tar's note about absolute paths is on every backup and is left out
+        self.assertNotIn('Removing leading', info)
+        self.assertNotIn('printed these messages', info)
+
+    def test_command_warnings(self):
+        import socket
+        import subprocess
+        if 'GNU tar' not in subprocess.run(['tar', '--version'], capture_output=True, text=True).stdout:
+            self.skipTest('relies on a warning that GNU tar prints')
+        # GNU tar skips sockets with a warning, and still succeeds
+        listener = socket.socket(socket.AF_UNIX)
+        listener.bind(os.path.join(self.source, 'socket'))
+        try:
+            self.assertTrue(self.run_backup([self.source]))
+        finally:
+            listener.close()
+        info = '\n'.join(self.lines('INFO'))
         self.assertIn('The backup command succeeded, but printed these messages:', info)
-        self.assertIn('tar: ', info)
+        self.assertIn('socket ignored', info)
+        self.assertNotIn('Removing leading', info)
 
     def test_command_status_per_path(self):
         other = os.path.join(self.work, 'other')
