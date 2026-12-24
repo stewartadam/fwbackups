@@ -109,6 +109,10 @@ jobs:
       - name: Run the diagnostics tests
         run: uv run --locked python test/test.diagnostics.py
 
+      # Uploads against a stand-in for the server; needs no SSH server either.
+      - name: Run the SFTP upload tests
+        run: uv run --locked python test/test.sftp.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:

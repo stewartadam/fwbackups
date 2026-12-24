@@ -457,6 +457,7 @@ class BackupOperation(operations.Common):
             if self.options['DestinationType'] == 'remote (ssh)':
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
+                uploaded = {}
                 if not wasAnError:
                     for path in paths:
                         if self.toCancel:
@@ -468,7 +469,18 @@ class BackupOperation(operations.Common):
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                         if not os.path.exists(path):
                             self.logger.logmsg('WARNING', _("Path %s is missing or cannot be read and will be excluded from the backup.") % path)
-                        sftp.put(sftpClient, path, os.path.normpath(self.options['RemoteFolder'] + os.sep + os.path.basename(self.dest) + os.sep + os.path.dirname(path)), symlinks=not self.options['FollowLinks'], excludes=self.options['Excludes'].split('\n'))
+                        try:
+                            sent = sftp.put(sftpClient, path, os.path.normpath(self.options['RemoteFolder'] + os.sep + os.path.basename(self.dest) + os.sep + os.path.dirname(path)), symlinks=not self.options['FollowLinks'], excludes=self.options['Excludes'].split('\n'), stats=uploaded)
+                            if not sent and os.path.exists(path):
+                                raise IOError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
+                        except (IOError, os.error) as error:
+                            # Carry on with the other paths, but the backup is incomplete
+                            wasAnError = True
+                            self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
+                    'files': uploaded.get('files', 0),
+                    'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
+                    'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
                 sftpClient.close()
                 client.close()
             else:  # destination is local
@@ -509,20 +521,25 @@ class BackupOperation(operations.Common):
         # wasAnError = True the archive might not even exist.
         if self.options['Engine'].startswith('tar') and self.options['DestinationType'] == 'remote (ssh)':
             if not os.path.exists(self.dest):
-                self.logger.logmsg('WARN' if wasAnError else 'ERROR', _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.dest))
+                self.logger.logmsg('WARNING' if wasAnError else 'ERROR', _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.dest))
                 wasAnError = True
             else:
                 self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))
                 self._status = BackupStatus.SENDING_TO_REMOTE
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 try:
-                    sftp.put(sftpClient, self.dest, self.options['RemoteFolder'])
+                    uploaded = {}
+                    if not sftp.put(sftpClient, self.dest, self.options['RemoteFolder'], stats=uploaded):
+                        raise IOError(_('The destination folder on the server could not be used.'))
+                    self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
+                        'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
+                        'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
                     os.remove(self.dest)
-                except BaseException:
+                except BaseException as error:
                     import sys
                     import traceback
                     wasAnError = True
-                    self.logger.logmsg('DEBUG', _('Could not send file(s) or folder to server:'))
+                    self.logger.logmsg('ERROR', _('Could not upload the archive to the server: %s') % error)
                     (etype, value, tb) = sys.exc_info()
                     self.logger.logmsg('DEBUG', ''.join(traceback.format_exception(etype, value, tb)))
                 sftpClient.close()
