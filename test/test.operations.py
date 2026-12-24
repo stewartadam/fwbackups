@@ -428,3 +428,30 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   if remote_listing() != [os.path.basename(operation.dest)]:
     raise OperationError(_("Unexpected backups after a finished backup: %s" % remote_listing()))
   print('\n')
+
+# A remote backup that finishes with errors is a partial one, and never replaces a full one
+print(_("*** Running remote backups with errors"))
+backupOptions["Engine"] = "tar"
+backupOptions["OldToKeep"] = 1
+setName = "backup-partial"
+SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
+client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+sftp.rmtree(sftpClient, interruptedFolder)
+sftp.mkdir_p(sftpClient, interruptedFolder)
+prefix = "%s-%s-2026-01-" % (_("Backup"), setName)
+fullBackups = ["%s0%i_10-00.tar" % (prefix, day) for day in [1, 2]]
+for name in fullBackups + ["Partial-%s03_10-00.tar" % prefix]:
+  sftpClient.mkdir(os.path.join(interruptedFolder, name))
+sftpClient.close()
+client.close()
+for missing in [[os.path.join(TESTDIR, "missing")], []]:
+  setConf = config.BackupSetConf(SETPATH, create=True)
+  setConf.save(paths + missing, backupOptions, times)
+  operation = backup.SetBackupOperation(SETPATH)
+  operation.logger.setPrintToo(True)
+  if operation.start() != (not missing):
+    raise OperationError(_("Backup did not return the expected result"))
+  expected = [os.path.basename(operation.dest)] + (fullBackups if missing else fullBackups[1:])
+  if operation.dest.count("Partial-") != len(missing) or remote_listing() != sorted(expected):
+    raise OperationError(_("Unexpected backups: %s" % remote_listing()))
+print('\n')

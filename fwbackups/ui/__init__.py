@@ -1577,29 +1577,18 @@ class fwbackupsApp(Adw.Application):
                 self.logger.logmsg("WARNING", _("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
                 self.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'" % setName), _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
                 return
-        listing.sort()  # [oldest, older, old, new, newest]
-        listing.reverse()  # make newest first
-        backupDates = []
-        for entry in listing:
-            # fmt: Backup-SetName from Backup-Setname-2009-03-22_20-46[.tar[.gz|.bz2]]
-            if entry.startswith('%s-%s-' % (_('Backup'), setName)):
-                backupDates.append(entry)
-        if backupDates == []:
+        # In the order of the combobox, newest first. The engine can change while we
+        # still have the old engine's backups, so it comes from each backup's name.
+        backups = backup.listBackups(listing, setName)
+        self.restoreBackupNames = [name for (name, date, engine, partial) in backups]
+        if not backups:
             self.ui.restore1SetDateCombobox.append_text(_('No backups found'))
-        for entry in backupDates:
-            if entry.endswith('tar.gz'):
-                engine = 'tar.gz'
-            elif entry.endswith('tar.bz2'):
-                engine = 'tar.bz2'
-            elif entry.endswith('.tar'):
-                engine = 'tar'
-            else:  # rsync
-                engine = 'rsync'
-            date = '-'.join(entry.split('-')[2:]).split('.')[0]  # returns year-month-day
-            # Can't use this below - the engine can change while we still have the
-            # old engine's backup folders/archives still.
-            # engine = setConf.get('Options', 'Engine')
-            self.ui.restore1SetDateCombobox.append_text('%s - %s' % (date, engine))
+        for (name, date, engine, partial) in backups:
+            if partial:  # finished with errors
+                label = _('%(date)s - %(engine)s (partial)') % {'date': date, 'engine': engine}
+            else:
+                label = '%s - %s' % (date, engine)
+            self.ui.restore1SetDateCombobox.append_text(label)
         self.ui.restore1SetDateCombobox.set_active(0)
 
     def on_restore1SetNameCombobox_changed(self, widget):
@@ -1637,17 +1626,7 @@ class fwbackupsApp(Adw.Application):
         options["RemoteSource"] = ''
         if active == 0:  # set backup
             sourceType = 'set'
-            date = ' - '.join(widgets.get_active_text(self.ui.restore1SetDateCombobox).split(' - ')[:-1])
-            # Can't use this for calculating 'path' since we could backup with tar,
-            # then change to tar.gz this would return tar.gz, when the extension
-            # needs to be tar... so we use this_engine above which is specific to
-            # this backup
-            # engine = setConfig.get('Options', 'Engine')
-            this_engine = widgets.get_active_text(self.ui.restore1SetDateCombobox).split(' - ')[-1]
-            if this_engine == 'rsync':
-                backupName = '%s-%s-%s' % (_('Backup'), setConfig.getSetName(), date)
-            else:
-                backupName = '%s-%s-%s.%s' % (_('Backup'), setConfig.getSetName(), date, this_engine)
+            backupName = self.restoreBackupNames[self.ui.restore1SetDateCombobox.get_active()]
             if setConfig.get('Options', 'DestinationType') == 'remote (ssh)':
                 options["RemoteHost"] = setConfig.get('Options', 'RemoteHost')
                 options["RemoteUsername"] = setConfig.get('Options', 'RemoteUsername')

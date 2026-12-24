@@ -16,7 +16,8 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests that a backup which is cut off never replaces a finished one.
+Tests that a backup which is cut off, or which finishes with errors, never
+replaces a full one.
 
 Run with: python test/test.interrupted.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
@@ -186,15 +187,90 @@ class InterruptedBackupTests(unittest.TestCase):
         process.wait(20)
         self.assertEqual(self.listing(), [])
 
-    def test_errors_keep_backup(self):
-        """A backup that ran to the end is kept, even if a path was missing"""
-        for engine in EXTENSIONS:
+    def addNumbered(self, *names):
+        """Creates stand-ins: 'F1' for full backup 1, 'P2' for partial backup 2"""
+        for name in names:
+            self.addBackup('%sBackup-docs-2026-01-%02i_10-00' % ('Partial-' if name[0] == 'P' else '', int(name[1:])))
+
+    def runNumbered(self, number, full):
+        """Runs a full or a partial tar backup, as if on the given day"""
+        paths = [SOURCE] if full else [SOURCE, os.path.join(SCRATCH, 'missing')]
+        self.saveSet('tar', keep=self.keep, paths=paths)
+        before = set(self.listing())
+        self.run_('docs')
+        new = [name for name in self.listing() if name not in before]
+        self.assertEqual(len(new), 1)
+        self.assertEqual(new[0].startswith('Backup-'), full)
+        os.remove(os.path.join(self.destination, new[0]))
+        self.addNumbered('%s%i' % ('F' if full else 'P', number))
+
+    def numbered(self):
+        """Returns the backups at the destination as in addNumbered()"""
+        names = sorted(self.listing(), key=lambda name: name.split('docs-')[1])
+        return ' '.join('%s%i' % ('P' if name.startswith('Partial-') else 'F', int(name.split('docs-')[1][8:10])) for name in names)
+
+    def test_errors_make_partial_backup(self):
+        """A backup that ran to the end is kept, but marked if it had errors"""
+        for engine, extension in EXTENSIONS.items():
             with self.subTest(engine=engine):
                 self.destination = tempfile.mkdtemp(dir=SCRATCH)
-                self.saveSet(engine, paths=[SOURCE, os.path.join(SCRATCH, 'missing')])
+                output = os.path.join(self.destination, 'after')
+                self.saveSet(engine, keep=0, paths=[SOURCE, os.path.join(SCRATCH, 'missing')],
+                             after='ls -d "[destination]/[backup]" > "%s"' % output)
+                self.addBackup(GOOD, engine)
                 self.run_('docs')
-                self.assertEqual(len(self.listing('Backup-docs-')), 1)
+                self.assertEqual(self.listing('Backup-'), [GOOD + extension])
+                self.assertEqual(len(self.listing('Partial-Backup-docs-')), 1)
                 self.assertEqual(self.listing('Incomplete-'), [])
+                with open(output) as fh:  # [backup] is the name that it really got
+                    self.assertEqual(os.path.basename(fh.read().strip()), self.listing('Partial-')[0])
+
+    def test_partial_backups_share_the_limit(self):
+        """Partial backups go first, and never replace a full one"""
+        self.keep = 2
+        self.addNumbered('F1')
+        for number, full, expected in [
+                (2, False, 'F1 P2'),
+                (3, False, 'F1 P2 P3'),
+                (4, False, 'F1 P3 P4'),
+                (5, False, 'F1 P4 P5'),
+                (6, True, 'F1 P5 F6'),
+                (7, True, 'F1 F6 F7'),
+                (8, True, 'F6 F7 F8')]:
+            self.runNumbered(number, full)
+            self.assertEqual(self.numbered(), expected)
+
+    def test_partial_backup_when_all_are_full(self):
+        """One partial backup is kept on top of the full ones"""
+        self.keep = 1
+        self.addNumbered('F1', 'F2')
+        for number, full, expected in [
+                (3, False, 'F1 F2 P3'),
+                (4, False, 'F1 F2 P4'),
+                (5, True, 'F2 F5')]:
+            self.runNumbered(number, full)
+            self.assertEqual(self.numbered(), expected)
+
+    def test_interruption_keeps_full_backups(self):
+        """Full backups are only removed once there is a new full one"""
+        self.saveSet('tar', keep=1)
+        self.addNumbered('F1', 'F2')
+        self.startHanging('docs').terminate()
+        self.processes[-1].wait(20)
+        self.assertEqual(self.numbered(), 'F1 F2')
+
+    def test_partial_incremental(self):
+        """The updated folder is marked, and completed by the next run"""
+        self.saveSet('rsync', keep=0, incremental=1, paths=[SOURCE, os.path.join(SCRATCH, 'missing')])
+        self.addBackup(OLDER, 'tar')
+        self.addBackup(GOOD, 'rsync')
+        self.run_('docs')
+        self.assertEqual(self.listing('Backup-'), [OLDER + '.tar'])
+        self.assertEqual(len(self.listing('Partial-Backup-docs-')), 1)
+        self.saveSet('rsync', keep=0, incremental=1)
+        self.run_('docs')
+        self.assertEqual(len(self.listing()), 1)
+        self.assertEqual(self.listing(), self.listing('Backup-docs-'))
 
     def test_retention(self):
         """The number of old backups to keep doesn't include the new one"""

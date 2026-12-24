@@ -221,11 +221,91 @@
 									Enabling the <guibutton>Backups are incremental</guibutton> option will run an incremental backup instead of a full one, copying only the changes since your last backup. Currently, the incremental backups are only available for set backups on Unix-like platforms (such as Linux and OS X) and cannot be used when backing up to a remote host.
 								</para>
 								<para>
-									Additionally, running an incremental backup will update the backup folder in-place so no old backups will be kept if you choose to enable incremental backups.
+									Additionally, running an incremental backup will update the backup folder in-place so no old backups will be kept if you choose to enable incremental backups. If an incremental backup finishes with errors, the folder is renamed to a partial backup until an incremental backup finishes without errors.
 								</para>
 
 							</note>
 
+						</para>
+
+					</listitem>
+
+				</varlistentry>
+				<varlistentry id="varl-fwbackups-User_Guide-Options_Simple-Number_of_old_backups_to_keep">
+					<term>Number of old backups to keep</term>
+					<listitem>
+						<para>
+							How many earlier backups of the set are kept in addition to the newest one. For example, a value of 2 keeps up to three backups in total. Old backups are not kept if incremental backups are enabled.
+						</para>
+						<para>
+							A backup that finishes with errors, for example because some files could not be read, is saved as a partial backup. Its name starts with <emphasis>Partial-Backup</emphasis> instead of <emphasis>Backup</emphasis>. Full and partial backups both count towards the number of backups to keep. When there are too many:
+						</para>
+						<itemizedlist>
+							<listitem>
+								<para>
+									The oldest partial backups are removed first.
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									A full backup is only removed after a new full backup has finished, and never to make room for a partial backup. If all of the old backups are full backups, one partial backup is kept in addition to them. The next backup replaces it.
+								</para>
+
+							</listitem>
+
+						</itemizedlist>
+						<para>
+							With a value of 2 and one full backup to start with, three failed runs followed by three successful ones leave these backups:
+						</para>
+						<orderedlist>
+							<listitem>
+								<para>
+									Backup 1, Partial 2
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									Backup 1, Partial 2, Partial 3
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									Backup 1, Partial 3, Partial 4
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									Backup 1, Partial 4, Backup 5
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									Backup 1, Backup 5, Backup 6
+								</para>
+
+							</listitem>
+							<listitem>
+								<para>
+									Backup 5, Backup 6, Backup 7
+								</para>
+
+							</listitem>
+
+						</orderedlist>
+						<note>
+							<title>Free space at the destination</title>
+							<para>
+								Because old full backups are removed after the new backup has finished, the destination needs enough free space for one more backup than the number that is kept.
+							</para>
+
+						</note>
+						<para>
+							While a backup is running, its name starts with <emphasis>Incomplete-Backup</emphasis>. If it is interrupted, for example by a power loss, the next backup of the set removes what was left behind. Interrupted backups never count as old backups.
 						</para>
 
 					</listitem>
@@ -387,7 +467,7 @@
 									<term>[backup]</term>
 									<listitem>
 										<para>
-											The name of the backup file or folder that will be stored in the backup destination. It is equivalent to <emphasis>Backup-[set]-[date]</emphasis>, plus the archive extension if applicable.
+											The name of the backup file or folder that will be stored in the backup destination. It is equivalent to <emphasis>Backup-[set]-[date]</emphasis>, plus the archive extension if applicable. In the command to run after the backup, it is <emphasis>Partial-Backup-[set]-[date]</emphasis> if the backup finished with errors.
 										</para>
 
 									</listitem>
@@ -562,7 +642,7 @@ specificname.txt
 						<term>Set backup</term>
 						<listitem>
 							<para>
-								Drop-down menus will be available for you to select the set name and backup date to use for the restore operation.
+								Drop-down menus will be available for you to select the set name and backup date to use for the restore operation. Backups marked as "partial" finished with errors, so some files may be missing from them.
 							</para>
 
 						</listitem>
