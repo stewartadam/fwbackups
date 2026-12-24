@@ -117,6 +117,10 @@ jobs:
       - name: Run the SFTP upload tests
         run: uv run --locked python test/test.sftp.py
 
+      # Uses a stand-in for the crontab command, so the real crontab is not touched.
+      - name: Run the upgrade tests
+        run: uv run --locked python test/test_upgrade.py
+
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
   meson:
