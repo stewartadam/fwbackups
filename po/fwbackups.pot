@@ -2333,6 +2333,10 @@ msgstr ""
 msgid "backup;archive;archiving;"
 msgstr ""
 
+#: data/com.diffingo.fwbackups.metainfo.xml.in:7
+msgid "Stewart Adam"
+msgstr ""
+
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
 msgstr ""
