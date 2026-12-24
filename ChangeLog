@@ -19,6 +19,11 @@
       they succeed
     - Report a backup as failed when files could not be uploaded to a remote
       host, and log how much was uploaded
+    - Fix saving a set with a % in a path or command, which failed and emptied
+      the settings of the set
+    - Keep the previous settings when saving or upgrading them fails
+    - Fix SSH passwords with non-ASCII characters
+    - Schedule the other sets when the settings of one set are damaged
 
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)

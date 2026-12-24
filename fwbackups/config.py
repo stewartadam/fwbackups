@@ -19,8 +19,11 @@ Configuration classes for fwbackups
 """
 import base64
 import configparser
+import contextlib
 import os
+import shutil
 import sys
+import tempfile
 
 from . import const as constants
 import fwbackups
@@ -47,6 +50,16 @@ class ValidationError(Exception):
         return repr(self.value)
 
 
+def encodePassword(password):
+    """Returns the form in which a password is stored in configuration files"""
+    return base64.b64encode(password.encode('utf-8')).decode('ascii')
+
+
+def decodePassword(encoded):
+    """Returns the password from the form that encodePassword() returned"""
+    return base64.b64decode(encoded).decode('utf-8')
+
+
 def _setupConf():
     """Setup the configuration directory"""
     for directory in [constants.LOC, constants.SETLOC]:
@@ -65,18 +78,34 @@ def _setupConf():
             sys.exit(1)
 
 
+class _PercentInterpolation(configparser.BasicInterpolation):
+    """Lets values contain any `%'. It is stored as `%%', which is how
+       ConfigParser reads it back. Files from fwbackups 1.43.7 and older, or
+       edited by hand, can have a single `%' that ConfigParser refuses to read;
+       those values are returned as they are in the file."""
+
+    def before_get(self, parser, section, option, value, defaults):
+        try:
+            return super().before_get(parser, section, option, value, defaults)
+        except configparser.InterpolationError:
+            return value
+
+    def before_set(self, parser, section, option, value):
+        return value.replace('%', '%%')
+
+
 class ConfigFile(configparser.ConfigParser):
     """A more sane implementation of the ConfigParser objects. It commits any
-       changes to files immediately, and ensures that write() is not called more
-       than once (avoiding duplication of the config file's contents).
-       Additionally, read() is called after each write action so what is returned
-       by the ConfigParser functions is exactly what is in the file.
+       changes to files immediately, except inside a transaction(), which
+       commits them all at once.
 
        If create is True and the configuration file does not exist, an empty file
        will be created."""
 
     def __init__(self, conffile, create=False):
-        configparser.ConfigParser.__init__(self)
+        configparser.ConfigParser.__init__(self, interpolation=_PercentInterpolation())
+        self.__inTransaction = False
+        self.__writePending = False
         # Renders options case-sensitive
         configparser.ConfigParser.optionxform = self.optionxform
         # conffile is a unicode string - make sure to encode() when appropriate
@@ -97,9 +126,8 @@ class ConfigFile(configparser.ConfigParser):
 
     def read(self):
         """Read and parse the configuration file's data."""
-        fh = open(self.__conffile, 'r', encoding="UTF-8")
-        configparser.ConfigParser.read_file(self, fh)
-        fh.close()
+        with open(self.__conffile, 'r', encoding="UTF-8") as fh:
+            configparser.ConfigParser.read_file(self, fh)
 
     def generateDict(self, sections=None):
         """Dumps the configuration settings into a multi-level dictionary object.
@@ -122,18 +150,64 @@ class ConfigFile(configparser.ConfigParser):
         for section in list(dictobject.keys()):
             if not isinstance(dictobject[section], dict):
                 raise ValueError(_("Key %s of is not a dictionary of options") % section)
-            else:
+            elif not self.has_section(section):
                 configparser.ConfigParser.add_section(self, section)
             for option, value in list(dictobject[section].items()):
                 configparser.ConfigParser.set(self, section, option, str(value))
         # Write _once_ at the end once all changes are imported
         self.write()
 
+    @contextlib.contextmanager
+    def transaction(self):
+        """Commits all changes made in a `with' block at once, when it ends. If
+           anything in the block or the write itself fails, neither the file nor
+           the values in this object change."""
+        self.__inTransaction = True
+        self.__writePending = False
+        try:
+            yield
+            self.__inTransaction = False
+            if self.__writePending:
+                self.write()
+        except BaseException:
+            self.__clear()
+            self.read()
+            raise
+        finally:
+            self.__inTransaction = False
+
+    def __clear(self):
+        """Forget all sections, without writing the change"""
+        for section in self.sections():
+            configparser.ConfigParser.remove_section(self, section)
+
+    def clear(self):
+        """Remove all sections, then save."""
+        self.__clear()
+        self.write()
+
     def write(self):
-        """Write the text representation to the configuration file."""
-        fh = open(self.__conffile, 'w', encoding="UTF-8")
-        configparser.ConfigParser.write(self, fh)
-        fh.close()
+        """Write the text representation to the configuration file. The file is
+           replaced only once the new one is complete, so a failure (such as a
+           full disk) leaves the previous file intact."""
+        if self.__inTransaction:
+            self.__writePending = True
+            return
+        # Keep a symlinked configuration file a symlink
+        conffile = os.path.realpath(self.__conffile)
+        # Must not end in .conf, or it could be mistaken for a set
+        fd, tempPath = tempfile.mkstemp(prefix='.save-', suffix='.tmp', dir=os.path.dirname(conffile))
+        try:
+            with open(fd, 'w', encoding="UTF-8") as fh:
+                configparser.ConfigParser.write(self, fh)
+                fh.flush()
+                os.fsync(fh.fileno())
+            if os.path.exists(conffile):
+                shutil.copymode(conffile, tempPath)
+            os.replace(tempPath, conffile)
+        except BaseException:
+            os.remove(tempPath)
+            raise
 
     def get(self, section, option, *, raw=False, vars=None, fallback=configparser._UNSET):
         """Returns a Unicode object of the value stored in option of section"""
@@ -177,10 +251,12 @@ class BackupSetConf:
         if not self.__config.sections() and create:
             self.__initialize()
         else:
-            # If required, makes changes to the configuration files of previous versions
-            self.__import()
-        # Validates the configuration according to the current specification
-        self.__validate()
+            # If required, makes changes to the configuration files of previous
+            # versions. A failed upgrade must not leave a half-upgraded file.
+            with self.__config.transaction():
+                self.__import()
+                # Validates the configuration according to the current specification
+                self.__validate()
 
     def getSetName(self):
         """Returns the set name being used"""
@@ -313,8 +389,7 @@ class BackupSetConf:
             # Remote password was obuscated in 1.43.3rc1
         if oldVersion == '1.43.2' or fromHereUp:
             fromHereUp = True
-            encoded = base64.b64encode(self.__config.get('Options', 'RemotePassword').encode('ascii')).decode('ascii')
-            self.__config.set('Options', 'RemotePassword', encoded)
+            self.__config.set('Options', 'RemotePassword', encodePassword(self.__config.get('Options', 'RemotePassword')))
         # Nothing for these versions, but keep doing the below
         # However, there was a typo ("Sparce" vs "Sparse") in the upgrade procedures
         # of previous versions, leaving a lowercase "sparce" key in the config
@@ -419,41 +494,34 @@ class BackupSetConf:
         """Saves a set configuration file from dict-dump objects options and times,
            as well as paths which is a list of paths to backup. The options passed
            in options and times will be validated and if validation fails, the
-           previous configuration will be restored and an error is raised. If
+           previous configuration is kept and an error is raised. If
            mergeDefaults is True, then the values supplied in paths, options and
            times are merged with the default values."""
-        # Backup the current configuration in a dict in case it needs to be restored
-        backup = self.__config.generateDict()
-        # Remove the current configuration & create a blank one
-        os.remove(self.setPath)
-        self.__config = ConfigFile(self.setPath, True)
-        if mergeDefaults:
-            self.__initialize()
-        # Generate a new dictionary config dump, then import it
-        config = self.__config.generateDict()
-        for section in ["General", "Paths", "Options", "Times"]:
-            if section not in list(config.keys()):
-                config[section] = {}
-        config["General"] = {"Type": "Set", "Version": fwbackups.__version__}
-        # A loop is used instead of plain assignment in order to maintain expected
-        # behavior when mergeDefaults=True
-        for option, value in list(times.items()):
-            config["Times"][option] = value
-        for option, value in list(options.items()):
-            config["Options"][option] = value
-        paths.sort()
-        counter = 0
-        for path in paths:
-            config["Paths"]["Path%s" % counter] = path
-            counter += 1
-        self.__config.importDict(config)
-        try:  # Attempt to validate the file
+        # If anything fails, the current configuration is kept
+        with self.__config.transaction():
+            # Start from a blank configuration
+            self.__config.clear()
+            if mergeDefaults:
+                self.__initialize()
+            # Generate a new dictionary config dump, then import it
+            config = self.__config.generateDict()
+            for section in ["General", "Paths", "Options", "Times"]:
+                if section not in list(config.keys()):
+                    config[section] = {}
+            config["General"] = {"Type": "Set", "Version": fwbackups.__version__}
+            # A loop is used instead of plain assignment in order to maintain expected
+            # behavior when mergeDefaults=True
+            for option, value in list(times.items()):
+                config["Times"][option] = value
+            for option, value in list(options.items()):
+                config["Options"][option] = value
+            paths.sort()
+            counter = 0
+            for path in paths:
+                config["Paths"]["Path%s" % counter] = path
+                counter += 1
+            self.__config.importDict(config)
             self.__validate()
-        except BaseException:  # Restore original backup configuration and raise an error
-            os.remove(self.setPath)
-            self.__config = ConfigFile(self.setPath, True)
-            self.__config.importDict(backup)
-            raise
 
 
 class OneTimeConf:
@@ -560,39 +628,32 @@ class OneTimeConf:
         """Saves a one-time configuration file from dict-dump object options as well
            as paths which is a list of paths to backup. The options passed in
            options will be validated and if validation fails, the previous
-           configuration will be restored and an error is raised. If mergeDefaults
+           configuration is kept and an error is raised. If mergeDefaults
            is True, then the values supplied in paths, options are merged with the
            default values."""
-        # Backup the current configuration in a dict in case it needs to be restored
-        backup = self.__config.generateDict()
-        # Remove the current configuration & create a blank one
-        os.remove(self.onetPath)
-        self.__config = ConfigFile(self.onetPath, True)
-        if mergeDefaults:
-            self.__initialize()
-        # Generate a new dictionary config dump, then import it
-        config = self.__config.generateDict()
-        for section in ["General", "Paths", "Options"]:
-            if section not in list(config.keys()):
-                config[section] = {}
-        config["General"] = {"Type": "OneTime", "Version": fwbackups.__version__}
-        # A loop is used instead of plain assignment in order to maintain expected
-        # behavior when mergeDefaults=True
-        for option, value in list(options.items()):
-            config["Options"][option] = value
-        paths.sort()
-        counter = 0
-        for path in paths:
-            config["Paths"]["Path%s" % counter] = path
-            counter += 1
-        self.__config.importDict(config)
-        try:  # Attempt to validate the file
+        # If anything fails, the current configuration is kept
+        with self.__config.transaction():
+            # Start from a blank configuration
+            self.__config.clear()
+            if mergeDefaults:
+                self.__initialize()
+            # Generate a new dictionary config dump, then import it
+            config = self.__config.generateDict()
+            for section in ["General", "Paths", "Options"]:
+                if section not in list(config.keys()):
+                    config[section] = {}
+            config["General"] = {"Type": "OneTime", "Version": fwbackups.__version__}
+            # A loop is used instead of plain assignment in order to maintain expected
+            # behavior when mergeDefaults=True
+            for option, value in list(options.items()):
+                config["Options"][option] = value
+            paths.sort()
+            counter = 0
+            for path in paths:
+                config["Paths"]["Path%s" % counter] = path
+                counter += 1
+            self.__config.importDict(config)
             self.__validate()
-        except BaseException:  # Restore original backup configuration and raise an error
-            os.remove(self.onetPath)
-            self.__config = ConfigFile(self.onetPath, True)
-            self.__config.importDict(backup)
-            raise
 
 
 class RestoreConf:
@@ -677,34 +738,27 @@ class RestoreConf:
     def save(self, options, mergeDefaults=False):
         """Saves a restore configuration file from dict-dump object options. The
            options passed in options will be validated and if validation fails, the
-           previous configuration will be restored and an error is raised. If
+           previous configuration is kept and an error is raised. If
            mergeDefaults is True, then the values supplied in paths, options are
            merged with the default values."""
-        # Backup the current configuration in a dict in case it needs to be restored
-        backup = self.__config.generateDict()
-        # Remove the current configuration & create a blank one
-        os.remove(self.restorePath)
-        self.__config = ConfigFile(self.restorePath, True)
-        if mergeDefaults:
-            self.__initialize()
-        # Generate a new dictionary config dump, then import it
-        config = self.__config.generateDict()
-        for section in ["General", "Options"]:
-            if section not in list(config.keys()):
-                config[section] = {}
-        config["General"] = {"Type": "Restore", "Version": fwbackups.__version__}
-        # A loop is used instead of plain assignment in order to maintain expected
-        # behavior when mergeDefaults=True
-        for option, value in list(options.items()):
-            config["Options"][option] = value
-        self.__config.importDict(config)
-        try:  # Attempt to validate the file
+        # If anything fails, the current configuration is kept
+        with self.__config.transaction():
+            # Start from a blank configuration
+            self.__config.clear()
+            if mergeDefaults:
+                self.__initialize()
+            # Generate a new dictionary config dump, then import it
+            config = self.__config.generateDict()
+            for section in ["General", "Options"]:
+                if section not in list(config.keys()):
+                    config[section] = {}
+            config["General"] = {"Type": "Restore", "Version": fwbackups.__version__}
+            # A loop is used instead of plain assignment in order to maintain expected
+            # behavior when mergeDefaults=True
+            for option, value in list(options.items()):
+                config["Options"][option] = value
+            self.__config.importDict(config)
             self.__validate()
-        except BaseException:  # Restore original backup configuration and raise an error
-            os.remove(self.restorePath)
-            self.__config = ConfigFile(self.restorePath, True)
-            self.__config.importDict(backup)
-            raise
 
 
 class PrefsConf:
@@ -720,13 +774,14 @@ class PrefsConf:
             self.__initialize()
         else:
             # If required, makes changes to the configuration files of previous versions
-            self.__import()
-            # Not done in __import() because it skips files that are already marked
-            # with the current version, and those may not have this option yet
-            if self.__config.has_section('Preferences') and not self.__config.has_option('Preferences', 'DontShowMe_CronMissing'):
-                self.__config.set('Preferences', 'DontShowMe_CronMissing', 0)
-        # Validates the configuration according to the current specification
-        self.__validate()
+            with self.__config.transaction():
+                self.__import()
+                # Not done in __import() because it skips files that are already marked
+                # with the current version, and those may not have this option yet
+                if self.__config.has_section('Preferences') and not self.__config.has_option('Preferences', 'DontShowMe_CronMissing'):
+                    self.__config.set('Preferences', 'DontShowMe_CronMissing', 0)
+                # Validates the configuration according to the current specification
+                self.__validate()
 
     def __initialize(self):
         """Initializes a basic set configuration file with default values"""
@@ -904,31 +959,24 @@ class PrefsConf:
     def save(self, options, mergeDefaults=False):
         """Saves a preferences configuration file from dict-dump object options. The
            options passed in options will be validated and if validation fails, the
-           previous configuration will be restored and an error is raised. If
+           previous configuration is kept and an error is raised. If
            mergeDefaults is True, then the values supplied in paths, options are
            merged with the default values."""
-        # Backup the current configuration in a dict in case it needs to be restored
-        backup = self.__config.generateDict()
-        # Remove the current configuration & create a blank one
-        os.remove(constants.PREFSLOC)
-        self.__config = ConfigFile(constants.PREFSLOC, True)
-        if mergeDefaults:
-            self.__initialize()
-        # Generate a new dictionary config dump, then import it
-        config = self.__config.generateDict()
-        for section in ["General", "Preferences"]:
-            if section not in list(config.keys()):
-                config[section] = {}
-        config["General"] = {"Type": "Preferences", "Version": fwbackups.__version__}
-        # A loop is used instead of plain assignment in order to maintain expected
-        # behavior when mergeDefaults=True
-        for option, value in list(options.items()):
-            config["Preferences"][option] = value
-        self.__config.importDict(config)
-        try:  # Attempt to validate the file
+        # If anything fails, the current configuration is kept
+        with self.__config.transaction():
+            # Start from a blank configuration
+            self.__config.clear()
+            if mergeDefaults:
+                self.__initialize()
+            # Generate a new dictionary config dump, then import it
+            config = self.__config.generateDict()
+            for section in ["General", "Preferences"]:
+                if section not in list(config.keys()):
+                    config[section] = {}
+            config["General"] = {"Type": "Preferences", "Version": fwbackups.__version__}
+            # A loop is used instead of plain assignment in order to maintain expected
+            # behavior when mergeDefaults=True
+            for option, value in list(options.items()):
+                config["Preferences"][option] = value
+            self.__config.importDict(config)
             self.__validate()
-        except BaseException:  # Restore original backup configuration and raise an error
-            os.remove(constants.PREFSLOC)
-            self.__config = ConfigFile(constants.PREFSLOC, True)
-            self.__config.importDict(backup)
-            raise

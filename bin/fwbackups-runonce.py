@@ -15,7 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import base64
 import getopt
 import os
 import signal
@@ -157,7 +156,7 @@ if __name__ == "__main__":
             if opt == "--remote-username":
                 options["RemoteUsername"] = value
             if opt == "--remote-password":
-                options["RemotePassword"] = base64.b64encode(value.encode('ascii')).decode('ascii')
+                options["RemotePassword"] = config.encodePassword(value)
             if opt == "--remote-port":
                 options["RemotePort"] = value
     # handle ctrl + c
