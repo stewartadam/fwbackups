@@ -39,6 +39,7 @@
                     <property name="label" translatable="yes">&lt;span size="larger" weight="bold"&gt;Primary text&lt;/span&gt;
 
 Secondary text</property>
+                    <property name="max-width-chars">80</property>
                     <property name="selectable">1</property>
                     <property name="use-markup">1</property>
                     <property name="valign">center</property>

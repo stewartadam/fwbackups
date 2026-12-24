@@ -453,11 +453,19 @@ class ConfirmDia(GenericDia):
 class ErrorDia(GenericDia):
     """Wrapper for error dialog"""
 
-    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, dontShowMe=False):
-        """Initialize"""
+    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, details=None, detailsExpander=None, detailsTextView=None):
+        """Initialize. If details are given, they are shown in a collapsed
+        expander below the message, for text the user may need to diagnose
+        the error (for example the crontab that cron rejected)."""
         GenericDia.__init__(self, dialog, '', parent)
         labelWidget.set_markup('<span size="larger" weight="bold">%s</span>\n\n%s' % (escape(primaryText), escape(secondaryText)))
         labelWidget.set_use_markup(True)
+        self.detailsExpander = detailsExpander
+        if detailsExpander is not None:
+            # The dialog is reused, so reset the expander from any previous error
+            detailsExpander.set_expanded(False)
+            detailsExpander.set_visible(bool(details))
+            detailsTextView.get_buffer().set_text(details or '')
 
 
 class InfoDia(GenericDia):

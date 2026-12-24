@@ -721,6 +721,10 @@ class PrefsConf:
         else:
             # If required, makes changes to the configuration files of previous versions
             self.__import()
+            # Not done in __import() because it skips files that are already marked
+            # with the current version, and those may not have this option yet
+            if self.__config.has_section('Preferences') and not self.__config.has_option('Preferences', 'DontShowMe_CronMissing'):
+                self.__config.set('Preferences', 'DontShowMe_CronMissing', 0)
         # Validates the configuration according to the current specification
         self.__validate()
 
@@ -736,6 +740,7 @@ class PrefsConf:
         config["Preferences"]["ShowNotifications"] = 1
         config["Preferences"]["DontShowMe_OldVerWarn"] = 0
         config["Preferences"]["DontShowMe_ClearLog"] = 0
+        config["Preferences"]["DontShowMe_CronMissing"] = 0
         config["Preferences"]["TempDir"] = ''
         config["Preferences"]["AlwaysShowDebug"] = 0
         self.__config.importDict(config)
@@ -761,7 +766,8 @@ class PrefsConf:
             raise ValidationError(_("Configuration section 'General' in the preferences file failed to validate"))
         # Validate Options section - remember the list is sorted
         validOptions = ['AlwaysShowDebug', 'DontShowMe_OldVerWarn',
-                        'DontShowMe_ClearLog', 'ShowNotifications']
+                        'DontShowMe_ClearLog', 'DontShowMe_CronMissing',
+                        'ShowNotifications']
         for option in sorted_copy(config["Preferences"].keys()):
             if option not in validOptions:
                 # This must be placed in a separate if statement, as if it was placed in
