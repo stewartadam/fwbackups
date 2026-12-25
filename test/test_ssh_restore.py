@@ -19,33 +19,23 @@
 Tests that restoring a folder from a remote host brings back permissions and
 dates.
 
-Run with: python test/test_ssh_restore.py
-The SSH server runs inside the test, on a free local port. Everything is written
-to a temporary folder, including the fwbackups configuration and log.
+The SSH server runs inside the test, on a free local port.
 """
 import logging
 import os
 import shutil
 import socket
 import stat
-import sys
 import tempfile
 import threading
 import unittest
 from unittest import mock
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.makedirs(os.path.join(SCRATCH, '.fwbackups'))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+import paramiko
 
-import paramiko  # noqa: E402
-
-from fwbackups import config  # noqa: E402
-from fwbackups import fwlogger  # noqa: E402
-from fwbackups.operations import restore  # noqa: E402
+from fwbackups import config
+from fwbackups import fwlogger
+from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
 
@@ -112,10 +102,13 @@ def setUpModule():
 
 def tearDownModule():
     listener.close()
-    # The read-only folders in it can't be emptied
-    for folder, _folders, _files in os.walk(SCRATCH):
+
+
+def removeTree(path):
+    """Removes a folder, even if there are read-only folders in it"""
+    for folder, _folders, _files in os.walk(path):
         os.chmod(folder, 0o700)
-    shutil.rmtree(SCRATCH, ignore_errors=True)
+    shutil.rmtree(path)
 
 
 class SSHRestoreTests(unittest.TestCase):
@@ -125,7 +118,8 @@ class SSHRestoreTests(unittest.TestCase):
         'home/docs/sub': 0o500, 'home/docs': 0o700, 'home': 0o711}
 
     def setUp(self):
-        self.work = tempfile.mkdtemp(dir=SCRATCH)
+        self.work = tempfile.mkdtemp()
+        self.addCleanup(removeTree, self.work)
         self.remote = os.path.join(self.work, 'remote')
         self.destination = os.path.join(self.work, 'restored')
         os.makedirs(os.path.join(self.remote, 'home', 'docs', 'sub'))
@@ -186,7 +180,3 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertTrue(self.restore(), self.messages)
         self.assertEqual([severity for severity, message in self.messages], ['WARNING'])
         self.assertIn('Could not restore the permissions or date of 6 files or folders', self.messages[0][1])
-
-
-if __name__ == '__main__':
-    unittest.main()

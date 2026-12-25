@@ -141,9 +141,9 @@ class TextViewConsole:
         """Wrapper for write_line for log messages"""
         errType = i.split(' ')
         if len(errType) >= 5:
-            if errType[4] == _('CRITICAL') or errType[4] == _('ERROR'):
+            if errType[4] in ['CRITICAL', 'ERROR']:
                 self.write_line('%s%s' % (i, os.linesep), self.style_err)
-            elif errType[4] == _('WARNING'):
+            elif errType[4] == 'WARNING':
                 self.write_line('%s%s' % (i, os.linesep), self.style_warn)
             else:
                 self.write_line('%s%s' % (i, os.linesep), self.style_ps1)
@@ -184,9 +184,9 @@ class TextViewLogHandler(logging.FileHandler):
             for i in text.split(os.linesep):
                 errType = i.split(' ')
                 if len(errType) >= 5:
-                    if errType[4] == _('CRITICAL') or errType[4] == _('ERROR'):
+                    if errType[4] in ['CRITICAL', 'ERROR']:
                         self.console.write_line('%s%s' % (i, os.linesep), self.console.style_err)
-                    elif errType[4] == _('WARNING'):
+                    elif errType[4] == 'WARNING':
                         self.console.write_line('%s%s' % (i, os.linesep), self.console.style_warn)
                     else:
                         self.console.write_line('%s%s' % (i, os.linesep), self.console.style_ps1)

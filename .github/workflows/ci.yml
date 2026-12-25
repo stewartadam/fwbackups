@@ -82,7 +82,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libgirepository-2.0-dev libcairo2-dev pkg-config \
-            gir1.2-gtk-4.0 gir1.2-adw-1
+            gir1.2-gtk-4.0 gir1.2-adw-1 gettext locales
 
       - name: Install uv
         run: pipx install uv==0.13.13
@@ -105,21 +105,10 @@ jobs:
               print("imported", module.name)
           PY
 
-      # Needs tar and rsync, but no SSH server; everything is in a temporary folder.
-      - name: Run the interrupted backup tests
-        run: uv run --locked python test/test.interrupted.py
-
-      # Needs no SSH server; runs real local backups in a temporary folder.
-      - name: Run the diagnostics tests
-        run: uv run --locked python test/test.diagnostics.py
-
-      # Uploads against a stand-in for the server; needs no SSH server either.
-      - name: Run the SFTP upload tests
-        run: uv run --locked python test/test.sftp.py
-
-      # Restores from an SSH server that the test runs itself.
-      - name: Run the SSH restore tests
-        run: uv run --locked python test/test_ssh_restore.py
+      # Runs every test/test_*.py, so a new test file needs no change here. They need
+      # tar, rsync, gettext and locales, but no SSH server and no display.
+      - name: Run the tests
+        run: uv run --locked pytest
 
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
@@ -145,6 +134,13 @@ jobs:
 
       - name: Install
         run: DESTDIR="$RUNNER_TEMP/destdir" meson install -C _build
+
+      # fwbackups finds its translations through the generated localedir.py.
+      - name: Check that fwbackups knows where the translations are
+        run: |
+          module=$(find "$RUNNER_TEMP/destdir" -name localedir.py)
+          localedir=$(sed -n "s/^LOCALEDIR = '\(.*\)'$/\1/p" "$module")
+          test -f "$RUNNER_TEMP/destdir$localedir/de/LC_MESSAGES/fwbackups.mo"
 
       - name: Validate the desktop file
         run: desktop-file-validate "$RUNNER_TEMP"/destdir/usr/local/share/applications/*.desktop
