@@ -271,6 +271,54 @@ class SSHFolderTests(unittest.TestCase):
                 with tarfile.open(archive) as fh:
                     self.assertEqual([name for name in fh.getnames() if 'Incomplete-' in name], [])
 
+    def smallFolder(self, folder):
+        """Makes tar run out of space in folder after 100 KB or less. A limit on the
+        file size stands in for a full disk, which would need root: writing
+        fails halfway through the archive in the same way."""
+        executeSub = backup.fwbackups.executeSub
+
+        def limitedExecuteSub(command, **options):
+            if "'%s/Incomplete-" % folder in command:
+                command = "trap '' XFSZ; ulimit -f 100; " + command
+            return executeSub(command, **options)
+
+        return mock.patch.object(backup.fwbackups, 'executeSub', limitedExecuteSub)
+
+    def writeLargeFile(self):
+        """Adds a 1 MB file that can't be compressed. Returns (path, content)"""
+        path, content = os.path.join(self.source, 'big'), os.urandom(1024 * 1024)
+        with open(path, 'wb') as fh:
+            fh.write(content)
+        return path, content
+
+    def test_backup_is_complete_if_tmp_is_too_small(self):
+        path, content = self.writeLargeFile()
+        large = os.path.join(self.work, 'large')
+        os.mkdir(large)
+        environment = {name: value for name, value in os.environ.items() if name not in ('TMPDIR', 'TEMP', 'TMP')}
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
+                    mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
+                    self.smallFolder('/tmp'):
+                archive = self.backup(Engine=engine)
+                self.assertTrue(os.path.basename(archive).startswith('Backup-docs-'), archive)
+                with tarfile.open(archive) as fh:
+                    self.assertEqual(fh.extractfile(path.lstrip('/')).read(), content)
+
+    def test_temporary_folder_runs_out_of_space(self):
+        self.writeLargeFile()
+        staging = os.path.join(self.work, 'staging')
+        os.mkdir(staging)
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging), self.smallFolder(staging):
+                archive = self.backup(Engine=engine, expected=False)
+                self.assertIn('File too large', ''.join(message for level, message in self.messages if level == 'ERROR'))
+                # Saved, but never as a complete backup
+                self.assertTrue(os.path.basename(archive).startswith('Partial-Backup-docs-'), archive)
+                self.assertEqual(os.listdir(self.remote), [os.path.basename(archive)])
+                self.assertEqual(os.listdir(staging), [])
+                os.remove(archive)
+
     def test_backup_is_private_from_the_start(self):
         seen = []
         upload = sftp._upload
