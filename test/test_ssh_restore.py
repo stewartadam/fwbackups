@@ -60,10 +60,11 @@ class SSHServer(paramiko.ServerInterface):
 class FileServer(paramiko.SFTPServerInterface):
     """Serves the real filesystem, read-only"""
     onOpen = None  # called with the path of each file before it is sent
+    unsafeNames = {}  # names to add to the list of files, by folder
 
     def list_folder(self, path):
         return [paramiko.SFTPAttributes.from_stat(os.lstat(os.path.join(path, name)), name)
-                for name in os.listdir(path)]
+                for name in self.unsafeNames.get(path, []) + os.listdir(path)]
 
     def _stat(self, function, path):
         try:
@@ -262,6 +263,28 @@ class SSHRestoreTests(unittest.TestCase):
         with open(os.path.join(drive, 'plain')) as fh:
             self.assertEqual(fh.read(), 'old')
         self.assertEqual(stat.S_IMODE(os.stat(drive).st_mode), 0o755)
+
+    def test_names_from_the_server_cannot_leave_the_destination(self):
+        absolute = os.path.join(self.work, 'absolute')
+        docs = os.path.join(self.remote, 'home', 'docs')
+        names = {self.remote: ['../escaped', '../folder', 'home/docs/plain'], docs: ['../../../escaped', absolute]}
+        os.mkdir(os.path.join(self.work, 'folder'))
+        for name in ['escaped', 'folder/file', 'absolute']:
+            with open(os.path.join(self.work, name), 'w') as fh:
+                fh.write('from the server')
+        # Restore to a folder of its own: only there would the names lead to new files
+        self.destination = os.path.join(self.work, 'user', 'restored')
+        os.makedirs(self.destination)
+        with mock.patch.object(FileServer, 'unsafeNames', names):
+            self.assertFalse(self.restore())
+        self.assertRestored()
+        self.assertEqual(os.listdir(os.path.join(self.work, 'user')), ['restored'])
+        self.assertEqual(os.listdir(self.destination), ['home'])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.destination, 'home'))), ['docs'])
+        self.assertEqual([severity for severity, message in self.messages], ['ERROR'])
+        for folder, unsafe in names.items():
+            for name in unsafe:
+                self.assertIn("`%s' for folder `%s'" % (name, folder), self.messages[0][1])
 
     def test_rest_is_restored_after_errors(self):
         docs = os.path.join(self.remote, 'home', 'docs')
