@@ -889,15 +889,18 @@ class PrefsConf:
                 self.__config.set('Preferences', 'minimizetrayclose', 0)
             if not self.__config.has_option('Preferences', 'startminimized'):
                 self.__config.set('Preferences', 'startminimized', 0)
+            # An earlier attempt that failed further down has already renamed some
             for option in ['Version', 'Type']:
-                self.__config.set('General', option, self.__config.get('General', option.lower()))
-                self.__config.remove_option('General', option.lower())
+                if self.__config.has_option('General', option.lower()):
+                    self.__config.set('General', option, self.__config.get('General', option.lower()))
+                    self.__config.remove_option('General', option.lower())
             for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized',
                            'ShowNotifications', 'DontShowMe_OldVerWarn',
                            'DontShowMe_ClearLog', 'DontShowMe_NetConnectUnresponsive',
                            'pycronLoc', 'AlwaysShowDebug']:
-                self.__config.set('Preferences', option, self.__config.get('Preferences', option.lower()))
-                self.__config.remove_option('Preferences', option.lower())
+                if self.__config.has_option('Preferences', option.lower()):
+                    self.__config.set('Preferences', option, self.__config.get('Preferences', option.lower()))
+                    self.__config.remove_option('Preferences', option.lower())
             # --
             self.__config.remove_option('Preferences', 'DontShowMe_NetConnectUnresponsive')
         # just do stuff below
@@ -915,39 +918,9 @@ class PrefsConf:
             # fwbackups, and keep entries with "fwbackups-run" that we did not
             # generate.
             from fwbackups import cron
-            cleanedLines = []
-            # Read the existing crontab
-            crontabLines = cron.read()
-            # Parse each line and skip any fwbackup-related ones
-            cleanedLines = []
-            for line in crontabLines:
-                if line.is_comment_or_whitespace():
-                    # Never clean out comments or whitespace
-                    cleanedLines.append(line)
-                else:
-                    # if not comment or whitespace, check if the entry is not fwbackups related
-                    if line.get_raw_entry_text().find('fwbackups-run') == -1:
-                        cleanedLines.append(line)
-            # re-schedule current sets
-            files = sorted(os.listdir(constants.SETLOC))
-            for file in files:
-                if file.endswith('.conf') and file != 'temporary_config.conf':
-                    try:
-                        setPath = os.path.join(constants.SETLOC, file)
-                        setConf = BackupSetConf(setPath)
-                        entry = setConf.getCronLineText()
-                        crontabLine = cron.crontabLine(*entry)
-                        if not crontabLine.is_parsable():
-                            continue
-                        cleanedLines.append(crontabLine)
-                    except Exception:
-                        # set or cron entry text is not parsable, just move on
-                        continue
-            try:  # write cleaned lines
-                cron.write(cleanedLines)
-            except BaseException:  # write backup
-                cron.write(crontabLines)
-                raise
+            # Without cron there are no entries to clean, and none can be added
+            if cron.is_available():
+                self.__rescheduleSets(cron)
         if oldVersion in ['1.43.3rc6', '1.43.3', '1.43.4'] or fromHereUp:
             fromHereUp = True
             self.__config.set("Preferences", "TempDir", "")
@@ -958,6 +931,40 @@ class PrefsConf:
 
         self.__config.set("General", "Version", fwbackups.__version__)
         return True
+
+    def __rescheduleSets(self, cron):
+        """Replaces all crontab entries that run fwbackups-run, even unmarked
+        ones, with newly generated entries. Other entries are kept as they are."""
+        # Read the existing crontab
+        crontabLines = cron.read()
+        # Parse each line and skip any fwbackup-related ones
+        cleanedLines = []
+        for line in crontabLines:
+            # Never clean out comments or whitespace. The text is bytes, as the
+            # crontab may use any encoding
+            if line.is_comment_or_whitespace() or b'fwbackups-run' not in line.get_raw_entry_text():
+                cleanedLines.append(line)
+        # re-schedule current sets
+        files = sorted(os.listdir(constants.SETLOC))
+        for file in files:
+            if file.endswith('.conf') and file != 'temporary_config.conf':
+                try:
+                    setPath = os.path.join(constants.SETLOC, file)
+                    setConf = BackupSetConf(setPath)
+                    entry = setConf.getCronLineText()
+                    crontabLine = cron.crontabLine(*entry)
+                    if not crontabLine.is_parsable():
+                        continue
+                    cleanedLines.append(crontabLine)
+                except Exception:
+                    # set or cron entry text is not parsable, just move on
+                    continue
+        try:  # write cleaned lines
+            if not cron.write(cleanedLines):
+                raise ConfigError(_("The temporary crontab file could not be written."))
+        except BaseException:  # write backup
+            cron.write(crontabLines)
+            raise
 
     def get(self, section, option):
         """Returns the value of option in section."""
