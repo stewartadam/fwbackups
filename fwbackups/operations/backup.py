@@ -140,6 +140,23 @@ class BackupOperation(operations.Common):
         except OSError:  # rmdir() refuses to remove a folder that isn't empty
             pass
 
+    def hostFindsBackup(self):
+        """Returns False if tar and rsync can't write to the file or folder of
+        the backup on this computer. In the Flatpak they run on the host, where
+        a folder such as /tmp isn't the same one: they would report success, but
+        leave the backup here empty. Logs an error in that case."""
+        if not constants.IS_FLATPAK or not os.path.exists(self.workDest):
+            return True  # if it doesn't exist, tar or rsync says why
+        if fwbackups.execute(['test', '-e', self.workDest])[0] == constants.EXIT_STATUS_OK:
+            return True
+        folder = os.path.dirname(self.workDest)
+        if self.usesStagingFolder():
+            message = _("The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. Choose another one in the preferences, such as a folder in your home folder.")
+        else:
+            message = _("The destination `%s' can't be used, because it is only visible inside the Flatpak. Choose another one, such as a folder in your home folder.")
+        self.logger.logmsg('ERROR', message % folder)
+        return False
+
     def createPrivateRemote(self, create, sftpClient, path):
         """Creates the backup path on the server with create, one of the
         sftp.createPrivate functions, before there is any data in it. Not every
@@ -355,8 +372,16 @@ class BackupOperation(operations.Common):
         """Print disk info to a file in tempdir"""
         fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
         fh = os.fdopen(fd, 'w')
-        fwbackups.execute('fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
+        # fdisk is usually in one of the sbin folders, which cron leaves out of PATH
+        _retval, _stdout, stderr = fwbackups.execute('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
         fh.close()
+        with stderr:
+            errors = stderr.read().strip()
+        # Not the exit status: it is 0 even if fdisk wasn't allowed to read any disk
+        if os.path.getsize(path) == 0:
+            # One line is enough, as fdisk repeats the same error for each disk
+            reason = errors.splitlines()[0] if errors else _('fdisk did not find any disks')
+            self.logger.logmsg('WARNING', _('Could not get the disk information, so its file in the backup is empty: %s') % reason)
         return path
 
     def parseCommand(self):
@@ -403,6 +428,10 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
+            if self.usesStagingFolder():
+                # It may be in a folder that is backed up. tar only leaves out its own
+                # archive when it doesn't compress it.
+                command += ' ' + shlex.quote('--exclude=' + re.sub(r'[\\*?\[]', r'\\\g<0>', self.workDest))
         # The command runs in a shell, but only tar or rsync may interpret the patterns
         for pattern in parseExcludes(self.options['Excludes']):
             command += ' ' + shlex.quote('--exclude=' + pattern)
@@ -570,6 +599,10 @@ class BackupOperation(operations.Common):
         # An rsync backup to a server doesn't write anything on this computer
         created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
             self.createPrivateLocal()
+        if not self.hostFindsBackup():
+            if created:
+                self.removeIfEmpty()
+            return False
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
                 self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])

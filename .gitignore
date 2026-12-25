@@ -5,6 +5,7 @@ docs/html
 docs/pdf
 docs/User_Guide/tmp
 docs/publican-diffingo/tmp
+docs/publican-diffingo/publish
 
 # po
 po/missing

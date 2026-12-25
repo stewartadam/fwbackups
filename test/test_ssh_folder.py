@@ -30,6 +30,7 @@ import shutil
 import socket
 import stat
 import subprocess
+import tarfile
 import tempfile
 import threading
 import unittest
@@ -209,6 +210,19 @@ class SSHFolderTests(unittest.TestCase):
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
 
+    def test_flatpak_backup_fails_if_the_host_lacks_the_temporary_folder(self):
+        # A stand-in for the host, which has none of the files
+        with mock.patch.object(constants, 'IS_FLATPAK', True), \
+                mock.patch.object(backup.fwbackups, 'execute', return_value=(1, None, None)) as execute, \
+                mock.patch.object(backup.BackupOperation, 'runBackupCommand') as run:
+            self.backup(Engine='tar.gz', expected=False)
+        run.assert_not_called()
+        staged = execute.call_args.args[0][-1]
+        self.assertIn(('ERROR', "The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. "
+                       "Choose another one in the preferences, such as a folder in your home folder." % os.path.dirname(staged)), self.messages)
+        self.assertFalse(os.path.exists(staged))
+        self.assertEqual(os.listdir(self.remote), [])
+
     def test_backup_is_private_from_the_start(self):
         seen = []
         upload = sftp._upload
@@ -229,6 +243,17 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertEqual(set(seen), {mode})
                 self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), mode)
                 self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
+
+    def test_archive_does_not_contain_itself(self):
+        # The temporary folder may be in a folder that is backed up
+        staging = os.path.join(self.source, 'tmp [1]*')
+        os.mkdir(staging)
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging):
+                archive = self.backup(Engine=engine)
+                with tarfile.open(archive) as fh:
+                    names = [name for name in fh.getnames() if 'tmp [1]*' in name]
+                self.assertEqual(names, [os.path.join(self.source, 'tmp [1]*').lstrip('/')])
 
     def test_backup_of_the_root_folder_is_private(self):
         # Only / itself. The backup folder stands for it, but isn't as public.
