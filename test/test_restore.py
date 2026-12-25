@@ -352,3 +352,47 @@ class ArchiveTests(RestoreTestCase):
                         self.addMember(fh, **member)
                 self.assertFalse(self.restore('local archive', self.archive))
                 self.assertEqual(read(outside), 'old')
+
+
+class CancelTests(RestoreTestCase):
+    def cancelAt(self, sourceType, source, call):
+        """Runs a restore that is cancelled when it checks for that the given
+        number of times. Returns the names that were restored"""
+        path = os.path.join(self.folder, 'restore.conf')
+        config.RestoreConf(path, create=True).save({
+            'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
+            'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
+        operation = restore.RestoreOperation(path)
+        ifCancel = operation.ifCancel
+        calls = []
+
+        def cancelLater():
+            calls.append(1)
+            if len(calls) == call:
+                operation.cancelOperation()
+            ifCancel()
+
+        with mock.patch.object(operation, 'ifCancel', cancelLater):
+            self.assertRaises(SystemExit, operation.start)
+        self.assertEqual(self.errors, [])
+        return sorted(os.listdir(self.destination))
+
+    def testLocal(self):
+        """It stops right away, and the files so far are complete"""
+        names = ['a', 'b', 'c', 'd']
+        for name in names:
+            write(os.path.join(self.source, name))
+        archive = os.path.join(self.folder, 'backup.tar.gz')
+        with tarfile.open(archive, 'w:gz') as fh:
+            for name in names:
+                fh.add(os.path.join(self.source, name), name)
+        for sourceType, source in [('local folder', self.source), ('set', self.source), ('local archive', archive), ('set', archive)]:
+            for call, count in [(1, 0), (2, 0), (4, 2)]:  # the first one is before any file
+                with self.subTest(sourceType=sourceType, source=source, call=call):
+                    shutil.rmtree(self.destination)
+                    os.mkdir(self.destination)
+                    restored = self.cancelAt(sourceType, source, call)
+                    self.assertEqual(len(restored), count)
+                    self.assertEqual({read(self.restored(name)) for name in restored} - {'new'}, set())
+        self.assertEqual(sorted(os.listdir(self.source)), names)
+        self.assertTrue(os.path.exists(archive))
