@@ -52,6 +52,8 @@ ONETIME_NAME = 'OneTime'
 # that looks for finished backups.
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
+# For large temporary files: unlike /tmp, it is normally on disk
+LARGE_TEMP_FOLDER = '/var/tmp'
 
 
 def parseExcludes(text):
@@ -297,7 +299,18 @@ class BackupOperation(operations.Common):
         """Returns the local temporary folder where archives are built before
         they are uploaded to a remote host."""
         prefs = config.PrefsConf(create=True)
-        return prefs.get('Preferences', 'TempDir') or tempfile.gettempdir()
+        folder = prefs.get('Preferences', 'TempDir')
+        if folder:
+            return folder
+        folder = tempfile.gettempdir()
+        # /tmp is often small and in memory, and /var/tmp is meant for large files.
+        # Python looks at these variables too, so /tmp may be what the user asked for.
+        chosen = folder in [os.path.abspath(os.environ[name]) for name in ('TMPDIR', 'TEMP', 'TMP') if os.environ.get(name)]
+        # Inside Flatpak, /var/tmp isn't the one of the host, where tar runs
+        if folder == '/tmp' and not chosen and not constants.IS_FLATPAK and \
+                os.path.isdir(LARGE_TEMP_FOLDER) and os.access(LARGE_TEMP_FOLDER, os.R_OK | os.W_OK | os.X_OK):
+            return LARGE_TEMP_FOLDER
+        return folder
 
     def logDestinationDiagnostics(self):
         """Logs the filesystem type and free space of where the backup will be
@@ -452,6 +465,10 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
+            if self.usesStagingFolder():
+                # It may be in a folder that is backed up. tar only leaves out its own
+                # archive when it doesn't compress it.
+                command += ' ' + shlex.quote('--exclude=' + re.sub(r'[\\*?\[]', r'\\\g<0>', self.workDest))
         # The command runs in a shell, but only tar or rsync may interpret the patterns
         for pattern in parseExcludes(self.options['Excludes']):
             command += ' ' + shlex.quote('--exclude=' + pattern)
