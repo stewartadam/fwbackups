@@ -94,6 +94,22 @@ class RestoreOperation(operations.Common):
             self._currentName = os.path.basename(tarinfo.name)
             yield tarinfo
 
+    def logAttributeErrors(self, errors):
+        """Logs a warning if permissions or dates could not be restored. errors
+        is a list with one message for each file or folder."""
+        if errors:
+            # Not an error: some filesystems don't support it, and no data is missing
+            self.logger.logmsg('WARNING', _('Could not restore the permissions or date of %(count)i files or folders. The first one: %(error)s') % {
+                'count': len(errors), 'error': errors[0]})
+
+    def restoreFolder(self):
+        """Restores the local folder Source to Destination"""
+        attributeErrors = []
+        try:
+            shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
+        finally:
+            self.logAttributeErrors(attributeErrors)
+
     def start(self):
         """Restores a backup"""
         wasErrors = False
@@ -152,10 +168,7 @@ class RestoreOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 attributeErrors = []
                 sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors)
-                if attributeErrors:
-                    # Not an error: some filesystems don't support it, and no data is missing
-                    self.logger.logmsg('WARNING', _('Could not restore the permissions or date of %(count)i files or folders. The first one: %(error)s') % {
-                        'count': len(attributeErrors), 'error': attributeErrors[0]})
+                self.logAttributeErrors(attributeErrors)
                 # This is used later to terminate the restore operation early
                 remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])
                 sftpClient.close()
@@ -176,7 +189,7 @@ class RestoreOperation(operations.Common):
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
-                    shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True)
+                    self.restoreFolder()
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!' % self.options['Source']))
                     return False
@@ -195,7 +208,7 @@ class RestoreOperation(operations.Common):
                     return False
                 if not self.prepareDestinationFolder(self.options['Destination']):
                     return False
-                shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True)
+                self.restoreFolder()
 
             # Clean up transfered files from remote server
             if self.options['SourceType'] == 'remote archive (SSH)' or (self.options['SourceType'] == 'set' and self.options['RemoteSource']):
