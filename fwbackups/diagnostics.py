@@ -141,8 +141,6 @@ def os_description():
     try:
         if constants.DARWIN:
             return 'macOS %s' % platform.mac_ver()[0]
-        if constants.MSWINDOWS:
-            return '%s %s' % (platform.system(), platform.version())
         files = OS_RELEASE_FILES
         if constants.IS_FLATPAK:
             files = FLATPAK_HOST_OS_RELEASE_FILES
@@ -202,7 +200,7 @@ def run_context(trigger):
         'one-time': _('one-time backup'),
     }
     try:
-        is_root = (not constants.MSWINDOWS) and os.geteuid() == 0
+        is_root = os.geteuid() == 0
     except Exception:
         is_root = False
     return _('Run type: %(trigger)s; running as root: %(root)s') % {
@@ -257,9 +255,8 @@ def tool_versions(engine, environment=None, remote=False):
     """Returns one line with the versions of the external tools that a backup
     with this engine uses, or None if it uses none."""
     versions = []
-    if not constants.MSWINDOWS:  # Windows uses Python's own tar and copy code
-        for tool in ENGINE_TOOLS.get(engine, []):
-            versions.append(tool_version(tool, environment))
+    for tool in ENGINE_TOOLS.get(engine, []):
+        versions.append(tool_version(tool, environment))
     if remote:
         try:
             import paramiko

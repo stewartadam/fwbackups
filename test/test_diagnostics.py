@@ -153,7 +153,6 @@ class ProbeTests(unittest.TestCase):
         # must not raise, whatever the tool
         self.assertIn('fwbackups-no-such-tool', diagnostics.tool_version('fwbackups-no-such-tool'))
 
-    @unittest.skipIf(constants.MSWINDOWS, 'the engines use no external tools on Windows')
     def test_tool_versions(self):
         self.assertIsNone(diagnostics.tool_versions('no such engine'))
         for engine, tools in diagnostics.ENGINE_TOOLS.items():
@@ -165,7 +164,7 @@ class ProbeTests(unittest.TestCase):
         self.assertIn('paramiko', diagnostics.tool_versions('no such engine', remote=True))
 
 
-@unittest.skipIf(constants.MSWINDOWS or not shutil.which('tar'), 'needs tar')
+@unittest.skipIf(not shutil.which('tar'), 'needs tar')
 class BackupLogTests(unittest.TestCase):
     """Runs real local backups and checks what reaches the log"""
 

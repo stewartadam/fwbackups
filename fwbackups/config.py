@@ -496,13 +496,10 @@ class BackupSetConf:
         """Returns the cron line in text form"""
         try:
             entry = self.__config.get('Times', 'Entry').split(' ')[:5]
-            if constants.MSWINDOWS:  # needs an abs path because pycron=system user
-                entry.append('"%s" "%s\\fwbackups-run.py" -l "%s"' % (sys.executable, constants.INSTALL_DIR, fwbackups.escapeQuotes(self.getSetName(), 2)))
-            else:
-                command = 'fwbackups-run -l \'%s\'' % fwbackups.escapeQuotes(self.getSetName(), 1)
-                if constants.IS_FLATPAK:
-                    command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
-                entry.append(command)
+            command = 'fwbackups-run -l \'%s\'' % fwbackups.escapeQuotes(self.getSetName(), 1)
+            if constants.IS_FLATPAK:
+                command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
+            entry.append(command)
             # Add signature to end
             entry.append(constants.CRON_SIGNATURE)
             return entry

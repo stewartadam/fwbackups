@@ -13,17 +13,17 @@
 		<section id="sect-fwbackups-User_Guide-Backup_formats-Archivetar_backups">
 			<title>Archive/tar backups</title>
 			<para>
-				<guilabel>Archive</guilabel> backups use one of two methods to create the backup archive depending on the operating system. On Unix-like operating systems such as Linux, Unix and OS X, the <command>tar</command> executable is called upon directly to create a standard GNU tar archive, optionally with gzip or bzip2 compression. On Windows, Python's <ulink url="http://docs.python.org/library/tarfile.html">tarfile</ulink> module is used to create a standard GNU compliant tar archive. In either case, backup compression is applied on-the-fly without the need for the tar archive to be created first.
+				<guilabel>Archive</guilabel> backups call the <command>tar</command> executable directly to create a standard GNU tar archive, optionally with gzip or bzip2 compression. Backup compression is applied on-the-fly without the need for the tar archive to be created first.
 			</para>
 			<para>
-				Because the backup is in the format of a standard tar archive, should fwbackups ever fail to restore a backup any utility supporting the tar format such as GNOME's integrated <ulink url="http://library.gnome.org/users/file-roller/stable/">file-roller</ulink> utility or <ulink url="http://www.7-zip.org/">7-zip</ulink> on Windows may be used to extract files from the backup. For those confortable with the command line, a simple <command>tar xfz &lt;backup file&gt;</command> will extract all files from the backup.
+				Because the backup is in the format of a standard tar archive, should fwbackups ever fail to restore a backup any utility supporting the tar format such as GNOME's integrated <ulink url="http://library.gnome.org/users/file-roller/stable/">file-roller</ulink> utility may be used to extract files from the backup. For those confortable with the command line, a simple <command>tar xfz &lt;backup file&gt;</command> will extract all files from the backup.
 			</para>
 		</section>
 
 		<section id="sect-fwbackups-User_Guide-Backup_formats-Direct_Copyrsync_backups">
 			<title>Direct Copy/rsync backups</title>
 			<para>
-				As with <guilabel>Archive</guilabel> backups, <guilabel>Direct copy</guilabel> backups will use one of two methods to copy files depending on the operatng system. On Windows, fwbackups uses a slightly modified version of the Python <ulink url="http://docs.python.org/library/shutil.html">shutil</ulink> library to copy files and folders. On Unix-like operating systems (Linux, Unix and OS X) fwbackups determines the appropriate parameters and then makes a call to <command>rsync</command> to copy the files (rsync is faster than shutil and therefore is used when the OS supports it). Thus, in either case the result is a direct copy of the files and folder structure.
+				As with <guilabel>Archive</guilabel> backups, <guilabel>Direct copy</guilabel> backups determine the appropriate parameters and then make a call to <command>rsync</command> to copy the files. The result is a direct copy of the files and folder structure.
 			</para>
 			<para>
 				Because files have been copied directly, if fwbackups fails to restore your files simply copying them from the backup destination to their desired location via drag-and-drop in your file browser will suffice.
@@ -70,7 +70,7 @@
 	<section id="sect-fwbackups-User_Guide-Technical_Information-Application_data_logging">
 		<title>Application data &amp; logging</title>
 		<para>
-			fwbackups stores all of its logs and configuration in the <filename>~/.fwbackups</filename> folder on Linux, or <filename>%APPDATA%\fwbackups</filename> on Windows. The GUI adminsitrator's application preferences are written to a file named <filename>fwbackups-prefs.conf</filename>.
+			fwbackups stores all of its logs and configuration in the <filename>~/.fwbackups</filename> folder. The GUI adminsitrator's application preferences are written to a file named <filename>fwbackups-prefs.conf</filename>.
 		</para>
 		<para>
 			The fwbackups log file is written to <filename>fwbackups-userlog.txt</filename> in the application data folder; it is not rotated automatically. Whenever the backup administrator is run or a backup/restore operation is started, the fwbackups log file will be appended to. 

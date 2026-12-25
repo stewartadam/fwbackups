@@ -202,11 +202,8 @@ if __name__ == "__main__":
         logger.logmsg('ERROR', tracebackText)
         sys.exit(1)
     backupThread.start()
-    try:
-        while backupThread.is_alive():
-            time.sleep(0.1)
-    except OSError:  # ctrl+c raises this on Win32
-        print('IOError while sleep!')
+    while backupThread.is_alive():
+        time.sleep(0.1)
     # thread returned
     logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
     if backupThread.retval == -1:

@@ -346,14 +346,6 @@
 						<para>
 							If selected, Unix-style hidden files (files and folders starting with a period character "<filename>.</filename>") are included in the backup.
 						</para>
-						<note>
-							<title>Hidden files on the Windows platform are always backed up</title>
-							<para>
-								Support for detecting Windows-style hidden files will be added in the future. Until then, hidden files and folders on all Windows operating systems will be included in the backup regardless of the state of this checkbutton.
-							</para>
-
-						</note>
-
 					</listitem>
 
 				</varlistentry>
@@ -636,7 +628,7 @@ specificname.txt
 						Folder structure is preserved in restore operations, so files will be restored relative to their original location. For example, restoring a backup of of <filename>/home/myusername</filename> to <filename>/tmp</filename> will result in your files being restored to <filename>/tmp/home/myusername</filename>.
 					</para>
 					<para>
-						Setting the restore location to the root directory (<filename>/</filename> on Linux, Mac OS X and other Unix-based platforms) or the root drive (typically <filename>C:\</filename> on the Windows platform) will restore your files to their original locations.
+						Setting the restore location to the root directory (<filename>/</filename> on Linux, Mac OS X and other Unix-based platforms) will restore your files to their original locations.
 					</para>
 
 				</note>
@@ -725,7 +717,7 @@ specificname.txt
 		</para>
 		<note>
 			<para>
-				The location at which set configurations are stored is <filename>~/.fwbackups/Sets</filename> on Linux, Mac OS X and other Unix-based platforms and <filename>%APPDATA%\fwbackups\Sets</filename> on the Windows platform.
+				The location at which set configurations are stored is <filename>~/.fwbackups/Sets</filename> on Linux, Mac OS X and other Unix-based platforms.
 			</para>
 		</note>
 

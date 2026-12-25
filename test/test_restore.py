@@ -245,14 +245,6 @@ class CopyTreeCallerTests(RestoreTestCase):
         RestoreTestCase.setUp(self)
         write(os.path.join(self.source, 'file'))
 
-    def testFullPathsCarriesOnAfterErrors(self):
-        # Backups on Windows call this for one path after the other
-        target = self.destination + self.source
-        os.makedirs(os.path.join(target, 'file', 'file'))
-        with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
-            filecopy.copytree_fullpaths(self.source, self.destination)
-        self.assertIn(os.path.join(target, 'file'), output.getvalue())
-
 
 class ArchiveTests(RestoreTestCase):
     def setUp(self):

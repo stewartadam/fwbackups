@@ -24,8 +24,6 @@ Documentation = "https://downloads.diffingo.com/fwbackups/docs/html/"
 [dependency-groups]
 dev = [
     "coverage>=7.10.0,<8",
-    "pyinstaller>=6.12.0",
-    "pyinstaller-versionfile>=2.1.1",
     "pytest>=9.0.0,<10",
     "pytest-xdist>=3.8.0,<4",
     "ruff>=0.9.7",

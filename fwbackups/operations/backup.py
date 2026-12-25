@@ -17,6 +17,7 @@
 """
 This file contains the logic for the backup operation
 """
+import fcntl
 import functools
 import os
 import re
@@ -29,17 +30,11 @@ import tempfile
 import time
 from enum import Enum
 
-try:
-    import fcntl
-except ImportError:  # not available on Windows
-    fcntl = None
-
 import fwbackups
 from fwbackups import (
     config,
     diagnostics,
     diskinfo,
-    filecopy,
     hostfiles,
     operations,
     sftp,
@@ -692,7 +687,7 @@ class BackupOperation(operations.Common):
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
-        if not constants.IS_FLATPAK and not constants.MSWINDOWS:
+        if not constants.IS_FLATPAK:
             # Replace the shell, or cancelling only kills that and not the command
             command = 'exec ' + command
         with tempfile.TemporaryFile() as stdinFile:
@@ -759,74 +754,25 @@ class BackupOperation(operations.Common):
                 self.removeIfEmpty()
             return False
         if self.options['Engine'] == 'tar':
-            if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
-                import tarfile
-                fh = tarfile.open(self.workDest, 'w')
-                for path in paths:
-                    self.ifCancel()
-                    self._current += 1
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                    for name in self.pathsToArchive([path]):
-                        fh.add(name, recursive=self.options['Recursive'])
-                fh.close()
-            else:  # not constants.MSWINDOWS
-                for path in paths:
-                    self.ifCancel()
-                    self._current += 1
-                    arguments, stdin = self.tarArguments([path])
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
-                    if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
-                        wasAnError = True
-
-        elif self.options['Engine'] == 'tar.gz':
-            self._total = 1
-            if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
-                import tarfile
-                fh = tarfile.open(self.workDest, 'w:gz')
-                for path in paths:
-                    self._current += 1
-                    self.ifCancel()
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                    for name in self.pathsToArchive([path]):
-                        fh.add(name, recursive=self.options['Recursive'])
-                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive') % path)
-                fh.close()
-            else:  # not constants.MSWINDOWS
-                self._current = 1
-                path = ' '.join(paths)
-                arguments, stdin = self.tarArguments(paths)
-                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
+            for path in paths:
+                self.ifCancel()
+                self._current += 1
+                arguments, stdin = self.tarArguments([path])
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                 self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
                 if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                     wasAnError = True
 
-        elif self.options['Engine'] == 'tar.bz2':
+        elif self.options['Engine'] in ('tar.gz', 'tar.bz2'):
             self._total = 1
-            if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
-                import tarfile
-                fh = tarfile.open(self.workDest, 'w:bz2')
-                for path in paths:
-                    self._current += 1
-                    self.ifCancel()
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                    for name in self.pathsToArchive([path]):
-                        fh.add(name, recursive=self.options['Recursive'])
-                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive') % path)
-                fh.close()
-            else:  # not constants.MSWINDOWS
-                self._current = 1
-                path = ' '.join(paths)
-                arguments, stdin = self.tarArguments(paths)
-                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
-                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
-                    wasAnError = True
+            self._current = 1
+            path = ' '.join(paths)
+            arguments, stdin = self.tarArguments(paths)
+            self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
+            self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+            self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
+            if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
+                wasAnError = True
 
         elif self.options['Engine'] == 'rsync':
             # in this case, self.{folderdest,dest} both need to be created
@@ -892,22 +838,17 @@ class BackupOperation(operations.Common):
                 for path in paths:
                     self.ifCancel()
                     self._current += 1
-                    if constants.MSWINDOWS:
-                        # let's deal with real paths
-                        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                        filecopy.copytree_fullpaths(path, self.workDest)
-                    else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
-                        pathCommand = command
-                        if not self.options['Recursive']:
-                            # With -R, rsync leaves out what is before a `/./' in the path
-                            folder = os.path.normpath('/' + path.split('/./', 1)[-1].lstrip('/')).rstrip('/')
-                            # Escape wildcards in the path; only the last * is one
-                            folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
-                            pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
-                        path = fwbackups.escapeQuotes(path, 1)
-                        self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'") % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)})
-                        if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], pathCommand, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
-                            wasAnError = True
+                    pathCommand = command
+                    if not self.options['Recursive']:
+                        # With -R, rsync leaves out what is before a `/./' in the path
+                        folder = os.path.normpath('/' + path.split('/./', 1)[-1].lstrip('/')).rstrip('/')
+                        # Escape wildcards in the path; only the last * is one
+                        folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
+                        pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
+                    path = fwbackups.escapeQuotes(path, 1)
+                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'") % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)})
+                    if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], pathCommand, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
+                        wasAnError = True
 
         self.logCommandStatuses()
         self.ifCancel()
@@ -1186,9 +1127,7 @@ class SetBackupOperation(BackupOperation):
         """Marks this set as being backed up until releaseLock() is called.
         Returns False if another process is backing it up right now."""
         # True if anything incomplete is known to be a leftover
-        self.onlyRun = fcntl is None
-        if fcntl is None:
-            return True
+        self.onlyRun = False
         # The system drops the lock when the process ends, however it ends
         try:
             # Not the configuration itself: saving a set replaces that file

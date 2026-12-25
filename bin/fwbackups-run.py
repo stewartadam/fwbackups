@@ -140,8 +140,6 @@ if __name__ == "__main__":
         if terminated:
             failed = True
             break
-        if constants.MSWINDOWS:
-            setPath = setPath.strip("'")
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setPath)
         if not os.path.exists(setPath):
             logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping.") % setPath)
@@ -161,11 +159,8 @@ if __name__ == "__main__":
             failed = True
             continue
         backupThread.start()
-        try:
-            while backupThread.retval is None:
-                time.sleep(0.1)
-        except OSError:  # ctrl+c raises this on Win32
-            print('IOError while sleep!')
+        while backupThread.retval is None:
+            time.sleep(0.1)
         # thread returned
         logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
         if backupThread.retval == -1:

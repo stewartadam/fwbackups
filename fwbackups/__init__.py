@@ -63,7 +63,7 @@ def execute(*args, **kwargs):
 
 def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fds=(), stdinfd=subprocess.PIPE):
     """Execute a command in the background. pass_fds is a sequence of file
-    descriptors to share with it (not on Windows)."""
+    descriptors to share with it."""
     if env is None:
         # default behavior of subprocess is to copy, but we preempt it here so
         # as to remove environment variables harmful to flatpak operation below
@@ -109,22 +109,8 @@ def useSharedTempFolder():
 
 
 def kill(PID, signal):
-    """Effectively kill a process (win32 too!)"""
-    # Thank you cookbook...
-    # http://aspn.activestate.com/ASPN/Cookbook/Python/Recipe/347462
-
-    # IF we run Windows...
-    if sys.platform == "win32":
-        # ... Then use ctypes to kill it
-        import ctypes
-        PROCESS_TERMINATE = 1
-        handle = ctypes.windll.kernel32.OpenProcess(PROCESS_TERMINATE, False, PID)
-        ctypes.windll.kernel32.TerminateProcess(handle, -1)
-        return ctypes.windll.kernel32.CloseHandle(handle)
-    # IF not...
-    else:
-        # ... Then do things the normal way! :D
-        return os.kill(PID, int(signal))
+    """Sends a signal to a process"""
+    return os.kill(PID, int(signal))
 
 
 def CheckPerms(path, mustExist=False):
