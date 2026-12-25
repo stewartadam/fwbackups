@@ -491,7 +491,7 @@ class BackupOperation(operations.Common):
             return True
         else:
             if thread.exception is None:
-                self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.' % self.options['RemoteFolder']))
+                self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
             if isinstance(thread.exception, paramiko.AuthenticationException):
                 self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
                                             'failed. Please verify the username and password ' +
@@ -501,12 +501,12 @@ class BackupOperation(operations.Common):
                                             'Please verify your settings and try again.'))
             elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                            'Error %(a)s: %(b)s' % {'a': type(thread.exception), 'b': str(thread.exception)} +
-                                            '\nPlease verify your settings and try again.'))
+                                            'Error %(a)s: %(b)s' +
+                                            '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                            'because an error occurred: %s' % str(thread.exception) +
-                                            '\nPlease verify your settings and try again.'))
+                                            'because an error occurred: %s' +
+                                            '\nPlease verify your settings and try again.') % str(thread.exception))
             elif isinstance(thread.exception, IOError):
                 self.logger.logmsg('ERROR', _('The backup destination was either not ' +
                                             'found or it cannot be written to due to insufficient permissions.'))
@@ -577,11 +577,11 @@ class BackupOperation(operations.Common):
         # Backup paths are absolute, so tar says "Removing leading `/' from member
         # names" for every archive. It tells us nothing, so leave it out.
         output = ''.join(line for line in ''.join(errors).splitlines(True) if 'Removing leading' not in line).strip()
-        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s' % {'a': sub.pid, 'b': retval}))
+        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s') % {'a': sub.pid, 'b': retval})
         if retval != constants.EXIT_STATUS_OK:
             self.checkInterrupted(retval)
             self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': output}))
+            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': output})
             return False
         if output:
             # e.g. tar: "file changed as we read it", "socket ignored"
@@ -616,13 +616,13 @@ class BackupOperation(operations.Common):
             self.createPrivateLocal()
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
+                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
                 import tarfile
                 fh = tarfile.open(self.workDest, 'w')
                 for path in paths:
                     self.ifCancel()
                     self._current += 1
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
+                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                     for name in self.pathsToArchive([path]):
                         fh.add(name, recursive=self.options['Recursive'])
                 fh.close()
@@ -632,55 +632,55 @@ class BackupOperation(operations.Common):
                     self._current += 1
                     arguments, stdin = self.tarArguments([path])
                     self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
                     if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                         wasAnError = True
 
         elif self.options['Engine'] == 'tar.gz':
             self._total = 1
             if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
+                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
                 import tarfile
                 fh = tarfile.open(self.workDest, 'w:gz')
                 for path in paths:
                     self._current += 1
                     self.ifCancel()
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
+                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                     for name in self.pathsToArchive([path]):
                         fh.add(name, recursive=self.options['Recursive'])
-                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive' % path))
+                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive') % path)
                 fh.close()
             else:  # not constants.MSWINDOWS
                 self._current = 1
                 path = ' '.join(paths)
                 arguments, stdin = self.tarArguments(paths)
-                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.' % self.options['Engine']))
+                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
                 if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] == 'tar.bz2':
             self._total = 1
             if constants.MSWINDOWS:
-                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
+                self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
                 import tarfile
                 fh = tarfile.open(self.workDest, 'w:bz2')
                 for path in paths:
                     self._current += 1
                     self.ifCancel()
-                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
+                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                     for name in self.pathsToArchive([path]):
                         fh.add(name, recursive=self.options['Recursive'])
-                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive' % path))
+                    self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive') % path)
                 fh.close()
             else:  # not constants.MSWINDOWS
                 self._current = 1
                 path = ' '.join(paths)
                 arguments, stdin = self.tarArguments(paths)
-                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.' % self.options['Engine']))
+                self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
                 if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                     wasAnError = True
 
@@ -741,7 +741,7 @@ class BackupOperation(operations.Common):
                     self._current += 1
                     if constants.MSWINDOWS:
                         # let's deal with real paths
-                        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
+                        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                         filecopy.copytree_fullpaths(path, self.workDest)
                     else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
                         pathCommand = command
@@ -752,7 +752,7 @@ class BackupOperation(operations.Common):
                             folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
                             pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
                         path = fwbackups.escapeQuotes(path, 1)
-                        self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'" % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)}))
+                        self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'") % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)})
                         if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], pathCommand, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
                             wasAnError = True
 
@@ -1011,7 +1011,7 @@ class SetBackupOperation(BackupOperation):
         # Something wrong?
         if retval != constants.EXIT_STATUS_OK:
             self.logger.logmsg('ERROR', _('Command returned with a non-zero exit status!'))
-            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s' % {'a': str(retval), 'b': ''.join(errors)}))
+            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': ''.join(errors)})
 
     def acquireLock(self):
         """Marks this set as being backed up until releaseLock() is called.
