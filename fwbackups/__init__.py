@@ -83,10 +83,12 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
         flatpak_spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
         # With --watch-bus, a command on the host ends when flatpak-spawn is killed.
         # Otherwise it would keep running after the operation was cancelled.
-        if type(command) is list:
-            command = [flatpak_spawn, '--watch-bus', '--host'] + command
-        else:
-            command = f'{flatpak_spawn} --watch-bus --host {command}'
+        if shell:
+            # All of it has to run on the host. A shell in here would start only the
+            # first part of a command such as "mount /backup; date" there.
+            command = ['sh', '-c', command]
+            shell = False
+        command = [flatpak_spawn, '--watch-bus', '--host'] + command
 
     sub = subprocess.Popen(command, stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub

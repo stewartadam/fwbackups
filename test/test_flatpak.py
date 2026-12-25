@@ -35,7 +35,30 @@ from fwbackups import const as constants
 from fwbackups.operations import backup
 
 
-@unittest.skipUnless(constants.IS_FLATPAK, 'only runs inside the Flatpak')
+def setUpModule():
+    if not constants.IS_FLATPAK:
+        raise unittest.SkipTest('only runs inside the Flatpak')
+
+
+class ShellTests(unittest.TestCase):
+    def run_(self, command):
+        sub = fwbackups.executeSub(command, shell=True, stdoutfd=subprocess.PIPE)
+        output = sub.communicate()[0]
+        return sub.returncode, output
+
+    def test_whole_command_runs_on_the_host(self):
+        # This file only exists in the sandbox
+        check = 'test -e /.flatpak-info && echo sandbox || echo host'
+        for command, lines in [
+                ('%s; %s' % (check, check), 2), ('true && (%s)' % check, 1), ('echo x | (%s)' % check, 1),
+                ('echo $(%s)' % check, 1), ('x=1\n%s' % check, 1)]:
+            with self.subTest(command=command):
+                self.assertEqual(self.run_(command), (0, 'host\n' * lines))
+
+    def test_text_and_status_are_kept(self):
+        self.assertEqual(self.run_('printf "%s|" "two  words" \'$HOME\' "it\'s" \\*; exit 3'), (3, "two  words|$HOME|it's|*|"))
+
+
 class CancelTests(unittest.TestCase):
     def setUp(self):
         self.work = tempfile.mkdtemp()
@@ -77,3 +100,13 @@ class CancelTests(unittest.TestCase):
                     thread.join()
                 self.waitFor(tool, False, '%s is still running' % tool)
                 self.assertEqual(os.listdir(self.destination), [])
+
+    def test_cancel_stops_every_part_of_a_user_command(self):
+        operation = backup.BackupOperation()
+        sub = fwbackups.executeSub('true; tail -f /dev/null "%s/source/big"; echo end > "%s/end"' % (self.work, self.work), shell=True)
+        operation.pids.append(sub.pid)
+        self.waitFor('tail', True, 'The command did not start')
+        operation.cancelOperation()
+        sub.wait()
+        self.waitFor('tail', False, 'tail is still running')
+        self.assertFalse(os.path.exists(os.path.join(self.work, 'end')))
