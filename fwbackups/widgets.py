@@ -691,6 +691,8 @@ class PortSpin:
     """Makes a Gtk.SpinButton for port numbers optional. A spin button always
     has a value, so 0 stands for no port and is shown as an empty field."""
 
+    FIRST_PORT = 22  # stepping up from an empty field goes here, not to 1
+
     def __init__(self, spin):
         self.spin = spin
         spin.connect('output', self._output)
@@ -701,10 +703,16 @@ class PortSpin:
 
     def _output(self, spin):
         """Returns True if the text was set, else GTK shows the value"""
-        if spin.get_value_as_int():
-            return False
-        spin.set_text('')
-        return True
+        if not spin.get_value_as_int():
+            spin.set_text('')
+            return True
+        if not spin.get_text():
+            # A typed port is still in the field here, so this one was reached
+            # with +, an arrow key or the scroll wheel: start at the SSH port
+            spin.set_text(str(self.FIRST_PORT))
+            spin.set_value(self.FIRST_PORT)
+            return True
+        return False
 
     def get(self):
         """Returns the port as an integer, or an empty string if there is none"""
@@ -713,7 +721,8 @@ class PortSpin:
 
     def set(self, port):
         """Shows port, which may be text from a configuration file or empty"""
-        self.spin.set_value(float(port or 0))
+        self.spin.set_text(str(port or 0))
+        self.spin.update()
 
 
 def get_active_text(combobox):

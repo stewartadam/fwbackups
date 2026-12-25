@@ -271,22 +271,72 @@ class BackupOptionsTests(SSHConfigTestCase):
         self.assertEqual(operation.tokens_replace('[remote_port]', 'today'), '22')
 
 
+class FakeSpin(mock.MagicMock):
+    """The parts of Gtk.SpinButton that PortSpin uses, which needs a display"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.text, self.value, self.output = '', 0, None
+
+    def _get_child_mock(self, **kwargs):
+        return mock.MagicMock(**kwargs)
+
+    def connect(self, signal, handler):
+        self.output = handler
+
+    def get_text(self):
+        return self.text
+
+    def set_text(self, text):
+        self.text = text
+
+    def get_value_as_int(self):
+        return self.value
+
+    def set_value(self, value):
+        if value != self.value:
+            self.value = value
+            self.show()
+
+    def show(self):
+        if not self.output(self):
+            self.text = str(self.value)
+
+    def update(self):
+        self.value = int(self.text or 0)
+        self.show()
+
+    def step(self, change):
+        """The + and - buttons, the arrow keys and the scroll wheel"""
+        self.update()
+        self.set_value(max(self.value + change, 0))
+
+
 class PortSpinTests(unittest.TestCase):
     """The port field of the windows, with a stand-in for the GTK widget"""
 
     def setUp(self):
-        self.spin = mock.MagicMock()
-        self.spin.set_value.side_effect = lambda value: setattr(self.spin.get_value_as_int, 'return_value', int(value))
+        self.spin = FakeSpin()
         self.port = widgets.PortSpin(self.spin)
-        self.output = self.spin.connect.call_args.args[1]
 
     def test_port_of_an_older_set(self):
         self.port.set('22')
-        self.assertEqual(self.port.get(), 22)
-        self.assertFalse(self.output(self.spin))  # GTK shows the number
+        self.assertEqual((self.port.get(), self.spin.text), (22, '22'))
 
     def test_no_port(self):
+        self.port.set('2222')
         self.port.set('')
-        self.assertEqual(self.port.get(), '')
-        self.assertTrue(self.output(self.spin))
-        self.spin.set_text.assert_called_with('')
+        self.assertEqual((self.port.get(), self.spin.text), ('', ''))
+
+    def test_step_up_from_empty_starts_at_22(self):
+        self.spin.step(1)
+        self.assertEqual((self.port.get(), self.spin.text), (22, '22'))
+        self.spin.step(1)
+        self.assertEqual((self.port.get(), self.spin.text), (23, '23'))
+
+    def test_low_ports_can_be_typed_and_loaded(self):
+        self.spin.set_text('1')
+        self.assertEqual((self.port.get(), self.spin.text), (1, '1'))
+        self.port.set('')
+        self.port.set('1')
+        self.assertEqual((self.port.get(), self.spin.text), (1, '1'))
