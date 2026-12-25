@@ -66,6 +66,15 @@ def normalCursor(mainwin):
     widgets.doGtkEvents()
 
 
+def getSelectedItems(widget):
+    """Get selected items from icon/tree view"""
+    try:
+        selected = widget.get_selected_items()
+        return selected
+    except BaseException:
+        return False
+
+
 def set_text_markup(widget, text):
     """Sets text of a Gtk.Label and sets use_markup=True"""
     widget.set_text(text)
@@ -548,7 +557,7 @@ class fwbackupsApp(Adw.Application):
         backupPath = SYSTEM_CRONTAB + '.fwbk'
         try:
             filecopy.copy(SYSTEM_CRONTAB, backupPath)
-        except OSError as error:
+        except Exception as error:  # else the window would not open
             self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
             self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up.") + ' (%s)' % error)
             return
@@ -556,7 +565,7 @@ class fwbackupsApp(Adw.Application):
         try:
             with open(SYSTEM_CRONTAB, 'w') as fh:
                 fh.write(re.sub('.*fwbackups.*', '', crontab))
-        except OSError as error:
+        except Exception as error:  # whatever it is, don't leave the file cut off
             filecopy.copy(backupPath, SYSTEM_CRONTAB)
             os.remove(backupPath)
             message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
@@ -826,7 +835,7 @@ class fwbackupsApp(Adw.Application):
     def on_duplicate_set1_activate(self, widget, user_data):
         """Duplicate Set entry in menu"""
         try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
+            selected = getSelectedItems(self.ui.main2Iconview)[0]
             iterator = self.ui.main2Iconview.get_model().get_iter(selected)
             setName = self.ui.main2Iconview.get_model().get_value(iterator, 0)
             setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
@@ -1199,7 +1208,7 @@ class fwbackupsApp(Adw.Application):
         if os.path.exists(tempConfPath):
             try:
                 os.remove(tempConfPath)
-            except OSError:
+            except BaseException:
                 pass
         setConf = config.BackupSetConf(tempConfPath, True)
         self.restoreSetSettingsToUI(setConf)
@@ -1211,7 +1220,7 @@ class fwbackupsApp(Adw.Application):
     def on_main2EditSetButton_clicked(self, widget):
         """Edit Set button in main"""
         try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
+            selected = getSelectedItems(self.ui.main2Iconview)[0]
             model = self.ui.main2Iconview.get_model()
             iterator = model.get_iter(selected)
             setName = model.get_value(iterator, 0)
@@ -1229,7 +1238,7 @@ class fwbackupsApp(Adw.Application):
         """Removes a set."""
         try:
             model = self.ui.main2Iconview.get_model()
-            selected = self.ui.main2Iconview.get_selected_items()[0]
+            selected = getSelectedItems(self.ui.main2Iconview)[0]
             iterator = model.get_iter(selected)
             setName = model.get_value(iterator, 0)
             setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
@@ -1263,7 +1272,14 @@ class fwbackupsApp(Adw.Application):
 
     def on_main2Iconview_selection_changed(self, widget):
         """Selection changed, update sensitive widgets!"""
-        desired_state = len(widget.get_selected_items()) > 0
+        try:
+            selected = getSelectedItems(widget)
+        except Exception as error:
+            self.displayInfo(self.ui.main, _("Unexpected error"), _("An unexpected error occured while attempting to obtain the selected set:\n%s" % error))
+            self.main2IconviewRefresh()
+            selected = False
+
+        desired_state = selected and len(selected) > 0
         action_names = ["edit_set1", "remove_set1", "duplicate_set1"]
         for action_name in action_names:
             action = self.lookup_action(action_name)

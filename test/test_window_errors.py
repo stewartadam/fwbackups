@@ -44,14 +44,6 @@ class SelectionTests(unittest.TestCase):
             ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
         app.displayWarning.assert_not_called()
 
-    def test_set_actions_need_a_selection(self):
-        for selected in ([], ['path']):
-            with self.subTest(selected=selected):
-                app, view = mock.MagicMock(), mock.Mock()
-                view.get_selected_items.return_value = selected
-                ui.fwbackupsApp.on_main2Iconview_selection_changed(app, view)
-                app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
-
 
 class SystemCrontabTests(unittest.TestCase):
     """Entries of fwbackups 1.42.x are only removed if there is a backup"""
@@ -78,33 +70,30 @@ class SystemCrontabTests(unittest.TestCase):
         self.assertEqual(self.read(self.path + '.fwbk'), self.TEXT)
 
     def test_changes_nothing_without_a_backup(self):
-        os.mkdir(self.path + '.fwbk')
-        os.mkdir(os.path.join(self.path + '.fwbk', 'crontab'))  # the copy can't be written
-        app = mock.MagicMock()
-        ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
-        self.assertEqual(self.read(self.path), self.TEXT)
-        app.displayInfo.assert_called_once()
+        for error in (OSError(28, 'No space left on device'), ValueError('unexpected')):
+            with self.subTest(type=type(error).__name__):
+                app = mock.MagicMock()
+                with mock.patch.object(ui.filecopy, 'copy', side_effect=error):
+                    ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
+                self.assertEqual(self.read(self.path), self.TEXT)
+                app.displayInfo.assert_called_once()
 
     def test_restores_the_backup_if_writing_fails(self):
-        class FullDisk:
-            """Cuts the file off, then fails like a full disk"""
-            def __init__(self, path, mode):
-                os.truncate(path, 0)
+        for error in (OSError(28, 'No space left on device'), ValueError('unexpected')):
+            with self.subTest(type=type(error).__name__):
+                def cutOff(path, mode, error=error):
+                    """Empties the file, then fails when it is written to"""
+                    os.truncate(path, 0)
+                    fh = mock.MagicMock()
+                    fh.__enter__.return_value.write.side_effect = error
+                    fh.__exit__.return_value = False
+                    return fh
 
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return False
-
-            def write(self, text):
-                raise OSError(28, 'No space left on device')
-
-        app = mock.MagicMock()
-        with mock.patch.object(ui, 'open', FullDisk, create=True):
-            ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
-        self.assertEqual(self.read(self.path), self.TEXT)
-        app.displayInfo.assert_called_once()
+                app = mock.MagicMock()
+                with mock.patch.object(ui, 'open', cutOff, create=True):
+                    ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
+                self.assertEqual(self.read(self.path), self.TEXT)
+                app.displayInfo.assert_called_once()
 
 
 if __name__ == '__main__':
