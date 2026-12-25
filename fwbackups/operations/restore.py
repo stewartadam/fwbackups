@@ -106,12 +106,14 @@ class RestoreOperation(operations.Common):
         options['RemotePassword'] = base64.b64decode(options['RemotePassword'])
         return options
 
-    def tarfile_generator(self, members):
-        """Generator function for the tar extraction"""
-        for tarinfo in members:
-            self.ifCancel(members)
-            self._currentName = os.path.basename(tarinfo.name)
-            yield tarinfo
+    def restoreArchive(self):
+        """Restores the local archive Source to Destination"""
+        def cancelOrFilter(member, path):
+            """Called for each member, before it is extracted"""
+            self.ifCancel()
+            return extractionFilter(member, path)
+        with ArchiveFile.open(self.options['Source'], 'r') as archive:
+            archive.extractall(self.options['Destination'], filter=cancelOrFilter)
 
     def logAttributeErrors(self, errors):
         """Logs a warning if permissions or dates could not be restored. errors
@@ -125,12 +127,13 @@ class RestoreOperation(operations.Common):
         """Restores the local folder Source to Destination"""
         attributeErrors = []
         try:
-            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
+            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors, checkCancel=self.ifCancel)
         finally:
             self.logAttributeErrors(attributeErrors)
 
     def start(self):
-        """Restores a backup"""
+        """Restores a backup. If it is cancelled, what was restored until then
+        stays, and SystemExit is raised."""
         wasErrors = False
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         if self.options['RemoteSource']:  # check if server settings are OK
@@ -166,6 +169,7 @@ class RestoreOperation(operations.Common):
                                               'because an error occurred: %s' +
                                               '\nPlease verify your settings and try again.') % str(thread.exception))
                 return False
+        self.ifCancel()
         # source types:     'set' 'local archive' 'local folder'
         #                   'remote archive (SSH)', 'remote folder (SSH)'
 
@@ -182,13 +186,15 @@ class RestoreOperation(operations.Common):
             try:
                 # download file to location where we expect source to be
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
-                attributeErrors = []
-                sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors)
-                self.logAttributeErrors(attributeErrors)
-                # This is used later to terminate the restore operation early
-                remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])
-                sftpClient.close()
-                client.close()
+                try:
+                    attributeErrors = []
+                    sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors, checkCancel=self.ifCancel)
+                    self.logAttributeErrors(attributeErrors)
+                    # This is used later to terminate the restore operation early
+                    remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])
+                finally:
+                    sftpClient.close()
+                    client.close()
             except Exception as error:
                 self.logger.logmsg('ERROR', _('Could not receive file from server: %s') % error)
                 wasErrors = True
@@ -201,9 +207,7 @@ class RestoreOperation(operations.Common):
         try:
             if self.options['SourceType'] == 'set':  # we don't know the type
                 if os.path.isfile(self.options['Source']):
-                    fh = ArchiveFile.open(self.options['Source'], 'r')
-                    fh.extractall(self.options['Destination'], filter=extractionFilter)
-                    fh.close()
+                    self.restoreArchive()
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
                     self.restoreFolder()
                 else:  # oops, something is up
@@ -212,9 +216,7 @@ class RestoreOperation(operations.Common):
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
-                    fh = ArchiveFile.open(self.options['Source'], 'r')
-                    fh.extractall(self.options['Destination'], filter=extractionFilter)
-                    fh.close()
+                    self.restoreArchive()
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!') % self.options['Source'])
                     return False
@@ -235,6 +237,14 @@ class RestoreOperation(operations.Common):
             reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
             self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
             wasErrors = True
+        except SystemExit:  # cancelled
+            if self.options['RemoteSource']:
+                # The archive that was downloaded
+                try:
+                    os.remove(self.options['Source'])
+                except OSError as error:
+                    self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options['Source'], 'b': error})
+            raise
         except BaseException:
             self.logger.logmsg('ERROR', 'Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
             import sys
