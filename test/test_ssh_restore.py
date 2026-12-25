@@ -20,6 +20,7 @@ and symbolic links, and doesn't stop at the first error.
 
 The SSH server runs inside the test, on a free local port.
 """
+import io
 import logging
 import os
 import shutil
@@ -370,3 +371,39 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertTrue(operation.start(), self.messages)
         self.assertEqual(modes, [oct(0o600)])
         self.assertEqual(os.listdir(self.destination), ['docs'])
+
+    def cancel(self, operation, when):
+        """Runs the restore and cancels it at the first check for that at which
+        when() is true"""
+        ifCancel = operation.ifCancel
+
+        def cancelLater():
+            if when() and not operation.toCancel:
+                operation.cancelOperation()
+            ifCancel()
+
+        with mock.patch.object(operation, 'ifCancel', cancelLater):
+            self.assertRaises(SystemExit, operation.start)
+        self.assertEqual(self.messages, [])
+
+    def test_cancel_a_folder(self):
+        secret = os.path.join(self.destination, 'home', 'docs')
+        self.cancel(self.prepare(), lambda: os.path.isdir(secret))
+        self.assertEqual(os.listdir(secret), [])
+
+    def test_cancel_a_download(self):
+        """Neither a file that is cut off nor the archive is left behind"""
+        archive = os.path.join(self.work, 'backup.tar')
+        with tarfile.open(archive, 'w') as fh:
+            for name in ['a', 'b']:
+                member = tarfile.TarInfo(name)
+                member.size = 1000000
+                fh.addfile(member, io.BytesIO(bytes(member.size)))
+        local = os.path.join(self.destination, 'backup.tar')
+        for when, left in [
+                (lambda: os.path.exists(local) and os.path.getsize(local) > 0, []),
+                (lambda: os.path.exists(os.path.join(self.destination, 'a')), ['a'])]:
+            with self.subTest(left=left):
+                self.cancel(self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive), when)
+                self.assertEqual(os.listdir(self.destination), left)
+                self.assertTrue(os.path.exists(archive))

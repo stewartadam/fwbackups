@@ -144,20 +144,23 @@ def rmtree(sftp, folder):
     sftp.rmdir(folder)
 
 
-def receive(sftp, src, dst, attributeErrors=None):
+def receive(sftp, src, dst, attributeErrors=None, checkCancel=None):
     """Calls recieveFile or recieveFolder depending on 'src' (remote).
 
     A single file is an archive with a whole backup, so only the user can access
     it. Files and folders in a folder get the permissions and modification dates
     that they have on the server. If some can't be set, the data is still there,
     so that isn't an error: a message for each file or folder is added to the
-    list attributeErrors, if there is one."""
+    list attributeErrors, if there is one.
+
+    checkCancel, if any, is called again and again. It can raise SystemExit to
+    stop, and then the file that was being downloaded is removed."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
-        return receiveFolder(sftp, src, dst, attributeErrors)
+        return receiveFolder(sftp, src, dst, attributeErrors, checkCancel)
     else:
-        return receiveFile(sftp, src, dst, attributeErrors)
+        return receiveFile(sftp, src, dst, attributeErrors, checkCancel=checkCancel)
 
 
 def _receiveAttributes(sftp, src, dst, attributeErrors):
@@ -180,11 +183,12 @@ def _receiveAttributes(sftp, src, dst, attributeErrors):
         attributeErrors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
 
 
-def receiveFile(sftp, src, dst, attributeErrors=None, mode=None):
+def receiveFile(sftp, src, dst, attributeErrors=None, mode=None, checkCancel=None):
     """Gets src (remote) to dst (local). dst may be a specific filename or a
        folder. mode has the permissions of src: nobody gets more access than
        that, also not during the download. Without it, dst stays private and
-       doesn't get the attributes of src. See receive() for attributeErrors."""
+       doesn't get the attributes of src. See receive() for attributeErrors and
+       checkCancel."""
     if os.path.isdir(dst):
         # Use same filename
         dst = os.path.join(dst, os.path.basename(src))
@@ -192,22 +196,28 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None):
         filecopy.makePrivate(dst, mode or 0)
     else:
         os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-    sftp.get(src, dst)
+    try:
+        sftp.get(src, dst, callback=None if checkCancel is None else lambda received, total: checkCancel())
+    except SystemExit:
+        os.remove(dst)  # it is cut off
+        raise
     if mode is not None:
         _receiveAttributes(sftp, src, dst, attributeErrors)
     return True
 
 
-def receiveFolder(sftp, src, dst, attributeErrors=None):
+def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None):
     """Gets the contents of src (remote) to dst (local). Symbolic links stay
        links. Everything is attempted; if anything failed, a DownloadError
        listing it is raised at the end. dst keeps its own permissions, because
        it can be any folder that the user chose. See receive() for
-       attributeErrors."""
+       attributeErrors and checkCancel."""
     errors = []
     if not os.path.exists(dst):
         os.mkdir(dst)
     for name in sftp.listdir(src):
+        if checkCancel is not None:
+            checkCancel()
         if name in ('', os.curdir, os.pardir) or '/' in name or os.sep in name:
             # Not a name that a folder can contain. A malicious server could use
             # one like `../name' to write outside of the folder to restore to.
@@ -231,14 +241,14 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 else:
                     os.mkdir(dst_abs, 0o700)
                 try:
-                    receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
+                    receiveFolder(sftp, src_abs, dst_abs, attributeErrors, checkCancel)
                 except DownloadError as error:
                     errors += error.errors
                 # Only now: adding files changes the date, and isn't possible if
                 # the folder is read-only
                 _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
             else:
-                receiveFile(sftp, src_abs, dst_abs, attributeErrors, mode)
+                receiveFile(sftp, src_abs, dst_abs, attributeErrors, mode, checkCancel)
         except (OSError, paramiko.SFTPError) as reason:
             # carry on with the rest
             errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
