@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -67,9 +66,8 @@ class FileNameTests(unittest.TestCase):
         """A program that isn't installed is an OSError, also for the one that
         runs commands outside of the Flatpak sandbox"""
         with mock.patch.object(constants, 'IS_FLATPAK', True), mock.patch('shutil.which', return_value=None), \
-                mock.patch.dict(os.environ, PATH=self.folder):
-            with self.assertRaises(OSError):
-                fwbackups.executeSub(['true'])
+                mock.patch.dict(os.environ, PATH=self.folder), self.assertRaises(OSError):
+            fwbackups.executeSub(['true'])
 
     def test_destination_folder(self):
         operation = operations.Common(fwlogger.getLogger())
