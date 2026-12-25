@@ -20,9 +20,10 @@ This file contains generic code needed for all of the operations
 __all__ = ['backup', 'restore']
 
 import os
+import shutil
 import fwbackups
 from fwbackups import config
-from fwbackups.i18n import _, encode
+from fwbackups.i18n import _
 
 
 class OperationError(Exception):
@@ -102,19 +103,30 @@ class Common:
         name being processed as a list."""
         return [self._status, self._current, self._total, self._currentName]
 
-    def onError(self, func, path, exc_info):
+    def onError(self, func, path, error):
         """Handles errors when performing file operations. May be subclassed."""
         self.logger.logmsg('WARNING', _('Error handling file `%s\'') % path)
-        self.logger.logmsg('DEBUG', _('Output:\n%s') % ('func:%s\nexc_info:%s' % (func, exc_info)))
+        self.logger.logmsg('DEBUG', _('Output:\n%s') % ('func:%s\nerror:%r' % (func, error)))
+
+    def removePath(self, path):
+        """Deletes a local file or link, or a folder with everything in it.
+        Whatever can't be deleted is passed to onError(), and stays."""
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path, onexc=self.onError)
+            return
+        try:
+            os.remove(path)
+        except OSError as error:
+            self.onError(os.remove, path, error)
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""
-        if os.path.exists(encode(folder)):
+        if os.path.exists(folder):
             self.logger.logmsg('DEBUG', _('Destination folder `%s\' exists') % folder)
         # folder doesn't exist; try to create if specified
         elif createNonExistant:
             try:
-                os.mkdir(encode(folder), 0o755)
+                os.mkdir(folder, 0o755)
                 self.logger.logmsg('DEBUG', _("Created destination folder `%s'") % folder)
             except OSError as error:
                 self.logger.logmsg('ERROR', _("The destination folder `%(a)s' could not be created: %(b)s") % {'a': folder, 'b': error})

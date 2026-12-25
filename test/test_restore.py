@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -32,7 +31,7 @@ from unittest import mock
 
 from fwbackups import config
 from fwbackups import fwlogger
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
@@ -77,6 +76,11 @@ class RestoreTestCase(unittest.TestCase):
 
     def restored(self, *names):
         return os.path.join(self.destination, *names)
+
+    def assertRestored(self, modes):
+        for name, mode in modes.items():
+            info = os.stat(self.restored(name))
+            self.assertEqual((name, oct(stat.S_IMODE(info.st_mode)), info.st_mtime), (name, oct(mode), OLD))
 
     def restore(self, sourceType, source):
         """Runs a restore and returns whether it says that it succeeded"""
@@ -160,11 +164,6 @@ class FolderTests(RestoreTestCase):
             os.chmod(path, mode)
         return modes
 
-    def assertRestored(self, modes):
-        for name, mode in modes.items():
-            info = os.stat(self.restored(name))
-            self.assertEqual((name, oct(stat.S_IMODE(info.st_mode)), info.st_mtime), (name, oct(mode), OLD))
-
     def testPermissionsAndDates(self):
         modes = self.makePrivateFolders()
         os.chmod(self.source, 0o700)
@@ -179,7 +178,7 @@ class FolderTests(RestoreTestCase):
 
     def testFilesArePrivateDuringTheRestore(self):
         modes = self.makePrivateFolders()
-        copy = shutil_modded.copyfileobj
+        copy = filecopy.copyfileobj
         access = {}
 
         def recordAccess(fsrc, fdst):
@@ -189,7 +188,7 @@ class FolderTests(RestoreTestCase):
                 path = os.path.dirname(path)
             copy(fsrc, fdst)
 
-        with mock.patch.object(shutil_modded, 'copyfileobj', recordAccess):
+        with mock.patch.object(filecopy, 'copyfileobj', recordAccess):
             self.assertTrue(self.restore('local folder', self.source), self.errors)
             self.assertEqual(access, {'open/private/file': {0o600}, 'open/private/secret': {0o600},
                                       'open/private': {0o700}, 'open': {0o700}})
@@ -205,14 +204,14 @@ class FolderTests(RestoreTestCase):
 
     def testFolderPermissionsThatCannotBeSetAreOnlyAWarning(self):
         self.makePrivateFolders()
-        copystat = shutil_modded.copystat
+        copystat = filecopy.copystat
 
         def refuseFolders(src, dst):
             if os.path.isdir(dst):
                 raise PermissionError(1, 'Operation not permitted')
             copystat(src, dst)
 
-        with mock.patch.object(shutil_modded, 'copystat', refuseFolders):
+        with mock.patch.object(filecopy, 'copystat', refuseFolders):
             self.assertTrue(self.restore('local folder', self.source), self.errors)
         self.assertEqual(len(self.warnings), 1, self.warnings)
         self.assertIn('Could not restore the permissions or date of 2 files or folders', self.warnings[0])
@@ -248,19 +247,12 @@ class CopyTreeCallerTests(RestoreTestCase):
         RestoreTestCase.setUp(self)
         write(os.path.join(self.source, 'file'))
 
-    def testMoveKeepsTheSourceIfTheCopyFails(self):
-        os.mkdir(self.restored('file'))
-        os.mkdir(self.restored('file', 'file'))
-        with self.assertRaises(shutil_modded.CopyTreeError):
-            shutil_modded.move(self.source, self.destination)
-        self.assertEqual(read(os.path.join(self.source, 'file')), 'new')
-
     def testFullPathsCarriesOnAfterErrors(self):
         # Backups on Windows call this for one path after the other
         target = self.destination + self.source
         os.makedirs(os.path.join(target, 'file', 'file'))
         with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
-            shutil_modded.copytree_fullpaths(self.source, self.destination)
+            filecopy.copytree_fullpaths(self.source, self.destination)
         self.assertIn(os.path.join(target, 'file'), output.getvalue())
 
 
@@ -297,6 +289,52 @@ class ArchiveTests(RestoreTestCase):
                 self.assertEqual(read(self.restored('file')), 'new')
                 self.assertEqual(stat.S_IMODE(os.stat(self.restored('file')).st_mode), 0o2664)
                 self.assertTrue(os.path.samefile(self.restored('file'), self.restored('hard')))
+
+    def testReadOnlyFilesAreReplaced(self):
+        # Such as from an earlier restore. Only root could write to these.
+        modes = {'open': 0o755, 'open/secret': 0o400, 'locked': 0o500, 'locked/file': 0o444, 'last': 0o644}
+        for name, mode in modes.items():
+            path = os.path.join(self.source, name)
+            if name in ('open', 'locked'):
+                os.mkdir(path)
+            else:
+                write(path)
+        for name, mode in reversed(modes.items()):
+            os.utime(os.path.join(self.source, name), (OLD, OLD))
+            os.chmod(os.path.join(self.source, name), mode)
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            for name in modes:
+                fh.add(os.path.join(self.source, name), name, recursive=False)
+        for attempt in ['first', 'second']:
+            with self.subTest(attempt):
+                self.assertTrue(self.restore('local archive', self.archive), self.errors)
+                self.assertRestored(modes)
+                for name in ['open/secret', 'locked/file', 'last']:
+                    self.assertEqual(read(self.restored(name)), 'new')
+                os.remove(self.restored('last'))
+
+    def testReplacedFilesAreNotWrittenThrough(self):
+        # A hard link to a file elsewhere, and a link to another restored file
+        outside = os.path.join(self.folder, 'outside')
+        write(outside, 'old')
+        os.link(outside, self.restored('hard'))
+        write(self.restored('other'), 'old')
+        os.symlink('other', self.restored('link'))
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            for name in ['hard', 'link']:
+                self.addMember(fh, name, b'new', mode=0o644)
+        self.assertTrue(self.restore('local archive', self.archive), self.errors)
+        self.assertEqual([read(self.restored(name)) for name in ['hard', 'link']], ['new', 'new'])
+        self.assertEqual([read(outside), read(self.restored('other'))], ['old', 'old'])
+
+    def testHardLinksWithoutSupportForThem(self):
+        # Like on FAT: the file is extracted twice
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            self.addMember(fh, 'file', b'new', mode=0o644)
+            self.addMember(fh, 'hard', type=tarfile.LNKTYPE, linkname='file', mode=0o644)
+        with mock.patch('os.link', side_effect=PermissionError(1, 'Operation not permitted')):
+            self.assertTrue(self.restore('local archive', self.archive), self.errors)
+        self.assertEqual([read(self.restored(name)) for name in ['file', 'hard']], ['new', 'new'])
 
     def testNothingIsWrittenOutsideTheDestination(self):
         outside = os.path.join(self.folder, 'outside')

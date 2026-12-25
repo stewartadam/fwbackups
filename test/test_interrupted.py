@@ -26,6 +26,7 @@ import errno
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -318,6 +319,33 @@ class InterruptedBackupTests(unittest.TestCase):
         self.assertEqual(len(self.listing()), 2)
         self.assertIn(GOOD + '.tar', self.listing())
 
+    def test_old_backups_of_each_kind_are_removed(self):
+        """Archives, folders and links; what a link points to is kept"""
+        self.saveSet('tar')
+        outside = tempfile.mkdtemp(dir=SCRATCH)
+        with open(os.path.join(outside, 'file'), 'w') as fh:
+            fh.write('old')
+        self.addBackup(OLDER, 'tar')
+        self.addBackup(GOOD, 'rsync')
+        os.symlink(outside, os.path.join(self.destination, 'link'))
+        operation = self.operation()
+        with mock.patch.object(operation, 'onError') as onError:
+            operation.removeLocal([OLDER + '.tar', GOOD, 'link'], self.destination)
+            onError.assert_not_called()
+            self.assertEqual(self.listing(), [])
+            self.assertEqual(os.listdir(outside), ['file'])
+            operation.removeLocal(['missing'], self.destination)
+            onError.assert_called_once()
+
+    def test_backup_that_cannot_be_removed_is_logged(self):
+        self.saveSet('tar')
+        self.addBackup(GOOD, 'rsync')
+        operation = self.operation()
+        with mock.patch('os.rmdir', side_effect=PermissionError(1, 'Operation not permitted')):
+            operation.removeLocal([GOOD], self.destination)
+        self.assertIn('Error handling file `%s\'' % os.path.join(self.destination, GOOD), self.log())
+        self.assertIn("PermissionError(1, 'Operation not permitted')", self.log())
+
     def test_same_minute(self):
         """A second run in the same minute replaces the first, and only that"""
         self.saveSet('tar')
@@ -424,6 +452,29 @@ class InterruptedBackupTests(unittest.TestCase):
         self.run_('docs')
         with open(output) as fh:
             self.assertEqual(fh.read().strip(), os.path.join(self.destination, self.listing()[0]))
+
+    def test_command_after_a_backup_that_cannot_start(self):
+        """That is when a notification matters most"""
+        output = os.path.join(SCRATCH, 'after-failure')
+        after = 'echo "[successful]" > "%s"' % output
+        blocked = os.path.join(SCRATCH, 'blocked')
+        open(blocked, 'w').close()
+        with socket.create_server(('127.0.0.1', 0)) as unused:
+            port = unused.getsockname()[1]
+        for name, paths, changes in [
+                ('destination', [SOURCE], {'Destination': os.path.join(blocked, 'folder')}),
+                ('server', [SOURCE], {'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemotePort': port,
+                                      'RemoteUsername': 'user', 'RemoteFolder': '/backups'}),
+                ('no paths', [], {})]:
+            with self.subTest(name):
+                self.saveSet('tar', after=after)
+                path = os.path.join(constants.SETLOC, 'docs.conf')
+                conf = config.BackupSetConf(path)
+                conf.save(paths, {**conf.getOptions(), **changes}, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+                self.assertFalse(backup.SetBackupOperation(path).start())
+                with open(output) as fh:
+                    self.assertEqual(fh.read(), '0\n')
+                os.remove(output)
 
     def test_incremental(self):
         """An incremental backup keeps the previous name until it is updated"""

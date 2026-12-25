@@ -19,6 +19,7 @@
 import base64
 import os
 import random
+import shutil
 import sys
 
 from getpass import getpass
@@ -31,7 +32,6 @@ from fwbackups.const import USER
 from fwbackups import config
 from fwbackups.operations import backup, restore, OperationError
 from fwbackups import sftp
-from fwbackups import shutil_modded
 
 TESTDIR = os.path.join(os.getcwd(), 'tests')
 SOURCEDIR = os.path.join(TESTDIR, 'sourcefiles')
@@ -68,7 +68,7 @@ for directory in [TESTDIR, SOURCEDIR, DESTDIR_BACKUP, DESTDIR_RESTORE]:
         print()
         sys.exit(0)
     print(_("Cleaning folder %s...") % directory)
-    shutil_modded.rmtree(directory)
+    shutil.rmtree(directory)
   os.mkdir(directory)
 
 # Initialize a collection of 1MB of files
@@ -152,7 +152,7 @@ backupOptions = options
 
 for destType in ["remote (ssh)", "local"]:
   for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
-    print(_("*** Running %(a)s backup with engine %(b)s" % {'a': destType, 'b': engine}))
+    print(_("*** Running %(a)s backup with engine %(b)s") % {'a': destType, 'b': engine})
     options["DestinationType"] = destType
     options["Engine"] = engine
     SETPATH = os.path.join(TESTDIR, "backup-%s-%s.conf" % (destType, engine))
@@ -180,7 +180,7 @@ options["SourceType"] = "set"
 
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-remote (ssh)-%s" % engine
-  print(_("*** Running restore of remote test backup %s" % setName))
+  print(_("*** Running restore of remote test backup %s") % setName)
   RESTOREPATH = os.path.join(TESTDIR, "restore-remote (ssh)-%s.conf" % engine)
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
   setConfig = config.BackupSetConf(SETPATH)
@@ -216,7 +216,7 @@ options["RemoteSource"] = ''
 options["SourceType"] = "set"
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-local-%s" % engine
-  print(_("*** Running restore of local test backup %s" % setName))
+  print(_("*** Running restore of local test backup %s") % setName)
   RESTOREPATH = os.path.join(TESTDIR, "restore-local-%s.conf" % engine)
   restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
   listing = os.listdir(DESTDIR_BACKUP)
@@ -350,7 +350,7 @@ print('\n')
 # A backup with errors
 for destType in ["local", "remote (ssh)"]:
   for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
-    print(_("*** Running %(a)s backup of a missing path with engine %(b)s" % {'a': destType, 'b': engine}))
+    print(_("*** Running %(a)s backup of a missing path with engine %(b)s") % {'a': destType, 'b': engine})
     backupOptions["DestinationType"] = destType
     backupOptions["Engine"] = engine
     SETPATH = os.path.join(TESTDIR, "backup-missing-path-%s-%s.conf" % (destType, engine))
@@ -394,7 +394,7 @@ backupOptions["DestinationType"] = "remote (ssh)"
 backupOptions["RemoteFolder"] = interruptedFolder
 backupOptions["OldToKeep"] = 0
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
-  print(_("*** Running interrupted remote backups with engine %s" % engine))
+  print(_("*** Running interrupted remote backups with engine %s") % engine)
   backupOptions["Engine"] = engine
   setName = "backup-interrupted-%s" % engine
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
@@ -419,9 +419,9 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
     retval = operation.start()
     sftp.put = real_put
     if retval != expected:
-      raise OperationError(_("Interrupted backup returned %s" % retval))
+      raise OperationError(_("Interrupted backup returned %s") % retval)
     if remote_listing() != [good]:
-      raise OperationError(_("Unexpected backups after an interruption: %s" % remote_listing()))
+      raise OperationError(_("Unexpected backups after an interruption: %s") % remote_listing())
     if os.path.exists(operation.workDest):
       raise OperationError(_("The temporary archive was left behind"))
   # OldToKeep is 0, so only a finished backup may replace the good one
@@ -429,7 +429,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   if not operation.start():
     raise OperationError(_("Backup failed!"))
   if remote_listing() != [os.path.basename(operation.dest)]:
-    raise OperationError(_("Unexpected backups after a finished backup: %s" % remote_listing()))
+    raise OperationError(_("Unexpected backups after a finished backup: %s") % remote_listing())
   print('\n')
 
 # A remote backup that finishes with errors is a partial one, and never replaces a full one
@@ -443,7 +443,7 @@ def failing_upload(sftpClient, src, dst, stats=None):
 real_upload = sftp._upload
 backupOptions["OldToKeep"] = 1
 for engine in ["rsync", "tar"]:
-  print(_("*** Running remote backups with errors with engine %s" % engine))
+  print(_("*** Running remote backups with errors with engine %s") % engine)
   backupOptions["Engine"] = engine
   extension = "" if engine == "rsync" else ".%s" % engine
   setName = "backup-partial-%s" % engine
@@ -471,5 +471,5 @@ for engine in ["rsync", "tar"]:
       raise OperationError(_("Backup did not return the expected result"))
     expected = [os.path.basename(operation.dest)] + (fullBackups if errors else fullBackups[1:])
     if operation.dest.count("Partial-") != int(errors) or remote_listing() != sorted(expected):
-      raise OperationError(_("Unexpected backups: %s" % remote_listing()))
+      raise OperationError(_("Unexpected backups: %s") % remote_listing())
   print('\n')

@@ -18,6 +18,7 @@
 This file contains the logic for the restore operation
 """
 import os
+import stat
 import tarfile
 import time
 
@@ -28,7 +29,7 @@ from fwbackups.i18n import _
 from fwbackups import config
 from fwbackups import diagnostics
 from fwbackups import operations
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import sftp
 
 
@@ -65,6 +66,29 @@ def extractionFilter(member, path):
     return member
 
 
+class ArchiveFile(tarfile.TarFile):
+    """A backup archive that replaces what is read-only from an earlier restore.
+    TarFile stops at the first such file, and leaves out the rest."""
+
+    def makefile(self, tarinfo, targetpath):
+        """Extracts a file. The path was already checked by the filter."""
+        if os.path.lexists(targetpath) and not os.path.isdir(targetpath):
+            try:
+                os.remove(targetpath)
+            except OSError:
+                pass  # it may still be possible to write to it, or else that says why
+        super().makefile(tarinfo, targetpath)
+
+    def makedir(self, tarinfo, targetpath):
+        """Extracts a folder, without what is in it. TarFile sets its permissions
+        at the very end."""
+        super().makedir(tarinfo, targetpath)
+        try:
+            os.chmod(targetpath, os.stat(targetpath).st_mode | stat.S_IRWXU)
+        except OSError:
+            pass  # not supported everywhere, and it may be writable as it is
+
+
 class RestoreOperation(operations.Common):
     def __init__(self, restorePath, logger=None):
         """Initializes a restore operation. If no logger is specified, a new one
@@ -94,7 +118,7 @@ class RestoreOperation(operations.Common):
         """Restores the local folder Source to Destination"""
         attributeErrors = []
         try:
-            shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
+            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
         finally:
             self.logAttributeErrors(attributeErrors)
 
@@ -115,10 +139,6 @@ class RestoreOperation(operations.Common):
             import socket
             if thread.retval is True:
                 pass
-            elif isinstance(thread.exception, IOError):
-                self.logger.logmsg('ERROR', _('The restore source was either not ' +
-                                              'found or it cannot be read due to insufficient permissions.'))
-                return False
             elif isinstance(thread.exception, paramiko.AuthenticationException):
                 self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
                                               'failed. Please verify the username and password ' +
@@ -126,8 +146,8 @@ class RestoreOperation(operations.Common):
                 return False
             elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                              'Error %(a)s: %(b)s' % {'a': type(thread.exception), 'b': str(thread.exception)} +
-                                              '\nPlease verify your settings and try again.'))
+                                              'Error %(a)s: %(b)s' +
+                                              '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
                 return False
             elif isinstance(thread.exception, socket.timeout):
                 self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
@@ -135,8 +155,8 @@ class RestoreOperation(operations.Common):
                 return False
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                              'because an error occurred: %s' % str(thread.exception) +
-                                              '\nPlease verify your settings and try again.'))
+                                              'because an error occurred: %s' +
+                                              '\nPlease verify your settings and try again.') % str(thread.exception))
                 return False
         # source types:     'set' 'local archive' 'local folder'
         #                   'remote archive (SSH)', 'remote folder (SSH)'
@@ -162,7 +182,7 @@ class RestoreOperation(operations.Common):
                 sftpClient.close()
                 client.close()
             except Exception as error:
-                self.logger.logmsg('ERROR', _('Could not receive file from server: %s' % error))
+                self.logger.logmsg('ERROR', _('Could not receive file from server: %s') % error)
                 wasErrors = True
             if wasErrors or remoteSourceIsFolder:
                 # We are dealing with a remote folder - our job here is done
@@ -173,26 +193,26 @@ class RestoreOperation(operations.Common):
         try:
             if self.options['SourceType'] == 'set':  # we don't know the type
                 if os.path.isfile(self.options['Source']):
-                    fh = tarfile.open(self.options['Source'], 'r')
+                    fh = ArchiveFile.open(self.options['Source'], 'r')
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
                     self.restoreFolder()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!') % self.options['Source'])
                     return False
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
-                    fh = tarfile.open(self.options['Source'], 'r')
+                    fh = ArchiveFile.open(self.options['Source'], 'r')
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!') % self.options['Source'])
                     return False
             else:  # folders
                 if not os.path.isdir(self.options['Source']):
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a folder' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not a folder') % self.options['Source'])
                     return False
                 if not self.prepareDestinationFolder(self.options['Destination']):
                     return False
@@ -202,7 +222,7 @@ class RestoreOperation(operations.Common):
             if self.options['SourceType'] == 'remote archive (SSH)' or (self.options['SourceType'] == 'set' and self.options['RemoteSource']):
                 os.remove(self.options['Source'])
 
-        except shutil_modded.CopyTreeError as error:
+        except filecopy.CopyTreeError as error:
             # Names that aren't valid UTF-8 can't be written to the log as they are
             reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
             self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
@@ -213,7 +233,7 @@ class RestoreOperation(operations.Common):
             import traceback
             (etype, value, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, value, tb))
-            self.logger.logmsg('ERROR', _('Traceback: %s' % tracebackText))
+            self.logger.logmsg('ERROR', _('Traceback: %s') % tracebackText)
             wasErrors = True
 
         # All done!

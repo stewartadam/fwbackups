@@ -53,14 +53,14 @@ class NotesError(Exception):
 def _isPlaceholder(text):
     """Is text an unfilled value rather than prose?"""
     return (not re.search(r'[^\W_]', text)
-            or re.fullmatch(r'(todo|tbd|n/?a|none|<.*>|\[.*\])\.?', text, re.I) is not None)
+            or re.fullmatch(r'(todo|tbd|n/?a|none|<.*>|\[.*\])\.?', text, re.IGNORECASE) is not None)
 
 
 def _proseLines(body):
     """Returns the lines of a description outside of comments and code blocks"""
     lines = []
     fence = None
-    for line in re.sub(r'<!--.*?-->', '', body or '', flags=re.S).splitlines():
+    for line in re.sub(r'<!--.*?-->', '', body or '', flags=re.DOTALL).splitlines():
         marker = re.match(r' {0,3}(`{3,}|~{3,})', line)
         if marker:
             if fence is None:
@@ -98,7 +98,7 @@ def parseNotes(body):
     given when there are none. Raises NotesError if the section is not valid.
     """
     lines = _proseLines(body)
-    starts = [i for i, line in enumerate(lines) if re.match(r' {0,3}Notes:', line, re.I)]
+    starts = [i for i, line in enumerate(lines) if re.match(r' {0,3}Notes:', line, re.IGNORECASE)]
     if not starts:
         raise NotesError('Add a "Notes:" line with the release notes to the description, '
                          'or "Notes: none (specific reason)".')
@@ -114,8 +114,8 @@ def parseNotes(body):
     if first and following:
         raise NotesError('Put one entry on the "Notes:" line, or leave it empty '
                          'and put each entry on a bullet below it.')
-    if re.match(r'none\b', first, re.I):
-        reason = re.fullmatch(r'none\s+\((.+)\)\.?', first, re.I)
+    if re.match(r'none\b', first, re.IGNORECASE):
+        reason = re.fullmatch(r'none\s+\((.+)\)\.?', first, re.IGNORECASE)
         if not reason or _isPlaceholder(reason[1].strip()):
             raise NotesError('Give a specific reason, as in "Notes: none (only changes the tests)".')
         return [], reason[1].strip()

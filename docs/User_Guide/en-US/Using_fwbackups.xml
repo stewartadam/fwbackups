@@ -66,7 +66,10 @@
 				<application>fwbackups</application> uses the settings for the remote host in <filename>~/.ssh/config</filename>, so you can enter an alias from that file as the host. Leave <guilabel>Port</guilabel> empty to use the port from that file, or port 22 if it has none. You can also leave <guilabel>Username</guilabel> empty if the file has a user name for the host. Values that you enter are always used instead of those in the file.
 			</para>
 			<para>
-				Keys from that file and your default SSH keys are tried before the password. If a key is protected by a passphrase, enter the passphrase as the password.
+				Keys from that file (<literal>IdentityFile</literal>) and your default SSH keys are tried before the password. If a key is protected by a passphrase, enter the passphrase as the password.
+			</para>
+			<para>
+				<application>fwbackups</application> connects without asking to a remote host that is not listed in <filename>~/.ssh/known_hosts</filename>. If the host is listed there and its key no longer matches, the connection is refused and the backup or restore fails. Find out why the key changed before you remove the old entry. <literal>StrictHostKeyChecking</literal> in <filename>~/.ssh/config</filename> does not change this.
 			</para>
 			<figure float="0" id="figu-fwbackups-User_Guide-Destination-Configuring_backup_destinations">
 				<title>Configuring backup destinations</title>
@@ -421,7 +424,7 @@
 					<term>Command to run after backup</term>
 					<listitem>
 						<para>
-							Command(s) entered here will run in the default system shell after fwbackups has finished backing up (not available in one-time backups).
+							Command(s) entered here will run in the default system shell after fwbackups has finished backing up (not available in one-time backups). They also run if the backup failed, for example because the destination could not be used, but not if it was cancelled.
 						</para>
 						<note>
 							<title>Tokens</title>
