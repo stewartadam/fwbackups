@@ -20,8 +20,8 @@ and symbolic links, and doesn't stop at the first error.
 
 The SSH server runs inside the test, on a free local port.
 """
-import logging
 import io
+import logging
 import os
 import shutil
 import socket
