@@ -21,9 +21,10 @@ Nothing in it may stop a connection that works without it, so whatever can't be
 read or used is logged and ignored.
 """
 import os
-import paramiko
 import re
 import shlex
+
+import paramiko
 
 from fwbackups import fwlogger
 from fwbackups.i18n import _
