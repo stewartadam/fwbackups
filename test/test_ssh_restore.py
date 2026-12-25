@@ -361,13 +361,13 @@ class SSHRestoreTests(unittest.TestCase):
         local = os.path.join(self.destination, 'backup.tar')
         operation = self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive)
         modes = []
-        extract = tarfile.open
+        extract = restore.ArchiveFile.open
 
         def recordingOpen(path, *args):
             modes.append(oct(stat.S_IMODE(os.stat(path).st_mode)))
             return extract(path, *args)
 
-        with mock.patch('tarfile.open', recordingOpen):
+        with mock.patch.object(restore.ArchiveFile, 'open', recordingOpen):
             self.assertTrue(operation.start(), self.messages)
         self.assertEqual(modes, [oct(0o600)])
         self.assertEqual(os.listdir(self.destination), ['docs'])

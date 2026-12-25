@@ -19,6 +19,7 @@ This file contains the logic for the restore operation
 """
 import base64
 import os
+import stat
 import tarfile
 import time
 
@@ -64,6 +65,29 @@ def extractionFilter(member, path):
     else:
         tarfile.tar_filter(member, path)
     return member
+
+
+class ArchiveFile(tarfile.TarFile):
+    """A backup archive that replaces what is read-only from an earlier restore.
+    TarFile stops at the first such file, and leaves out the rest."""
+
+    def makefile(self, tarinfo, targetpath):
+        """Extracts a file. The path was already checked by the filter."""
+        if os.path.lexists(targetpath) and not os.path.isdir(targetpath):
+            try:
+                os.remove(targetpath)
+            except OSError:
+                pass  # it may still be possible to write to it, or else that says why
+        super().makefile(tarinfo, targetpath)
+
+    def makedir(self, tarinfo, targetpath):
+        """Extracts a folder, without what is in it. TarFile sets its permissions
+        at the very end."""
+        super().makedir(tarinfo, targetpath)
+        try:
+            os.chmod(targetpath, os.stat(targetpath).st_mode | stat.S_IRWXU)
+        except OSError:
+            pass  # not supported everywhere, and it may be writable as it is
 
 
 class RestoreOperation(operations.Common):
@@ -181,7 +205,7 @@ class RestoreOperation(operations.Common):
         try:
             if self.options['SourceType'] == 'set':  # we don't know the type
                 if os.path.isfile(self.options['Source']):
-                    fh = tarfile.open(self.options['Source'], 'r')
+                    fh = ArchiveFile.open(self.options['Source'], 'r')
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
@@ -192,7 +216,7 @@ class RestoreOperation(operations.Common):
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
-                    fh = tarfile.open(self.options['Source'], 'r')
+                    fh = ArchiveFile.open(self.options['Source'], 'r')
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 else:  # oops, something is up
