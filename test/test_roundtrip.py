@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -31,16 +30,15 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import paramiko
 import test_ssh_folder
 
-from fwbackups import config
+from fwbackups import config, fwlogger
 from fwbackups import const as constants
-from fwbackups import fwlogger
-from fwbackups.operations import backup
-from fwbackups.operations import restore
+from fwbackups.operations import backup, restore
 
 OLD = 1000000000  # 2001-09-09
 
@@ -59,7 +57,7 @@ FOLDERS = ['empty folder', 'folder', 'folder/.hidden folder', 'locked']
 
 class FileServer(test_ssh_folder.FileServer):
     """Serves the real filesystem, also for reading"""
-    transports = []
+    transports: ClassVar = []
     loseConnectionAt = None  # the name of the file that the connection is lost at
 
     def readlink(self, path):

@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -25,8 +24,7 @@ import threading
 import unittest
 from unittest import mock
 
-from fwbackups import config  # noqa: E402
-from fwbackups import ui  # noqa: E402
+from fwbackups import config, ui
 
 
 def setUpModule():

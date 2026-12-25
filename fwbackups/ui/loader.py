@@ -20,10 +20,11 @@ Common classes for interfacing with UI files
 from types import FunctionType
 
 import gi
-gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk  # noqa: E402
 
-from fwbackups.i18n import DOMAIN  # noqa: E402
+gi.require_version('Gtk', '4.0')
+from gi.repository import Gtk
+
+from fwbackups.i18n import DOMAIN
 
 
 class UILoader:

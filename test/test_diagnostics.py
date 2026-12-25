@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -25,11 +24,9 @@ import shutil
 import tempfile
 import unittest
 
-from fwbackups import config  # noqa: E402
-from fwbackups import const as constants  # noqa: E402
-from fwbackups import diagnostics  # noqa: E402
-from fwbackups import fwlogger  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
+from fwbackups import config, diagnostics, fwlogger
+from fwbackups import const as constants
+from fwbackups.operations import backup
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 
@@ -257,7 +254,7 @@ class BackupLogTests(unittest.TestCase):
     def test_command_warnings(self):
         import socket
         import subprocess
-        if 'GNU tar' not in subprocess.run(['tar', '--version'], capture_output=True, text=True).stdout:
+        if 'GNU tar' not in subprocess.run(['tar', '--version'], capture_output=True, text=True, check=False).stdout:
             self.skipTest('relies on a warning that GNU tar prints')
         # GNU tar skips sockets with a warning, and still succeeds
         listener = socket.socket(socket.AF_UNIX)

@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -39,12 +38,9 @@ os.environ['USERPROFILE'] = SCRATCH
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from fwbackups import config  # noqa: E402
-from fwbackups import const as constants  # noqa: E402
-from fwbackups import cron  # noqa: E402
-from fwbackups import ui  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
-from fwbackups.operations import restore  # noqa: E402
+from fwbackups import config, cron, ui
+from fwbackups import const as constants
+from fwbackups.operations import backup, restore
 
 TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
 PASSWORD = 'pässwörd-密码-%'

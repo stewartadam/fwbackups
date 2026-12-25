@@ -21,16 +21,11 @@ import os
 import stat
 import tarfile
 import time
-
 from enum import Enum
 
 import fwbackups
+from fwbackups import config, diagnostics, filecopy, operations, sftp
 from fwbackups.i18n import _
-from fwbackups import config
-from fwbackups import diagnostics
-from fwbackups import operations
-from fwbackups import filecopy
-from fwbackups import sftp
 
 
 class RestoreStatus(Enum):
@@ -135,8 +130,9 @@ class RestoreOperation(operations.Common):
             while thread.retval is None:
                 time.sleep(0.1)
             # Check for errors, if any
-            import paramiko
             import socket
+
+            import paramiko
             if thread.retval is True:
                 pass
             elif isinstance(thread.exception, paramiko.AuthenticationException):
@@ -144,7 +140,7 @@ class RestoreOperation(operations.Common):
                                               'failed. Please verify the username and password ' +
                                               'and try again.'))
                 return False
-            elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
+            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
                                               'Error %(a)s: %(b)s' +
                                               '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
