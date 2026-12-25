@@ -44,4 +44,4 @@ echo '== The tests of backups and restores'
 # The other tests replace programs that run on the host, or need rsync in the sandbox
 cd "$tests"
 sandboxPython -m pytest -c ../pyproject.toml -o pythonpath= -p no:cacheprovider -n auto \
-    test_roundtrip.py test_restore.py test_user_commands.py test_subfolders.py test_exclusions.py
+    test_flatpak.py test_roundtrip.py test_restore.py test_user_commands.py test_subfolders.py test_exclusions.py
