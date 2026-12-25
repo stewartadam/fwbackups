@@ -758,9 +758,9 @@ class BackupOperation(operations.Common):
 
         self.logCommandStatuses()
         self.ifCancel()
-        if created:
-            # Still empty if tar or rsync failed before writing anything. Then
-            # it must not pass for a backup.
+        if created and wasAnError:
+            # If tar or rsync failed before writing anything, what was created
+            # for it is still empty, and must not pass for a backup
             self.removeIfEmpty()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.

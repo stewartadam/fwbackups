@@ -83,10 +83,10 @@ class InterruptedBackupTests(unittest.TestCase):
             pass
         process.wait()
 
-    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after=''):
+    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after='', excludes=''):
         options = {'BackupHidden': 1, 'CommandAfter': after, 'CommandBefore': '',
                    'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
-                   'Enabled': 1, 'Engine': engine, 'Excludes': '', 'FollowLinks': 0,
+                   'Enabled': 1, 'Engine': engine, 'Excludes': excludes, 'FollowLinks': 0,
                    'Incremental': incremental, 'Nice': 0, 'OldToKeep': keep, 'PkgListsToFile': 0,
                    'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
                    'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
@@ -238,6 +238,13 @@ class InterruptedBackupTests(unittest.TestCase):
                 operation.parseCommand = lambda: 'missing-tool'
                 self.assertFalse(operation.start())
                 self.assertEqual(os.listdir(self.destination), [])
+
+    def test_empty_backup_without_errors_is_kept(self):
+        # Only / itself, so there is nothing in the backup folder
+        self.saveSet('rsync', paths=['/'], excludes='/?*')
+        operation = self.operation()
+        self.assertTrue(operation.start())
+        self.assertEqual(os.listdir(self.destination), [os.path.basename(operation.dest)])
 
     def test_errors_make_partial_backup(self):
         """A backup that ran to the end is kept, but marked if it had errors"""
