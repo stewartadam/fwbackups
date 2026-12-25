@@ -67,3 +67,10 @@ class CancelTests(unittest.TestCase):
         app.main3BackupProgress.set_text.assert_called_with('Operation cancelled')
         notifications = [call.args[0] for call in app.sendNotification.call_args_list]
         self.assertEqual(notifications, ['BACKUP_STARTED', 'BACKUP_CANCELLED'])
+
+
+class FinishTests(unittest.TestCase):
+    def test_package_list_can_be_chosen_again(self):
+        app = mock.MagicMock()
+        ui.fwbackupsApp.on_main3FinishButton_clicked(app, None)
+        self.assertNotIn(mock.call(False), app.ui.main3PkgListsToFileCheck.set_sensitive.call_args_list)

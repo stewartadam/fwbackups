@@ -1388,7 +1388,6 @@ class fwbackupsApp(Adw.Application):
         self.ui.main3NextButton.show()
         self.ui.main3HidePasswordCheck.set_active(True)
         self.ui.main3PkgListsToFileCheck.set_active(False)
-        self.ui.main3PkgListsToFileCheck.set_sensitive(False)
         self.ui.main3DiskInfoToFileCheck.set_active(False)
         self.main3Port.set('')
         self._toggleLocked(False)
