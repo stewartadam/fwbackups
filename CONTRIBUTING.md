@@ -43,13 +43,13 @@ Then do `meson setup _build;meson dist -C _build`.
 
 Translations happen on [Weblate](https://hosted.weblate.org/projects/fwbackups/), which commits translated `po/*.po` files back to this repository. Please don't edit `po/*.po` by hand.
 
-The template `po/fwbackups.pot` is committed so Weblate can pick up new strings. When you add or change a translatable string:
+Don't commit `po/fwbackups.pot` (the template with every translatable string) or `po/POTFILES` (the source files it is made from) in a pull request, even when you add or change translatable strings. Pull requests would conflict over them.
 
-* If you added a new source file, run `bash update-potfiles.sh` from the `po/` directory
-* Regenerate the template with `meson setup _build` (once) and `meson compile -C _build fwbackups-pot`
-* Commit the updated `po/fwbackups.pot`
+After a merge to `main` that changes translatable strings, the Translations workflow regenerates both files and opens a pull request with them, or updates the one that is already open. Weblate picks up the new strings when that pull request is merged. GitHub holds back the checks of pull requests opened by a workflow, so select **Approve workflows to run** on it first.
 
-CI fails if `po/POTFILES` or `po/fwbackups.pot` is out of date.
+This needs **Allow GitHub Actions to create and approve pull requests** to be on, under Settings > Actions > General in the repository.
+
+To look at the template locally, run `bash update-potfiles.sh` from the `po/` directory, then `meson setup _build` (once) and `meson compile -C _build fwbackups-pot`. Undo the changes afterwards with `git restore po`.
 
 Scripts in `bin/` keep a `.py` extension in the source tree so `xgettext` parses them as Python; meson drops the extension at install time.
 

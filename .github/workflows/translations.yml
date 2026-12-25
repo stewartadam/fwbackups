@@ -8,10 +8,18 @@ on:
 permissions:
   contents: read
 
+# On main, runs wait for each other so an older one can't overwrite a newer template.
+concurrency:
+  group: translations-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Pull requests don't commit the template, because they would conflict over it.
 jobs:
-  pot-up-to-date:
-    name: Translation template is up to date
+  check:
+    name: Translation template can be generated
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -22,29 +30,39 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y meson gettext
 
-      - name: Check po/POTFILES lists every translatable source
+      - name: Generate the template
         run: |
-          cd po
-          bash update-potfiles.sh
-          cd ..
-          if ! diff <(sort po/POTFILES) <(git show HEAD:po/POTFILES | sort); then
-            echo "::error::po/POTFILES is out of date. Run 'bash update-potfiles.sh' from po/ and commit the result."
-            exit 1
-          fi
-
-      - name: Check po/fwbackups.pot has every translatable string
-        run: |
-          git checkout po/POTFILES
-          git show HEAD:po/fwbackups.pot > "$RUNNER_TEMP/committed.pot"
+          (cd po && bash update-potfiles.sh)
           meson setup _build
           meson compile -C _build fwbackups-pot
-          # Compare only the strings: source locations, flags and dates
-          # vary between gettext versions and aren't worth failing on.
-          strings() {
-            msgcat --no-location --no-wrap --sort-output "$1" \
-              | awk '/^(msgctxt|msgid|msgid_plural) /{k=1} /^msgstr/{k=0} k'
-          }
-          if ! diff -u <(strings "$RUNNER_TEMP/committed.pot") <(strings po/fwbackups.pot); then
-            echo "::error::po/fwbackups.pot is out of date. Run 'meson compile -C _build fwbackups-pot' and commit the result."
-            exit 1
-          fi
+
+  # Proposes a changed template in one automatic pull request. Weblate reads it
+  # from main once that is merged.
+  publish:
+    name: Update the translation template
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install meson and gettext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson gettext
+
+      - name: Generate the template
+        run: |
+          (cd po && bash update-potfiles.sh)
+          meson setup _build
+          meson compile -C _build fwbackups-pot
+
+      - name: Open or update the pull request with the template
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_template.sh
