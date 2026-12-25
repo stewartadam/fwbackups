@@ -27,7 +27,7 @@ from threading import Thread
 from . import const as constants
 
 __author__ = "Stewart Adam <s.adam@diffingo.com>"
-# meson.build and pyproject.toml read the version from the same file
+# pyproject.toml reads the version from the same file
 __version__ = resources.files(__name__).joinpath('VERSION').read_text(encoding='utf-8').strip()
 __license__ = "GPL-2.0-or-later"
 

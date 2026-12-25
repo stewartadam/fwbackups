@@ -15,7 +15,7 @@ po/*.mo
 
 tests/
 _build/
-poetry.toml
+dist/
 
 # test coverage
 .coverage

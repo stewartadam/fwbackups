@@ -30,7 +30,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
 from unittest import mock
 
@@ -68,11 +67,12 @@ for msgid, msgstr in CATALOG.items():
 subprocess.run(['msgfmt', '-o', os.path.join(MESSAGES, 'fwbackups.mo'), '-'],
                input=PO.encode('utf-8'), check=True)
 
-# Stands in for the module that meson generates when it installs fwbackups
-sys.modules['fwbackups.localedir'] = types.SimpleNamespace(LOCALEDIR=LOCALEDIR)
+# Stands in for the folder that is only there when fwbackups is installed
+from fwbackups import const as constants
+
+constants.LOCALEDIR = LOCALEDIR
 
 from fwbackups import config, fwlogger, widgets
-from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import backup
 from fwbackups.ui import loader

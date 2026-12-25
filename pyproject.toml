@@ -3,7 +3,7 @@ name = "fwbackups"
 dynamic = ["version"]
 description = "A feature-rich, user-friendly backup program"
 authors = [{ name = "Stewart Adam", email = "s.adam@diffingo.com" }]
-requires-python = ">=3.13,<3.15"
+requires-python = ">=3.13,<3.16"
 readme = "README.md"
 license = "GPL-2.0-or-later"
 license-files = ["COPYING"]
@@ -36,6 +36,19 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 path = "fwbackups/VERSION"
 pattern = "(?P<version>.+)"
+
+# The wheel is what gets installed, also in the Flatpak and the RPM. hatch_build.py adds
+# the compiled translations, and the desktop file and AppStream metadata in every language.
+[tool.hatch.build.targets.wheel.hooks.custom]
+
+# Sources carry a .py extension so xgettext parses them as Python
+[tool.hatch.build.targets.wheel.shared-scripts]
+"bin/fwbackups.py" = "fwbackups"
+"bin/fwbackups-run.py" = "fwbackups-run"
+"bin/fwbackups-runonce.py" = "fwbackups-runonce"
+
+[tool.hatch.build.targets.wheel.shared-data]
+"data/icons" = "share/icons"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

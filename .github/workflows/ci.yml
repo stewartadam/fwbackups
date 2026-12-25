@@ -46,16 +46,17 @@ jobs:
             flatpak:
               - 'com.diffingo.fwbackups.json'
               - 'data/**'
-              - '**/meson.build'
-            # Anything meson builds or installs.
+              - 'hatch_build.py'
+            # Anything the package contains.
             build:
               - 'fwbackups/**'
               - 'bin/**'
               - 'data/**'
               - 'po/**'
-              - '**/meson.build'
-              - 'meson_options.txt'
-              - 'fwbackups.spec.in'
+              - 'hatch_build.py'
+              - 'pyproject.toml'
+              - 'README.md'
+              - 'COPYING'
               - '.github/workflows/ci.yml'
             # The user guide and its Publican brand.
             docs:
@@ -85,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.13', '3.14']
+        python-version: ['3.13', '3.14', '3.15']
     env:
       UV_PYTHON: ${{ matrix.python-version }}
     steps:
@@ -143,12 +144,14 @@ jobs:
           path: coverage/unit
           if-no-files-found: error
 
-  # Builds and installs with meson, then validates the installed desktop file
-  # and AppStream metadata.
-  meson:
+  # Builds the source archive and the wheel, installs the wheel, then validates the
+  # installed translations, desktop file and AppStream metadata.
+  package:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
+    env:
+      PREFIX: ${{ github.workspace }}/_build/prefix
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -158,28 +161,28 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            meson gettext libglib2.0-bin desktop-file-utils appstream
+            gettext desktop-file-utils appstream
+          pipx install uv==0.13.13
 
       - name: Build
-        run: |
-          meson setup _build
-          meson compile -C _build
+        run: uv build
 
       - name: Install
-        run: DESTDIR="$RUNNER_TEMP/destdir" meson install -C _build
-
-      # fwbackups finds its translations through the generated localedir.py.
-      - name: Check that fwbackups knows where the translations are
         run: |
-          module=$(find "$RUNNER_TEMP/destdir" -name localedir.py)
-          localedir=$(sed -n "s/^LOCALEDIR = '\(.*\)'$/\1/p" "$module")
-          test -f "$RUNNER_TEMP/destdir$localedir/de/LC_MESSAGES/fwbackups.mo"
+          uv venv "$PREFIX"
+          uv pip install --python "$PREFIX" --no-deps dist/*.whl
+
+      - name: Check that fwbackups finds its translations
+        run: |
+          translated=$(LC_ALL=C.UTF-8 LANGUAGE=de "$PREFIX/bin/python" -P -c 'from fwbackups.i18n import _; print(_("Idle"))')
+          echo "$translated"
+          test "$translated" != Idle
 
       - name: Validate the desktop file
-        run: desktop-file-validate "$RUNNER_TEMP"/destdir/usr/local/share/applications/*.desktop
+        run: desktop-file-validate "$PREFIX"/share/applications/*.desktop
 
       - name: Validate the AppStream metadata
-        run: appstreamcli validate --no-net --explain "$RUNNER_TEMP"/destdir/usr/local/share/metainfo/*.metainfo.xml
+        run: appstreamcli validate --no-net --explain "$PREFIX"/share/metainfo/*.metainfo.xml
 
   # Runs test/test.operations.py against a temporary OpenSSH server in Docker,
   # as described in INSTALL.md.
@@ -405,7 +408,7 @@ jobs:
   # The single required status check. Jobs skipped by the path filter count as
   # passing; a failed or cancelled job (including `changes`) fails this one.
   all-checks:
-    needs: [changes, python, meson, ssh-operations-test, flatpak, coverage, docs, lockfile, lint]
+    needs: [changes, python, package, ssh-operations-test, flatpak, coverage, docs, lockfile, lint]
     if: always()
     runs-on: ubuntu-latest
     steps:

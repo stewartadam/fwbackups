@@ -9,19 +9,15 @@ If you wish to manually build and install fwbackups, read on.
   - [Try fwbackups (run from source)](#try-fwbackups-run-from-source)
   - [Docker SSH operations test](#docker-ssh-operations-test)
   - [Build \& install](#build--install)
-    - [Customized Python installations](#customized-python-installations)
-    - [Installing Python packages](#installing-python-packages)
-  - [Troubleshooting](#troubleshooting)
-    - [Poetry install hangs on package installation with 'pending'](#poetry-install-hangs-on-package-installation-with-pending)
 - [Building flatpak](#building-flatpak)
 
 # Building fwbackups from source
 
 ## Dependencies
 
-If you do want to build from source, fwbackups uses the [meson build system](https://mesonbuild.com/) and requires:
+If you do want to build from source, fwbackups is built with [uv](https://docs.astral.sh/uv/getting-started/installation/) and requires:
 
-- Python 3
+- Python 3.13 or later
   - paramiko package
   - pygobject package
 - GTK 4
@@ -33,19 +29,19 @@ If you do want to build from source, fwbackups uses the [meson build system](htt
 These packages can be installed on Fedora-based systems:
 
 ```sh
-dnf install meson cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-paramiko python3-gobject
+dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-paramiko python3-gobject
 ```
 
 On Ubuntu/Debian-based systems:
 
 ```sh
-apt-get install meson cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-paramiko python3-gi
+apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-paramiko python3-gi
 ```
 
 On MacOS:
 
 ```sh
-brew install meson rsync gettext gtk4 libadwaita adwaita-icon-theme pygobject3
+brew install uv rsync gettext gtk4 libadwaita adwaita-icon-theme pygobject3
 python3 -m pip install paramiko
 ```
 
@@ -57,6 +53,14 @@ source tree without building:
 ```sh
 python -m fwbackups
 ```
+
+If your OS doesn't have the Python packages, `uv` can install them in a virtual environment. This compiles PyGObject, which needs a C compiler and the development files of GObject Introspection and cairo:
+
+```sh
+uv run python -m fwbackups
+```
+
+fwbackups is in English when run from source, because the translations are compiled when it is built.
 
 Note that any backups sets will **not** run as scheduled when fwbackups is run
 directly from source.
@@ -76,63 +80,29 @@ larger run.
 
 ## Build & install
 
-fwbackups can be built and installed to your system with:
+Build the package with `uv`, then install it for all users with `pip`:
 
 ```sh
-meson setup _build -Dpython.install_env=auto --prefix=/usr
-meson install -C _build
+uv build
+sudo python3 -m pip install --break-system-packages dist/*.whl
 ```
 
-### Customized Python installations
+`pip` keeps the packages from your OS package manager and only downloads what is missing. The `--break-system-packages` option is needed on distributions that reserve the system Python for their own packages.
 
-On MacOS and systems with customized Python installations outside `/usr`, meson
-may incorrectly identify the installation path due to [this issue](https://github.com/mesonbuild/meson/issues/10459).
-
-In these situations, the `force_system_python` build option should be enabled
-to ensure the package folder for the detected python installation is used:
+This installs to `/usr/local` on most systems. cron only looks for programs in `/usr/bin` and `/bin`, so scheduled backups also need:
 
 ```sh
-meson setup _build -Dpython.install_env=auto -Dforce_system_python=true
-meson install -C _build
+sudo ln -s /usr/local/bin/fwbackups-run /usr/bin/fwbackups-run
 ```
 
-### Installing Python packages
-
-If you cannot install the Python packages with your OS package manger (e.g
-`apt-get`), it is recommended you setup a virtual environment to contain your
-dependencies.
-
-`poetry` can be used to install them in a Python virtual environment:
+To uninstall fwbackups:
 
 ```sh
-python3 -m pip install -U poetry
-poetry install
+sudo rm /usr/bin/fwbackups-run
+sudo python3 -m pip uninstall --break-system-packages fwbackups
 ```
 
-It may be useful to include your system site packages to avoid installing GTK4 bindings within the virtual environment (i.e. on MacOS, where GTK4 is provided via `brew`):
-
-```sh
-poetry config virtualenvs.options.system-site-packages true
-poetry install
-```
-
-Run fwbackups from the virtual environment with:
-
-```sh
-poetry run python -m fwbackups
-```
-
-## Troubleshooting
-
-### Poetry install hangs on package installation with 'pending'
-
-Try disabling the experimental installer:
-
-```sh
-poetry config experimental.new-installer false
-```
-
-More details at [poetry issue #3352](https://github.com/python-poetry/poetry/issues/3352).
+fwbackups 1.44.0 and older were installed with meson, which has no uninstall command once its build folder is gone. If you installed one of those from source, remove its files first: `fwbackups*` in the `bin` folder, the `fwbackups` folder in Python's `site-packages` or `dist-packages`, `com.diffingo.fwbackups*` below `share`, and `fwbackups.mo` below `share/locale`.
 
 # Building flatpak
 
