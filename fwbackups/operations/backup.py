@@ -99,6 +99,9 @@ class BackupOperation(operations.Common):
     it is written to self.workDest instead, so that a backup which was cut off
     (cancelled, killed, power loss) can't be mistaken for a finished one. If it
     finishes with errors, self.dest changes to the name of a partial backup."""
+    BOOLEAN_OPTIONS = ('Recursive', 'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden',
+                       'FollowLinks', 'Sparse', 'SingleFilesystem', 'Incremental')
+    INTEGER_OPTIONS = ('Nice',)
 
     def __init__(self, logger=None):
         """Initalizes the class. If no logger is specified, a new one will be
@@ -247,22 +250,6 @@ class BackupOperation(operations.Common):
                     client.close()
         except Exception as error:
             self.logger.logmsg('WARNING', _('Could not remove the incomplete backup: %s') % error)
-
-    def getOptions(self, conf):
-        """Loads all the configuration options from a restore configuration file and
-        returns them in a dictionary"""
-        def _bool(value):
-            return value in [1, '1', True, 'True']
-        options = conf.getOptions()
-        if options['RemotePort']:  # else it comes from the SSH configuration
-            options['RemotePort'] = int(options['RemotePort'])
-        options['Nice'] = int(options['Nice'])
-        options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
-        for option in ['Recursive', 'PkgListsToFile', 'DiskInfoToFile',
-                       'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem',
-                       'Incremental']:
-            options[option] = _bool(options[option])
-        return options
 
     def parsePaths(self, config):
         """Get the list of paths in the configuration file. Returns a list of paths to backup"""
@@ -914,6 +901,8 @@ class OneTimeBackupOperation(BackupOperation):
 
 class SetBackupOperation(BackupOperation):
     """Automated set backup operation"""
+    BOOLEAN_OPTIONS = BackupOperation.BOOLEAN_OPTIONS + ('Enabled',)
+    INTEGER_OPTIONS = BackupOperation.INTEGER_OPTIONS + ('OldToKeep',)
 
     def __init__(self, setPath, logger=None, forceRun=False, trigger='scheduled'):
         """Initializes the automatic backup operation of set defined at setPath.
@@ -939,14 +928,10 @@ class SetBackupOperation(BackupOperation):
             self.dest += '.tar.bz2'
         self.workDest = self.incompletePath(self.dest)
 
-    def getOptions(self, config, forceEnabled=False):
-        """Subclass getOptions to handle options only in Set configs"""
-        def _bool(value):
-            return value in [1, '1', True, 'True']
-        options = BackupOperation.getOptions(self, config)
-        options['Enabled'] = forceEnabled or _bool(options['Enabled'])
-        options['Incremental'] = _bool(options['Incremental'])
-        options['OldToKeep'] = int(float(options['OldToKeep']))
+    def getOptions(self, conf, forceEnabled=False):
+        """Subclass getOptions to run a set even if it is disabled"""
+        options = BackupOperation.getOptions(self, conf)
+        options['Enabled'] = forceEnabled or options['Enabled']
         return options
 
     def tokens_replace(self, text, date, successful=None):
