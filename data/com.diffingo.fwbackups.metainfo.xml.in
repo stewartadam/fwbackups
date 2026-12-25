@@ -38,7 +38,12 @@
   <releases>
     <release date="2026-12-25" version="1.44.0">
       <description translate="no">
-        <p>This release makes backups and restores more reliable, fixes several security problems and changes some behavior. Please check these points after updating:</p>
+        <p>This release makes backups and restores more reliable, and fixes two kinds of security problems:</p>
+        <ul>
+          <li>Restores could write files outside the chosen folder, by following links or because of a tampered archive or a malicious server.</li>
+          <li>Other users could read private files in backups on a remote host, and in folders restored from a backup.</li>
+        </ul>
+        <p>Some things now work differently. Please check these points after updating:</p>
         <ul>
           <li>If you back up to a remote host with "Direct copy of the files and folders", make a new backup. Older ones made with the Flatpak can lack files.</li>
           <li>Other users of a remote host may be able to read backups made there by older versions. Restrict or delete them.</li>
