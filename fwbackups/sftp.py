@@ -351,7 +351,7 @@ def _isExcluded(path, symlinks, excludes):
     return any(exclude.matches(path, isFolder) for exclude in excludes)
 
 
-def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None):
+def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False):
     """Transfers the local file or folder src to folder dst on the remote host.
     Returns False if src or dst cannot be used at all. Raises an UploadError
     (or the IOError from the transfer of a single file) if anything could not
@@ -360,6 +360,8 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
     excludes is a list of patterns, see Exclude. If hidden is False, hidden
     files and folders inside src are left out; src itself was asked for by
     name. If recursive is False, only the files directly in src are uploaded.
+    If singleFilesystem is True, folders inside src that are on another
+    filesystem are left empty, like rsync does; src itself can be on any.
     See _upload() for stats. If attributes is an AttributeCopier, permissions
     and dates are kept; call its finish() after the last upload."""
     mkdir_p(sftp, dst)
@@ -367,7 +369,7 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
         return False
     excludes = [Exclude(pattern) for pattern in excludes]
     if os.path.isdir(src):
-        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes)
+        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, singleFilesystem)
     elif os.path.isfile(src):
         putFile(sftp, src, dst, symlinks, excludes, stats, attributes)
     else:
@@ -403,20 +405,22 @@ def putFile(sftp, src, dst, symlinks=False, excludes=(), stats=None, attributes=
         _uploadWithAttributes(sftp, src, os.path.join(dst, os.path.basename(src)), stats, attributes)
 
 
-def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None):
+def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False):
     """Copies src (local) to dst/[src] (remote). Folder dst must exist. Every
     file is attempted; if any failed, an UploadError listing them is raised at
     the end. See put(), but excludes are Exclude objects."""
     if _isExcluded(src, symlinks, excludes):
         return
-    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes)
+    device = os.stat(src).st_dev if singleFilesystem else None
+    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, device)
     if errors:
         raise UploadError(errors)
 
 
-def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes):
+def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, device):
     """Does the work of putFolder(). Returns a list of error messages, one for
-    each file or folder that could not be uploaded."""
+    each file or folder that could not be uploaded. Unless device is None, a
+    folder on another device is created, but its contents are left out."""
     errors = []
     dst = os.path.join(dst, os.path.basename(src))
     try:
@@ -424,6 +428,8 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, att
             sftp.mkdir(dst)
         if attributes is not None:
             attributes.addFolder(src, dst)
+        if device is not None and os.stat(src).st_dev != device:
+            return []
         items = os.listdir(src)
     except (IOError, os.error) as reason:
         return ['%s --> %s: %s' % (src, dst, reason)]
@@ -441,7 +447,7 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, att
             elif os.path.isdir(src_abs):
                 if recursive:
                     # run this again in the subfolder, uploading to the parent folder
-                    errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats, hidden, recursive, attributes)
+                    errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats, hidden, recursive, attributes, device)
             elif os.path.isfile(src_abs):
                 _uploadWithAttributes(sftp, src_abs, dst_abs, stats, attributes)
             else:

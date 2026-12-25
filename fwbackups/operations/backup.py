@@ -669,7 +669,8 @@ class BackupOperation(operations.Common):
                         try:
                             sent = sftp.put(sftpClient, path, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
                                             symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
-                                            hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes)
+                                            hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
+                                            singleFilesystem=self.options['SingleFilesystem'])
                             if not sent and os.path.exists(path):
                                 raise IOError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except (IOError, os.error) as error:

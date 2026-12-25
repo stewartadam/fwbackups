@@ -251,6 +251,31 @@ class SSHFolderTests(unittest.TestCase):
                     sftp.put(sftpClient, self.source, remote + home, symlinks=symlinks, excludes=[pattern])
                     self.assertEqual(self.uploaded(remote), self.uploaded(local))
 
+    def test_other_filesystems_are_left_out(self):
+        # Mounting needs root, but a followed link leads to another filesystem too
+        shm = '/dev/shm'
+        if not os.access(shm, os.W_OK) or os.stat(shm).st_dev == os.stat(self.source).st_dev:
+            self.skipTest('needs a second filesystem at %s' % shm)
+        other = tempfile.mkdtemp(prefix='fwbackups-test-', dir=shm)
+        self.addCleanup(shutil.rmtree, other)
+        write(os.path.join(other, 'folder', 'file'))
+        os.symlink(other, os.path.join(self.source, 'other'))
+        os.symlink(os.path.join(other, 'folder', 'file'), os.path.join(self.source, 'otherfile'))
+        contents = ['other/folder', 'other/folder/file']
+        for option in [0, 1]:
+            with self.subTest(option=option):
+                folder = self.backup(FollowLinks=1, SingleFilesystem=option)
+                local = os.path.join(self.work, 'local-%i' % option)
+                os.mkdir(local)
+                subprocess.run(['rsync', '-rptRL', *(['-x'] if option else []), self.source, local], check=True)
+                self.assertEqual(self.uploaded(folder), self.uploaded(local))
+                self.assertEqual([name for name in contents if name in self.uploaded(folder)], [] if option else contents)
+                self.assertTrue(os.path.isdir(folder + self.source + '/other'))
+                self.assertTrue(os.path.isfile(folder + self.source + '/otherfile'))
+        # A path of the set may itself be on another filesystem
+        folder = self.backup(paths=[other], SingleFilesystem=1)
+        self.assertEqual(tree(folder + other), ['folder', 'folder/file'])
+
     def test_permissions_and_dates_are_kept(self):
         write(os.path.join(self.source, 'script'), 0o750)
         write(os.path.join(self.source, 'sub', 'secret'), 0o400)
