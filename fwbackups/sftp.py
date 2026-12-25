@@ -201,6 +201,12 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
     if not os.path.exists(dst):
         os.mkdir(dst)
     for name in sftp.listdir(src):
+        if name in ('', os.curdir, os.pardir) or '/' in name or os.sep in name:
+            # Not a name that a folder can contain. A malicious server could use
+            # one like `../name' to write outside of the folder to restore to.
+            errors.append(_("The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It was not restored.") % {
+                'name': name, 'folder': src})
+            continue
         src_abs = os.path.join(src, name)
         dst_abs = os.path.join(dst, name)
         try:
