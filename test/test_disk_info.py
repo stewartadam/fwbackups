@@ -15,89 +15,196 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests that a backup says so when it could not get the disk information.
+Tests that a backup has the disk layout, also without root permissions, and that
+the log says so if it could not be saved.
 
-Needs tar, but no root permissions: a stand-in replaces fdisk.
+Needs tar and rsync, but no root permissions: stand-ins replace lsblk and fdisk.
 """
 import glob
+import json
 import os
 import shutil
+import stat
 import tarfile
 import tempfile
 import unittest
 from unittest import mock
 
-from fwbackups import config
+from fwbackups import config, diskinfo
 from fwbackups import const as constants
 from fwbackups.operations import backup
 
-WARNING = 'Could not get the disk information'
+# Prints one partition, with the requested columns. Exits like the real one does if
+# it doesn't have a column: older versions also print those that follow it.
+LSBLK = """
+case "$*" in *--json*) json=1;; esac
+for columns; do :; done
+for missing in %s; do
+    case ",$columns," in
+        *,$missing,*) rest=",$columns"; echo "lsblk: unknown column: $missing${rest#*,$missing}" >&2; exit 1;;
+    esac
+done
+if [ -z "$json" ]; then echo "$columns"; exit; fi
+case ",$columns," in *,START,*) start='"start": 2048,';; esac
+echo '{"blockdevices": [{"name": "sda", "kname": "sda", "size": 9, '"$start"'
+      "children": [{"name": "sda1", '"$start"' "kname": "sda1", "label": "Büro"}]}]}'
+"""
+FDISK = 'echo "Disk /dev/sda: 1 GiB"; echo "cannot open /dev/sdb" >&2'
+NOT_PERMITTED = 'for i in a b; do echo "fdisk: cannot open /dev/sd$i: Permission denied" >&2; done'
 
 
-class DiskInfoTests(unittest.TestCase):
+class DiskInfoTestCase(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.mkdtemp(prefix='fwbackups-test-')
         self.addCleanup(shutil.rmtree, self.scratch)
-        self.source = os.path.join(self.scratch, 'source')
-        self.destination = os.path.join(self.scratch, 'destination')
-        os.mkdir(self.source)
-        os.mkdir(self.destination)
+        self.path = self.scratch + os.pathsep + os.environ['PATH']
 
-    def backUp(self, path):
-        """Runs a backup with the given PATH. Returns the disk information in
-        it, and the warnings that were logged."""
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
-                   'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 1,
-                   'Enabled': 1, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0,
-                   'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
-                   'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
-                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
-        setPath = os.path.join(constants.SETLOC, 'diskinfo.conf')
-        config.BackupSetConf(setPath, create=True).save([self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
-        self.addCleanup(os.remove, setPath)
-        with mock.patch.dict(os.environ, {'PATH': path}):
-            operation = backup.SetBackupOperation(setPath)
-            with mock.patch.object(operation.logger, 'logmsg', wraps=operation.logger.logmsg) as logmsg:
-                self.assertTrue(operation.start())  # the rest of the backup is fine
-        warnings = [call.args[1] for call in logmsg.call_args_list if call.args[0] == 'WARNING']
-        [archive] = glob.glob(os.path.join(self.destination, 'Backup-diskinfo-*.tar'))
-        with tarfile.open(archive) as tar:
-            [member] = [member for member in tar.getmembers() if 'Disk Information' in member.name]
-            return tar.extractfile(member).read().decode(), warnings
-
-    def fakeFdisk(self, script):
-        """Returns a PATH on which fdisk is the given shell script"""
-        path = os.path.join(self.scratch, 'fdisk')
+    def fake(self, tool, script):
+        """Replaces a tool with the given shell script"""
+        path = os.path.join(self.scratch, tool)
         with open(path, 'w') as fh:
             fh.write('#!/bin/sh\n%s\n' % script)
         os.chmod(path, 0o755)
-        return self.scratch + os.pathsep + os.environ['PATH']
 
-    def test_saved(self):
-        """An error for one disk, such as an empty card reader, is no reason to warn"""
-        info, warnings = self.backUp(self.fakeFdisk('echo "Disk /dev/sda: 1 GiB"; echo "cannot open /dev/sdb" >&2'))
-        self.assertEqual(info, 'Disk /dev/sda: 1 GiB\n')
-        self.assertEqual(warnings, [])
+    def asUser(self, uid):
+        patcher = mock.patch.object(constants, 'UID', uid)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
-    def test_not_permitted(self):
-        """fdisk exits with status 0 even if it could not read any disk"""
-        info, warnings = self.backUp(self.fakeFdisk('for i in a b; do echo "fdisk: cannot open /dev/sd$i: Permission denied" >&2; done'))
-        self.assertEqual(info, '')
-        self.assertEqual(len(warnings), 1)
-        self.assertIn(WARNING, warnings[0])
-        self.assertTrue(warnings[0].endswith('fdisk: cannot open /dev/sda: Permission denied'), warnings[0])
 
-    def test_no_disks(self):
-        info, warnings = self.backUp(self.fakeFdisk('exit 0'))
-        self.assertEqual(info, '')
-        self.assertEqual(len(warnings), 1)
-        self.assertIn(WARNING, warnings[0])
+class SaveTests(DiskInfoTestCase):
+    def save(self):
+        """Returns the saved files as {name: content}, and the problems"""
+        folder = tempfile.mkdtemp(dir=self.scratch)
+        paths, problems = diskinfo.save(folder, {'PATH': self.path})
+        self.assertCountEqual(paths, [os.path.join(folder, name) for name in os.listdir(folder)])
+        files = {}
+        for path in paths:
+            self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)
+            with open(path, encoding='utf-8') as fh:
+                files[os.path.basename(path)] = fh.read()
+        return files, problems
+
+    def test_normal_user(self):
+        self.asUser(1000)
+        self.fake('lsblk', LSBLK % '')
+        self.fake('fdisk', FDISK)
+        files, problems = self.save()
+        self.assertCountEqual(files, ['lsblk.json', 'lsblk.txt'])
+        self.assertEqual(problems, [])
+        [disk] = json.loads(files['lsblk.json'])['blockdevices']
+        self.assertEqual(disk['children'][0]['start'], 2048)
+        self.assertIn('Büro', files['lsblk.json'])
+        self.assertEqual(files['lsblk.txt'], ','.join(diskinfo.TEXT_COLUMNS) + '\n')
+
+    def test_root_also_gets_fdisk(self):
+        """An error for one disk, such as an empty card reader, is not a problem"""
+        self.asUser(0)
+        self.fake('lsblk', LSBLK % '')
+        self.fake('fdisk', FDISK)
+        files, problems = self.save()
+        self.assertCountEqual(files, ['lsblk.json', 'lsblk.txt', 'fdisk.txt'])
+        self.assertEqual(files['fdisk.txt'], 'Disk /dev/sda: 1 GiB\n')
+        self.assertEqual(problems, [])
+
+    def test_older_lsblk(self):
+        """Without START, the start of a partition comes from /sys"""
+        self.asUser(1000)
+        self.fake('lsblk', LSBLK % 'START MOUNTPOINTS PARTTYPENAME')
+        sysfs = {'/sys/class/block/sda1/start': '4096\n'}
+        realOpen = open
+
+        def fakeOpen(path, *args, **kwargs):
+            if str(path).startswith('/sys/'):
+                if path not in sysfs:
+                    raise FileNotFoundError(path)
+                return mock.mock_open(read_data=sysfs[path])()
+            return realOpen(path, *args, **kwargs)
+
+        with mock.patch.object(diskinfo, 'open', fakeOpen, create=True):
+            files, problems = self.save()
+        self.assertEqual(problems, [])
+        [disk] = json.loads(files['lsblk.json'])['blockdevices']
+        self.assertIsNone(disk['start'])
+        self.assertEqual(disk['children'][0]['start'], 4096)
+        self.assertEqual(files['lsblk.txt'], 'NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINT\n')
+
+    def test_nothing_found(self):
+        self.asUser(0)
+        self.fake('lsblk', 'case "$*" in *--json*) echo \'{"blockdevices": []}\';; esac')
+        self.fake('fdisk', NOT_PERMITTED)
+        files, problems = self.save()
+        self.assertEqual(files, {})
+        self.assertEqual(problems, ['lsblk.json: no disks were found', 'lsblk.txt: no disks were found',
+                                    'fdisk.txt: fdisk: cannot open /dev/sda: Permission denied'])
 
     @unittest.skipUnless(os.path.exists('/usr/sbin/fdisk'), 'needs fdisk')
     def test_path_from_cron(self):
         """cron's PATH doesn't have the folder that fdisk is in"""
-        warnings = self.backUp('/usr/bin:/bin')[1]
-        self.assertNotIn('not found', ''.join(warnings))
+        self.asUser(0)
+        self.path = '/usr/bin:/bin'
+        self.assertNotIn('not found', ' '.join(self.save()[1]).replace('no disks were found', ''))
+
+
+class BackupTests(DiskInfoTestCase):
+    def backUp(self, engine='tar'):
+        """Runs a backup of a set. Returns the path of the backup, and what was
+        logged about the disk information as [(severity, message)]."""
+        source = os.path.join(self.scratch, 'source')
+        destination = os.path.join(self.scratch, 'destination')
+        os.mkdir(source)
+        os.mkdir(destination)
+        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
+                   'Destination': destination, 'DestinationType': 'local', 'DiskInfoToFile': 1,
+                   'Enabled': 1, 'Engine': engine, 'Excludes': '', 'FollowLinks': 0,
+                   'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
+                   'Recursive': 0, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
+                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        setPath = os.path.join(constants.SETLOC, 'diskinfo.conf')
+        config.BackupSetConf(setPath, create=True).save([source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        self.addCleanup(os.remove, setPath)
+        with mock.patch.dict(os.environ, {'PATH': self.path}):
+            operation = backup.SetBackupOperation(setPath)
+            with mock.patch.object(operation.logger, 'logmsg', wraps=operation.logger.logmsg) as logmsg:
+                self.assertTrue(operation.start())  # also if there is no disk information
+        self.assertFalse(os.path.exists(operation.diskInfoFolder))
+        [path] = glob.glob(os.path.join(destination, 'Backup-diskinfo-*'))
+        return path, [call.args for call in logmsg.call_args_list if 'disk information' in call.args[1]]
+
+    def test_archive(self):
+        self.asUser(1000)
+        self.fake('lsblk', LSBLK % '')
+        path, messages = self.backUp()
+        with tarfile.open(path) as tar:
+            names = [name for name in tar.getnames() if 'Disk Information' in name]
+        self.assertCountEqual(map(os.path.basename, names), ['lsblk.json', 'lsblk.txt'])
+        self.assertEqual(messages, [])
+
+    def test_folder(self):
+        """Also without subfolders, although the files are in one"""
+        self.asUser(1000)
+        self.fake('lsblk', LSBLK % '')
+        path, messages = self.backUp('rsync')
+        files = glob.glob(path + '/**/Disk Information*/*', recursive=True)
+        self.assertCountEqual(map(os.path.basename, files), ['lsblk.json', 'lsblk.txt'])
+        self.assertEqual(messages, [])
+
+    def test_warning_if_nothing_was_saved(self):
+        self.asUser(1000)
+        self.fake('lsblk', 'echo "lsblk: broken" >&2; exit 1')
+        path, [(severity, message)] = self.backUp()
+        self.assertEqual(severity, 'WARNING')
+        self.assertIn('lsblk.json: lsblk: broken', message)
+        with tarfile.open(path) as tar:
+            self.assertFalse([name for name in tar.getnames() if 'Disk Information' in name])
+
+    def test_no_warning_if_only_fdisk_failed(self):
+        self.asUser(0)
+        self.fake('lsblk', LSBLK % '')
+        self.fake('fdisk', NOT_PERMITTED)
+        [(severity, message)] = self.backUp()[1]
+        self.assertEqual(severity, 'INFO')
+        self.assertIn('Permission denied', message)
 
 
 if __name__ == '__main__':

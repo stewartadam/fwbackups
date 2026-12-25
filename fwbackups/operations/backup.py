@@ -20,6 +20,7 @@ This file contains the logic for the backup operation
 import os
 import re
 import shlex
+import shutil
 import sys
 import tempfile
 import time
@@ -31,7 +32,15 @@ except ImportError:  # not available on Windows
     fcntl = None
 
 import fwbackups
-from fwbackups import config, diagnostics, filecopy, operations, sftp, sshconfig
+from fwbackups import (
+    config,
+    diagnostics,
+    diskinfo,
+    filecopy,
+    operations,
+    sftp,
+    sshconfig,
+)
 from fwbackups.i18n import _
 
 from .. import const as constants
@@ -102,6 +111,8 @@ class BackupOperation(operations.Common):
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
+        # Temporary folder with the disk information, if the set includes it
+        self.diskInfoFolder = None
 
     def incompletePath(self, path):
         """Returns the path to use for the backup 'path' until it is finished"""
@@ -389,20 +400,14 @@ class BackupOperation(operations.Common):
         return list(pkgListFiles.values())
 
     def createDiskInfo(self):
-        """Print disk info to a file in tempdir"""
-        fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
-        fh = os.fdopen(fd, 'w')
-        # fdisk is usually in one of the sbin folders, which cron leaves out of PATH
-        _retval, _stdout, stderr = fwbackups.execute('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
-        fh.close()
-        with stderr:
-            errors = stderr.read().strip()
-        # Not the exit status: it is 0 even if fdisk wasn't allowed to read any disk
-        if os.path.getsize(path) == 0:
-            # One line is enough, as fdisk repeats the same error for each disk
-            reason = errors.splitlines()[0] if errors else _('fdisk did not find any disks')
-            self.logger.logmsg('WARNING', _('Could not get the disk information, so its file in the backup is empty: %s') % reason)
-        return path
+        """Save the disk layout to files in a folder in tempdir. Returns their paths."""
+        self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
+        paths, problems = diskinfo.save(self.diskInfoFolder, self.environment)
+        if not paths:
+            self.logger.logmsg('WARNING', _('Could not get the disk information, so it is not in the backup: %s') % '; '.join(problems))
+        elif problems:
+            self.logger.logmsg('INFO', _('Some of the disk information is not in the backup: %s') % '; '.join(problems))
+        return paths
 
     def parseCommand(self):
         """Parse options to retrieve the correct command"""
@@ -468,6 +473,8 @@ class BackupOperation(operations.Common):
                 os.remove(file)
             except OSError as error:  # no reason to give up a finished backup
                 self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
+        if self.diskInfoFolder:
+            shutil.rmtree(self.diskInfoFolder, ignore_errors=True)
 
     def checkRemoteServer(self):
         """Checks if a connection to the remote server can be established"""
@@ -862,7 +869,7 @@ class OneTimeBackupOperation(BackupOperation):
         else:
             pkgListfiles = []
         if self.options['DiskInfoToFile']:
-            pkgListfiles.append(self.createDiskInfo())
+            pkgListfiles += self.createDiskInfo()
 
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
@@ -1213,7 +1220,7 @@ class SetBackupOperation(BackupOperation):
         else:
             pkgListfiles = []
         if self.options['DiskInfoToFile']:
-            pkgListfiles.append(self.createDiskInfo())
+            pkgListfiles += self.createDiskInfo()
         self.ifCancel()
         command = self.parseCommand()
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)

@@ -25,7 +25,6 @@ Needs msgfmt (from gettext) to compile a small German catalog, and localedef wit
 the locale sources (from locales on Debian and Ubuntu). Uses a temporary home folder,
 so the fwbackups configuration and log are left alone.
 """
-import io
 import os
 import shutil
 import subprocess
@@ -121,10 +120,10 @@ class FixedNamesTestCase(unittest.TestCase):
         config.OneTimeConf(constants.ONETIMELOC, True).save([SCRATCH], options)
         operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
         self.assertRegex(os.path.basename(operation.dest), r'^Backup-OneTime-\d{4}-')
-        with mock.patch('fwbackups.execute', return_value=(0, None, io.StringIO())):
-            path = operation.createDiskInfo()
-        self.addCleanup(os.remove, path)
-        self.assertRegex(os.path.basename(path), '^Disk Information - tmp')
+        with mock.patch('fwbackups.diskinfo.save', return_value=([], [])):
+            operation.createDiskInfo()
+        self.addCleanup(os.rmdir, operation.diskInfoFolder)
+        self.assertRegex(os.path.basename(operation.diskInfoFolder), '^Disk Information - tmp')
 
     def test_log_severity(self):
         logger = fwlogger.getLogger()
