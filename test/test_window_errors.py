@@ -44,6 +44,14 @@ class SelectionTests(unittest.TestCase):
             ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
         app.displayWarning.assert_not_called()
 
+    def test_set_actions_need_a_selection(self):
+        for selected in ([], ['path']):
+            with self.subTest(selected=selected):
+                app, view = mock.MagicMock(), mock.Mock()
+                view.get_selected_items.return_value = selected
+                ui.fwbackupsApp.on_main2Iconview_selection_changed(app, view)
+                app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
+
 
 class SystemCrontabTests(unittest.TestCase):
     """Entries of fwbackups 1.42.x are only removed if there is a backup"""
