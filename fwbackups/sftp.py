@@ -201,7 +201,12 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
             mode = sftp.lstat(src_abs).st_mode
             if stat.S_ISLNK(mode):
                 shutil_modded.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)
-            elif stat.S_ISDIR(mode):
+                continue
+            if os.path.islink(dst_abs):
+                # Such as from restoring an older backup. Replace the link: what
+                # it points to can be outside of the folder to restore to.
+                os.remove(dst_abs)
+            if stat.S_ISDIR(mode):
                 _makeWritable(dst_abs)
                 try:
                     receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
@@ -211,10 +216,6 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 # the folder is read-only
                 _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
             else:
-                if os.path.islink(dst_abs):
-                    # Such as from restoring an older backup. Replace the link
-                    # instead of writing to the file that it points to.
-                    os.remove(dst_abs)
                 receiveFile(sftp, src_abs, dst_abs, attributeErrors)
         except (OSError, paramiko.SFTPError) as reason:
             # carry on with the rest

@@ -211,15 +211,28 @@ class SSHRestoreTests(unittest.TestCase):
                 self.assertRestored()
                 for name, target in links.items():
                     self.assertEqual(os.readlink(os.path.join(self.destination, 'home', 'docs', name)), target)
+        self.assertEqual(self.messages, [])
 
-        # A file in this backup that was a link in the one restored before
-        os.remove(os.path.join(docs, 'file'))
-        with open(os.path.join(docs, 'file'), 'w') as fh:
-            fh.write('no link')
+    def test_links_in_the_destination_are_not_followed(self):
+        # Such as from an older backup, in which these were links
+        outside = os.path.join(self.work, 'outside')
+        os.mkdir(outside, 0o755)
+        victim = os.path.join(outside, 'victim')
+        with open(victim, 'w') as fh:
+            fh.write('original')
+        docs = os.path.join(self.destination, 'home', 'docs')
+        os.makedirs(docs)
+        os.symlink(victim, os.path.join(docs, 'plain'))
+        os.symlink(os.path.join(outside, 'new'), os.path.join(docs, 'script'))  # broken
+        os.symlink(outside, os.path.join(docs, 'sub'))
         self.assertTrue(self.restore(), self.messages)
-        self.assertFalse(os.path.islink(os.path.join(self.destination, 'home', 'docs', 'file')))
-        with open(os.path.join(self.destination, 'home', 'docs', 'plain')) as fh:
-            self.assertEqual(fh.read(), 'home/docs/plain')
+        self.assertRestored()
+        for name in ['plain', 'script', 'sub']:
+            self.assertFalse(os.path.islink(os.path.join(docs, name)), name)
+        self.assertEqual(os.listdir(outside), ['victim'])
+        self.assertEqual(stat.S_IMODE(os.stat(outside).st_mode), 0o755)
+        with open(victim) as fh:
+            self.assertEqual(fh.read(), 'original')
         self.assertEqual(self.messages, [])
 
     def test_rest_is_restored_after_errors(self):
