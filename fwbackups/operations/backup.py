@@ -116,6 +116,31 @@ class BackupOperation(operations.Common):
         """Connects to the set's remote host. Returns (client, sftpClient)"""
         return sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
 
+    def createPrivateLocal(self):
+        """Creates an empty file or folder for the backup on this computer that
+        only its owner can access. tar and rsync write to it and leave its
+        permissions alone. Returns False if there was nothing to create."""
+        try:
+            if self.options['Engine'] == 'rsync':
+                os.mkdir(self.workDest, 0o700)
+            else:
+                os.close(os.open(self.workDest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        except OSError:
+            # It exists, or can't be created: then tar or rsync says why
+            return False
+        return True
+
+    def removeUnused(self):
+        """Removes what createPrivateLocal() has created if nothing was written
+        to it, so that it doesn't pass for a backup"""
+        try:
+            if self.options['Engine'] == 'rsync':
+                os.rmdir(self.workDest)
+            elif os.path.getsize(self.workDest) == 0:
+                os.remove(self.workDest)
+        except OSError:  # most likely the folder isn't empty
+            pass
+
     def createPrivateRemote(self, create, sftpClient, path):
         """Creates the backup path on the server with create, one of the
         sftp.createPrivate functions, before there is any data in it. Not every
@@ -528,11 +553,6 @@ class BackupOperation(operations.Common):
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
-        if not constants.MSWINDOWS:
-            # Nobody else may read the backup while it is being written. This
-            # needs a shell of its own: in a Flatpak, the command runs outside
-            # of the sandbox, where the umask of this process has no effect.
-            command = "sh -c 'umask 077; exec \"$@\"' sh " + command
         if not constants.IS_FLATPAK and not constants.MSWINDOWS:
             # Replace the shell, or cancelling only kills that and not the command
             command = 'exec ' + command
@@ -592,6 +612,9 @@ class BackupOperation(operations.Common):
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
         self.commandStatuses = []
+        # An rsync backup to a server doesn't write anything on this computer
+        created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
+            self.createPrivateLocal()
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
                 self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
@@ -735,6 +758,8 @@ class BackupOperation(operations.Common):
 
         self.logCommandStatuses()
         self.ifCancel()
+        if created:
+            self.removeUnused()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.
         if self.options['Engine'].startswith('tar') and self.options['DestinationType'] == 'remote (ssh)':

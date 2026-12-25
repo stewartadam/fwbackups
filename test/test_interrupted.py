@@ -220,6 +220,25 @@ class InterruptedBackupTests(unittest.TestCase):
         names = sorted(self.listing(), key=lambda name: name.split('docs-')[1])
         return ' '.join('%s%i' % ('P' if name.startswith('Partial-') else 'F', int(name.split('docs-')[1][8:10])) for name in names)
 
+    def test_private_while_running(self):
+        for engine in EXTENSIONS:
+            with self.subTest(engine=engine):
+                self.saveSet(engine)
+                self.startHanging('docs')
+                modes = [oct(os.stat(os.path.join(self.destination, name)).st_mode & 0o777)
+                         for name in os.listdir(self.destination) if name.startswith('Incomplete-')]
+                self.assertEqual(modes, ['0o700' if engine == 'rsync' else '0o600'])
+                self.tearDown()
+
+    def test_no_backup_if_the_tool_does_not_start(self):
+        for engine in EXTENSIONS:
+            with self.subTest(engine=engine):
+                self.saveSet(engine)
+                operation = self.operation()
+                operation.parseCommand = lambda: 'missing-tool'
+                self.assertFalse(operation.start())
+                self.assertEqual(os.listdir(self.destination), [])
+
     def test_errors_make_partial_backup(self):
         """A backup that ran to the end is kept, but marked if it had errors"""
         for engine, extension in EXTENSIONS.items():
