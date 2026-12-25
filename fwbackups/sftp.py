@@ -144,23 +144,6 @@ def receive(sftp, src, dst, attributeErrors=None):
         return receiveFile(sftp, src, dst, attributeErrors)
 
 
-def _makePrivate(path, mode):
-    """Prepares the existing local file or folder path for new contents, which
-    get the permissions mode afterwards. Until then, others only keep the access
-    that they have in both cases: taking away more could disturb the system when
-    restoring over one of its folders. We always need access, but an earlier
-    restore may have made path read-only."""
-    try:
-        old = stat.S_IMODE(os.stat(path).st_mode)
-        new = old & mode | (stat.S_IRWXU if os.path.isdir(path) else stat.S_IRUSR | stat.S_IWUSR)
-        if new != old:
-            os.chmod(path, new)
-    except OSError:
-        # Someone else's. That only matters if something in it has to be
-        # written, and then that fails with an error of its own.
-        pass
-
-
 def _receiveAttributes(sftp, src, dst, attributeErrors):
     """Copies the permissions and dates of src (remote) to dst (local). If one
     of them can't be set, the other one still is."""
@@ -190,7 +173,7 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None):
         # Use same filename
         dst = os.path.join(dst, os.path.basename(src))
     if os.path.lexists(dst):
-        _makePrivate(dst, mode or 0)
+        shutil_modded.makePrivate(dst, mode or 0)
     else:
         os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     sftp.get(src, dst)
@@ -228,7 +211,7 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 os.remove(dst_abs)
             if stat.S_ISDIR(mode):
                 if os.path.exists(dst_abs):
-                    _makePrivate(dst_abs, mode)
+                    shutil_modded.makePrivate(dst_abs, mode)
                 else:
                     os.mkdir(dst_abs, 0o700)
                 try:

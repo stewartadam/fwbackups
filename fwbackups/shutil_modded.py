@@ -69,12 +69,33 @@ def _samefile(src, dst):
             os.path.normcase(os.path.abspath(dst)))
 
 
+def makePrivate(path, mode):
+    """Prepares the existing local file or folder path for new contents, which
+    get the permissions mode afterwards. Until then, others only keep the access
+    that they have in both cases: taking away more could disturb the system when
+    restoring over one of its folders. We always need access, but an earlier
+    restore may have made path read-only."""
+    try:
+        old = stat.S_IMODE(os.stat(path).st_mode)
+        new = old & mode | (stat.S_IRWXU if os.path.isdir(path) else stat.S_IRUSR | stat.S_IWUSR)
+        if new != old:
+            os.chmod(path, new)
+    except OSError:
+        # Someone else's. That only matters if something in it has to be
+        # written, and then that fails with an error of its own.
+        pass
+
+
 def copyfile(src, dst):
-    """Copy data from src to dst"""
+    """Copy data from src to dst. Nobody gets more access to dst than to src: a
+    new file stays private until copymode() or copystat() is called."""
     if _samefile(src, dst):
         raise Error("`%s` and `%s` are the same file" % (src, dst))
-    with open(src, 'rb') as fsrc, open(dst, 'wb') as fdst:
-        copyfileobj(fsrc, fdst)
+    with open(src, 'rb') as fsrc:
+        if os.path.exists(dst):
+            makePrivate(dst, stat.S_IMODE(os.fstat(fsrc.fileno()).st_mode))
+        with open(dst, 'wb', opener=lambda path, flags: os.open(path, flags, 0o600)) as fdst:
+            copyfileobj(fsrc, fdst)
 
 
 def copymode(src, dst):
@@ -86,13 +107,16 @@ def copymode(src, dst):
 
 
 def copystat(src, dst):
-    """Copy all stat info (mode bits, atime and mtime) from src to dst"""
+    """Copy all stat info (mode bits, atime and mtime) from src to dst. The mode
+    bits are copied even if the times can't be."""
     st = os.stat(src)
     mode = stat.S_IMODE(st.st_mode)
-    if hasattr(os, 'utime'):
-        os.utime(dst, (st.st_atime, st.st_mtime))
-    if hasattr(os, 'chmod'):
-        os.chmod(dst, mode)
+    try:
+        if hasattr(os, 'utime'):
+            os.utime(dst, (st.st_atime, st.st_mtime))
+    finally:
+        if hasattr(os, 'chmod'):
+            os.chmod(dst, mode)
 
 
 def copy(src, dst):
@@ -130,13 +154,36 @@ def copysymlink(src, dst):
     symlink(os.readlink(src), dst)
 
 
-def copytree(src, dst, symlinks=False):
+def _copysubtree(src, dst, symlinks, attributeErrors):
+    """Copies the folder src to dst with copytree(), including its permissions
+    and dates. Nobody gets more access to dst than to src in the meantime."""
+    if os.path.exists(dst):
+        makePrivate(dst, stat.S_IMODE(os.stat(src).st_mode))
+    else:
+        os.mkdir(dst, 0o700)
+    try:
+        copytree(src, dst, symlinks, attributeErrors)
+    finally:
+        # Only now: adding files changes the date, and isn't possible if the
+        # folder is read-only
+        try:
+            copystat(src, dst)
+        except OSError as why:
+            if attributeErrors is not None:
+                attributeErrors.append('%s --> %s: %s' % (src, dst, why))
+
+
+def copytree(src, dst, symlinks=False, attributeErrors=None):
     """Recursively copy a directory tree using copy2().
 
     If the destination directory exists, files in it are overwritten. Links
     in it are replaced, not followed; dst itself may be a link.
     If anything can't be copied, the rest is still copied and then a
     CopyTreeError is raised with a list of reasons.
+
+    Permissions and dates are copied too, but not those of src itself. If that
+    fails for a folder, a message is added to the list attributeErrors, if there
+    is one, because the data is still there.
 
     If the optional symlinks flag is true, symbolic links in the
     source tree result in symbolic links in the destination tree; if
@@ -163,7 +210,7 @@ def copytree(src, dst, symlinks=False):
                     # Replace the link: what it points to can be outside of dst
                     os.remove(dstname)
                 if os.path.isdir(srcname):
-                    copytree(srcname, dstname, symlinks)
+                    _copysubtree(srcname, dstname, symlinks, attributeErrors)
                 else:
                     copy2(srcname, dstname)
             # XXX What about devices, sockets etc.? Done.

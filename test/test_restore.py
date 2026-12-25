@@ -35,6 +35,8 @@ from fwbackups import fwlogger
 from fwbackups import shutil_modded
 from fwbackups.operations import restore
 
+OLD = 1000000000  # 2001-09-09
+
 
 def write(path, content='new'):
     with open(path, 'w') as fh:
@@ -46,15 +48,23 @@ def read(path):
         return fh.read()
 
 
+def removeTree(path):
+    """Removes a folder, even if there are read-only folders in it"""
+    for folder, _folders, _files in os.walk(path):
+        os.chmod(folder, 0o700)
+    shutil.rmtree(path)
+
+
 class RestoreTestCase(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.folder)
+        self.addCleanup(removeTree, self.folder)
         self.source = os.path.join(self.folder, 'backup')
         self.destination = os.path.join(self.folder, 'restored')
         os.mkdir(self.source)
         os.mkdir(self.destination)
         self.errors = []
+        self.warnings = []
         logger = fwlogger.getLogger()
         logger.connect(self.onLog)
         self.addCleanup(logger.unconnect, self.onLog)
@@ -62,6 +72,8 @@ class RestoreTestCase(unittest.TestCase):
     def onLog(self, severity, message):
         if severity == 'ERROR':
             self.errors.append(message)
+        elif severity == 'WARNING':
+            self.warnings.append(message)
 
     def restored(self, *names):
         return os.path.join(self.destination, *names)
@@ -135,6 +147,82 @@ class FolderTests(RestoreTestCase):
                          {'photo': 'new', 'added': 'new'})
         self.assertEqual({name: read(os.path.join(drive, name)) for name in os.listdir(drive)},
                          {'photo': 'old', 'only-on-drive': 'old'})
+
+    def makePrivateFolders(self):
+        """Adds files and folders to the source and returns their permissions"""
+        modes = {'open/private/file': 0o644, 'open/private/secret': 0o400, 'open/private': 0o500, 'open': 0o755}
+        os.makedirs(os.path.join(self.source, 'open', 'private'))
+        for name, mode in modes.items():
+            path = os.path.join(self.source, name)
+            if not os.path.isdir(path):
+                write(path)
+            os.utime(path, (OLD, OLD))
+            os.chmod(path, mode)
+        return modes
+
+    def assertRestored(self, modes):
+        for name, mode in modes.items():
+            info = os.stat(self.restored(name))
+            self.assertEqual((name, oct(stat.S_IMODE(info.st_mode)), info.st_mtime), (name, oct(mode), OLD))
+
+    def testPermissionsAndDates(self):
+        modes = self.makePrivateFolders()
+        os.chmod(self.source, 0o700)
+        os.chmod(self.destination, 0o755)
+        # The second restore finds read-only files and folders in its place
+        for sourceType in ['set', 'local folder']:
+            with self.subTest(sourceType):
+                self.assertTrue(self.restore(sourceType, self.source), self.errors)
+                self.assertRestored(modes)
+        # The folder that the user chose isn't part of the backup
+        self.assertEqual(stat.S_IMODE(os.stat(self.destination).st_mode), 0o755)
+
+    def testFilesArePrivateDuringTheRestore(self):
+        modes = self.makePrivateFolders()
+        copy = shutil_modded.copyfileobj
+        access = {}
+
+        def recordAccess(fsrc, fdst):
+            path = fdst.name
+            while path != self.destination:
+                access.setdefault(os.path.relpath(path, self.destination), set()).add(stat.S_IMODE(os.stat(path).st_mode))
+                path = os.path.dirname(path)
+            copy(fsrc, fdst)
+
+        with mock.patch.object(shutil_modded, 'copyfileobj', recordAccess):
+            self.assertTrue(self.restore('local folder', self.source), self.errors)
+            self.assertEqual(access, {'open/private/file': {0o600}, 'open/private/secret': {0o600},
+                                      'open/private': {0o700}, 'open': {0o700}})
+            self.assertRestored(modes)
+            # Whoever has access before and afterwards keeps it when restoring again
+            access.clear()
+            os.chmod(self.restored('open/private'), 0o755)
+            os.chmod(self.restored('open/private/secret'), 0o644)
+            self.assertTrue(self.restore('local folder', self.source), self.errors)
+            self.assertEqual(access, {'open/private/file': {0o644}, 'open/private/secret': {0o600},
+                                      'open/private': {0o700}, 'open': {0o755}})
+            self.assertRestored(modes)
+
+    def testFolderPermissionsThatCannotBeSetAreOnlyAWarning(self):
+        self.makePrivateFolders()
+        copystat = shutil_modded.copystat
+
+        def refuseFolders(src, dst):
+            if os.path.isdir(dst):
+                raise PermissionError(1, 'Operation not permitted')
+            copystat(src, dst)
+
+        with mock.patch.object(shutil_modded, 'copystat', refuseFolders):
+            self.assertTrue(self.restore('local folder', self.source), self.errors)
+        self.assertEqual(len(self.warnings), 1, self.warnings)
+        self.assertIn('Could not restore the permissions or date of 2 files or folders', self.warnings[0])
+
+    def testPermissionsAreRestoredIfDatesCannotBeSet(self):
+        modes = self.makePrivateFolders()
+        with mock.patch('os.utime', side_effect=PermissionError(1, 'Operation not permitted')):
+            self.assertFalse(self.restore('local folder', self.source))
+        for name, mode in modes.items():
+            self.assertEqual((name, oct(stat.S_IMODE(os.stat(self.restored(name)).st_mode))), (name, oct(mode)))
 
     def testReportsWhatCannotBeRestored(self):
         # Folders are in the way of these, which also fails when run as root
