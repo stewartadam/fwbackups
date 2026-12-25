@@ -18,9 +18,7 @@
 
 import getopt
 import os
-import signal
 import sys
-import time
 from pathlib import Path
 
 launched_from = Path(__file__)
@@ -31,7 +29,7 @@ if init_py_file.exists():  # check if we are running from source
     print("Running from source: ", local_fwbackups_root)
 
 import fwbackups
-from fwbackups import config, fwlogger
+from fwbackups import cli
 from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import backup
@@ -39,12 +37,8 @@ from fwbackups.operations import backup
 fwbackups.useSharedTempFolder()
 
 
-def usage(error=None):
-    if error:
-        print(_('Error: %s') % error)
-        print(_('Run with --help for usage information.'))
-    else:
-        print(_("""Usage: fwbackups-run [OPTIONS] Set_Name(s)
+def usage():
+    print(_("""Usage: fwbackups-run [OPTIONS] Set_Name(s)
 Options:
   -v, --verbose  :  Increase verbosity (print debug messages)
   -h, --help  :  Print this message and exit
@@ -52,25 +46,11 @@ Options:
   -f, --force :  Run the backup even if the set is disabled.
 
 Set_Name(s) is space-seperated list of set names to run backups of."""))
-        print()
-        print(_("""Exit status:
+    print()
+    print(_("""Exit status:
   0  :  Everything was backed up
   1  :  A backup failed or was cancelled, or a set was not found
   3  :  A backup finished with errors and was saved as a partial backup"""))
-
-
-def handleStop(arg1, arg2):
-    """ Handles a sigint """
-    if backupHandle is not None:
-        backupHandle.cancelOperation()
-
-
-def handleTerminate(arg1, arg2):
-    """ Handles a sigterm, for example when logging out: also skip the
-    remaining sets """
-    global terminated
-    terminated = True
-    handleStop(arg1, arg2)
 
 
 # Only if we're in main execution
@@ -84,8 +64,7 @@ if __name__ == "__main__":
         # letter: = option with arg
         (opts, rest_args) = getopt.gnu_getopt(sys.argv[1:], "hvlf", avalableOptions)
     except (getopt.GetoptError) as e:
-        usage(e)
-        sys.exit(1)
+        cli.exitWithUsageError(e)
     # Remove options from paths
     sets = [setPath for setPath in sys.argv[1:]]
     for i in opts:
@@ -109,69 +88,29 @@ if __name__ == "__main__":
             if opt == "-f" or opt == "--force":
                 forceRun = True
     if not len(sets) >= 1:
-        usage(_('Invalid usage: Requires at least one set name to backup'))
-        sys.exit(1)
-    try:
-        config._setupConf()
-    except config.ConfigError as error:
-        print(_('Error: %s') % error.value, file=sys.stderr)
-        sys.exit(constants.EXIT_STATUS_FAILED)
-    prefs = config.PrefsConf(create=True)
-    if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
-        level = fwlogger.L_DEBUG
-    else:
-        level = fwlogger.L_INFO
-    logger = fwlogger.getLogger()
-    logger.setLevel(level)
-    logger.setPrintToo(printToo)
-    # handle ctrl + c
-    backupHandle = None
-    terminated = False
+        cli.exitWithUsageError(_('Invalid usage: Requires at least one set name to backup'))
+    runner = cli.BackupRunner(cli.setupLogger(verbose, printToo))
     failed = False
     partial = False
-    signal.signal(signal.SIGINT, handleStop)
-    signal.signal(signal.SIGTERM, handleTerminate)
     # For the log: cron and other schedulers run us without a terminal
     try:
         trigger = 'command-line' if sys.stdin.isatty() else 'scheduled'
     except (AttributeError, ValueError):  # stdin is closed or missing
         trigger = 'scheduled'
     for setPath in sets:
-        if terminated:
+        if runner.terminated:
             failed = True
             break
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setPath)
         if not os.path.exists(setPath):
-            logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping.") % setPath)
+            runner.logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping.") % setPath)
             failed = True
             continue
-        try:
-            backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun, trigger=trigger)
-            backupThread = fwbackups.FuncAsThread(backupHandle.start, {})
-        except Exception:
-            import traceback
-            (etype, evalue, tb) = sys.exc_info()
-            tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            logger.setPrintToo(True)
-            logger.logmsg('WARNING', _("An error occurred while initializing the backup operation!"))
-            logger.logmsg('ERROR', tracebackText)
-            logger.setPrintToo(printToo)
+        status = runner.run(backup.SetBackupOperation, setPath, forceRun=forceRun, trigger=trigger)
+        if status == constants.EXIT_STATUS_FAILED:
             failed = True
-            continue
-        backupThread.start()
-        while backupThread.retval is None:
-            time.sleep(0.1)
-        # thread returned
-        logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
-        if backupThread.retval == -1:
-            logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-            logger.logmsg('ERROR', backupThread.traceback)
-        # Not just "if not retval": it is negative after an error or a cancel
-        if backupThread.retval is not True:
-            if backupHandle.partial:
-                partial = True
-            else:
-                failed = True
+        elif status == constants.EXIT_STATUS_PARTIAL:
+            partial = True
     if failed:
         sys.exit(constants.EXIT_STATUS_FAILED)
     if partial:
