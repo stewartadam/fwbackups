@@ -25,6 +25,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
+from fwbackups.ui.onetime import OneTimePage
 
 
 def setUpModule():
@@ -38,16 +39,23 @@ class LoggedErrorTests(unittest.TestCase):
         with mock.patch.object(module, operation, **behaviour), \
                 mock.patch.object(ui.GLib, 'timeout_add'), \
                 mock.patch.object(ui.widgets, 'doGtkEvents'):
-            getattr(ui.fwbackupsApp, start)(app)
+            start(app)
         return '\n'.join(call.args[1] for call in app.logger.logmsg.call_args_list if call.args[0] == 'ERROR')
+
+    @staticmethod
+    def startOneTimeBackup(app):
+        page = OneTimePage(app)
+        page.backupProgress = mock.Mock()
+        page.saveConfiguration = mock.Mock()
+        page.startBackup()
 
     def test_errors(self):
         crashing = mock.MagicMock()
         crashing.start.side_effect = ValueError('broken')
         crashing.getProgress.return_value = [0, 0, 0, '']
-        for operation in ((ui.backup, 'SetBackupOperation', 'startSetBackup'),
-                          (ui.backup, 'OneTimeBackupOperation', 'startOneTimeBackup'),
-                          (ui.restore, 'RestoreOperation', 'startRestore')):
+        for operation in ((ui.backup, 'SetBackupOperation', ui.fwbackupsApp.startSetBackup),
+                          (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
+                          (ui.restore, 'RestoreOperation', ui.fwbackupsApp.startRestore)):
             for case, behaviour in (('cannot start', {'side_effect': ValueError('broken')}),
                                     ('crashes', {'return_value': crashing})):
                 with self.subTest(operation=operation[1], case=case):

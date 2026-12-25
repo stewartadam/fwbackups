@@ -28,6 +28,7 @@ from unittest import mock
 from fwbackups import config, ui
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
+from fwbackups.ui.onetime import OneTimePage
 
 COMPLETE = '<span color="dark green">Operation complete</span>'
 ERROR = '<span color="Red">Error</span>'
@@ -65,22 +66,31 @@ class OperationTestCase:
         self.app = mock.MagicMock()
         view = self.app.ui.main2Iconview
         view.get_model.return_value.get_value.return_value = 'docs'
-        self.bar = getattr(self.app, self.BAR)
+        self.page = self.makePage()
+        self.bar = getattr(self.page, self.BAR)
 
-    def runOperation(self, result=True, cancel=False, createError=None):
-        """Runs the operation in the window and returns the stand-in for it"""
+    def makePage(self):
+        """Returns the object with the methods for the operation"""
+        return self.app
+
+    def call(self, method):
+        getattr(self.CLASS, method)(self.page)
+
+    def runOperation(self, result=True, cancel=None, createError=None):
+        """Runs the operation in the window and returns the stand-in for it. cancel is
+        called while it runs."""
         operation = FakeOperation(result, self.PROGRESS)
 
         def whileRunning():
             self.assertIs(self.app.operationInProgress, True)
             if cancel and not operation.cancelOperation.called:
-                getattr(ui.fwbackupsApp, self.CANCEL)(self.app)
+                cancel()
             operation.mayEnd.set()
 
         with mock.patch.object(self.MODULE, self.OPERATION, return_value=operation, side_effect=createError), \
                 mock.patch.object(ui.GLib, 'timeout_add') as self.timer, \
                 mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=whileRunning):
-            getattr(ui.fwbackupsApp, self.START)(self.app)
+            self.call(self.START)
         self.assertIs(self.app.operationInProgress, False)
         self.assertTrue(self.app._toggleLocked.call_args.args[0])
         return operation
@@ -123,7 +133,7 @@ class OperationTestCase:
         self.assertFinished()
 
     def test_cancelled(self):
-        operation = self.runOperation(result=SystemExit(), cancel=True)
+        operation = self.runOperation(result=SystemExit(), cancel=lambda: self.call(self.CANCEL))
         operation.cancelOperation.assert_called_once_with()
         self.assertEqual(self.statuses(), ['Initializing', 'Working', 'Cancelling...', CANCELLED])
         self.assertEqual(self.notifications(), [self.STARTED, self.WAS_CANCELLED])
@@ -133,9 +143,8 @@ class OperationTestCase:
     def test_quit(self):
         self.app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
         # The real sshclient.shutdown() would stop later tests from connecting
-        with mock.patch.object(ui.fwlogger, 'shutdown'), mock.patch.object(ui, 'sshclient'), \
-                mock.patch.object(ui.fwbackupsApp, self.CANCEL, ui.fwbackupsApp.main_close):
-            operation = self.runOperation(result=SystemExit(), cancel=True)
+        with mock.patch.object(ui.fwlogger, 'shutdown'), mock.patch.object(ui, 'sshclient'):
+            operation = self.runOperation(result=SystemExit(), cancel=lambda: ui.fwbackupsApp.main_close(self.app))
         operation.cancelOperation.assert_called_once_with()
         self.app.ui.main.destroy.assert_called_once_with()
 
@@ -156,6 +165,7 @@ class OperationTestCase:
 
 
 class SetBackupTests(OperationTestCase, unittest.TestCase):
+    CLASS = ui.fwbackupsApp
     MODULE, OPERATION = ui.backup, 'SetBackupOperation'
     START, CANCEL = 'startSetBackup', 'cancelSetBackup'
     BAR = 'main2BackupProgress'
@@ -194,14 +204,21 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
 
 
 class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
+    CLASS = OneTimePage
     MODULE, OPERATION = ui.backup, 'OneTimeBackupOperation'
-    START, CANCEL = 'startOneTimeBackup', 'cancelOneTimeBackup'
-    BAR = 'main3BackupProgress'
+    START, CANCEL = 'startBackup', 'cancelBackup'
+    BAR = 'backupProgress'
     PROGRESS = SetBackupTests.PROGRESS
     PROGRESS_TEXT = SetBackupTests.PROGRESS_TEXT
     STARTED, FINISHED = 'Backup started', 'Backup complete'
     FAILED, WAS_CANCELLED = 'Error during backup', 'Backup cancelled'
     CANCELLED_AFTER_FAILURE = True
+
+    def makePage(self):
+        page = OneTimePage(self.app)
+        page.backupProgress = mock.MagicMock()
+        page.saveConfiguration = mock.Mock()
+        return page
 
     def assertFinished(self):
         self.app.ui.main3FinishButton.set_sensitive.assert_called_with(True)
@@ -209,6 +226,7 @@ class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
 
 
 class RestoreTests(OperationTestCase, unittest.TestCase):
+    CLASS = ui.fwbackupsApp
     MODULE, OPERATION = ui.restore, 'RestoreOperation'
     START, CANCEL = 'startRestore', 'cancelRestore'
     BAR = 'restore2RestorationProgress'
