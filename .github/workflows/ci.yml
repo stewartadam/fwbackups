@@ -22,6 +22,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      flatpak: ${{ github.event_name != 'pull_request' || steps.filter.outputs.flatpak == 'true' }}
       build: ${{ github.event_name != 'pull_request' || steps.filter.outputs.build == 'true' }}
       lint: ${{ github.event_name != 'pull_request' || steps.filter.outputs.lint == 'true' }}
     steps:
@@ -40,6 +41,11 @@ jobs:
               - 'pyproject.toml'
               - 'uv.lock'
               - '.github/workflows/ci.yml'
+            # Anything in the Flatpak, other than the code
+            flatpak:
+              - 'com.diffingo.fwbackups.json'
+              - 'data/**'
+              - '**/meson.build'
             # Anything meson builds or installs.
             build:
               - 'fwbackups/**'
@@ -303,6 +309,30 @@ jobs:
         id: deploy
         uses: actions/deploy-pages@v5.0.1
 
+  # Builds the Flatpak from this repository, and backs up and restores inside it.
+  # There, fwbackups runs tar and rsync on the host and uses the Python version
+  # of the GNOME runtime.
+  flatpak:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.flatpak == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder dbus rsync
+          flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build and install
+        run: flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse _build_flatpak com.diffingo.fwbackups.json
+
+      - name: Back up and restore inside the Flatpak
+        run: test/flatpak.sh
+
   # Checks that .github/workflows/actions.lock matches the workflows and that
   # every locked action commit still verifies upstream. After changing a
   # `uses:` line, run `gh actions-lock` to update the lockfile.
@@ -341,7 +371,7 @@ jobs:
   # The single required status check. Jobs skipped by the path filter count as
   # passing; a failed or cancelled job (including `changes`) fails this one.
   all-checks:
-    needs: [changes, python, meson, ssh-operations-test, coverage, lockfile, lint]
+    needs: [changes, python, meson, ssh-operations-test, flatpak, coverage, lockfile, lint]
     if: always()
     runs-on: ubuntu-latest
     steps:
