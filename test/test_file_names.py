@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import fwbackups
 from fwbackups import config, fwlogger, operations
@@ -61,6 +62,14 @@ class FileNameTests(unittest.TestCase):
                     sub = fwbackups.executeSub(command, shell=shell, stdoutfd=subprocess.PIPE, text=False)
                     output, errors = sub.communicate()
                     self.assertEqual((sub.returncode, output, errors), (0, os.fsencode(name), b''))
+
+    def test_missing_flatpak_spawn(self):
+        """A program that isn't installed is an OSError, also for the one that
+        runs commands outside of the Flatpak sandbox"""
+        with mock.patch.object(constants, 'IS_FLATPAK', True), mock.patch('shutil.which', return_value=None), \
+                mock.patch.dict(os.environ, PATH=self.folder):
+            with self.assertRaises(OSError):
+                fwbackups.executeSub(['true'])
 
     def test_destination_folder(self):
         operation = operations.Common(fwlogger.getLogger())

@@ -78,7 +78,9 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
         env.pop('G_MESSAGES_DEBUG', None)
         env.pop('G_DEBUG', None)
 
-        flatpak_spawn = shutil.which("flatpak-spawn")
+        # Without the "or", a missing flatpak-spawn would be a TypeError for a list
+        # instead of the OSError that callers expect for a missing program
+        flatpak_spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
         if type(command) is list:
             command = [flatpak_spawn, '--host'] + command
         else:
