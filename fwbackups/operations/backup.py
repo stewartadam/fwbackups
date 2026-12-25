@@ -117,6 +117,41 @@ class BackupOperation(operations.Common):
         """Connects to the set's remote host. Returns (client, sftpClient)"""
         return sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
 
+    def createPrivateLocal(self):
+        """Creates an empty file or folder for the backup on this computer that
+        only its owner can access. tar and rsync write to it and leave its
+        permissions alone. Returns False if there was nothing to create."""
+        try:
+            if self.options['Engine'] == 'rsync':
+                os.mkdir(self.workDest, 0o700)
+            else:
+                os.close(os.open(self.workDest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        except OSError:
+            # It exists, or can't be created: then tar or rsync says why
+            return False
+        return True
+
+    def removeIfEmpty(self):
+        """Removes the archive or folder of the backup on this computer, but
+        only if there is nothing in it"""
+        try:
+            if self.options['Engine'] == 'rsync':
+                os.rmdir(self.workDest)
+            elif os.path.getsize(self.workDest) == 0:
+                os.remove(self.workDest)
+        except OSError:  # rmdir() refuses to remove a folder that isn't empty
+            pass
+
+    def createPrivateRemote(self, create, sftpClient, path):
+        """Creates the backup path on the server with create, one of the
+        sftp.createPrivate functions, before there is any data in it. Not every
+        server supports permissions, so failing to is only a warning. If path
+        can't be created at all, the upload fails with an error of its own."""
+        try:
+            create(sftpClient, path)
+        except (IOError, os.error) as error:
+            self.logger.logmsg('WARNING', _('Could not restrict the permissions of `%(a)s\' on the server, so other users there may be able to read the backup: %(b)s') % {'a': path, 'b': error})
+
     def checkInterrupted(self, status):
         """Takes note if a subprocess exit status means that it was stopped
         from the outside. Unlike with other errors, the rest is missing."""
@@ -576,6 +611,9 @@ class BackupOperation(operations.Common):
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
         self.commandStatuses = []
+        # An rsync backup to a server doesn't write anything on this computer
+        created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
+            self.createPrivateLocal()
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
                 self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.' % self.options['Engine']))
@@ -655,6 +693,7 @@ class BackupOperation(operations.Common):
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
                 excludes = parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
+                self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                 if not wasAnError:
                     for path in paths:
                         if self.toCancel:
@@ -680,6 +719,9 @@ class BackupOperation(operations.Common):
                             attributes.addParents(path, remoteDest)
                 if not self.toCancel:
                     attributes.finish()
+                    if '/' in paths:
+                        # Then remoteDest just got the permissions of /
+                        self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                     # Raises an error if files are missing because the connection
                     # was lost: then the backup was cut off, not finished with errors
                     sftpClient.stat(self.options['RemoteFolder'])
@@ -716,6 +758,10 @@ class BackupOperation(operations.Common):
 
         self.logCommandStatuses()
         self.ifCancel()
+        if created and wasAnError:
+            # If tar or rsync failed before writing anything, what was created
+            # for it is still empty, and must not pass for a backup
+            self.removeIfEmpty()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.
         if self.options['Engine'].startswith('tar') and self.options['DestinationType'] == 'remote (ssh)':
@@ -728,6 +774,8 @@ class BackupOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 try:
                     uploaded = {}
+                    self.createPrivateRemote(sftp.createPrivateFile, sftpClient,
+                                             os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
                     if not sftp.put(sftpClient, self.workDest, self.options['RemoteFolder'], stats=uploaded):
                         raise IOError(_('The destination folder on the server could not be used.'))
                     self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
