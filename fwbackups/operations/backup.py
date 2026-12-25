@@ -452,6 +452,10 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
+            if self.usesStagingFolder():
+                # It may be in a folder that is backed up. tar only leaves out its own
+                # archive when it doesn't compress it.
+                command += ' ' + shlex.quote('--exclude=' + re.sub(r'[\\*?\[]', r'\\\g<0>', self.workDest))
         # The command runs in a shell, but only tar or rsync may interpret the patterns
         for pattern in parseExcludes(self.options['Excludes']):
             command += ' ' + shlex.quote('--exclude=' + pattern)
