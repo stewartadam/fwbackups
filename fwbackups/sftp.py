@@ -92,6 +92,22 @@ def mkdir_p(sftp, folder):
     return True
 
 
+def createPrivateFile(sftp, path):
+    """Creates an empty file on the server that only its owner can access.
+    Uploading to it afterwards doesn't change its permissions."""
+    with sftp.open(path, 'w'):
+        pass
+    sftp.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+
+
+def createPrivateFolder(sftp, path):
+    """Creates a folder on the server that only its owner can access. If it
+    exists, only its permissions are changed."""
+    if not exists(sftp, path):
+        sftp.mkdir(path, stat.S_IRWXU)
+    sftp.chmod(path, stat.S_IRWXU)
+
+
 def remove(sftp, path):
     """Removes file or folder path from the server"""
     if not exists(sftp, path):

@@ -116,6 +116,16 @@ class BackupOperation(operations.Common):
         """Connects to the set's remote host. Returns (client, sftpClient)"""
         return sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
 
+    def createPrivateRemote(self, create, sftpClient, path):
+        """Creates the backup path on the server with create, one of the
+        sftp.createPrivate functions, before there is any data in it. Not every
+        server supports permissions, so failing to is only a warning. If path
+        can't be created at all, the upload fails with an error of its own."""
+        try:
+            create(sftpClient, path)
+        except (IOError, os.error) as error:
+            self.logger.logmsg('WARNING', _('Could not restrict the permissions of `%(a)s\' on the server, so other users there may be able to read the backup: %(b)s') % {'a': path, 'b': error})
+
     def checkInterrupted(self, status):
         """Takes note if a subprocess exit status means that it was stopped
         from the outside. Unlike with other errors, the rest is missing."""
@@ -518,6 +528,11 @@ class BackupOperation(operations.Common):
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
+        if not constants.MSWINDOWS:
+            # Nobody else may read the backup while it is being written. This
+            # needs a shell of its own: in a Flatpak, the command runs outside
+            # of the sandbox, where the umask of this process has no effect.
+            command = "sh -c 'umask 077; exec \"$@\"' sh " + command
         if not constants.IS_FLATPAK and not constants.MSWINDOWS:
             # Replace the shell, or cancelling only kills that and not the command
             command = 'exec ' + command
@@ -656,6 +671,7 @@ class BackupOperation(operations.Common):
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
                 excludes = parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
+                self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                 if not wasAnError:
                     for path in paths:
                         if self.toCancel:
@@ -680,6 +696,9 @@ class BackupOperation(operations.Common):
                             attributes.addParents(path, remoteDest)
                 if not self.toCancel:
                     attributes.finish()
+                    if '/' in paths:
+                        # Then remoteDest just got the permissions of /
+                        self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                     # Raises an error if files are missing because the connection
                     # was lost: then the backup was cut off, not finished with errors
                     sftpClient.stat(self.options['RemoteFolder'])
@@ -728,6 +747,8 @@ class BackupOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 try:
                     uploaded = {}
+                    self.createPrivateRemote(sftp.createPrivateFile, sftpClient,
+                                             os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
                     if not sftp.put(sftpClient, self.workDest, self.options['RemoteFolder'], stats=uploaded):
                         raise IOError(_('The destination folder on the server could not be used.'))
                     self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {

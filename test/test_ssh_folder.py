@@ -17,7 +17,8 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
 Tests that folder backups to a remote host (the rsync engine over SSH) follow
-the options of the set, and keep permissions and dates.
+the options of the set, and keep permissions and dates. Also tests that other
+users of the server can't read a backup, including an archive.
 
 Needs rsync, to compare exclusions with a local backup. The SSH server runs
 inside the test, on a free local port. Everything is written to a temporary
@@ -33,6 +34,7 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 import paramiko
 
@@ -208,6 +210,41 @@ class SSHFolderTests(unittest.TestCase):
 
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
+
+    def test_backup_is_private_from_the_start(self):
+        seen = []
+        upload = sftp._upload
+
+        def recordingUpload(sftpClient, src, dst, stats=None):
+            backups = [os.path.join(self.remote, name) for name in os.listdir(self.remote)
+                       if name.startswith('Incomplete-')]
+            if src.endswith('.tar'):
+                backups.append(src)  # the temporary archive on this computer
+            seen.extend(stat.S_IMODE(os.stat(path).st_mode) for path in backups)
+            return upload(sftpClient, src, dst, stats)
+
+        self.addCleanup(os.umask, os.umask(0o022))
+        for engine, mode in [('rsync', 0o700), ('tar', 0o600)]:
+            with self.subTest(engine=engine), mock.patch.object(sftp, '_upload', recordingUpload):
+                seen.clear()
+                folder = self.backup(Engine=engine)
+                self.assertEqual(set(seen), {mode})
+                self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), mode)
+                self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
+
+    def test_backup_of_the_root_folder_is_private(self):
+        # Only / itself. The backup folder stands for it, but isn't as public.
+        folder = self.backup(paths=['/'], Excludes='/?*')
+        self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), 0o700)
+
+    def test_archive_on_a_server_without_permissions_is_only_a_warning(self):
+        self.addCleanup(setattr, FileServer, 'refused', ())
+        FileServer.refused = ('st_mode',)
+        archive = self.backup(Engine='tar')
+        self.assertGreater(os.path.getsize(archive), 0)
+        warnings = [message for level, message in self.messages if level == 'WARNING']
+        self.assertEqual(len(warnings), 1)
+        self.assertIn('Could not restrict the permissions', warnings[0])
 
     def test_hidden_files_are_left_out(self):
         self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [
