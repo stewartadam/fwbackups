@@ -154,17 +154,23 @@ def _makeWritable(path):
 
 
 def _receiveAttributes(sftp, src, dst, attributeErrors):
-    """Copies the permissions and dates of src (remote) to dst (local)"""
+    """Copies the permissions and dates of src (remote) to dst (local). If one
+    of them can't be set, the other one still is."""
+    reasons = []
     try:
         info = sftp.stat(src)
         # A server doesn't have to send these
         if info.st_mtime is not None:
-            os.utime(dst, (info.st_atime, info.st_mtime))
+            try:
+                os.utime(dst, (info.st_atime, info.st_mtime))
+            except OSError as reason:
+                reasons.append(str(reason))
         if info.st_mode is not None:
             os.chmod(dst, stat.S_IMODE(info.st_mode))
     except OSError as reason:
-        if attributeErrors is not None:
-            attributeErrors.append('%s --> %s: %s' % (src, dst, reason))
+        reasons.append(str(reason))
+    if reasons and attributeErrors is not None:
+        attributeErrors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
 
 
 def receiveFile(sftp, src, dst, attributeErrors=None):
