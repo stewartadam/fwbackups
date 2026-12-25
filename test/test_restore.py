@@ -19,35 +19,21 @@
 Tests that a restore brings back everything in a backup, or else says that it
 failed.
 
-Run with: python test/test_restore.py
-Needs no network and no SSH server. Everything is written to a temporary folder,
-including the fwbackups configuration and log.
+Needs no network and no SSH server.
 """
 import io
 import os
 import shutil
 import stat
-import sys
 import tarfile
 import tempfile
 import unittest
 from unittest import mock
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.makedirs(os.path.join(SCRATCH, '.fwbackups'))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-
-from fwbackups import config  # noqa: E402
-from fwbackups import fwlogger  # noqa: E402
-from fwbackups import shutil_modded  # noqa: E402
-from fwbackups.operations import restore  # noqa: E402
-
-
-def tearDownModule():
-    shutil.rmtree(SCRATCH)
+from fwbackups import config
+from fwbackups import fwlogger
+from fwbackups import shutil_modded
+from fwbackups.operations import restore
 
 
 def write(path, content='new'):
@@ -62,7 +48,8 @@ def read(path):
 
 class RestoreTestCase(unittest.TestCase):
     def setUp(self):
-        self.folder = tempfile.mkdtemp(dir=SCRATCH)
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
         self.source = os.path.join(self.folder, 'backup')
         self.destination = os.path.join(self.folder, 'restored')
         os.mkdir(self.source)
@@ -199,7 +186,3 @@ class ArchiveTests(RestoreTestCase):
                         self.addMember(fh, **member)
                 self.assertFalse(self.restore('local archive', self.archive))
                 self.assertEqual(read(outside), 'old')
-
-
-if __name__ == '__main__':
-    unittest.main()
