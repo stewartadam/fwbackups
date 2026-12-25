@@ -57,6 +57,11 @@ Options:
   -f, --force :  Run the backup even if the set is disabled.
 
 Set_Name(s) is space-seperated list of set names to run backups of."""))
+        print()
+        print(_("""Exit status:
+  0  :  Everything was backed up
+  1  :  A backup failed or was cancelled, or a set was not found
+  3  :  A backup finished with errors and was saved as a partial backup"""))
 
 
 def handleStop(arg1, arg2):
@@ -111,6 +116,11 @@ if __name__ == "__main__":
     if not len(sets) >= 1:
         usage(_('Invalid usage: Requires at least one set name to backup'))
         sys.exit(1)
+    try:
+        config._setupConf()
+    except config.ConfigError as error:
+        print(_('Error: %s') % error.value, file=sys.stderr)
+        sys.exit(constants.EXIT_STATUS_FAILED)
     prefs = config.PrefsConf(create=True)
     if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
         level = fwlogger.L_DEBUG
@@ -122,6 +132,8 @@ if __name__ == "__main__":
     # handle ctrl + c
     backupHandle = None
     terminated = False
+    failed = False
+    partial = False
     signal.signal(signal.SIGINT, handleStop)
     signal.signal(signal.SIGTERM, handleTerminate)
     # For the log: cron and other schedulers run us without a terminal
@@ -131,12 +143,14 @@ if __name__ == "__main__":
         trigger = 'scheduled'
     for setPath in sets:
         if terminated:
+            failed = True
             break
         if constants.MSWINDOWS:
             setPath = setPath.strip("'")
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setPath)
         if not os.path.exists(setPath):
             logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping." % setPath))
+            failed = True
             continue
         try:
             backupHandle = backup.SetBackupOperation(setPath, logger=logger, forceRun=forceRun, trigger=trigger)
@@ -148,7 +162,9 @@ if __name__ == "__main__":
             logger.setPrintToo(True)
             logger.logmsg('WARNING', _("An error occurred while initializing the backup operation!"))
             logger.logmsg('ERROR', tracebackText)
-            sys.exit(1)
+            logger.setPrintToo(printToo)
+            failed = True
+            continue
         backupThread.start()
         try:
             while backupThread.retval is None:
@@ -160,3 +176,13 @@ if __name__ == "__main__":
         if backupThread.retval == -1:
             logger.logmsg('WARNING', _('There was an error while performing the backup!'))
             logger.logmsg('ERROR', backupThread.traceback)
+        # Not just "if not retval": it is negative after an error or a cancel
+        if backupThread.retval is not True:
+            if backupHandle.partial:
+                partial = True
+            else:
+                failed = True
+    if failed:
+        sys.exit(constants.EXIT_STATUS_FAILED)
+    if partial:
+        sys.exit(constants.EXIT_STATUS_PARTIAL)

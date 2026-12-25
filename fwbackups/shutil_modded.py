@@ -28,11 +28,23 @@ import sys
 from fwbackups.i18n import _
 
 __all__ = ["copyfileobj", "copyfile", "copymode", "copystat", "copy", "copy2",
-           "copytree", "move", "rmtree", "Error"]
+           "copytree", "move", "rmtree", "Error", "CopyTreeError"]
 
 
 class Error(EnvironmentError):
     pass
+
+
+class CopyTreeError(Error):
+    """Raised once copytree() has copied all that it could. The errors
+    attribute has a message for each file or folder that it could not copy."""
+
+    def __init__(self, errors):
+        Error.__init__(self, errors)
+        self.errors = errors
+
+    def __str__(self):
+        return '\n'.join(self.errors)
 
 
 def copyfileobj(fsrc, fdst, length=16 * 1024):
@@ -61,13 +73,8 @@ def copyfile(src, dst):
     """Copy data from src to dst"""
     if _samefile(src, dst):
         raise Error("`%s` and `%s` are the same file" % (src, dst))
-    fsrc = None
-    fdst = None
-    fsrc = open(src, 'rb')
-    fdst = open(dst, 'wb')
-    copyfileobj(fsrc, fdst)
-    fdst.close()
-    fsrc.close()
+    with open(src, 'rb') as fsrc, open(dst, 'wb') as fdst:
+        copyfileobj(fsrc, fdst)
 
 
 def copymode(src, dst):
@@ -104,11 +111,26 @@ def copy2(src, dst):
     copystat(src, dst)
 
 
+def copysymlink(src, dst):
+    """Creates the symbolic link dst with the same target as src, replacing dst
+    if it is a file or a link. dst is left alone if that fails."""
+    folder, name = os.path.split(dst)
+    # Linking is not possible over an existing file, so rename the link into place
+    temporary = os.path.join(folder, '.fwbackups-%s-link' % os.getpid())
+    os.symlink(os.readlink(src), temporary)
+    try:
+        os.replace(temporary, dst)
+    except OSError:
+        os.remove(temporary)
+        raise
+
+
 def copytree(src, dst, symlinks=False):
     """Recursively copy a directory tree using copy2().
 
-    The destination directory must not already exist.
-    If exception(s) occur, an Error is raised with a list of reasons.
+    If the destination directory exists, files in it are overwritten.
+    If anything can't be copied, the rest is still copied and then a
+    CopyTreeError is raised with a list of reasons.
 
     If the optional symlinks flag is true, symbolic links in the
     source tree result in symbolic links in the destination tree; if
@@ -127,8 +149,7 @@ def copytree(src, dst, symlinks=False):
         dstname = os.path.join(dst, os.path.split(name)[1])
         try:
             if symlinks and os.path.islink(srcname):
-                linkto = os.readlink(srcname)
-                os.symlink(linkto, dstname)
+                copysymlink(srcname, dstname)
             elif os.path.isdir(srcname):
                 copytree(srcname, dstname, symlinks)
             elif not os.path.isfile(srcname):
@@ -136,23 +157,22 @@ def copytree(src, dst, symlinks=False):
             else:
                 copy2(srcname, dstname)
             # XXX What about devices, sockets etc.? Done.
-        except (IOError, os.error) as why:
-            errors.append('%s --> %s: %s' % (srcname, dstname, why))
-        # catch the Error from the recursive copytree so that we can
+        # catch the error from the recursive copytree so that we can
         # continue with other files
-        except Error as err:
-            errors.extend(err.args[0])
+        except CopyTreeError as error:
+            errors.extend(error.errors)
+        except OSError as why:
+            errors.append('%s --> %s: %s' % (srcname, dstname, why))
     if errors:
-        print(_('Couldn\'t copy some files due to errors:'))
-        print('\n'.join(errors))
-        pass
+        raise CopyTreeError(errors)
 
 
 def copytree_fullpaths(src, dst, symlinks=False):
     """
     Recursively copy a directory tree using copytree().
     Use full paths - eg src of /home/admin/[files] to
-    dst of /media results in /media/home/admin/[files]"""
+    dst of /media results in /media/home/admin/[files]
+    Files that can't be copied are printed, but don't raise an error."""
     src = os.path.abspath(src)
     dst = os.path.abspath(dst)
     srcDrive, srcPath = os.path.splitdrive(src)
@@ -165,7 +185,11 @@ def copytree_fullpaths(src, dst, symlinks=False):
     dstPath = dst + srcPath
     if not os.path.exists(dstPath):
         os.makedirs(dstPath, 0o755)
-    copytree(src, dstPath, symlinks)
+    try:
+        copytree(src, dstPath, symlinks)
+    except CopyTreeError as error:
+        print(_('Couldn\'t copy some files due to errors:'))
+        print(error)
 
 
 def rmtree(path, ignore_errors=False, onerror=None):

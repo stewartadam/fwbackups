@@ -17,9 +17,9 @@
 """
 Functions for operations on remote computers
 """
-import glob
 import os
 import paramiko
+import re
 import stat
 
 from fwbackups import sshconfig
@@ -106,6 +106,10 @@ def remove(sftp, path):
 
 def rmtree(sftp, folder):
     """Remove folder on remote host recursively"""
+    mode = sftp.lstat(folder).st_mode
+    if mode & stat.S_IRWXU != stat.S_IRWXU:
+        # A backup of a read-only folder is read-only too: make it removable
+        sftp.chmod(folder, stat.S_IMODE(mode) | stat.S_IRWXU)
     for name in sftp.listdir(folder):
         fullpath = os.path.join(folder, name)
         if isFolder(sftp, fullpath):
@@ -145,98 +149,193 @@ def receiveFolder(sftp, src, dst):
     return True
 
 
-def put(sftp, src, dst, symlinks=False, excludes=[], stats=None):
+class AttributeCopier:
+    """Gives uploaded files and folders the permissions and modification dates
+    of the local ones. What the server refuses to set is listed in `errors`,
+    one message for each file or folder: the data itself was uploaded.
+
+    A folder has to wait until everything is uploaded: adding a file changes
+    its date, and isn't possible if the folder is read-only."""
+
+    def __init__(self, sftp):
+        self.sftp = sftp
+        self.folders = {}
+        self.errors = []
+
+    def copy(self, src, dst):
+        """Copies the attributes of src (local) to dst (remote) right away. If
+        the server refuses one of them, the other one is still set."""
+        reasons = []
+        try:
+            info = os.stat(src)
+            try:
+                self.sftp.chmod(dst, stat.S_IMODE(info.st_mode))
+            except (IOError, os.error) as reason:
+                reasons.append(str(reason))
+            # The protocol has whole seconds, as unsigned 32-bit numbers
+            self.sftp.utime(dst, tuple(min(max(int(seconds), 0), 0xffffffff)
+                                       for seconds in (info.st_atime, info.st_mtime)))
+        except (IOError, os.error) as reason:
+            reasons.append(str(reason))
+        if reasons:
+            self.errors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
+
+    def addFolder(self, src, dst):
+        """Remembers to copy the attributes of the folder src to dst"""
+        self.folders[dst] = src
+
+    def addParents(self, path, root):
+        """Remembers to copy the attributes of all folders that path is in.
+        They are in the remote folder root under their full local path."""
+        parent = os.path.dirname(os.path.normpath(path))
+        while parent != os.path.dirname(parent):
+            self.addFolder(parent, os.path.normpath(root + os.sep + parent))
+            parent = os.path.dirname(parent)
+
+    def finish(self):
+        """Copies the attributes of the folders, subfolders first: a folder may
+        not be accessible anymore afterwards"""
+        for dst in sorted(self.folders, reverse=True):
+            self.copy(self.folders[dst], dst)
+        self.folders = {}
+
+
+def _translateExclude(pattern):
+    """Returns the regular expression for the rsync pattern, without the
+    slashes at its start and end"""
+    if not re.search(r'[*?\[]', pattern):
+        return re.escape(pattern)
+    result = ''
+    position = 0
+    while position < len(pattern):
+        # an escaped character, a character class, a wildcard or anything else
+        token = re.compile(r'\\.|\[[!^]?\]?[^\]]*\]|\*+|.', re.DOTALL).match(pattern, position).group()
+        position += len(token)
+        if token.startswith('**'):
+            result += '.*'
+        elif token == '*':
+            result += '[^/]*'
+        elif token == '?':
+            result += '[^/]'
+        elif token.startswith('[') and len(token) > 1:
+            negate = token[1] in '!^'
+            characters = re.sub(r'[\\\[\]^&~|]', r'\\\g<0>', token[2 if negate else 1:-1])
+            result += '(?!/)[%s%s]' % ('^' if negate else '', characters)
+        elif token.startswith('\\') and len(token) > 1:
+            result += re.escape(token[1])
+        else:
+            result += re.escape(token)
+    return result
+
+
+class Exclude:
+    """A pattern for files and folders to leave out. It means the same as for
+    rsync, which makes local backups: a pattern without a slash is compared to
+    the name, one that starts with a slash to the full local path, and any
+    other one to the end of the path. `*' and `?' don't match slashes, `**'
+    does. With a slash at the end, only folders match."""
+
+    def __init__(self, pattern):
+        # `folder/***' is the folder and everything in it
+        withContents = pattern.endswith('/***')
+        if withContents:
+            pattern = pattern[:-len('/***')]
+        self.foldersOnly = pattern.endswith('/')
+        pattern = pattern.removesuffix('/')
+        anchored = pattern.startswith('/')
+        try:
+            self.regex = re.compile('%s%s%s' % (
+                '/' if anchored else '(?:.*/)?',
+                _translateExclude(pattern.removeprefix('/')),
+                '(?:/.*)?' if withContents else ''), re.DOTALL)
+        except re.error:  # such as [z-a]
+            self.regex = re.compile('(?!)')  # matches nothing
+
+    def matches(self, path, isFolder):
+        """Returns True if the absolute local path is to be left out"""
+        return (isFolder or not self.foldersOnly) and self.regex.fullmatch(path) is not None
+
+
+def _isExcluded(path, symlinks, excludes):
+    """Returns True if the local path matches one of the Exclude objects"""
+    path = os.path.normpath(path)
+    isFolder = os.path.isdir(path) and not (symlinks and os.path.islink(path))
+    return any(exclude.matches(path, isFolder) for exclude in excludes)
+
+
+def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None):
     """Transfers the local file or folder src to folder dst on the remote host.
     Returns False if src or dst cannot be used at all. Raises an UploadError
     (or the IOError from the transfer of a single file) if anything could not
-    be uploaded; a folder is uploaded as far as possible first. See _upload()
-    for stats."""
+    be uploaded; a folder is uploaded as far as possible first.
+
+    excludes is a list of patterns, see Exclude. If hidden is False, hidden
+    files and folders inside src are left out; src itself was asked for by
+    name. If recursive is False, only the files directly in src are uploaded.
+    See _upload() for stats. If attributes is an AttributeCopier, permissions
+    and dates are kept; call its finish() after the last upload."""
     mkdir_p(sftp, dst)
     if not isFolder(sftp, dst):
         return False
+    excludes = [Exclude(pattern) for pattern in excludes]
     if os.path.isdir(src):
-        putFolder(sftp, src, dst, symlinks, excludes, stats)
+        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes)
     elif os.path.isfile(src):
-        putFile(sftp, src, dst, symlinks, excludes, stats)
+        putFile(sftp, src, dst, symlinks, excludes, stats, attributes)
     else:
         return False
     return True
 
-# The following glob-related functions are a slightly modified version of the
-# Python module glob.py included in Python 2.5.2 to work with any directory.
-# Original file is Copyright (c) 2001 - 2006 Python Software Foundation.
+
+def _uploadWithAttributes(sftp, src, dst, stats, attributes):
+    """Uploads the file src to the remote path dst, like _upload(), and copies
+    its attributes unless attributes is None"""
+    try:
+        _upload(sftp, src, dst, stats)
+    except PermissionError:
+        # Paths of a set can overlap, so a read-only file may already be there
+        if attributes is None or not exists(sftp, dst):
+            raise
+        sftp.remove(dst)
+        _upload(sftp, src, dst, stats)
+    if attributes is not None:
+        attributes.copy(src, dst)
 
 
-def iglob(pattern, folder):
-    if not glob.has_magic(pattern):  # nothing to expand
-        pattern2 = os.path.normpath(folder + os.sep + pattern)  # make relative to folder
-        if os.path.lexists(pattern):
-            yield pattern
-        elif os.path.lexists(pattern2):
-            yield pattern2
+def putFile(sftp, src, dst, symlinks=False, excludes=(), stats=None, attributes=None):
+    """Moves src (local) to dst (remote). Assumes dst exists and is a folder.
+    See put(), but excludes are Exclude objects."""
+    if _isExcluded(src, symlinks, excludes):
         return
-    dirname, basename = os.path.split(pattern)
-    if not dirname:
-        for name in glob.glob1(folder, basename):
-            yield os.path.normpath(folder + os.sep + name)
-        return
-    if glob.has_magic(dirname):
-        dirs = iglob(dirname)
-    else:
-        dirs = [dirname]
-    if glob.has_magic(basename):
-        glob_in_dir = glob.glob1
-    else:
-        glob_in_dir = glob.glob0
-    for dirname in dirs:
-        for name in glob_in_dir(dirname, basename):
-            yield os.path.join(dirname, name)
-
-
-def myglob(pattern, folder):
-    # generator --> list
-    return list(iglob(pattern, folder))
-
-
-def putFile(sftp, src, dst, symlinks=False, excludes=[], stats=None):
-    """Moves src (local) to dst (remote). Assumes dst exists and is a folder"""
-    for exclude in excludes:
-        if src in myglob(exclude, os.path.dirname(src)):
-            return True
     # open sftp, upload then close
     if symlinks and os.path.islink(src):
         linkto = os.readlink(src)
-        return sftp.symlink(linkto, dst)
+        sftp.symlink(linkto, dst)
     else:
-        return _upload(sftp, src, os.path.join(dst, os.path.basename(src)), stats)
+        _uploadWithAttributes(sftp, src, os.path.join(dst, os.path.basename(src)), stats, attributes)
 
 
-def putFolder(sftp, src, dst, symlinks=False, excludes=[], stats=None):
+def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None):
     """Copies src (local) to dst/[src] (remote). Folder dst must exist. Every
     file is attempted; if any failed, an UploadError listing them is raised at
-    the end."""
-    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats)
+    the end. See put(), but excludes are Exclude objects."""
+    if _isExcluded(src, symlinks, excludes):
+        return
+    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes)
     if errors:
         raise UploadError(errors)
 
 
-def _putFolder(sftp, src, dst, symlinks, excludes, stats):
+def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes):
     """Does the work of putFolder(). Returns a list of error messages, one for
     each file or folder that could not be uploaded."""
-    # Check if the src itself is an exclude
-    # FIXME: This means we check any subdirectory against excludes 2x
-    SKIPME = 0
-    for exclude in excludes:  # excludes pattern matching
-        if src in myglob(exclude, os.path.dirname(src)):
-            SKIPME = 1
-            break  # it is pointless to process further excludes
-    if SKIPME:
-        return []
     errors = []
     dst = os.path.join(dst, os.path.basename(src))
     try:
         if not exists(sftp, dst):
             sftp.mkdir(dst)
+        if attributes is not None:
+            attributes.addFolder(src, dst)
         items = os.listdir(src)
     except (IOError, os.error) as reason:
         return ['%s --> %s: %s' % (src, dst, reason)]
@@ -244,12 +343,7 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats):
         # make absolute paths
         src_abs = os.path.join(src, item)
         dst_abs = os.path.join(dst, item)
-        SKIPME = 0
-        for exclude in excludes:  # excludes pattern matching
-            if src_abs in myglob(exclude, os.path.dirname(src_abs)):
-                SKIPME = 1
-                break  # it is pointless to process further excludes
-        if SKIPME:
+        if (not hidden and item.startswith('.')) or _isExcluded(src_abs, symlinks, excludes):
             continue
         try:
             # at this point, excludes have been handled and we're ready to copy.
@@ -257,10 +351,11 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats):
                 linkto = os.readlink(src_abs)
                 sftp.symlink(linkto, dst_abs)
             elif os.path.isdir(src_abs):
-                # run this again in the subfolder, uploading to the parent folder
-                errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats)
+                if recursive:
+                    # run this again in the subfolder, uploading to the parent folder
+                    errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats, hidden, recursive, attributes)
             elif os.path.isfile(src_abs):
-                _upload(sftp, src_abs, dst_abs, stats)
+                _uploadWithAttributes(sftp, src_abs, dst_abs, stats, attributes)
             else:
                 print(_('`%s\' is not a file, folder or link! Skipping.') % src_abs)
         except (IOError, os.error) as reason:

@@ -39,6 +39,33 @@ class RestoreStatus(Enum):
     RECEIVING_FROM_REMOTE = 2
 
 
+def extractionFilter(member, path):
+    """Decides how to extract a member of a backup archive to the folder path.
+    Raises a tarfile.FilterError if it would end up outside of that folder.
+
+    A backup must come back the way it was, so this allows links to anywhere and
+    keeps the permissions and owner. Python's own "data" filter, the default
+    since Python 3.14, stops at links to absolute paths and changes permissions."""
+    member = member.replace(name=os.path.normpath(member.name.lstrip('/' + os.sep)), deep=False)
+    if (member.issym() or member.islnk()) and member.name in (os.curdir, os.pardir):
+        # Would replace the folder itself
+        raise tarfile.OutsideDestinationError(member, path)
+    if member.issym():
+        # This replaces a link from an earlier restore and doesn't follow it, so
+        # only the folder that the link is in matters
+        folder = tarfile.TarInfo(os.path.dirname(member.name) or os.curdir)
+        folder.type = tarfile.DIRTYPE
+        tarfile.tar_filter(folder, path)
+    elif member.islnk():
+        # Writing to a hard link changes the file it links to, so that file has
+        # to be in the folder too. Only the "data" filter checks this.
+        member = member.replace(linkname=os.path.normpath(member.linkname), deep=False)
+        tarfile.data_filter(member, path)
+    else:
+        tarfile.tar_filter(member, path)
+    return member
+
+
 class RestoreOperation(operations.Common):
     def __init__(self, restorePath, logger=None):
         """Initializes a restore operation. If no logger is specified, a new one
@@ -143,10 +170,10 @@ class RestoreOperation(operations.Common):
             if self.options['SourceType'] == 'set':  # we don't know the type
                 if os.path.isfile(self.options['Source']):
                     fh = tarfile.open(self.options['Source'], 'r')
-                    fh.extractall(self.options['Destination'])
+                    fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
-                    shutil_modded.copytree(self.options['Source'], self.options['Destination'])
+                    shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True)
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!' % self.options['Source']))
                     return False
@@ -154,7 +181,7 @@ class RestoreOperation(operations.Common):
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
                     fh = tarfile.open(self.options['Source'], 'r')
-                    fh.extractall(self.options['Destination'])
+                    fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!' % self.options['Source']))
@@ -165,12 +192,17 @@ class RestoreOperation(operations.Common):
                     return False
                 if not self.prepareDestinationFolder(self.options['Destination']):
                     return False
-                shutil_modded.copytree(self.options['Source'], self.options['Destination'])
+                shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True)
 
             # Clean up transfered files from remote server
             if self.options['SourceType'] == 'remote archive (SSH)' or (self.options['SourceType'] == 'set' and self.options['RemoteSource']):
                 os.remove(self.options['Source'])
 
+        except shutil_modded.CopyTreeError as error:
+            # Names that aren't valid UTF-8 can't be written to the log as they are
+            reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
+            self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
+            wasErrors = True
         except BaseException:
             self.logger.logmsg('ERROR', 'Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
             import sys

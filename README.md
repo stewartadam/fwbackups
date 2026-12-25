@@ -68,6 +68,12 @@ fwbackups-runonce /src/Path1 /src/Path2 [...] /destination
 Execute either command with the `--help` parameter for full options and usage
 details.
 
+Both commands exit with status 0 if everything was backed up, 1 if a backup
+failed or was cancelled (or, for `fwbackups-run`, a set was not found), and 3 if
+a backup finished with errors and was saved as a partial backup. `fwbackups-run`
+always tries the remaining sets, and exits with 1 if some sets failed and others
+were partial.
+
 ## Translations
 
 Translations are managed on [Weblate](https://hosted.weblate.org/projects/fwbackups/) - you're welcome to add or correct translations there!

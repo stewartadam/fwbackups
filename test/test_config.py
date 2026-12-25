@@ -1,0 +1,301 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests for saving and loading the settings of backup sets.
+
+Run with: uv run pytest test/test_config.py
+Needs no network and no SSH server. Everything is written to a temporary
+folder, and the crontab is never touched.
+"""
+import base64
+import os
+import shutil
+import stat
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+# Use a throwaway home so the real configuration and log are left alone. This
+# must happen before fwbackups is imported: it reads the home folder on import.
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
+os.environ['HOME'] = SCRATCH
+os.environ['USERPROFILE'] = SCRATCH
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, os.pardir))
+
+from fwbackups import config  # noqa: E402
+from fwbackups import const as constants  # noqa: E402
+from fwbackups import cron  # noqa: E402
+from fwbackups import ui  # noqa: E402
+from fwbackups.operations import backup  # noqa: E402
+
+TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
+PASSWORD = 'pässwörd-密码-%'
+
+
+def tearDownModule():
+    shutil.rmtree(SCRATCH)
+
+
+def setPath(name):
+    return os.path.join(constants.SETLOC, name + '.conf')
+
+
+def read(path):
+    with open(path, encoding='utf-8') as fh:
+        return fh.read()
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(text)
+
+
+class ConfigTestCase(unittest.TestCase):
+    def setUp(self):
+        shutil.rmtree(constants.LOC, ignore_errors=True)
+        config._setupConf()
+
+    def makeSet(self, name='docs', paths=('/original',), **options):
+        """Saves a set with default options, except for those given"""
+        conf = config.BackupSetConf(setPath(name), True)
+        conf.save(list(paths), dict(conf.getOptions(), **options), TIMES)
+        return conf
+
+    def assertNoLeftovers(self):
+        self.assertEqual([name for name in os.listdir(constants.SETLOC) if not name.endswith('.conf')], [])
+
+
+class SpecialCharactersTest(ConfigTestCase):
+    def test_values_survive_save_and_reload(self):
+        paths = ['/data/100%', '/data/%(Engine)s', '/data/%%', '/data/it\'s "ünï" 文']
+        command = 'tar cf "/tmp/$(date +%F)-%%-ü.tar" \'/x\''
+        self.makeSet(paths=paths, CommandBefore=command, CommandAfter='date +%F', Excludes='*%\n%20*')
+        conf = config.BackupSetConf(setPath('docs'))
+        self.assertEqual(conf.getPaths(), sorted(paths))
+        options = conf.getOptions()
+        self.assertEqual(options['CommandBefore'], command)
+        self.assertEqual(options['CommandAfter'], 'date +%F')
+        self.assertEqual(options['Excludes'], '*%\n%20*')
+        # Saving what was loaded must not change it further
+        conf.save(conf.getPaths(), options, TIMES)
+        self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), options)
+
+    def test_other_configuration_files(self):
+        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
+        onetime.save(['/100%'], onetime.getOptions())
+        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getPaths(), ['/100%'])
+        restore = config.RestoreConf(constants.RESTORELOC, True)
+        restore.save(dict(restore.getOptions(), Source='/100%'))
+        self.assertEqual(config.RestoreConf(constants.RESTORELOC).getOptions()['Source'], '/100%')
+
+    def test_existing_files_load_with_the_same_values(self):
+        self.makeSet(CommandBefore='BEFORE', CommandAfter='AFTER')
+        # `%%' was the only way to save a `%' until now. A single one is found in
+        # files that were written by 1.43.7 and older, or edited by hand.
+        write(setPath('docs'), read(setPath('docs')).replace('BEFORE', 'date +%%F').replace('AFTER', 'date +%F'))
+        options = config.BackupSetConf(setPath('docs')).getOptions()
+        self.assertEqual(options['CommandBefore'], 'date +%F')
+        self.assertEqual(options['CommandAfter'], 'date +%F')
+
+    def test_exclusions_that_look_like_comments(self):
+        excludes = '#first\n#*#\n;*\n#\n*.bak\n\n# spaces = [x]: y\n;last'
+        conf = self.makeSet(Excludes=excludes)
+        options = config.BackupSetConf(setPath('docs')).getOptions()
+        self.assertEqual(options, conf.getOptions())
+        self.assertEqual(options['Excludes'], excludes)
+        # Also when there is nothing on the first line
+        self.makeSet(Excludes='\n#*#')
+        self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Excludes'), '\n#*#')
+        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
+        onetime.save(['/original'], dict(onetime.getOptions(), Excludes=excludes))
+        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getOptions()['Excludes'], excludes)
+
+    def test_existing_file_with_comments(self):
+        # fwbackups writes no comments, but they can be added by hand
+        self.makeSet(Excludes='*.bak\n#*#\n*.tmp', CommandBefore='BEFORE')
+        expected = config.BackupSetConf(setPath('docs')).getOptions()
+        text = read(setPath('docs'))
+        # This is how the exclusions have always been stored
+        self.assertIn('\nExcludes = *.bak\n\t#*#\n\t*.tmp\n', text)
+        text = text.replace('[Options]\n', '# one\n[Options]\n\t; two = 2\n; Nice = 5\n')
+        text = text.replace('CommandBefore = BEFORE\n', 'CommandBefore = BEFORE\n\t# three\n  ;four\n')
+        text = text.replace('\t*.tmp\n', '# five\n  # six\n\t*.tmp\n#seven\n')
+        write(setPath('docs'), text)
+        self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), expected)
+
+    def test_password(self):
+        self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
+        operation = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock())
+        self.assertEqual(operation.options['RemotePassword'], PASSWORD)
+        # The format of ASCII passwords has not changed
+        self.assertEqual(config.encodePassword('secret'), base64.b64encode(b'secret').decode())
+
+    def test_upgrade_with_special_characters(self):
+        # The last version that stored passwords as plain text
+        text = read(os.path.join(HERE, 'configs', '1.43.2.conf'))
+        text = text.replace('[Paths]', '[Paths]\nPath0 = /100%')
+        text = text.replace('RemotePassword = ', 'RemotePassword = ' + PASSWORD)
+        text = text.replace('CommandAfter = ', 'CommandAfter = date +%F')
+        write(setPath('old'), text)
+        for attempt in ('upgrade', 'reload'):
+            with self.subTest(attempt):
+                conf = config.BackupSetConf(setPath('old'))
+                self.assertEqual(conf.getPaths(), ['/100%'])
+                self.assertEqual(conf.get('Options', 'CommandAfter'), 'date +%F')
+                self.assertEqual(config.decodePassword(conf.get('Options', 'RemotePassword')), PASSWORD)
+
+
+class FailedSaveTest(ConfigTestCase):
+    def assertSaveFails(self, conf, paths=('/new',), exception=OSError, **changes):
+        """Checks that a save fails without any effect on the file or conf"""
+        before = read(setPath('docs'))
+        with self.assertRaises(exception):
+            conf.save(list(paths), dict(conf.getOptions(), Nice=5, **changes), TIMES)
+        self.assertEqual(read(setPath('docs')), before)
+        self.assertEqual(conf.getPaths(), ['/original'])
+        self.assertEqual(conf.get('Options', 'Nice'), '0')
+        self.assertNoLeftovers()
+
+    @unittest.skipUnless(os.path.exists('/dev/full'), 'needs /dev/full')
+    def test_disk_full(self):
+        conf = self.makeSet()
+        real_open = open
+
+        def full_open(file, *args, **kwargs):
+            if isinstance(file, int):
+                os.close(file)
+                file = '/dev/full'
+            return real_open(file, *args, **kwargs)
+        with mock.patch.object(config, 'open', full_open, create=True):
+            self.assertSaveFails(conf)
+
+    def test_replacing_the_file_fails(self):
+        conf = self.makeSet()
+        with mock.patch.object(config.os, 'replace', side_effect=PermissionError):
+            self.assertSaveFails(conf)
+
+    def test_file_name_that_is_not_utf8(self):
+        self.assertSaveFails(self.makeSet(), paths=[os.fsdecode(b'/caf\xe9')], exception=UnicodeEncodeError)
+
+    def test_missing_option(self):
+        conf = self.makeSet()
+        before = read(setPath('docs'))
+        with self.assertRaises(config.ValidationError):
+            conf.save(['/new'], {'Nice': 5}, TIMES)
+        self.assertEqual(read(setPath('docs')), before)
+        self.assertEqual(conf.getPaths(), ['/original'])
+
+    def test_failed_upgrade_keeps_the_old_file(self):
+        # The upgrade itself works, but the missing option makes the result invalid
+        text = read(os.path.join(HERE, 'configs', '1.43.3rc2.conf')).replace('Engine = tar\n', '')
+        write(setPath('docs'), text)
+        with self.assertRaises(config.ValidationError):
+            config.BackupSetConf(setPath('docs'))
+        self.assertEqual(read(setPath('docs')), text)
+        self.assertNoLeftovers()
+
+    def test_save_keeps_symlink_and_permissions(self):
+        conf = self.makeSet()
+        target = os.path.join(SCRATCH, 'elsewhere.conf')
+        os.rename(setPath('docs'), target)
+        os.chmod(target, 0o640)
+        os.symlink(target, setPath('docs'))
+        conf.save(['/new'], conf.getOptions(), TIMES)
+        self.assertTrue(os.path.islink(setPath('docs')))
+        self.assertIn('/new', read(target))
+        self.assertEqual(stat.S_IMODE(os.stat(target).st_mode), 0o640)
+
+    def test_merge_defaults(self):
+        # Used to import sets from before 1.43.0
+        conf = config.BackupSetConf(setPath('docs'), True)
+        conf.save(['/new'], {'OldToKeep': 7}, {}, mergeDefaults=True)
+        conf = config.BackupSetConf(setPath('docs'))
+        self.assertEqual(conf.getPaths(), ['/new'])
+        self.assertEqual(conf.get('Options', 'OldToKeep'), '7')
+        self.assertEqual(conf.get('Options', 'Engine'), 'tar')
+
+
+class WindowTest(ConfigTestCase):
+    """Runs methods of the main window on a stand-in for it, without a display"""
+
+    def setUp(self):
+        super().setUp()
+        self.app = mock.Mock()
+        self.scheduled = []
+        for patcher in (mock.patch.object(cron, 'read', return_value=[]),
+                        mock.patch.object(cron, 'write', side_effect=self.writeCrontab),
+                        mock.patch.object(ui.widgets, 'doGtkEvents')):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def writeCrontab(self, lines):
+        self.scheduled = [line.generate_entry_text() for line in lines]
+        return True
+
+    def test_damaged_sets_do_not_stop_the_others(self):
+        self.makeSet('a-good')
+        self.makeSet('z-good')
+        good = read(setPath('a-good'))
+        damaged = {
+            'empty': '',
+            'garbage': 'not a configuration file\n',
+            'truncated': good[:good.index('[Options]')],
+            'wrong-type': good.replace('Type = Set', 'Type = OneTime'),
+            'no-schedule': good.replace('Entry = ', 'Other = '),
+            'bad-schedule': good.replace('Entry = 0 0 * * *', 'Entry = daily'),
+        }
+        for name, text in damaged.items():
+            self.assertNotEqual(text, good)
+            write(setPath(name), text)
+        with open(setPath('binary'), 'wb') as fh:
+            fh.write(b'\xff\xfe\x00')
+        ui.fwbackupsApp.regenerateCrontab(self.app)
+        self.assertEqual(len(self.scheduled), 2, self.scheduled)
+        self.assertIn("'a-good'", self.scheduled[0])
+        self.assertIn("'z-good'", self.scheduled[1])
+        # The user hears about each of the damaged ones
+        self.assertEqual(self.app.displayError.call_count, len(damaged) + 1)
+
+    def applyRename(self, saveSetConfiguration):
+        """Renames the set `docs' to `papers' in the set window"""
+        self.makeSet('docs')
+        self.app.action = 'editingSet;docs'
+        self.app._verifySetName.return_value = 'papers'
+        self.app.ui.backupset2DestinationTypeCombobox.get_active.return_value = 0
+        self.app.saveSetConfiguration.side_effect = saveSetConfiguration
+        ui.fwbackupsApp.on_backupsetApplyButton_clicked(self.app, None)
+
+    def test_failed_rename_keeps_the_old_set(self):
+        self.applyRename(OSError('No space left on device'))
+        self.assertEqual(os.listdir(constants.SETLOC), ['docs.conf'])
+        self.assertEqual(self.app.action, 'editingSet;docs')
+        self.app.displayError.assert_called_once()
+        self.app.ui.backupset.hide.assert_not_called()
+
+    def test_rename(self):
+        self.applyRename(lambda conf: conf.save(['/new'], conf.getOptions(), TIMES))
+        self.assertEqual(os.listdir(constants.SETLOC), ['papers.conf'])
+        self.assertEqual(config.BackupSetConf(setPath('papers')).getPaths(), ['/new'])
+        self.app.regenerateCrontab.assert_called_once()
+        self.app.displayError.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()
