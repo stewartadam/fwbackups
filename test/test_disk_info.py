@@ -167,7 +167,7 @@ class BackupTests(DiskInfoTestCase):
             operation = backup.SetBackupOperation(setPath)
             with mock.patch.object(operation.logger, 'logmsg', wraps=operation.logger.logmsg) as logmsg:
                 self.assertTrue(operation.start())  # also if there is no disk information
-        self.assertFalse(os.path.exists(operation.diskInfoFolder))
+        self.assertFalse(operation.diskInfoFolder and os.path.exists(operation.diskInfoFolder))
         [path] = glob.glob(os.path.join(destination, 'Backup-diskinfo-*'))
         return path, [call.args for call in logmsg.call_args_list if 'disk information' in call.args[1]]
 
@@ -197,6 +197,20 @@ class BackupTests(DiskInfoTestCase):
         self.assertIn('Disk Information (lsblk).json: lsblk: broken', message)
         with tarfile.open(path) as tar:
             self.assertFalse([name for name in tar.getnames() if 'Disk Information' in name])
+
+    def test_backup_succeeds_if_the_files_cannot_be_written(self):
+        self.asUser(1000)
+        self.fake('lsblk', LSBLK % '')
+        full = OSError(28, 'No space left on device')
+        with mock.patch.object(diskinfo.os, 'open', side_effect=full), self.subTest('files'):
+            files, problems = diskinfo.save(self.scratch, {'PATH': self.path})
+            self.assertEqual(files, [])
+            self.assertEqual(len(problems), 2)
+        with mock.patch.object(backup.tempfile, 'mkdtemp', side_effect=full), self.subTest('folder'):
+            path, [(severity, message)] = self.backUp()
+            self.assertEqual(severity, 'WARNING')
+            self.assertIn('No space left', message)
+            self.assertTrue(os.path.basename(path).startswith('Backup-'))
 
     def test_no_warning_if_only_fdisk_failed(self):
         self.asUser(0)

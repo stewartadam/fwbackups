@@ -405,8 +405,11 @@ class BackupOperation(operations.Common):
 
     def createDiskInfo(self):
         """Save the disk layout to files in a folder in tempdir. Returns their paths."""
-        self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
-        paths, problems = diskinfo.save(self.diskInfoFolder, self.environment)
+        try:
+            self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
+            paths, problems = diskinfo.save(self.diskInfoFolder, self.environment)
+        except OSError as error:  # such as a full disk: the backup can do without
+            paths, problems = [], [str(error)]
         if not paths:
             self.logger.logmsg('WARNING', _('Could not get the disk information, so it is not in the backup: %s') % '; '.join(problems))
         elif problems:

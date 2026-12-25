@@ -111,7 +111,11 @@ def save(folder, environment=None):
             problems.append('%s: %s' % (name, error or _('no disks were found')))
             continue
         path = os.path.join(folder, name)
-        with open(path, 'w', encoding='utf-8', opener=lambda name, flags: os.open(name, flags, 0o600)) as fh:
-            fh.write(output)
+        try:
+            with open(path, 'w', encoding='utf-8', opener=lambda name, flags: os.open(name, flags, 0o600)) as fh:
+                fh.write(output)
+        except (OSError, UnicodeError) as error:
+            problems.append('%s: %s' % (name, error))
+            continue
         paths.append(path)
     return paths, problems
