@@ -1,6 +1,6 @@
 [project]
 name = "fwbackups"
-version = "1.43.8"
+dynamic = ["version"]
 description = "A feature-rich, user-friendly backup program"
 authors = [{ name = "Stewart Adam", email = "s.adam@diffingo.com" }]
 requires-python = "~=3.13.0"
@@ -32,6 +32,9 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "fwbackups/__init__.py"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
