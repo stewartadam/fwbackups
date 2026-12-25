@@ -696,7 +696,7 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s' % str(thread.retval)))
         if thread.retval is True:
             self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
-        elif thread.retval is False or isinstance(thread.exception, IOError):
+        elif thread.retval is False:
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
         elif isinstance(thread.exception, paramiko.AuthenticationException):
             self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
