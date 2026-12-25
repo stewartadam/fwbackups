@@ -4,6 +4,8 @@
 
 Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cron.py`. They need `tar`, `rsync`, `msgfmt` (from gettext) and `localedef` with the locale sources (from locales on Debian and Ubuntu), but no SSH server and no display.
 
+Add `-n auto` to run the whole suite in parallel, one process per CPU, as CI does. Each process has its own home folder, but tests in different files, or in the same file, then run at the same time and in no fixed order. Don't rely on a fixed port, a shared path such as `/tmp/something`, or an earlier test.
+
 pytest finds every `test/test_*.py`, so a new test file needs no change to the CI workflow. `test/conftest.py` gives the tests a throwaway home folder, which is emptied before each file, so a test file can import `fwbackups` directly. Run the tests through pytest only: without `conftest.py` they would use your real `~/.fwbackups`.
 
 ### Coverage

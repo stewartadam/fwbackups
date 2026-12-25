@@ -106,11 +106,12 @@ jobs:
           PY
 
       # Runs every test/test_*.py, so a new test file needs no change here. They need
-      # tar, rsync, gettext and locales, but no SSH server and no display.
-      # The tests' coverage is recorded for the coverage job.
+      # tar, rsync, gettext and locales, but no SSH server and no display. -n auto
+      # runs one process per CPU, each with its own home folder. The tests'
+      # coverage is recorded for the coverage job.
       - name: Run the tests
         run: |
-          uv run --locked coverage run -m pytest
+          uv run --locked coverage run -m pytest -n auto
           uv run --locked coverage combine
           mkdir coverage
           mv .coverage coverage/unit
