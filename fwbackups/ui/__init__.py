@@ -2358,7 +2358,7 @@ class fwbackupsApp(Adw.Application):
             import traceback
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('DEBUG', tracebackText)
+            self.logger.logmsg('ERROR', tracebackText)
 
             self.ui.main2CancelBackupButton.hide()
             self.ui.main2FinishBackupButton.show()
@@ -2523,7 +2523,7 @@ class fwbackupsApp(Adw.Application):
             import traceback
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('DEBUG', tracebackText)
+            self.logger.logmsg('ERROR', tracebackText)
 
             self.ui.main3FinishButton.show()
             self.ui.main3FinishButton.set_sensitive(True)
@@ -2598,8 +2598,8 @@ class fwbackupsApp(Adw.Application):
             # thread returned
             self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.restoreThread.retval)
             if self.restoreThread.retval == -1:
-                self.logger.logmsg('WARNING', _('There was an error while performing the restore! Enable debug messages for more information.'))
-                self.logger.logmsg('DEBUG', self.restoreThread.traceback)
+                self.logger.logmsg('WARNING', _('There was an error while performing the restore!'))
+                self.logger.logmsg('ERROR', self.restoreThread.traceback)
         except Exception as error:
             self.operationInProgress = False
             self.setStatus(_('<span color="Red">Error</span>'))
@@ -2612,7 +2612,7 @@ class fwbackupsApp(Adw.Application):
             import traceback
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('DEBUG', tracebackText)
+            self.logger.logmsg('ERROR', tracebackText)
 
             self.ui.restoreFinishButton.set_sensitive(True)
             self.ui.restore2CancelRestoreButton.set_sensitive(False)
