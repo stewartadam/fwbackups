@@ -301,6 +301,7 @@
                                     <child>
                                       <object class="GtkEntry" id="backupset2PasswordEntry">
                                         <property name="focusable">1</property>
+                                        <property name="placeholder-text" translatable="yes">Password, or passphrase of your SSH key</property>
                                         <property name="text" translatable="yes"/>
                                         <property name="visibility">0</property>
                                         <layout>
@@ -313,6 +314,7 @@
                                       <object class="GtkEntry" id="backupset2UsernameEntry">
                                         <property name="focusable">1</property>
                                         <property name="invisible-char">•</property>
+                                        <property name="placeholder-text" translatable="yes">Optional if set in ~/.ssh/config</property>
                                         <property name="text" translatable="yes"/>
                                         <layout>
                                           <property name="column">1</property>
@@ -1726,7 +1728,6 @@ For a description of each, see the user manual.</property>
     <property name="page-increment">10</property>
     <property name="step-increment">1</property>
     <property name="upper">65535</property>
-    <property name="value">22</property>
   </object>
   <object class="GtkAdjustment" id="adjustment5">
     <property name="page-increment">5</property>

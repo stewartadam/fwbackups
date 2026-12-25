@@ -29,10 +29,13 @@ from unittest import mock
 
 import paramiko
 
+from fwbackups import config
 from fwbackups import const as constants
 from fwbackups import fwlogger
 from fwbackups import sftp
 from fwbackups import sshconfig
+from fwbackups import widgets
+from fwbackups.operations import backup
 
 SSH = os.path.join(constants.USERHOME, '.ssh')
 CONFIG = os.path.join(SSH, 'config')
@@ -118,10 +121,10 @@ class ConnectionTests(SSHConfigTestCase):
         KEY.write_private_key_file(path, password)
         self.addCleanup(os.remove, path)
 
-    def test_alias_with_user_and_key(self):
+    def test_alias_with_port_user_and_key(self):
         self.writeKey('backup')
-        self.configure('Host nas\n  HostName 127.0.0.1\n  User me\n  IdentityFile ~/.ssh/backup\n')
-        self.assertTrue(sftp.testConnection('nas', '', '', port, '/'))
+        self.configure('Host nas\n  HostName 127.0.0.1\n  Port %s\n  User me\n  IdentityFile ~/.ssh/backup\n' % port)
+        self.assertTrue(sftp.testConnection('nas', '', '', '', '/'))
 
     def test_password_with_unusable_keys(self):
         """These make paramiko raise an error instead of trying the password"""
@@ -177,11 +180,27 @@ class ResolveTests(SSHConfigTestCase):
         self.configure('Host nas\n  HostName nas.lan\n  Port 2222\n  User other\n')
         self.assertEqual(self.resolve('me', 2200), ('nas.lan', 'me', 2200, []))
 
-    def test_configured_port_is_not_used(self):
-        """The default port may have been chosen, so it is kept too"""
-        self.configure('Host nas\n  HostName nas.lan\n  Port 2222\n')
-        for value in (22, '22', ''):  # sets are saved as text
-            self.assertEqual(self.resolve('me', value), ('nas.lan', 'me', 22, []))
+    def test_configured_port_is_used_if_none_is_filled_in(self):
+        self.configure('Host nas\n  Port 2222\n')
+        self.assertEqual(self.resolve('me', ''), ('nas', 'me', 2222, []))
+        self.assertEqual(sshconfig.configuredPort('nas'), 2222)
+
+    def test_default_port_that_was_filled_in_is_kept(self):
+        """Sets saved before the port was optional have it"""
+        self.configure('Host nas\n  Port 2222\n')
+        self.assertEqual(self.resolve('me', '22'), ('nas', 'me', 22, []))
+
+    def test_no_port_at_all(self):
+        self.assertEqual(self.resolve('me', ''), ('nas', 'me', 22, []))
+        self.assertEqual(sshconfig.configuredPort('nas'), 22)
+
+    def test_invalid_ports(self):
+        for port in ('ssh', '0', '99999'):
+            with self.subTest(port):
+                self.messages.clear()
+                self.configure('Host nas\n  Port %s\n' % port)
+                self.assertEqual(self.resolve('me', ''), ('nas', 'me', 22, []))
+                self.assertIn('WARNING', self.severities())
 
     def test_other_hosts_are_not_affected(self):
         self.configure('Host other\n  HostName other.lan\n  Port 2222\n  User other\n')
@@ -225,3 +244,49 @@ class ResolveTests(SSHConfigTestCase):
         self.configure('Host nas\n  User me\n')
         self.assertEqual(sshconfig.configuredUsername('nas'), 'me')
         self.assertEqual(sshconfig.configuredUsername('other'), '')
+
+
+class BackupOptionsTests(SSHConfigTestCase):
+    """The backup operations with an empty port and user name in the set"""
+
+    def operation(self, port):
+        self.configure('Host nas\n  Port 2222\n  User me\n')
+        path = os.path.join(constants.SETLOC, 'remote.conf')
+        config.BackupSetConf(path, True)
+        operation = backup.SetBackupOperation(path)
+        options = operation.config.getOptions()
+        options.update(DestinationType='remote (ssh)', RemoteHost='nas', RemotePort=port)
+        with mock.patch.object(operation.config, 'getOptions', return_value=options):
+            operation.options = operation.getOptions(operation.config)
+        return operation
+
+    def test_empty_port(self):
+        operation = self.operation('')
+        self.assertEqual(operation.options['RemotePort'], '')
+        self.assertEqual(operation.tokens_replace('[remote_username]@[remote_host]:[remote_port]', 'today'), 'me@nas:2222')
+
+    def test_port_of_an_older_set(self):
+        operation = self.operation('22')
+        self.assertEqual(operation.options['RemotePort'], 22)
+        self.assertEqual(operation.tokens_replace('[remote_port]', 'today'), '22')
+
+
+class PortSpinTests(unittest.TestCase):
+    """The port field of the windows, with a stand-in for the GTK widget"""
+
+    def setUp(self):
+        self.spin = mock.MagicMock()
+        self.spin.set_value.side_effect = lambda value: setattr(self.spin.get_value_as_int, 'return_value', int(value))
+        self.port = widgets.PortSpin(self.spin)
+        self.output = self.spin.connect.call_args.args[1]
+
+    def test_port_of_an_older_set(self):
+        self.port.set('22')
+        self.assertEqual(self.port.get(), 22)
+        self.assertFalse(self.output(self.spin))  # GTK shows the number
+
+    def test_no_port(self):
+        self.port.set('')
+        self.assertEqual(self.port.get(), '')
+        self.assertTrue(self.output(self.spin))
+        self.spin.set_text.assert_called_with('')

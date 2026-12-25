@@ -39,6 +39,7 @@ from fwbackups import diagnostics
 from fwbackups import operations
 from fwbackups import shutil_modded
 from fwbackups import sftp
+from fwbackups import sshconfig
 
 
 class BackupStatus(Enum):
@@ -212,9 +213,7 @@ class BackupOperation(operations.Common):
         def _bool(value):
             return value in [1, '1', True, 'True']
         options = conf.getOptions()
-        if not options['RemotePort']:
-            options['RemotePort'] = 22
-        else:
+        if options['RemotePort']:  # else it comes from the SSH configuration
             options['RemotePort'] = int(options['RemotePort'])
         options['Nice'] = int(options['Nice'])
         options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
@@ -912,6 +911,10 @@ class SetBackupOperation(BackupOperation):
         # Adjust destination folder for remote backups
         if self.options['DestinationType'] == 'remote (ssh)':
             tokens['destination'] = self.options['RemoteFolder']
+            # What is empty comes from the SSH configuration
+            host = self.options['RemoteHost']
+            tokens['remote_username'] = self.options['RemoteUsername'] or sshconfig.configuredUsername(host)
+            tokens['remote_port'] = str(self.options['RemotePort'] or sshconfig.configuredPort(host, self.options['RemoteUsername']))
         else:
             tokens['destination'] = self.options['Destination']
 

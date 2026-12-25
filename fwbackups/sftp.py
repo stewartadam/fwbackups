@@ -47,7 +47,7 @@ def _upload(sftp, src, dst, stats=None):
     return attributes
 
 
-def connect(host, username, password, port=22, timeout=120):
+def connect(host, username, password, port=None, timeout=120):
     """Opens a SSH connection and returns the SFTP client object. The user's
     ~/.ssh/config applies, see sshconfig.resolve()."""
     host, username, port, keys = sshconfig.resolve(host, username, password, port)

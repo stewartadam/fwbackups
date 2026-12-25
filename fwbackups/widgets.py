@@ -687,6 +687,35 @@ def saveFilename(parent):
     return filename
 
 
+class PortSpin:
+    """Makes a Gtk.SpinButton for port numbers optional. A spin button always
+    has a value, so 0 stands for no port and is shown as an empty field."""
+
+    def __init__(self, spin):
+        self.spin = spin
+        spin.connect('output', self._output)
+        spin.update()  # show the first value that way too
+        # A spin button has no placeholder of its own, only the text field in it
+        spin.get_delegate().set_placeholder_text(_('Auto'))
+        spin.set_tooltip_text(_('Leave empty to use the port for this host from ~/.ssh/config, or 22 if there is none'))
+
+    def _output(self, spin):
+        """Returns True if the text was set, else GTK shows the value"""
+        if spin.get_value_as_int():
+            return False
+        spin.set_text('')
+        return True
+
+    def get(self):
+        """Returns the port as an integer, or an empty string if there is none"""
+        self.spin.update()  # what was typed only becomes the value later
+        return self.spin.get_value_as_int() or ''
+
+    def set(self, port):
+        """Shows port, which may be text from a configuration file or empty"""
+        self.spin.set_value(float(port or 0))
+
+
 def get_active_text(combobox):
     """
     Re-implememt the removed Gtk.Combobox.get_active_text()
