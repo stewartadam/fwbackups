@@ -18,6 +18,7 @@
 Python interface to 'crontab' binary
 """
 
+import dataclasses
 import re
 import subprocess
 import tempfile
@@ -38,16 +39,6 @@ class CronError(Exception):
         Exception.__init__(self, value)
         self.value = value
         self.crontab = crontab
-
-    def __str__(self):
-        return repr(self.value)
-
-
-class ValidationError(Exception):
-    """Cron interfacing error."""
-
-    def __init__(self, value):
-        self.value = value
 
     def __str__(self):
         return repr(self.value)
@@ -75,59 +66,37 @@ class rawCrontabLine:
         return self.__rawtext
 
 
-class crontabLine(rawCrontabLine):
-    """Parses an entry in the crontab"""
-    # Initialize some variables to their default values
-    __minute = None
-    __hour = None
-    __dayofmonth = None
-    __month = None
-    __dayofweek = None
-    __command = None
-    __end_comment = ''
+TIME_FIELD = re.compile(r"^[0-9/\-,*]+$")
 
-    def __init__(self, minute, hour, dayofmonth, month, dayofweek, command, end_comment=''):
-        """Parses the crontab entry line constructs the object"""
-        self.set_all_fields(minute, hour, dayofmonth, month, dayofweek, command, end_comment)
-        rawCrontabLine.__init__(self, self.get_raw_entry_text())
+
+@dataclasses.dataclass
+class crontabLine(rawCrontabLine):
+    """An entry that fwbackups writes to the crontab"""
+    minute: str
+    hour: str
+    dayofmonth: str
+    month: str
+    dayofweek: str
+    command: str
+    end_comment: str = ''
 
     def is_parsable(self):
-        """Returns True if the crontab entry is parsable (comments count as parsable)"""
-        if not self.is_comment_or_whitespace() \
-           and None in [self.__minute, self.__hour, self.__dayofmonth,
-                        self.__month, self.__dayofweek, self.__command]:
+        """Returns True if all fields are present and the time fields only hold
+        characters that cron accepts in them"""
+        times = [self.minute, self.hour, self.dayofmonth, self.month, self.dayofweek]
+        if None in times or not self.command:
             return False
-        # Basic sanity check on time fields for invalid (ie non-numeric) values
-        for field in [self.__minute, self.__hour, self.__dayofmonth, self.__month, self.__dayofweek]:
-            if re.compile("^[0-9/\\-,*]*$").search(field) is None:
-                return False
-        return True
-
-    def get_all_fields(self):
-        """Returns the fields for the crontab entry if the line was parsable.
-        Otherwise, returns None."""
-        if not self.is_parsable():
-            raise ValueError("Entry is not parsable")
-        return (self.__minute, self.__hour, self.__dayofmonth, self.__month, self.__dayofweek, self.__command, self.__end_comment)
-
-    def set_all_fields(self, minute, hour, dayofmonth, month, dayofweek, command, end_comment=''):
-        """Sets all fields in the crontab line"""
-        self.__minute, self.__hour, self.__dayofmonth, self.__month, \
-            self.__dayofweek, self.__command, self.__end_comment = minute, hour, \
-            dayofmonth, month, dayofweek, command, end_comment or ''
-        self.__rawtext = self.generate_entry_text().encode('utf-8')
-
-    def validate(self):
-        """If the entry was not parsable, a ValueError is raised."""
-        if not self.is_parsable() and not self.is_comment_or_whitespace():
-            raise ValueError("Entry is not parsable - cannot generate entry text")
+        return all(TIME_FIELD.match(field) for field in times)
 
     def generate_entry_text(self):
         """Return the generated text for the entry."""
-        fields = [self.__minute, self.__hour, self.__dayofmonth, self.__month,
-                  self.__dayofweek, self.__command, self.__end_comment]
-        # If we're here then all fields were validated
+        fields = [self.minute, self.hour, self.dayofmonth, self.month,
+                  self.dayofweek, self.command, self.end_comment or '']
         return ' '.join(fields).rstrip() + '\n'
+
+    def get_raw_entry_text(self):
+        """Return the text for the entry, as bytes"""
+        return self.generate_entry_text().encode('utf-8')
 
 
 def is_available():
@@ -192,33 +161,16 @@ def write(crontabEntries=[]):
     return True
 
 
+def is_fwbackups_entry(line):
+    """Returns True if fwbackups wrote this crontab line: it ends with our
+    signature. The rest of the line needs no parsing, and may be in any
+    encoding."""
+    if line.is_comment_or_whitespace():
+        return False
+    return line.get_raw_entry_text().rstrip().endswith(constants.CRON_SIGNATURE.encode('utf-8'))
+
+
 def clean_fwbackups_entries():
-    """Reads the crontab and removes any fwbackups entries. Returns the cleaned
-    lines as crontabLine objects. Does not write any changes to the crontab."""
-    # Read the existing crontab
-    crontabLines = read()
-    # Parse each line and skip any fwbackup-related ones
-    cleanedLines = []
-    for line in crontabLines:
-        if line.is_comment_or_whitespace():
-            # Never clean out comments or whitespace
-            cleanedLines.append(line)
-        else:
-            # if not comment or whitespace, try to parse it and see if it has our signature
-            entry_text = line.get_raw_entry_text().decode('utf-8').strip()
-            match = re.match(r"^([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+(.+?)\s*(#.*)?$", entry_text)
-            if match is None:
-                cleanedLines.append(line)
-                continue
-            try:
-                parsedLine = crontabLine(*match.groups())
-                if not parsedLine.is_parsable():
-                    cleanedLines.append(line)
-                    continue
-                fields = parsedLine.get_all_fields()
-                if entry_text.startswith('#') or not fields[6].startswith(constants.CRON_SIGNATURE):
-                    cleanedLines.append(line)
-            except ValueError:
-                cleanedLines.append(line)
-                continue
-    return cleanedLines
+    """Reads the crontab and returns its lines without the entries that
+    fwbackups wrote. Does not write any changes to the crontab."""
+    return [line for line in read() if not is_fwbackups_entry(line)]
