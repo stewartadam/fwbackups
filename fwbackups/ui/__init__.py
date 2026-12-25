@@ -616,8 +616,6 @@ class fwbackupsApp(Adw.Application):
             success = cron.write(fwbackupCronLines)
             if not success:
                 raise IOError(_("The temporary crontab file could not be written."))
-        except cron.ValidationError:
-            raise
         except Exception as error:
             import traceback
             (etype, evalue, tb) = sys.exc_info()
@@ -669,10 +667,7 @@ class fwbackupsApp(Adw.Application):
         if hasattr(self, 'trayicon'):
             self.trayicon.set_visible(False)
         # Save set configurations schedule
-        try:
-            self.regenerateCrontab()
-        except cron.ValidationError:
-            self.displayError(self.ui.backupset, _("Could not save backup schedule"), _("fwbackups was unable to save the backup scheduling information to the crontab. If you are using manual times entry in one of your sets, please verify that all five fields are using the correct syntax."))
+        self.regenerateCrontab()
         # Shutdown logging & quit the GTK mainloop
         self.logger.logmsg('INFO', _('fwbackups administrator closed'))
         fwlogger.shutdown()
@@ -2249,29 +2244,19 @@ class fwbackupsApp(Adw.Application):
                         self.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
-            try:
-                self.regenerateCrontab()
-            except cron.ValidationError:
-                raise
-            except Exception as error:
-                self.displayInfo(self.ui.backupset,
-                                 _("Error creating the automated backup schedules"),
-                                 _('The crontab could not be written because an error occured:\n%s') % error)
-            settingsNeedRevision = False
-            if self.action is None:  # creating a set
-                message = _('Creating set `%s\'' % newName)
-                self.statusbar.newmessage(message, 3)
-                self.logger.logmsg('DEBUG', message)
-            else:  # editing a set
-                message = _('Saving changes to set `%s\'' % newName)
-                self.statusbar.newmessage(message, 3)
-                self.logger.logmsg('DEBUG', message)
-        except cron.ValidationError:
-            self.displayError(self.ui.backupset, _("Could not save backup schedule"), _("Your set configuration changes were saved, but fwbackups was unable to save the backup scheduling information to the crontab. If you are using manual times entry, please verify that all five fields are using the correct syntax."))
-            settingsNeedRevision = True
-        # See if user needs to revise settings first
-        if settingsNeedRevision:
-            return False
+            self.regenerateCrontab()
+        except Exception as error:
+            self.displayInfo(self.ui.backupset,
+                             _("Error creating the automated backup schedules"),
+                             _('The crontab could not be written because an error occured:\n%s') % error)
+        if self.action is None:  # creating a set
+            message = _('Creating set `%s\'' % newName)
+            self.statusbar.newmessage(message, 3)
+            self.logger.logmsg('DEBUG', message)
+        else:  # editing a set
+            message = _('Saving changes to set `%s\'' % newName)
+            self.statusbar.newmessage(message, 3)
+            self.logger.logmsg('DEBUG', message)
         self.action = None
         self.ui.backupset.hide()
         self._toggleLocked(False)
