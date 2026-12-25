@@ -25,10 +25,8 @@ import unittest
 from unittest import mock
 
 import fwbackups
-from fwbackups import config
+from fwbackups import config, sftp, ui
 from fwbackups import const as constants
-from fwbackups import sftp
-from fwbackups import ui
 from fwbackups.operations import backup, restore
 
 
