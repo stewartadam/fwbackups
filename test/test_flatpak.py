@@ -126,8 +126,8 @@ class CancelTests(unittest.TestCase):
 
 class PrivateFolderTests(unittest.TestCase):
     def test_backup_fails_if_the_host_does_not_have_the_folder(self):
-        # /tmp in the sandbox is not the one of the host
-        folder = tempfile.mkdtemp(dir='/tmp')
+        # The host has something else at this path
+        folder = tempfile.mkdtemp(dir=os.environ['XDG_RUNTIME_DIR'])
         self.addCleanup(shutil.rmtree, folder)
         source = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, source)
@@ -151,6 +151,13 @@ class HostFilesTests(unittest.TestCase):
         self.assertIsNone(files.find('/does/not/exist'))
         self.assertIsNone(files.find('/'))
         self.assertTrue(files.hasSharedFolders('/'))
+
+    def test_permissions_of_the_manifest(self):
+        files = hostfiles.HostFiles()
+        apps = os.path.join(os.environ['XDG_CACHE_HOME'], '..', '..')  # ~/.var/app
+        for path in ['/boot', '/tmp', '/var', '/var/tmp', apps]:
+            with self.subTest(path=path):
+                self.assertTrue(files.state(path))
 
     def test_home_folder_is_shared(self):
         files = hostfiles.HostFiles()

@@ -2,8 +2,8 @@
 # Backs up and restores inside the installed Flatpak of fwbackups, where tar and
 # rsync run on the host. See CONTRIBUTING.md for how to build and install it.
 #
-# Everything is written to a temporary folder in the home folder, because the
-# sandbox has a /tmp of its own.
+# Everything is written to a temporary folder in the home folder, because with fewer
+# permissions the sandbox has a /tmp of its own.
 set -eu
 
 app=com.diffingo.fwbackups
