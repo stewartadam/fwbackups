@@ -22,8 +22,3 @@ msgstr ""
 msgid "Adam"
 msgstr ""
 
-#. Tag: orgname
-#, no-c-format
-msgid "Diffingo Solutions Inc."
-msgstr ""
-
