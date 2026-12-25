@@ -46,7 +46,7 @@
 				The paths tab allows you to select which files and folders are to be included in the backup. To add files, click <guibutton>Add files</guibutton> or <guibutton>Add folder</guibutton>. If you wish to remove a file or folder from the backup, select one or more paths from the list and click <guibutton>Remove</guibutton>.
 			</para>
 			<para>
-				Each path in the list will have an icon next to it. A check mark indicates that <application>fwbackups</application> is able to read the path, while a crossed-out circle indicates that the path is missing or cannot be read. A backup with such a path finishes with errors.
+				Each path in the list will have an icon next to it. A check mark indicates that <application>fwbackups</application> has full access to the path. A crossed-out circle indicates that the path is missing, or that you do not have permission to read and change it. Files that you can read but not change are still backed up, but a backup with a path that is missing or cannot be read finishes with errors.
 			</para>
 		</section>
 		<section id="sect-fwbackups-User_Guide-Creating_a_backup_set-Destination">
@@ -627,7 +627,7 @@ specificname.txt
 				<note>
 					<title>Folder structure</title>
 					<para>
-						Folder structure is preserved in restore operations, so files will be restored relative to their original location. For example, restoring a backup of <filename>/home/myusername</filename> to <filename>/tmp</filename> will result in your files being restored to <filename>/tmp/home/myusername</filename>.
+						Folder structure is preserved in restore operations, so files will be restored relative to their original location. For example, restoring a backup of <filename>/home/myusername</filename> to <filename>/home/myusername/Restored</filename> will result in your files being restored to <filename>/home/myusername/Restored/home/myusername</filename>.
 					</para>
 					<para>
 						Setting the restore location to the root directory (<filename>/</filename>) will restore your files to their original locations.

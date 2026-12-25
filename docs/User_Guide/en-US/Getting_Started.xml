@@ -52,6 +52,42 @@
 		</para>
 
 	</section>
+	<section id="sect-fwbackups-User_Guide-Getting_Started-Installing_fwbackups">
+		<title>Installing <application>fwbackups</application></title>
+		<para>
+			If your distribution offers <application>fwbackups</application> in its software repositories, install it from there with your package manager.
+		</para>
+		<para>
+			<application>fwbackups</application> is also available as a Flatpak from <ulink url="https://flathub.org/apps/com.diffingo.fwbackups">Flathub</ulink>. If your distribution's software application supports Flathub, search for <application>fwbackups</application> there. Otherwise, <ulink url="https://flathub.org/setup">set up Flathub</ulink> and then run this command in a terminal:
+		</para>
+<screen><command>flatpak install flathub com.diffingo.fwbackups</command></screen>
+		<important>
+			<title>The Flatpak uses programs of your system</title>
+			<para>
+				Install these with the package manager of your distribution if you do not have them yet:
+			</para>
+			<itemizedlist>
+				<listitem>
+					<para>
+						A cron service, such as <application>cronie</application>, to run backups on a schedule. Make sure that it is enabled at startup.
+					</para>
+
+				</listitem>
+				<listitem>
+					<para>
+						<command>rsync</command>, for <guilabel>Direct copy</guilabel> backups to a local folder.
+					</para>
+
+				</listitem>
+
+			</itemizedlist>
+
+		</important>
+		<para>
+			See <xref linkend="sect-fwbackups-User_Guide-Technical_Information-Flatpak" /> for what else is different in the Flatpak. To install <application>fwbackups</application> from source, follow the <ulink url="https://github.com/stewartadam/fwbackups/blob/main/INSTALL.md">installation instructions</ulink>.
+		</para>
+
+	</section>
 	<section id="sect-fwbackups-User_Guide-Getting_Started-Starting_fwbackups">
 		<title>Starting <application>fwbackups</application></title>
 		<para>

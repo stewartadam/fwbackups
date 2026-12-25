@@ -121,6 +121,75 @@
 			</para>
 		</section>
 	</section>
+	<section id="sect-fwbackups-User_Guide-Technical_Information-Flatpak">
+		<title>Using the Flatpak</title>
+		<para>
+			The Flatpak version of <application>fwbackups</application> works like the regular one, with these differences:
+		</para>
+		<variablelist>
+			<varlistentry>
+				<term>Programs of your system</term>
+				<listitem>
+					<para>
+						<command>tar</command>, <command>rsync</command>, <command>crontab</command> and the commands to run before and after a backup run on your system, not inside the Flatpak. They must be installed there, and can access the same files as you can.
+					</para>
 
+				</listitem>
+
+			</varlistentry>
+			<varlistentry>
+				<term>Folders that cannot be used</term>
+				<listitem>
+					<para>
+						The Flatpak has its own version of some system folders, such as <filename>/tmp</filename>, <filename>/var</filename>, <filename>/etc</filename> and <filename>/usr</filename>. They cannot be used as the destination of a local backup, as the folder to restore to or as the temporary directory. The backup or restore stops with an error if you try. Choose a folder in your home folder or on another drive instead.
+					</para>
+					<para>
+						You can still back up files from most of these folders. However, a <guilabel>Direct copy</guilabel> backup to a remote host cannot include <filename>/tmp</filename> and <filename>/var</filename>. It finishes with errors and is saved as a partial backup. Use an <guilabel>Archive</guilabel> backup for them.
+					</para>
+					<para>
+						The icon next to a path shows what the Flatpak itself can access, so files in these folders can have a crossed-out circle even if they can be backed up.
+					</para>
+
+				</listitem>
+
+			</varlistentry>
+			<varlistentry>
+				<term>Temporary files</term>
+				<listitem>
+					<para>
+						<guilabel>Archive</guilabel> backups to a remote host are created in <filename>~/.var/app/com.diffingo.fwbackups/cache/tmp</filename> before they are uploaded, so your home folder needs enough free space for the whole archive. You can choose another folder in the preferences.
+					</para>
+
+				</listitem>
+
+			</varlistentry>
+			<varlistentry>
+				<term>Command-line tools</term>
+				<listitem>
+					<para>
+						Start the commands of <xref linkend="sect-fwbackups-User_Guide-Technical_Information-Command_line_interface" /> through <command>flatpak run</command>:
+					</para>
+<screen><command>flatpak run --command=fwbackups-run \
+  com.diffingo.fwbackups SetName</command>
+<command>flatpak run --command=fwbackups-runonce \
+  com.diffingo.fwbackups SrcPath DstPath</command></screen>
+
+				</listitem>
+
+			</varlistentry>
+			<varlistentry>
+				<term>Switching from or to the Flatpak</term>
+				<listitem>
+					<para>
+						Both versions keep their settings, backup sets and log in <filename>~/.fwbackups</filename>, so your sets are still there after you switch. Open and close <application>fwbackups</application> once after switching, because the schedule starts the version that was last used.
+					</para>
+
+				</listitem>
+
+			</varlistentry>
+
+		</variablelist>
+
+	</section>
 </chapter>
 
