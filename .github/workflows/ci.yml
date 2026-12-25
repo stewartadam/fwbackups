@@ -65,11 +65,17 @@ jobs:
 
   # Installs the locked dependencies with uv and imports every module, which
   # catches syntax errors, broken imports and missing GObject introspection
-  # data for GTK 4 and libadwaita.
+  # data for GTK 4 and libadwaita. Python 3.14 is the version in the Flatpak.
   python:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.13', '3.14']
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
