@@ -154,12 +154,14 @@ class SSHRestoreTests(unittest.TestCase):
         """Runs a restore and returns whether it says that it succeeded"""
         return self.prepare().start()
 
-    def assertRestored(self):
+    def assertRestored(self, permissions=True, dates=True):
         for name, mode in self.MODES.items():
             with self.subTest(name=name):
                 info = os.stat(os.path.join(self.destination, name))
-                self.assertEqual(oct(stat.S_IMODE(info.st_mode)), oct(mode))
-                self.assertEqual(info.st_mtime, OLD)
+                if permissions:
+                    self.assertEqual(oct(stat.S_IMODE(info.st_mode)), oct(mode))
+                if dates:
+                    self.assertEqual(info.st_mtime, OLD)
 
     def test_permissions_and_dates_are_restored(self):
         self.assertTrue(self.restore(), self.messages)
@@ -179,9 +181,14 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertEqual(fh.read(), 'home/docs/sub/secret')
         self.assertEqual(self.messages, [])
 
-    def test_unsupported_permissions_are_only_a_warning(self):
-        operation = self.prepare()  # saving the settings uses chmod too
-        with mock.patch('os.chmod', side_effect=PermissionError(1, 'Operation not permitted')):
-            self.assertTrue(operation.start(), self.messages)
-        self.assertEqual([severity for severity, message in self.messages], ['WARNING'])
-        self.assertIn('Could not restore the permissions or date of 6 files or folders', self.messages[0][1])
+    def test_unsupported_attributes_are_only_a_warning(self):
+        # What the destination does support is still restored
+        for function, supported in [('os.chmod', {'permissions': False}), ('os.utime', {'dates': False})]:
+            with self.subTest(function):
+                self.messages.clear()
+                operation = self.prepare()  # saving the settings uses chmod too
+                with mock.patch(function, side_effect=PermissionError(1, 'Operation not permitted')):
+                    self.assertTrue(operation.start(), self.messages)
+                self.assertRestored(**supported)
+                self.assertEqual([severity for severity, message in self.messages], ['WARNING'])
+                self.assertIn('Could not restore the permissions or date of 6 files or folders', self.messages[0][1])
