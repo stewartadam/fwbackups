@@ -58,6 +58,13 @@ INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
 
 
+def parseExcludes(text):
+    """Returns the list of patterns in a set's Excludes option, which has one
+    per line. Blank lines are left out: tar takes an empty pattern to match
+    everything."""
+    return [line for line in (text or '').split('\n') if line.strip()]
+
+
 def parseBackupName(name, setName, prefix=''):
     """Returns (date, engine) if name is a backup of the set setName with the
     given prefix, or None if it isn't"""
@@ -244,7 +251,7 @@ class BackupOperation(operations.Common):
                         'FollowLinks', 'Sparse', 'SingleFilesystem', 'PkgListsToFile',
                         'DiskInfoToFile', 'Nice', 'OldToKeep'] if option in self.options]
             summary.append('Paths=%i' % len(self.config.getPaths()))
-            summary.append('Excludes=%i' % len([i for i in (self.options.get('Excludes') or '').split('\n') if i]))
+            summary.append('Excludes=%i' % len(parseExcludes(self.options.get('Excludes'))))
             summary.append('CommandBefore=%s' % bool(self.options.get('CommandBefore')))
             summary.append('CommandAfter=%s' % bool(self.options.get('CommandAfter')))
             self.logger.logmsg('DEBUG', _('Set options: %s') % ', '.join(summary))
@@ -384,9 +391,6 @@ class BackupOperation(operations.Common):
                 command += ' -L'
             else:
                 command += ' -l'
-            if self.options['Excludes'] is not None and self.options['Excludes'] != "":
-                for i in self.options['Excludes'].split('\n'):
-                    command += ' --exclude="%s"' % i
         elif self.options['Engine'] == 'tar':
             command = "tar rf '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
         elif self.options['Engine'] == 'tar.gz':
@@ -410,9 +414,9 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
-        if self.options['Excludes']:
-            for i in self.options['Excludes'].split('\n'):
-                command += ' --exclude="%s"' % i
+        # The command runs in a shell, but only tar or rsync may interpret the patterns
+        for pattern in parseExcludes(self.options['Excludes']):
+            command += ' ' + shlex.quote('--exclude=' + pattern)
         # Finally...
         return command
 
@@ -650,7 +654,7 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
                 uploaded = {}
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
-                excludes = [i for i in (self.options['Excludes'] or '').split('\n') if i.strip()]
+                excludes = parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
                 if not wasAnError:
                     for path in paths:
