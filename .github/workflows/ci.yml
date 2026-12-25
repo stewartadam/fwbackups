@@ -106,9 +106,10 @@ jobs:
           PY
 
       # Runs every test/test_*.py, so a new test file needs no change here. They need
-      # tar, rsync, gettext and locales, but no SSH server and no display.
+      # tar, rsync, gettext and locales, but no SSH server and no display. -n auto
+      # runs one process per CPU, each with its own home folder.
       - name: Run the tests
-        run: uv run --locked pytest
+        run: uv run --locked pytest -n auto
 
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.
