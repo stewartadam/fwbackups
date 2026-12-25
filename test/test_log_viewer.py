@@ -30,7 +30,8 @@ import gi
 import pytest
 
 from fwbackups import const as constants
-from fwbackups import fwlogger, ui, widgets
+from fwbackups import fwlogger, widgets
+from fwbackups.ui.log import LogPage
 
 gi.require_version('Gtk', '4.0')
 from gi.repository import GLib, Gtk
@@ -131,18 +132,16 @@ def test_shows_a_file_that_was_replaced(console):
 
 
 def test_own_messages_are_shown_once(console):
-    app = mock.Mock(logconsole=console)
+    page = LogPage(mock.Mock())
+    page.logconsole = console
     logger = fwlogger.getLogger()
 
-    def show(severity, message):
-        ui.fwbackupsApp.updateLogViewer(app, severity, message)
-
-    logger.connect(show)
+    logger.connect(page.onLogMessage)
     try:
         for i in range(3):
             logger.logmsg('INFO', 'mine %d.' % i)
     finally:
-        logger.unconnect(show)
+        logger.unconnect(page.onLogMessage)
     waitFor(lambda: 'mine 2.' in shown(console))
     console.loadNewMessages()  # as when the file monitor reports the same change
     assert [shown(console).count('mine %d.' % i) for i in range(3)] == [1, 1, 1]
