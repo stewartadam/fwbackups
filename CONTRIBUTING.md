@@ -53,6 +53,7 @@ To release a new version, please:
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
 * Add changelog entry in `fwbackups.spec`
 * Generate docs using publican (see `docs/README`)
+* If you publish the new docs online, update their address in `fwbackups/const.py`, `pyproject.toml` and `README.md`
 
 Then do `meson setup _build;meson dist -C _build`.
 

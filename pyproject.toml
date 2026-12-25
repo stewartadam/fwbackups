@@ -19,7 +19,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://diffingo.com/oss/fwbackups"
 Repository = "https://github.com/stewartadam/fwbackups"
-Documentation = "https://downloads.diffingo.com/fwbackups/docs/html/"
+Documentation = "https://downloads.diffingo.com/fwbackups/docs/1.43.7-html/"
 
 [dependency-groups]
 dev = [

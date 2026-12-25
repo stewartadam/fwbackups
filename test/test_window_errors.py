@@ -96,5 +96,13 @@ class SystemCrontabTests(unittest.TestCase):
                 app.displayInfo.assert_called_once()
 
 
+class HelpTests(unittest.TestCase):
+    def test_help_does_not_need_a_guide_for_this_version(self):
+        with mock.patch('webbrowser.open_new') as open_new, \
+                mock.patch.object(ui.fwbackups, '__version__', '0.0.0-unpublished'):
+            ui.fwbackupsApp.help(mock.MagicMock())
+        open_new.assert_called_once_with(ui.constants.USER_GUIDE_URL)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -46,7 +46,7 @@ Table of contents:
 
 ## User guide
 
-The most recent version of the user guide is available online, in HTML or PDF, on the [fwbackups documentation page](https://www.diffingo.com/oss/fwbackups/documentation).
+The most recently published version of the [user guide](https://downloads.diffingo.com/fwbackups/docs/1.43.7-html/) is available online.
 
 ## Building & Installation
 
