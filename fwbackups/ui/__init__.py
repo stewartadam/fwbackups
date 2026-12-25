@@ -212,11 +212,6 @@ class fwbackupsApp(Adw.Application):
     def _setDefaults(self):
         """Setup default values"""
         if constants.USER != 'root':
-            self.ui.backupset4DiskInfoToFileCheck.set_active(False)
-            self.ui.backupset4DiskInfoToFileCheck.set_sensitive(False)
-            self.ui.main3DiskInfoToFileCheck.set_active(False)
-            self.ui.main3DiskInfoToFileCheck.set_sensitive(False)
-
             adjustment = self.ui.backupset5NiceScale.get_adjustment()
             adjustment.set_value(0)
             adjustment.set_lower(0)
@@ -1396,7 +1391,6 @@ class fwbackupsApp(Adw.Application):
         self.ui.main3PkgListsToFileCheck.set_active(False)
         self.ui.main3PkgListsToFileCheck.set_sensitive(False)
         self.ui.main3DiskInfoToFileCheck.set_active(False)
-        self.ui.main3DiskInfoToFileCheck.set_sensitive(False)
         self.main3Port.set('')
         self._toggleLocked(False)
         self.setStatus(_('Idle'))

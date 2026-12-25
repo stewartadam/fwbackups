@@ -371,7 +371,7 @@
 					<term>Print disk geometry information to a file</term>
 					<listitem>
 						<para>
-							If selected, disk geometry (including partition layout) will be saved to a file that will be added to the backup. Reading it requires root permissions. If it cannot be read, the file is empty and the log has a warning with the reason.
+							If selected, the disk layout (such as partitions, filesystems and mount points) will be added to the backup as <filename>Disk Information (lsblk).txt</filename>, which is easy to read, and <filename>Disk Information (lsblk).json</filename>, which has more details. If fwbackups runs as root, the output of <command>fdisk -l</command> is also added, as <filename>Disk Information (fdisk).txt</filename>. The files are in a folder whose name starts with <filename>Disk Information</filename>, in the folder for temporary files. If a tool is missing or fails, its files contain the error instead, and the backup continues.
 						</para>
 
 					</listitem>
@@ -774,7 +774,7 @@ specificname.txt
 				<term>Override temporary directory</term>
 				<listitem>
 					<para>
-						Use this directory instead of /tmp (the default).
+						<guilabel>Archive</guilabel> backups to a remote host are created in this directory before they are uploaded, so it needs enough free space for the whole archive. By default, <application>fwbackups</application> uses the directory in the <envar>TMPDIR</envar> environment variable if it is set, and otherwise <filename>/var/tmp</filename>, or <filename>/tmp</filename> if <filename>/var/tmp</filename> can't be used. The Flatpak uses a directory of its own instead of <filename>/var/tmp</filename>.
 					</para>
 
 				</listitem>

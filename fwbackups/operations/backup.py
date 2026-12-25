@@ -20,6 +20,7 @@ This file contains the logic for the backup operation
 import os
 import re
 import shlex
+import shutil
 import stat
 import sys
 import tempfile
@@ -32,7 +33,15 @@ except ImportError:  # not available on Windows
     fcntl = None
 
 import fwbackups
-from fwbackups import config, diagnostics, filecopy, operations, sftp, sshconfig
+from fwbackups import (
+    config,
+    diagnostics,
+    diskinfo,
+    filecopy,
+    operations,
+    sftp,
+    sshconfig,
+)
 from fwbackups.i18n import _
 
 from .. import const as constants
@@ -53,6 +62,8 @@ ONETIME_NAME = 'OneTime'
 # that looks for finished backups.
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
+# For large temporary files: unlike /tmp, it is normally on disk
+LARGE_TEMP_FOLDER = '/var/tmp'
 
 # Shared by all running one-time backups. The names of the locks of sets start
 # with a dot, so this isn't one of them.
@@ -108,12 +119,20 @@ def removeLeftoverArchives(logger):
     """Removes the archives that backups to a server left in the temporary
     folder when they were cut off, for example by a crash. Leaves those of
     backups that are still running alone. Never raises an OSError."""
-    try:
-        folder = BackupOperation(logger).getStagingFolder()
-        names = os.listdir(folder)
-    except OSError as error:
-        logger.logmsg('DEBUG', _('Could not look for leftover archives: %s') % error)
-        return
+    # Backups that cron started may use another folder than this process, because
+    # it depends on the environment
+    folders = [BackupOperation(logger).getStagingFolder(), tempfile.gettempdir(), LARGE_TEMP_FOLDER]
+    for folder in dict.fromkeys(folders):
+        try:
+            names = os.listdir(folder)
+        except OSError as error:
+            logger.logmsg('DEBUG', _('Could not look for leftover archives in `%(folder)s\': %(error)s') % {'folder': folder, 'error': error})
+            continue
+        _removeLeftovers(logger, folder, names)
+
+
+def _removeLeftovers(logger, folder, names):
+    """Does the work of removeLeftoverArchives() for one folder"""
     for name in sorted(names):
         match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.tar(\.gz|\.bz2)?' % (INCOMPLETE_PREFIX, BACKUP_NAME), name)
         if not match:
@@ -165,6 +184,8 @@ class BackupOperation(operations.Common):
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
+        # Temporary folder with the disk information, if the set includes it
+        self.diskInfoFolder = None
 
     def incompletePath(self, path):
         """Returns the path to use for the backup 'path' until it is finished"""
@@ -363,7 +384,18 @@ class BackupOperation(operations.Common):
         """Returns the local temporary folder where archives are built before
         they are uploaded to a remote host."""
         prefs = config.PrefsConf(create=True)
-        return prefs.get('Preferences', 'TempDir') or tempfile.gettempdir()
+        folder = prefs.get('Preferences', 'TempDir')
+        if folder:
+            return folder
+        folder = tempfile.gettempdir()
+        # /tmp is often small and in memory, and /var/tmp is meant for large files.
+        # Python looks at these variables too, so /tmp may be what the user asked for.
+        chosen = folder in [os.path.abspath(os.environ[name]) for name in ('TMPDIR', 'TEMP', 'TMP') if os.environ.get(name)]
+        # Inside Flatpak, /var/tmp isn't the one of the host, where tar runs
+        if folder == '/tmp' and not chosen and not constants.IS_FLATPAK and \
+                os.path.isdir(LARGE_TEMP_FOLDER) and os.access(LARGE_TEMP_FOLDER, os.R_OK | os.W_OK | os.X_OK):
+            return LARGE_TEMP_FOLDER
+        return folder
 
     def logDestinationDiagnostics(self):
         """Logs the filesystem type and free space of where the backup will be
@@ -459,20 +491,17 @@ class BackupOperation(operations.Common):
         return list(pkgListFiles.values())
 
     def createDiskInfo(self):
-        """Print disk info to a file in tempdir"""
-        fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
-        fh = os.fdopen(fd, 'w')
-        # fdisk is usually in one of the sbin folders, which cron leaves out of PATH
-        _retval, _stdout, stderr = fwbackups.execute('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
-        fh.close()
-        with stderr:
-            errors = stderr.read().strip()
-        # Not the exit status: it is 0 even if fdisk wasn't allowed to read any disk
-        if os.path.getsize(path) == 0:
-            # One line is enough, as fdisk repeats the same error for each disk
-            reason = errors.splitlines()[0] if errors else _('fdisk did not find any disks')
-            self.logger.logmsg('WARNING', _('Could not get the disk information, so its file in the backup is empty: %s') % reason)
-        return path
+        """Save the disk layout to files in a folder in tempdir. Returns their paths."""
+        try:
+            self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
+            paths, problems, saved = diskinfo.save(self.diskInfoFolder, self.environment)
+        except OSError as error:  # such as a full disk: the backup can do without
+            paths, problems, saved = [], [str(error)], False
+        if not saved:
+            self.logger.logmsg('WARNING', _('Could not get the disk information, so the backup does not have it: %s') % '; '.join(problems))
+        elif problems:
+            self.logger.logmsg('INFO', _('The backup does not have all disk information: %s') % '; '.join(problems))
+        return paths
 
     def parseCommand(self):
         """Parse options to retrieve the correct command"""
@@ -542,6 +571,8 @@ class BackupOperation(operations.Common):
                 os.remove(file)
             except OSError as error:  # no reason to give up a finished backup
                 self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
+        if self.diskInfoFolder:
+            shutil.rmtree(self.diskInfoFolder, ignore_errors=True)
 
     def checkRemoteServer(self):
         """Checks if a connection to the remote server can be established"""
@@ -959,7 +990,7 @@ class OneTimeBackupOperation(BackupOperation):
         else:
             pkgListfiles = []
         if self.options['DiskInfoToFile']:
-            pkgListfiles.append(self.createDiskInfo())
+            pkgListfiles += self.createDiskInfo()
 
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
@@ -1302,7 +1333,7 @@ class SetBackupOperation(BackupOperation):
         else:
             pkgListfiles = []
         if self.options['DiskInfoToFile']:
-            pkgListfiles.append(self.createDiskInfo())
+            pkgListfiles += self.createDiskInfo()
         self.ifCancel()
         command = self.parseCommand()
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)

@@ -38,9 +38,13 @@ class LeftoverTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
-        patcher = mock.patch.object(backup.BackupOperation, 'getStagingFolder', return_value=self.folder)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self.other = os.path.join(self.folder, 'other')
+        os.mkdir(self.other)
+        for patcher in [mock.patch.object(backup.BackupOperation, 'getStagingFolder', return_value=self.folder),
+                        mock.patch.object(tempfile, 'tempdir', self.folder),
+                        mock.patch.object(backup, 'LARGE_TEMP_FOLDER', self.other)]:
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.logger = mock.MagicMock()
 
     def add(self, *names):
@@ -51,7 +55,7 @@ class LeftoverTests(unittest.TestCase):
     def clean(self):
         """Removes the leftovers and returns the names of the files that stay"""
         backup.removeLeftoverArchives(self.logger)
-        return sorted(os.listdir(self.folder))
+        return sorted(name for name in os.listdir(self.folder) if name != 'other')
 
     def levels(self):
         return [call.args[0] for call in self.logger.logmsg.call_args_list]
@@ -66,6 +70,11 @@ class LeftoverTests(unittest.TestCase):
                  'Incomplete-Backup-OneTime-%s.tar.bz2' % DATE)
         self.assertEqual(self.clean(), [])
         self.assertEqual(self.levels(), ['INFO'] * 3)
+
+    def test_looks_in_every_folder_that_backups_use(self):
+        self.add('Incomplete-Backup-docs-%s.tar' % DATE, 'other/Incomplete-Backup-docs-%s.tar' % DATE)
+        self.assertEqual(self.clean(), [])
+        self.assertEqual(os.listdir(self.other), [])
 
     def test_keeps_everything_else(self):
         # Without an extension it is a folder of an rsync backup, which can be continued

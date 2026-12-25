@@ -49,7 +49,7 @@ Options:
   -r, --recursive  :  Perform a recursive backup
   -i, --hidden  :  Include hidden files in the backup
   -p, --packages2file  :  Print installed package list to a text file
-  -d, --diskinfo2file  :  Print disk geometry to a file (must be root)
+  -d, --diskinfo2file  :  Save the disk layout to files
   -s, --sparse  :  Handle sparse files efficiently
   -e, --engine=ENGINE  :  Use specified backup engine.
               Valid engines are tar, tar.gz, tar.bz2 and rsync.
