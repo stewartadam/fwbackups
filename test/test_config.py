@@ -194,6 +194,65 @@ class OperationOptionsTest(ConfigTestCase):
         self.assertIs(forced.options['Enabled'], True)
 
 
+class NewFilesTest(ConfigTestCase):
+    BACKUP_OPTIONS = f"""DestinationType = local
+Destination = {constants.USERHOME}
+Recursive = 1
+PkgListsToFile = 1
+DiskInfoToFile = 0
+BackupHidden = 1
+Incremental = 0
+Engine = tar
+Sparse = 0
+Nice = 0
+Excludes = 
+FollowLinks = 0
+RemoteHost = 
+RemotePort = 
+RemoteUsername = 
+RemotePassword = 
+RemoteFolder = 
+"""
+
+    def assertFile(self, path, kind, text):
+        self.assertEqual(read(path), f'[General]\nVersion = {fwbackups.__version__}\nType = {kind}\n\n{text}\n')
+
+    def test_set(self):
+        config.BackupSetConf(setPath('docs'), True)
+        self.assertFile(setPath('docs'), 'Set', '[Paths]\n\n[Times]\nCustom = False\nEntry = 0 0 * * *\n\n'
+                        '[Options]\nEnabled = 1\nCommandBefore = \nCommandAfter = \nOldToKeep = 1\n' +
+                        self.BACKUP_OPTIONS + 'SingleFilesystem = 1\n')
+
+    def test_onetime(self):
+        config.OneTimeConf(constants.ONETIMELOC, True)
+        self.assertFile(constants.ONETIMELOC, 'OneTime', '[Paths]\n\n[Options]\n' + self.BACKUP_OPTIONS)
+
+    def test_restore(self):
+        config.RestoreConf(constants.RESTORELOC, True)
+        self.assertFile(constants.RESTORELOC, 'Restore', f'[Options]\nSourceType = local\nSource = {constants.USERHOME}\n'
+                        f'Destination = {constants.USERHOME}\nRemoteHost = \nRemotePort = \nRemoteUsername = \n'
+                        'RemotePassword = \nRemoteSource = \n')
+
+    def test_preferences(self):
+        config.PrefsConf(create=True)
+        self.assertFile(constants.PREFSLOC, 'Preferences', '[Preferences]\nShowNotifications = 1\nDontShowMe_OldVerWarn = 0\n'
+                        'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\n')
+
+    def test_onetime_and_restore_are_replaced(self):
+        """Each new one-time backup or restore starts from the default values"""
+        for path, make, save in (
+                (constants.ONETIMELOC, config.OneTimeConf, lambda conf, options: conf.save(['/b', '/a'], options)),
+                (constants.RESTORELOC, config.RestoreConf, lambda conf, options: conf.save(options))):
+            with self.subTest(make.__name__):
+                conf = make(path, True)
+                defaults = conf.getOptions()
+                changed = dict(defaults, Destination='/elsewhere', RemotePort='2222')
+                save(conf, changed)
+                self.assertEqual(make(path).getOptions(), changed)
+                self.assertEqual(make(path, True).getOptions(), defaults)
+                self.assertNotIn('/a', read(path).split())
+
+
 class OldFilesTest(ConfigTestCase):
     """Files in test/configs are as each old version wrote them. upgraded.json
     is what 1.43.8-rc4 turned them into: later versions must do the same."""
