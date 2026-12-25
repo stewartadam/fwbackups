@@ -21,6 +21,7 @@ __all__ = ['backup', 'restore']
 
 import os
 import fwbackups
+from fwbackups import config
 from fwbackups.i18n import _, encode
 
 
@@ -36,6 +37,10 @@ class OperationError(Exception):
 
 class Common:
     """Base class for all operations"""
+    # Options that getOptions() converts, besides those of the SSH connection
+    BOOLEAN_OPTIONS = ()
+    INTEGER_OPTIONS = ()
+
     def __init__(self, logger=None, printToo=True):
         """Initializes elements common to all operations. If no logger is specified,
         a new one will be created."""
@@ -55,6 +60,19 @@ class Common:
         self.toCancel = False
         # Execute commands with this environment.
         self.environment = {'PATH': os.getenv('PATH')}
+
+    def getOptions(self, conf):
+        """Loads all the options from a configuration file, which stores them as
+        text, and returns them in a dictionary with the types that operations use"""
+        options = conf.getOptions()
+        if options['RemotePort']:  # else it comes from the SSH configuration
+            options['RemotePort'] = int(options['RemotePort'])
+        options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
+        for option in self.BOOLEAN_OPTIONS:
+            options[option] = options[option] in [1, '1', True, 'True']
+        for option in self.INTEGER_OPTIONS:
+            options[option] = int(float(options[option]))  # the window saves some as `5.0'
+        return options
 
     def cancelOperation(self):
         """Requests the current operation stops as soon as possible"""

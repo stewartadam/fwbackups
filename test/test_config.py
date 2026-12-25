@@ -44,6 +44,7 @@ from fwbackups import const as constants  # noqa: E402
 from fwbackups import cron  # noqa: E402
 from fwbackups import ui  # noqa: E402
 from fwbackups.operations import backup  # noqa: E402
+from fwbackups.operations import restore  # noqa: E402
 
 TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
 PASSWORD = 'pässwörd-密码-%'
@@ -77,6 +78,18 @@ class ConfigTestCase(unittest.TestCase):
         conf = config.BackupSetConf(setPath(name), True)
         conf.save(list(paths), dict(conf.getOptions(), **options), TIMES)
         return conf
+
+    def makeOperations(self, **options):
+        """Saves a set, a one-time backup and a restore with the options, and
+        returns the operation for each"""
+        self.makeSet(**options)
+        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
+        onetime.save(['/original'], dict(onetime.getOptions(), SingleFilesystem=0, **options))
+        conf = config.RestoreConf(constants.RESTORELOC, True)
+        conf.save(dict(conf.getOptions(), **options))
+        return [backup.SetBackupOperation(setPath('docs'), logger=mock.Mock()),
+                backup.OneTimeBackupOperation(constants.ONETIMELOC, logger=mock.Mock()),
+                restore.RestoreOperation(constants.RESTORELOC, logger=mock.Mock())]
 
     def assertNoLeftovers(self):
         self.assertEqual([name for name in os.listdir(constants.SETLOC) if not name.endswith('.conf')], [])
@@ -141,9 +154,9 @@ class SpecialCharactersTest(ConfigTestCase):
         self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), expected)
 
     def test_password(self):
-        self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
-        operation = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock())
-        self.assertEqual(operation.options['RemotePassword'], PASSWORD)
+        for operation in self.makeOperations(RemotePassword=config.encodePassword(PASSWORD)):
+            with self.subTest(type(operation).__name__):
+                self.assertEqual(operation.options['RemotePassword'], PASSWORD)
         # The format of ASCII passwords has not changed
         self.assertEqual(config.encodePassword('secret'), base64.b64encode(b'secret').decode())
 
@@ -160,6 +173,27 @@ class SpecialCharactersTest(ConfigTestCase):
                 self.assertEqual(conf.getPaths(), ['/100%'])
                 self.assertEqual(conf.get('Options', 'CommandAfter'), 'date +%F')
                 self.assertEqual(config.decodePassword(conf.get('Options', 'RemotePassword')), PASSWORD)
+
+
+class OperationOptionsTest(ConfigTestCase):
+    def test_port(self):
+        for saved, expected in [('', ''), (22, 22), ('2222', 2222)]:
+            for operation in self.makeOperations(RemotePort=saved):
+                with self.subTest(type(operation).__name__, saved=saved):
+                    self.assertEqual(operation.options['RemotePort'], expected)
+
+    def test_types_of_backup_options(self):
+        # The window saves the number of old backups as a decimal number
+        changes = {'Sparse': 1, 'Recursive': 0, 'Incremental': 'True', 'Nice': -5, 'OldToKeep': 3.0, 'Enabled': 0}
+        expected = {'Sparse': True, 'Recursive': False, 'Incremental': True, 'Nice': -5}
+        backupSet, onetime, _restore = self.makeOperations(**changes)
+        for operation, more in [(backupSet, {'OldToKeep': 3, 'Enabled': False}), (onetime, {})]:
+            for option, value in {**expected, **more}.items():
+                with self.subTest(type(operation).__name__, option=option):
+                    self.assertEqual(operation.options[option], value)
+                    self.assertIs(type(operation.options[option]), type(value))
+        forced = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock(), forceRun=True)
+        self.assertIs(forced.options['Enabled'], True)
 
 
 class FailedSaveTest(ConfigTestCase):
