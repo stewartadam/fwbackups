@@ -18,28 +18,19 @@
 """
 Tests that exclusions leave out what they match, and nothing else.
 
-Run with: python test/test_exclusions.py
-Needs tar and rsync, but no network and no SSH server. Everything is written to
-a temporary folder, including the fwbackups configuration and log.
+Needs tar and rsync, but no network and no SSH server.
 """
 import os
 import shutil
-import sys
 import tarfile
 import tempfile
 import unittest
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups.operations import backup
+
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
-os.makedirs(SETS)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-
-from fwbackups import config  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
-
 SOURCE = os.path.join(SCRATCH, 'source')
 CANARY = os.path.join(SCRATCH, 'canary')
 ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2']
@@ -69,7 +60,7 @@ class ExclusionTests(unittest.TestCase):
                    'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
                    'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
                    'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
-        path = os.path.join(SETS, 'docs.conf')
+        path = os.path.join(constants.SETLOC, 'docs.conf')
         config.BackupSetConf(path, create=True).save([SOURCE], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(destination)
@@ -98,7 +89,3 @@ class ExclusionTests(unittest.TestCase):
         self.check('$HOME\nit\'s\nsay "hi"\ntwo words\n`touch canary`\n$(touch %s)' % CANARY,
                    {'$HOME', "it's", 'say "hi"', 'two words', '`touch canary`'})
         self.assertFalse(os.path.exists(CANARY))
-
-
-if __name__ == '__main__':
-    unittest.main()
