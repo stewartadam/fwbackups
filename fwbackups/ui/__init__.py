@@ -23,7 +23,7 @@ import sys
 import time
 
 import fwbackups
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import cron
 from fwbackups import config
 from fwbackups import diagnostics
@@ -405,7 +405,7 @@ class fwbackupsApp(Adw.Application):
                         prefs.set('Preferences', 'DontShowMe_OldVerWarn', 1)
             if constants.UID == 0:
                 try:
-                    shutil_modded.copy('/etc/crontab', '/etc/crontab.fwbk')
+                    filecopy.copy('/etc/crontab', '/etc/crontab.fwbk')
                 except Exception:
                     self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
                     self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up."))
@@ -418,7 +418,7 @@ class fwbackupsApp(Adw.Application):
                         fh = open('/etc/crontab', 'w')
                         fh.write(newcrontab)
                 except Exception as error:
-                    shutil_modded.copy("/etc/crontab.fwbk", "/etc/crontab")
+                    filecopy.copy("/etc/crontab.fwbk", "/etc/crontab")
                     os.remove("/etc/crontab.fwbk")
                     message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
                     self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
@@ -616,8 +616,6 @@ class fwbackupsApp(Adw.Application):
             success = cron.write(fwbackupCronLines)
             if not success:
                 raise IOError(_("The temporary crontab file could not be written."))
-        except cron.ValidationError:
-            raise
         except Exception as error:
             import traceback
             (etype, evalue, tb) = sys.exc_info()
@@ -669,10 +667,7 @@ class fwbackupsApp(Adw.Application):
         if hasattr(self, 'trayicon'):
             self.trayicon.set_visible(False)
         # Save set configurations schedule
-        try:
-            self.regenerateCrontab()
-        except cron.ValidationError:
-            self.displayError(self.ui.backupset, _("Could not save backup schedule"), _("fwbackups was unable to save the backup scheduling information to the crontab. If you are using manual times entry in one of your sets, please verify that all five fields are using the correct syntax."))
+        self.regenerateCrontab()
         # Shutdown logging & quit the GTK mainloop
         self.logger.logmsg('INFO', _('fwbackups administrator closed'))
         fwlogger.shutdown()
@@ -696,7 +691,7 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s' % str(thread.retval)))
         if thread.retval is True:
             self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
-        elif thread.retval is False or isinstance(thread.exception, IOError):
+        elif thread.retval is False:
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
         elif isinstance(thread.exception, paramiko.AuthenticationException):
             self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
@@ -766,7 +761,7 @@ class fwbackupsApp(Adw.Application):
                 else:
                     # The new, post-1.43 config type. The below is in case .conf is in the
                     # set name, as well as the filename
-                    shutil_modded.copy(oldSetPath, setPath)
+                    filecopy.copy(oldSetPath, setPath)
                     # This imports and validates the configuration automatically
                     setConf = config.BackupSetConf(setPath)
             # Now that all sets have been imported, regenerate the crontab to schedule
@@ -791,7 +786,7 @@ class fwbackupsApp(Adw.Application):
                     os.remove(destSetPath)
                 else:
                     return
-            shutil_modded.copy(setPath, destSetPath)
+            filecopy.copy(setPath, destSetPath)
             self.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'' % {'a': setName, 'b': dest}))
 
     def on_export_sets1_activate(self, widget, user_data):
@@ -847,7 +842,7 @@ class fwbackupsApp(Adw.Application):
             newSetPath = os.path.join(constants.SETLOC, "%s.conf" % newSetName)
             if not os.path.exists(newSetPath):
                 break
-        shutil_modded.copy(setPath, newSetPath)
+        filecopy.copy(setPath, newSetPath)
         self.regenerateCrontab()
         self.main2IconviewRefresh()
 
@@ -2249,29 +2244,19 @@ class fwbackupsApp(Adw.Application):
                         self.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
-            try:
-                self.regenerateCrontab()
-            except cron.ValidationError:
-                raise
-            except Exception as error:
-                self.displayInfo(self.ui.backupset,
-                                 _("Error creating the automated backup schedules"),
-                                 _('The crontab could not be written because an error occured:\n%s') % error)
-            settingsNeedRevision = False
-            if self.action is None:  # creating a set
-                message = _('Creating set `%s\'' % newName)
-                self.statusbar.newmessage(message, 3)
-                self.logger.logmsg('DEBUG', message)
-            else:  # editing a set
-                message = _('Saving changes to set `%s\'' % newName)
-                self.statusbar.newmessage(message, 3)
-                self.logger.logmsg('DEBUG', message)
-        except cron.ValidationError:
-            self.displayError(self.ui.backupset, _("Could not save backup schedule"), _("Your set configuration changes were saved, but fwbackups was unable to save the backup scheduling information to the crontab. If you are using manual times entry, please verify that all five fields are using the correct syntax."))
-            settingsNeedRevision = True
-        # See if user needs to revise settings first
-        if settingsNeedRevision:
-            return False
+            self.regenerateCrontab()
+        except Exception as error:
+            self.displayInfo(self.ui.backupset,
+                             _("Error creating the automated backup schedules"),
+                             _('The crontab could not be written because an error occured:\n%s') % error)
+        if self.action is None:  # creating a set
+            message = _('Creating set `%s\'' % newName)
+            self.statusbar.newmessage(message, 3)
+            self.logger.logmsg('DEBUG', message)
+        else:  # editing a set
+            message = _('Saving changes to set `%s\'' % newName)
+            self.statusbar.newmessage(message, 3)
+            self.logger.logmsg('DEBUG', message)
         self.action = None
         self.ui.backupset.hide()
         self._toggleLocked(False)

@@ -1,0 +1,90 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests that an error in a thread reaches the code that reports it.
+
+Needs GTK 4 and libadwaita, but no display and no SSH server.
+"""
+import socket
+import unittest
+from unittest import mock
+
+import fwbackups
+from fwbackups import ui
+from fwbackups.operations import backup, restore
+
+
+class PickyError(Exception):
+    """Can't be created from another exception, like some of the SSH errors"""
+
+    def __init__(self, host, reason):
+        Exception.__init__(self, '%s: %s' % (host, reason))
+
+
+class ThreadErrorTests(unittest.TestCase):
+    def test_original_exception_is_kept(self):
+        for error in (OSError(2, 'missing'), PickyError('nas', 'refused')):
+            with self.subTest(type=type(error).__name__):
+                thread = fwbackups.runFuncAsThread(mock.Mock(side_effect=error))
+                thread.join()
+                self.assertIs(thread.exception, error)
+                self.assertEqual(thread.retval, -1)
+                self.assertIn(str(error), thread.traceback)
+
+
+class UnreachableServerTests(unittest.TestCase):
+    """Nothing listens on the port: neither the folder nor the settings of the
+    set are to blame, so the message must be about the connection."""
+
+    def setUp(self):
+        unused = socket.socket()  # bound, but it doesn't listen
+        self.addCleanup(unused.close)
+        unused.bind(('127.0.0.1', 0))
+        self.port = unused.getsockname()[1]
+        self.options = {'RemoteHost': '127.0.0.1', 'RemotePort': self.port,
+                        'RemoteUsername': 'user', 'RemotePassword': 'password'}
+
+    def assertConnectionError(self, logger):
+        errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn('A connection to the server could not be established', errors[0])
+
+    def test_backup(self):
+        operation = backup.BackupOperation.__new__(backup.BackupOperation)
+        operation.logger = mock.Mock()
+        operation.options = dict(self.options, RemoteFolder='/backups', Engine='rsync',
+                                 DestinationType='remote (ssh)')
+        self.assertFalse(operation.checkRemoteServer())
+        self.assertConnectionError(operation.logger)
+
+    def test_restore(self):
+        operation = restore.RestoreOperation.__new__(restore.RestoreOperation)
+        operation.logger = mock.Mock()
+        operation.options = dict(self.options, RemoteSource='/backups/set')
+        self.assertFalse(operation.start())
+        self.assertConnectionError(operation.logger)
+
+    def test_test_button_in_the_window(self):
+        app = mock.MagicMock()
+        ui.fwbackupsApp.testConnection(app, None, mock.Mock(), '127.0.0.1', 'user', 'password', self.port, '/backups')
+        app.displayInfo.assert_called_once()
+        self.assertIn('could not be established', app.displayInfo.call_args.args[1])
+
+
+if __name__ == '__main__':
+    unittest.main()

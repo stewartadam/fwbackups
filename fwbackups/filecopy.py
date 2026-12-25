@@ -15,58 +15,35 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Based on Python's original shutil.py file, modded to continue on errors such
-as sockets. Original file Copyright (c) 2001 - 2006 Python Software Foundation
+Copies files and folders like Python's shutil, which is used here where it does
+the same. What it doesn't do is why this module exists:
 
-Utility functions for copying files and directory trees.
-*** The functions here don't copy the resource fork or other metadata on Mac.
+- Copies are private until they get the permissions of the original.
+- Links in the destination are replaced, never written through.
+- Read-only files and folders in the destination are written to as well.
+- Permissions or dates of a folder that can't be set are reported separately,
+  because no data is missing.
+- Sockets, pipes and devices are skipped instead of being an error.
+- Extended attributes are not copied.
 """
 import os
+import shutil
 import stat
-from os.path import abspath
-import sys
+from shutil import copyfileobj, copymode
+
 from fwbackups.i18n import _
 
-__all__ = ["copyfileobj", "copyfile", "copymode", "copystat", "copy", "copy2",
-           "copytree", "move", "rmtree", "Error", "CopyTreeError"]
 
-
-class Error(EnvironmentError):
-    pass
-
-
-class CopyTreeError(Error):
+class CopyTreeError(shutil.Error):
     """Raised once copytree() has copied all that it could. The errors
     attribute has a message for each file or folder that it could not copy."""
 
     def __init__(self, errors):
-        Error.__init__(self, errors)
+        shutil.Error.__init__(self, errors)
         self.errors = errors
 
     def __str__(self):
         return '\n'.join(self.errors)
-
-
-def copyfileobj(fsrc, fdst, length=16 * 1024):
-    """Copy data from file-like object fsrc to file-like object fdst"""
-    while True:
-        buf = fsrc.read(length)
-        if not buf:
-            break
-        fdst.write(buf)
-
-
-def _samefile(src, dst):
-    # Macintosh, Unix.
-    if hasattr(os.path, 'samefile'):
-        try:
-            return os.path.samefile(src, dst)
-        except OSError:
-            return False
-
-    # All other platforms: check for same pathname.
-    return (os.path.normcase(os.path.abspath(src)) ==
-            os.path.normcase(os.path.abspath(dst)))
 
 
 def makePrivate(path, mode):
@@ -89,34 +66,23 @@ def makePrivate(path, mode):
 def copyfile(src, dst):
     """Copy data from src to dst. Nobody gets more access to dst than to src: a
     new file stays private until copymode() or copystat() is called."""
-    if _samefile(src, dst):
-        raise Error("`%s` and `%s` are the same file" % (src, dst))
     with open(src, 'rb') as fsrc:
         if os.path.exists(dst):
+            if os.path.samefile(src, dst):
+                raise shutil.SameFileError("`%s` and `%s` are the same file" % (src, dst))
             makePrivate(dst, stat.S_IMODE(os.fstat(fsrc.fileno()).st_mode))
         with open(dst, 'wb', opener=lambda path, flags: os.open(path, flags, 0o600)) as fdst:
             copyfileobj(fsrc, fdst)
-
-
-def copymode(src, dst):
-    """Copy mode bits from src to dst"""
-    if hasattr(os, 'chmod'):
-        st = os.stat(src)
-        mode = stat.S_IMODE(st.st_mode)
-        os.chmod(dst, mode)
 
 
 def copystat(src, dst):
     """Copy all stat info (mode bits, atime and mtime) from src to dst. The mode
     bits are copied even if the times can't be."""
     st = os.stat(src)
-    mode = stat.S_IMODE(st.st_mode)
     try:
-        if hasattr(os, 'utime'):
-            os.utime(dst, (st.st_atime, st.st_mtime))
+        os.utime(dst, (st.st_atime, st.st_mtime))
     finally:
-        if hasattr(os, 'chmod'):
-            os.chmod(dst, mode)
+        os.chmod(dst, stat.S_IMODE(st.st_mode))
 
 
 def copy(src, dst):
@@ -147,11 +113,6 @@ def symlink(target, dst):
     except OSError:
         os.remove(temporary)
         raise
-
-
-def copysymlink(src, dst):
-    """Creates the symbolic link dst with the same target as src. See symlink()"""
-    symlink(os.readlink(src), dst)
 
 
 def _copysubtree(src, dst, symlinks, attributeErrors):
@@ -202,7 +163,7 @@ def copytree(src, dst, symlinks=False, attributeErrors=None):
         dstname = os.path.join(dst, os.path.split(name)[1])
         try:
             if symlinks and os.path.islink(srcname):
-                copysymlink(srcname, dstname)
+                symlink(os.readlink(srcname), dstname)
             elif not os.path.isdir(srcname) and not os.path.isfile(srcname):
                 print(_('`%s\' isn\'t a file, folder or link! Skipping.') % srcname)
             else:
@@ -247,75 +208,3 @@ def copytree_fullpaths(src, dst, symlinks=False):
     except CopyTreeError as error:
         print(_('Couldn\'t copy some files due to errors:'))
         print(error)
-
-
-def rmtree(path, ignore_errors=False, onerror=None):
-    """Recursively delete a directory tree.
-
-    If ignore_errors is set, errors are ignored; otherwise, if onerror
-    is set, it is called to handle the error with arguments (func,
-    path, exc_info) where func is os.listdir, os.remove, or os.rmdir;
-    path is the argument to that function that caused it to fail; and
-    exc_info is a tuple returned by sys.exc_info().  If ignore_errors
-    is false and onerror is None, an exception is raised."""
-    if ignore_errors:
-        def onerror(*args):
-            pass
-    elif onerror is None:
-        def onerror(*args):
-            raise
-    if not os.path.isdir(path):
-        try:
-            os.remove(path)
-            return
-        except os.error:
-            onerror(os.listdir, path, sys.exc_info())
-            return
-
-    names = []
-    try:
-        names = os.listdir(path)
-    except os.error:
-        onerror(os.listdir, path, sys.exc_info())
-    for name in names:
-        fullname = os.path.join(path, name)
-        try:
-            mode = os.lstat(fullname).st_mode
-        except os.error:
-            mode = 0
-        if stat.S_ISDIR(mode):
-            rmtree(fullname, ignore_errors, onerror)
-        else:
-            try:
-                os.remove(fullname)
-            except os.error:
-                onerror(os.remove, fullname, sys.exc_info())
-    try:
-        os.rmdir(path)
-    except os.error:
-        onerror(os.rmdir, path, sys.exc_info())
-
-
-def move(src, dst):
-    """Recursively move a file or directory to another location.
-
-    If the destination is on our current filesystem, then simply use
-    rename.  Otherwise, copy src to the dst and then remove src.
-    A lot more could be done here...  A look at a mv.c shows a lot of
-    the issues this implementation glosses over."""
-
-    try:
-        os.rename(src, dst)
-    except OSError:
-        if os.path.isdir(src):
-            if destinsrc(src, dst):
-                raise Error("Cannot move a directory '%s' into itself '%s'." % (src, dst))
-            copytree(src, dst, symlinks=True)
-            rmtree(src)
-        else:
-            copy2(src, dst)
-            os.unlink(src)
-
-
-def destinsrc(src, dst):
-    return abspath(dst).startswith(abspath(src))

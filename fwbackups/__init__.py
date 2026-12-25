@@ -158,10 +158,7 @@ class FuncAsThread(Thread):
             import traceback
             (etype, value, tb) = sys.exc_info()
             self.traceback = ''.join(traceback.format_exception(etype, value, tb))
-            try:
-                self.exception = etype(value)
-            except BaseException:
-                self.exception = etype
+            self.exception = value
             self.retval = -1
         return self.retval
 
