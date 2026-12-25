@@ -16,8 +16,8 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
 Tests which folder is used for temporary files inside Flatpak. tar and rsync run on
-the host there, so it must have the same path on the host. The host is a stand-in
-here; test/flatpak.sh tries it in a real Flatpak.
+the host there, so it must have the same path on the host. test/flatpak.sh tries it
+in a real Flatpak.
 """
 import os
 import tempfile
@@ -32,35 +32,20 @@ class TempFolderTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.runtime = os.path.join(folder.name, 'run', 'app', 'com.example.App')
         self.cache = os.path.join(folder.name, 'cache')
-        os.makedirs(self.runtime)
-        self.environment = {'XDG_RUNTIME_DIR': os.path.join(folder.name, 'run'), 'XDG_CACHE_HOME': self.cache,
-                            'FLATPAK_ID': 'com.example.App'}
 
-    def tempFolder(self, flatpak=True, **execute):
+    def tempFolder(self, flatpak):
         """Returns the TMPDIR that is set, or None"""
-        with mock.patch.dict(os.environ, self.environment, clear=True), \
-                mock.patch.object(constants, 'IS_FLATPAK', flatpak), \
-                mock.patch.object(fwbackups, 'execute', **execute):
+        environment = {'XDG_RUNTIME_DIR': '/run/user/1000', 'XDG_CACHE_HOME': self.cache, 'FLATPAK_ID': 'com.example.App'}
+        with mock.patch.dict(os.environ, environment, clear=True), mock.patch.object(constants, 'IS_FLATPAK', flatpak):
             fwbackups.useSharedTempFolder()
             return os.environ.get('TMPDIR')
 
-    def test_runtime_folder_if_the_host_has_it_too(self):
-        def execute(command):
-            self.assertTrue(os.path.exists(command[-1]))
-            return 0, None, None
-        self.assertEqual(self.tempFolder(side_effect=execute), self.runtime)
-        self.assertEqual(os.listdir(self.runtime), [])
-
-    def test_cache_folder_if_the_host_does_not_find_the_file(self):
-        self.assertEqual(self.tempFolder(return_value=(1, None, None)), os.path.join(self.cache, 'tmp'))
+    def test_cache_folder_inside_flatpak(self):
+        self.assertEqual(self.tempFolder(flatpak=True), os.path.join(self.cache, 'tmp'))
         self.assertTrue(os.path.isdir(os.path.join(self.cache, 'tmp')))
-
-    def test_cache_folder_if_the_check_is_not_possible(self):
-        self.assertEqual(self.tempFolder(side_effect=OSError('no flatpak-spawn')), os.path.join(self.cache, 'tmp'))
-        os.rmdir(self.runtime)
-        self.assertEqual(self.tempFolder(return_value=(0, None, None)), os.path.join(self.cache, 'tmp'))
+        self.tempFolder(flatpak=True)  # it may exist already
 
     def test_nothing_changes_outside_flatpak(self):
         self.assertIsNone(self.tempFolder(flatpak=False))
+        self.assertFalse(os.path.exists(self.cache))

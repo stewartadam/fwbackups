@@ -36,8 +36,8 @@ print(conf.getCronLineText()[5])
 PYTHON
 )
 echo "$command"
-# cron sets hardly any variables. Without XDG_RUNTIME_DIR, the temporary files, such as
-# the disk information, are in another place on the host than in the sandbox.
+# cron sets hardly any variables. Without XDG_RUNTIME_DIR, Flatpak's runtime folder has
+# another path on the host, so temporary files such as the disk information can't be there.
 env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
 tar xOf "$work/backups/Backup-my 'docs'-"*.tar "${work#/}/documents/file" | grep -x content
 
