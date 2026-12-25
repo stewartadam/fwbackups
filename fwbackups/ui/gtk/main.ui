@@ -404,7 +404,7 @@
                     <child type="label">
                       <object class="GtkLabel" id="label50">
                         <property name="css-classes">title-2</property>
-                        <property name="label" translatable="yes">Backups Sets</property>
+                        <property name="label" translatable="yes">Backup Sets</property>
                         <property name="margin-bottom">6</property>
                         <property name="margin-end">2</property>
                         <property name="margin-start">2</property>
