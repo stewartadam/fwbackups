@@ -379,8 +379,16 @@ class BackupOperation(operations.Common):
         """Print disk info to a file in tempdir"""
         fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
         fh = os.fdopen(fd, 'w')
-        fwbackups.execute('fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
+        # fdisk is usually in one of the sbin folders, which cron leaves out of PATH
+        _retval, _stdout, stderr = fwbackups.execute('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
         fh.close()
+        with stderr:
+            errors = stderr.read().strip()
+        # Not the exit status: it is 0 even if fdisk wasn't allowed to read any disk
+        if os.path.getsize(path) == 0:
+            # One line is enough, as fdisk repeats the same error for each disk
+            reason = errors.splitlines()[0] if errors else _('fdisk did not find any disks')
+            self.logger.logmsg('WARNING', _('Could not get the disk information, so its file in the backup is empty: %s') % reason)
         return path
 
     def parseCommand(self):
