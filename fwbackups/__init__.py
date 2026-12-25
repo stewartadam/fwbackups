@@ -81,10 +81,12 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
         # Without the "or", a missing flatpak-spawn would be a TypeError for a list
         # instead of the OSError that callers expect for a missing program
         flatpak_spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
+        # With --watch-bus, a command on the host ends when flatpak-spawn is killed.
+        # Otherwise it would keep running after the operation was cancelled.
         if type(command) is list:
-            command = [flatpak_spawn, '--host'] + command
+            command = [flatpak_spawn, '--watch-bus', '--host'] + command
         else:
-            command = f'{flatpak_spawn} --host {command}'
+            command = f'{flatpak_spawn} --watch-bus --host {command}'
 
     sub = subprocess.Popen(command, stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub
