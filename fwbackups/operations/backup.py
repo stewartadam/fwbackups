@@ -93,6 +93,8 @@ class BackupOperation(operations.Common):
         operations.Common.__init__(self, logger)
         # Set if the backup was cut off without anyone asking to cancel it
         self.interrupted = False
+        # Set once the backup was saved as a partial backup
+        self.partial = False
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
@@ -128,6 +130,7 @@ class BackupOperation(operations.Common):
         if not retval:
             self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
         if self.workDest == self.dest:  # updated in place
+            self.partial = not retval
             return retval
         if self.options['DestinationType'] == 'remote (ssh)':
             dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
@@ -158,6 +161,7 @@ class BackupOperation(operations.Common):
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
             return False
         if not retval:
+            self.partial = True
             self.logger.logmsg('WARNING', _('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
         return retval
 
@@ -207,7 +211,8 @@ class BackupOperation(operations.Common):
         options['Nice'] = int(options['Nice'])
         options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
         for option in ['Recursive', 'PkgListsToFile', 'DiskInfoToFile',
-                       'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem']:
+                       'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem',
+                       'Incremental']:
             options[option] = _bool(options[option])
         return options
 
