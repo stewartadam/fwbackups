@@ -117,33 +117,86 @@ def rmtree(sftp, folder):
     sftp.rmdir(folder)
 
 
-def receive(sftp, src, dst):
-    """Calls recieveFile or recieveFolder depending on 'src' (remote)."""
+def receive(sftp, src, dst, attributeErrors=None):
+    """Calls recieveFile or recieveFolder depending on 'src' (remote).
+
+    Files and folders get the permissions and modification dates that they have
+    on the server, except for dst itself if src is a folder. If some can't be
+    set, the data is still there, so that isn't an error: a message for each
+    file or folder is added to the list attributeErrors, if there is one."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
-        return receiveFolder(sftp, src, dst)
+        return receiveFolder(sftp, src, dst, attributeErrors)
     else:
-        return receiveFile(sftp, src, dst)
+        return receiveFile(sftp, src, dst, attributeErrors)
 
 
-def receiveFile(sftp, src, dst):
+def _makeWritable(path):
+    """Lets us write to the local file or folder path if it exists, because an
+    earlier restore may have made it read-only"""
+    if os.path.isdir(path):
+        access, mode = os.W_OK | os.X_OK, stat.S_IRWXU
+    else:
+        access, mode = os.W_OK, stat.S_IWUSR
+    if os.path.exists(path) and not os.access(path, access):
+        try:
+            os.chmod(path, stat.S_IMODE(os.stat(path).st_mode) | mode)
+        except OSError:
+            # Someone else's. That only matters if something in it has to be
+            # written, and then that fails with an error of its own.
+            pass
+
+
+def _receiveAttributes(sftp, src, dst, attributeErrors):
+    """Copies the permissions and dates of src (remote) to dst (local). If one
+    of them can't be set, the other one still is."""
+    reasons = []
+    try:
+        info = sftp.stat(src)
+        # A server doesn't have to send these
+        if info.st_mtime is not None:
+            try:
+                os.utime(dst, (info.st_atime, info.st_mtime))
+            except OSError as reason:
+                reasons.append(str(reason))
+        if info.st_mode is not None:
+            os.chmod(dst, stat.S_IMODE(info.st_mode))
+    except OSError as reason:
+        reasons.append(str(reason))
+    if reasons and attributeErrors is not None:
+        attributeErrors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
+
+
+def receiveFile(sftp, src, dst, attributeErrors=None):
     """Gets src (remote) to dst (local). dst may be a specific filename or a
-       folder."""
+       folder. See receive() for attributeErrors."""
     if os.path.isdir(dst):
         # Use same filename
         dst = os.path.join(dst, os.path.basename(src))
+    _makeWritable(dst)
     sftp.get(src, dst)
+    _receiveAttributes(sftp, src, dst, attributeErrors)
     return True
 
 
-def receiveFolder(sftp, src, dst):
-    """Gets src (remote) to dst (local). Ignores file permissions and symbolic
-       links."""
+def receiveFolder(sftp, src, dst, attributeErrors=None):
+    """Gets the contents of src (remote) to dst (local). Ignores symbolic
+       links. dst keeps its own permissions, because it can be any folder that
+       the user chose. See receive() for attributeErrors."""
     if not os.path.exists(dst):
         os.mkdir(dst)
-    for path in sftp.listdir(src):
-        receive(sftp, os.path.join(src, path), os.path.join(dst, path))
+    for name in sftp.listdir(src):
+        src_abs = os.path.join(src, name)
+        dst_abs = os.path.join(dst, name)
+        if isFolder(sftp, src_abs):
+            _makeWritable(dst_abs)
+            receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
+            # Only now: adding files changes the date, and isn't possible if
+            # the folder is read-only
+            _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
+        elif exists(sftp, src_abs):
+            receiveFile(sftp, src_abs, dst_abs, attributeErrors)
     return True
 
 
