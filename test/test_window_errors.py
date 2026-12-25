@@ -1,0 +1,111 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests how the window's code handles errors that are its to handle, and that it
+doesn't hide others.
+
+Needs GTK 4 and libadwaita, but no display: the window's widgets are stand-ins.
+"""
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+from fwbackups import ui
+
+
+class SelectionTests(unittest.TestCase):
+    def test_editing_without_a_selection_warns(self):
+        app = mock.MagicMock()
+        app.ui.main2Iconview.get_selected_items.return_value = []
+        ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
+        app.displayWarning.assert_called_once()
+        app.ui.backupset.show.assert_not_called()
+
+    def test_editing_does_not_blame_the_selection_for_other_errors(self):
+        app = mock.MagicMock()
+        app.ui.main2Iconview.get_model.side_effect = TypeError
+        with self.assertRaises(TypeError):
+            ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
+        app.displayWarning.assert_not_called()
+
+    def test_set_actions_need_a_selection(self):
+        for selected in ([], ['path']):
+            with self.subTest(selected=selected):
+                app, view = mock.MagicMock(), mock.Mock()
+                view.get_selected_items.return_value = selected
+                ui.fwbackupsApp.on_main2Iconview_selection_changed(app, view)
+                app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
+
+
+class SystemCrontabTests(unittest.TestCase):
+    """Entries of fwbackups 1.42.x are only removed if there is a backup"""
+
+    TEXT = '1 2 * * * root backup\n3 4 * * * root fwbackups-run set\n'
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = os.path.join(folder.name, 'crontab')
+        with open(self.path, 'w') as fh:
+            fh.write(self.TEXT)
+        patcher = mock.patch.object(ui, 'SYSTEM_CRONTAB', self.path)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def read(self, path):
+        with open(path) as fh:
+            return fh.read()
+
+    def test_removes_old_entries_and_keeps_a_backup(self):
+        ui.fwbackupsApp._cleanSystemCrontab(mock.MagicMock(), self.TEXT)
+        self.assertEqual(self.read(self.path), '1 2 * * * root backup\n\n')
+        self.assertEqual(self.read(self.path + '.fwbk'), self.TEXT)
+
+    def test_changes_nothing_without_a_backup(self):
+        os.mkdir(self.path + '.fwbk')
+        os.mkdir(os.path.join(self.path + '.fwbk', 'crontab'))  # the copy can't be written
+        app = mock.MagicMock()
+        ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
+        self.assertEqual(self.read(self.path), self.TEXT)
+        app.displayInfo.assert_called_once()
+
+    def test_restores_the_backup_if_writing_fails(self):
+        class FullDisk:
+            """Cuts the file off, then fails like a full disk"""
+            def __init__(self, path, mode):
+                os.truncate(path, 0)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def write(self, text):
+                raise OSError(28, 'No space left on device')
+
+        app = mock.MagicMock()
+        with mock.patch.object(ui, 'open', FullDisk, create=True):
+            ui.fwbackupsApp._cleanSystemCrontab(app, self.TEXT)
+        self.assertEqual(self.read(self.path), self.TEXT)
+        app.displayInfo.assert_called_once()
+
+
+if __name__ == '__main__':
+    unittest.main()
