@@ -191,27 +191,3 @@ def copytree(src, dst, symlinks=False, attributeErrors=None, checkCancel=None, c
             errors.append('%s --> %s: %s' % (srcname, dstname, why))
     if errors:
         raise CopyTreeError(errors)
-
-
-def copytree_fullpaths(src, dst, symlinks=False):
-    """
-    Recursively copy a directory tree using copytree().
-    Use full paths - eg src of /home/admin/[files] to
-    dst of /media results in /media/home/admin/[files]
-    Files that can't be copied are printed, but don't raise an error."""
-    src = os.path.abspath(src)
-    dst = os.path.abspath(dst)
-    srcPath = os.path.splitdrive(src)[1]
-    if os.path.isfile(src):
-        srcPath = os.path.dirname(srcPath)
-
-    # we don't want the drive in there - tarfile doesn't do it so we won't
-    # dst then append srcPath to it
-    dstPath = dst + srcPath
-    if not os.path.exists(dstPath):
-        os.makedirs(dstPath, 0o755)
-    try:
-        copytree(src, dstPath, symlinks)
-    except CopyTreeError as error:
-        print(_('Couldn\'t copy some files due to errors:'))
-        print(error)

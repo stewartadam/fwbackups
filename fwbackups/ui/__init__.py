@@ -228,49 +228,6 @@ class fwbackupsApp(Adw.Application):
             adjustment.set_page_increment(5)
             adjustment.set_page_size(0)
 
-        if constants.MSWINDOWS:
-            self.ui.backupset5NiceScale.set_value(0.0)
-            self.ui.backupset5NiceScale.set_sensitive(False)
-            self.ui.main3NiceScale.set_value(0.0)
-            self.ui.main3NiceScale.set_sensitive(False)
-
-            self.ui.backupset5ExcludesTextview.get_buffer().set_text('')
-            self.ui.backupset5ExcludesTextview.set_sensitive(False)
-            self.ui.main3ExcludesTextview.get_buffer().set_text('')
-            self.ui.main3ExcludesTextview.set_sensitive(False)
-
-            self.ui.backupset4PkgListsToFileCheck.set_active(False)
-            self.ui.backupset4PkgListsToFileCheck.set_sensitive(False)
-            self.ui.main3PkgListsToFileCheck.set_active(False)
-            self.ui.main3PkgListsToFileCheck.set_sensitive(False)
-
-            self.ui.backupset4DiskInfoToFileCheck.set_active(False)
-            self.ui.backupset4DiskInfoToFileCheck.set_sensitive(False)
-            self.ui.main3DiskInfoToFileCheck.set_active(False)
-            self.ui.main3DiskInfoToFileCheck.set_sensitive(False)
-
-            self.ui.backupset4BackupHiddenCheck.set_active(True)
-            self.ui.backupset4BackupHiddenCheck.set_sensitive(False)
-            self.ui.main3BackupHiddenCheck.set_active(True)
-            self.ui.main3BackupHiddenCheck.set_sensitive(False)
-
-            self.ui.backupset4SingleFilesystemCheck.set_active(True)
-            self.ui.backupset4SingleFilesystemCheck.set_sensitive(False)
-            self.ui.main3SingleFilesystemCheck.set_active(True)
-            self.ui.main3SingleFilesystemCheck.set_sensitive(False)
-
-            self.ui.backupset4IncrementalCheck.set_sensitive(False)
-
-            self.ui.backupset4FollowLinksCheck.set_active(True)
-            self.ui.backupset4FollowLinksCheck.set_sensitive(False)
-            self.ui.main3FollowLinksCheck.set_active(True)
-            self.ui.main3FollowLinksCheck.set_sensitive(False)
-
-            self.ui.backupset4SparseCheck.set_active(False)
-            self.ui.backupset4SparseCheck.set_sensitive(False)
-            self.ui.main3SparseCheck.set_active(False)
-            self.ui.main3SparseCheck.set_sensitive(False)
-
         # Default to page 0..
         self.ui.mainControlNotebook.set_current_page(0)
         self.ui.backupsetControlNotebook.set_current_page(0)
@@ -311,9 +268,6 @@ class fwbackupsApp(Adw.Application):
         set_text_markup(self.ui.main2StatusLabel, status)
         set_text_markup(self.ui.main3StatusLabel, status)
         set_text_markup(self.ui.restore2StatusLabel, status)
-        textOnly = self.ui.main2StatusLabel.get_text()
-        if hasattr(self, 'trayicon'):
-            self.trayicon.set_tooltip('fwbackups - %s' % textOnly)
 
     def runSetup(self, widget=None, event=None, minimized=False):
         """Runs when main window is to be shown"""
@@ -374,10 +328,7 @@ class fwbackupsApp(Adw.Application):
         self.action = None
 
         # render icons: about dialog
-        if constants.MSWINDOWS:
-            appIcon = os.path.join(constants.INSTALL_DIR, 'fwbackups.ico')
-        else:
-            appIcon = os.path.join(constants.INSTALL_DIR, 'fwbackups.png')
+        appIcon = os.path.join(constants.INSTALL_DIR, 'fwbackups.png')
         if os.path.exists(appIcon):
             Gtk.window_set_default_icon_from_file(appIcon)
         self.statusbar = widgets.StatusBar(self.ui.statusbar1)
@@ -406,7 +357,7 @@ class fwbackupsApp(Adw.Application):
 
     def _checkCronAvailable(self, prefs):
         """Warn if cron is not installed, as scheduled backups will not run"""
-        if constants.MSWINDOWS or cron.is_available():
+        if cron.is_available():
             return
         self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
         if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
@@ -656,10 +607,6 @@ class fwbackupsApp(Adw.Application):
                 # FIXME: Figure out how to kill other thread types. For now, just log.
                 self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
                 self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
-        # Bugfix for GTK+ on Win32: A ghost tray icon remains after app exits
-        # Workaround: Hide the tray icon before quitting the GTK mainloop
-        if hasattr(self, 'trayicon'):
-            self.trayicon.set_visible(False)
         # Save set configurations schedule
         self.regenerateCrontab()
         # Shutdown logging & quit the GTK mainloop
@@ -921,9 +868,6 @@ class fwbackupsApp(Adw.Application):
         """Shows preferences"""
         prefs = config.PrefsConf()
         self.ui.preferences.show()
-        # HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-        # HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\Userinit
-        # HKCU\Software\Microsoft\Windows NT\CurrentVersion\Windows\{Run,Load}
         self.ui.preferencesShowNotificationsCheck.set_active(prefs.getboolean('Preferences', 'ShowNotifications'))
         self.ui.preferencesAlwaysShowDebugCheck.set_active(prefs.getboolean('Preferences', 'AlwaysShowDebug'))
         tempDir = prefs.get('Preferences', 'TempDir')
@@ -1064,7 +1008,7 @@ class fwbackupsApp(Adw.Application):
         if active == 1:
             self.ui.backupset4IncrementalCheck.set_active(False)
             self.ui.backupset4IncrementalCheck.set_sensitive(False)
-        elif not constants.MSWINDOWS:
+        else:
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
 
     def on_backupset2FolderBrowseButton_clicked(self, widget):
@@ -1153,7 +1097,7 @@ class fwbackupsApp(Adw.Application):
 
     def on_backupset4EngineRadio2_toggled(self, widget):
         """Set the sensibility of Incremental"""
-        if self.ui.backupset4EngineRadio2.get_active() and not constants.MSWINDOWS and \
+        if self.ui.backupset4EngineRadio2.get_active() and \
            self.ui.backupset2DestinationTypeCombobox.get_active() != 1:
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
         else:
@@ -1975,7 +1919,7 @@ class fwbackupsApp(Adw.Application):
         elif cron_is_custom == "rsync":
             self.ui.backupset4EngineRadio2.set_active(True)
             y = setConf.get('Options', 'Incremental')
-            if y == '1' and not constants.MSWINDOWS:
+            if y == '1':
                 self.ui.backupset4IncrementalCheck.set_active(True)
         elif cron_is_custom == "tar.gz":
             self.ui.backupset4EngineRadio1.set_active(True)
@@ -1994,12 +1938,6 @@ class fwbackupsApp(Adw.Application):
         self.ui.backupset5CommandBeforeEntry.set_text(setConf.get('Options', 'CommandBefore'))
         self.ui.backupset5CommandAfterEntry.set_text(setConf.get('Options', 'CommandAfter'))
         self.ui.backupset5ExcludesTextview.get_buffer().set_text(setConf.get('Options', 'Excludes'))
-        # finally: disable what should be disabled
-        if constants.MSWINDOWS:
-            self.ui.backupset4PkgListsToFileCheck.set_active(False)
-            self.ui.backupset4PkgListsToFileCheck.set_sensitive(False)
-            self.ui.backupset4DiskInfoToFileCheck.set_active(False)
-            self.ui.backupset4DiskInfoToFileCheck.set_sensitive(False)
 
     def saveSetConfiguration(self, setConf):
         """Save all the information to a .conf file, add to crontab"""

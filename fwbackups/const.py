@@ -23,16 +23,11 @@ import pathlib
 import sys
 from enum import Enum, auto
 
-MSWINDOWS = sys.platform.startswith('win')
 LINUX = sys.platform.startswith('linux')
 DARWIN = sys.platform == 'darwin'
 IS_FLATPAK = os.path.exists('/.flatpak-info')
 
-if MSWINDOWS:
-    UID = 1
-    ROOTDRIVE = os.path.splitdrive(sys.argv[0])[0]
-else:
-    UID = os.getuid()
+UID = os.getuid()
 
 try:
     USER = getpass.getuser()
@@ -50,10 +45,7 @@ PREFSLOC = LOC.joinpath('fwbackups-prefs.conf')  # The location of the preferenc
 RESTORELOC = LOC.joinpath('fwbackups-Restore.conf')  # The location to store the restore configuration file
 LOGLOC = LOC.joinpath('fwbackups-userlog.txt')  # The location to store the log file
 
-try:  # because Windows doesn't do exit codes properly...
-    EXIT_STATUS_OK = os.EX_OK
-except AttributeError:  # ... we need this thing.
-    EXIT_STATUS_OK = 0
+EXIT_STATUS_OK = os.EX_OK
 # What the command-line tools exit with when not everything was backed up
 EXIT_STATUS_FAILED = 1
 EXIT_STATUS_PARTIAL = 3  # not 2: that is commonly used for invalid arguments
@@ -70,10 +62,3 @@ class EventType(Enum):
     RESTORE_COMPLETE = auto()
     RESTORE_ERROR = auto()
     RESTORE_CANCELLED = auto()
-
-
-def ConvertPath(path):
-    """Makes a path portable."""
-    if MSWINDOWS and path[1:3] != ':\\':
-        path = '%s\\%s' % (ROOTDRIVE, path)
-    return os.path.normpath(path)

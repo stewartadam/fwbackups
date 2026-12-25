@@ -1,7 +1,6 @@
 # General
 
 * Disk space checks when restoring/backing up
-* File System restores files to their original location... But on Windows?
 * Check permissions in testConnection()
 * When performing a backup, close previous notifications. This way, we don't
   have two open at once if an error occurs early on
