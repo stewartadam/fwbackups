@@ -33,9 +33,9 @@ DEFAULT_PORT = 22
 UNSUPPORTED = ('Include', 'ProxyCommand', 'ProxyJump')
 
 
-def _isSupportedMatch(line):
+def _isSupportedMatch(criteria):
     """Returns True if paramiko knows all criteria of a Match line"""
-    words = shlex.split(line)[1:]
+    words = shlex.split(criteria)
     while words:
         criterion = words.pop(0).removeprefix('!')
         if criterion in ('all', 'canonical', 'final'):
@@ -46,18 +46,22 @@ def _isSupportedMatch(line):
     return True
 
 
-def _lookup(host):
+def _lookup(host, username=''):
     """Returns a dictionary with the options for host, with lowercase names.
-    It is empty if there is no usable configuration."""
+    It is empty if there is no usable configuration. username is the one that
+    was filled in, if any: other options can depend on it."""
     path = os.path.expanduser('~/.ssh/config')
     try:
         with open(path, encoding='utf-8') as fh:
             lines = fh.readlines()
         for number, line in enumerate(lines):
-            if re.match(r'\s*match\s', line, re.IGNORECASE) and not _isSupportedMatch(line):
+            setting = paramiko.SSHConfig.SETTINGS_REGEX.match(line.strip())
+            if setting and setting.group(1).lower() == 'match' and not _isSupportedMatch(setting.group(2)):
                 # paramiko takes criteria it doesn't know as fulfilled. Replace
                 # the line with one that no host matches, to skip the section.
                 lines[number] = 'Host !*\n'
+        if username:  # the first value of an option is the one that counts
+            lines.insert(0, 'User %s\n' % username)
         options = paramiko.SSHConfig.from_text(''.join(lines)).lookup(host)
     except FileNotFoundError:
         return {}
@@ -95,7 +99,7 @@ def resolve(host, username, password, port):
     telling if the user chose it. A different one in the configuration is not
     used."""
     port = int(port or DEFAULT_PORT)
-    options = _lookup(host)
+    options = _lookup(host, username)
     if not options:
         return host, username, port, []
     logger = fwlogger.getLogger()

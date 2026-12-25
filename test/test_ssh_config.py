@@ -200,6 +200,17 @@ class ResolveTests(SSHConfigTestCase):
         self.configure('Match localnetwork 192.0.2.0/24\n  HostName wrong.lan\nHost nas\n  HostName nas.lan\n')
         self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 22, []))
 
+    def test_match_with_equals_sign(self):
+        self.configure('Match=localnetwork 192.0.2.0/24\n  HostName wrong.lan\nMatch = originalhost nas\n  HostName nas.lan\n')
+        self.assertEqual(self.resolve('me')[0], 'nas.lan')
+
+    def test_filled_in_username_applies_to_the_configuration(self):
+        """Like the one given to ssh with -l"""
+        self.configure('Match user me\n  HostName nas.lan\nHost nas\n  User other\n  IdentityFile ~/.ssh/key-%r\n')
+        with mock.patch.object(sshconfig, '_isUsableKey', return_value=True):
+            self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 22, [os.path.join(SSH, 'key-me')]))
+            self.assertEqual(self.resolve(), ('nas', 'other', 22, [os.path.join(SSH, 'key-other')]))
+
     def test_unsupported_options_are_logged(self):
         self.configure('Host nas\n  HostName nas.lan\n  ProxyJump gateway\n')
         self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 22, []))
