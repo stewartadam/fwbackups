@@ -91,6 +91,9 @@
 				This tab controls the time and date at which the backup should be started at. Both easy configuration and manual configuration (crontab) methods are supported. Using the easy configuration is recommended for most users.
 			</para>
 			<para>
+				On systems with systemd, a backup that was missed because the computer was off runs once when you next log in. To also run backups while you are logged out, turn on <guilabel>Run scheduled backups while you are logged out</guilabel> in the preferences. On systems without systemd, fwbackups uses cron: backups also run while you are logged out, but missed backups are skipped.
+			</para>
+			<para>
 				The easy configuration uses a series of drop-down boxes and a slider to determine at which time fwbackups should schedule a backup. A backup of the set is run whenever the date matches the chosen parameters. That being said, be careful when selecting the minute for your backup operation! A common user error is choosing <guilabel>All Minutes</guilabel> for the backup time, causing a new backup to start at every minute of the hour. It is recommended instead to choose a specific minute at which the backup will start at, for example "0" (at the beginning of the hour) or "30" (for half-way through the hour).
 			</para>
 			<figure float="0" id="figu-fwbackups-User_Guide-Times-Setting_a_backup_schedule_for_a_set">
