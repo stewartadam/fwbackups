@@ -20,6 +20,7 @@ This file contains generic code needed for all of the operations
 __all__ = ['backup', 'restore']
 
 import os
+import shutil
 import fwbackups
 from fwbackups.i18n import _, encode
 
@@ -84,10 +85,21 @@ class Common:
         name being processed as a list."""
         return [self._status, self._current, self._total, self._currentName]
 
-    def onError(self, func, path, exc_info):
+    def onError(self, func, path, error):
         """Handles errors when performing file operations. May be subclassed."""
         self.logger.logmsg('WARNING', _('Error handling file `%s\'') % path)
-        self.logger.logmsg('DEBUG', _('Output:\n%s') % ('func:%s\nexc_info:%s' % (func, exc_info)))
+        self.logger.logmsg('DEBUG', _('Output:\n%s') % ('func:%s\nerror:%r' % (func, error)))
+
+    def removePath(self, path):
+        """Deletes a local file or link, or a folder with everything in it.
+        Whatever can't be deleted is passed to onError(), and stays."""
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path, onexc=self.onError)
+            return
+        try:
+            os.remove(path)
+        except OSError as error:
+            self.onError(os.remove, path, error)
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""

@@ -27,7 +27,7 @@ fwbackups/sshconfig.py
 fwbackups/__main__.py
 fwbackups/const.py
 fwbackups/diagnostics.py
-fwbackups/shutil_modded.py
+fwbackups/filecopy.py
 fwbackups/fwlogger.py
 bin/fwbackups-runonce.py
 bin/fwbackups.py
