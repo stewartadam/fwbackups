@@ -423,7 +423,7 @@ class SetConfigurationWindow(Page):
         self.ui.backupset5ExcludesTextview.get_buffer().set_text(setConf.get('Options', 'Excludes'))
 
     def saveConfiguration(self, setConf):
-        """Save all the information to a .conf file, add to crontab"""
+        """Save all the information to a .conf file"""
         # Generate a list of paths
         paths = []
         treeiter = self.pathView.liststore.get_iter_first()
@@ -533,11 +533,11 @@ class SetConfigurationWindow(Page):
                         self.app.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
-            self.app.regenerateCrontab()
+            self.app.updateSchedule()
         except Exception as error:
             self.app.displayInfo(self.ui.backupset,
                                  _("Error creating the automated backup schedules"),
-                                 _('The crontab could not be written because an error occured:\n%s') % error)
+                                 _('The schedule could not be saved because an error occurred:\n%s') % error)
         if self.action is None:  # creating a set
             message = _('Creating set `%s\'') % newName
             self.app.statusbar.newmessage(message, 3)

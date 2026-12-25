@@ -58,7 +58,11 @@ class WindowTests(unittest.TestCase):
             fh.write('hello')
         with open(self.path('bin', 'crontab'), 'w') as fh:
             fh.write(CRONTAB)
-        os.chmod(self.path('bin', 'crontab'), 0o755)
+        # Without systemd, the window schedules with cron
+        with open(self.path('bin', 'systemctl'), 'w') as fh:
+            fh.write('#!/bin/sh\nexit 1\n')
+        for name in ('crontab', 'systemctl'):
+            os.chmod(self.path('bin', name), 0o755)
 
     def path(self, *names):
         return os.path.join(self.scratch, *names)

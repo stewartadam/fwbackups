@@ -69,7 +69,7 @@
 			<itemizedlist>
 				<listitem>
 					<para>
-						A cron service, such as <application>cronie</application>, to run backups on a schedule. Make sure that it is enabled at startup.
+						On systems without <application>systemd</application>, a cron service such as <application>cronie</application>, to run backups on a schedule. Make sure that it is enabled at startup.
 					</para>
 
 				</listitem>

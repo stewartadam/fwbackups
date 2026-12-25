@@ -27,6 +27,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import fwbackups
@@ -70,17 +71,22 @@ class SystemdError(Exception):
     """Scheduling with systemd failed."""
 
 
-def _systemctl(*args):
-    """Runs systemctl for the user's systemd, on the host when running under
-    Flatpak. Returns its output, or raises SystemdError."""
+def _run(*command):
+    """Runs a command, on the host when running under Flatpak. Returns its output, or
+    raises SystemdError."""
     try:
-        sub = fwbackups.executeSub(['systemctl', '--user', *args], stdoutfd=subprocess.PIPE)
+        sub = fwbackups.executeSub(list(command), stdoutfd=subprocess.PIPE)
         stdout, stderr = sub.communicate()
     except OSError as error:
-        raise SystemdError(f"Could not run systemctl: {error}") from error
+        raise SystemdError(f"Could not run {command[0]}: {error}") from error
     if sub.returncode != constants.EXIT_STATUS_OK:
-        raise SystemdError(f"'systemctl --user {args[0]}' exited with status {sub.returncode}. {stderr.strip()}".strip())
+        raise SystemdError(f"'{' '.join(command[:3])}' exited with status {sub.returncode}. {stderr.strip()}".strip())
     return stdout
+
+
+def _systemctl(*args):
+    """Runs systemctl for the user's systemd"""
+    return _run('systemctl', '--user', *args)
 
 
 def is_available():
@@ -116,10 +122,14 @@ def _backup_command():
     exists for as long as fwbackups is installed."""
     if not constants.IS_FLATPAK:
         program = shutil.which('fwbackups-run')
-        if program is None:
-            raise SystemdError("The 'fwbackups-run' command was not found.")
-        program = os.path.abspath(program)
-        return [program, '-l'], program
+        if program is not None:
+            program = os.path.abspath(program)
+            return [program, '-l'], program
+        # Not installed: running from the source code
+        program = os.path.join(os.path.dirname(constants.INSTALL_DIR), 'bin', 'fwbackups-run.py')
+        if os.path.exists(program):
+            return [sys.executable, program, '-l'], program
+        raise SystemdError("The 'fwbackups-run' command was not found.")
     info = configparser.ConfigParser(interpolation=None)
     try:
         with open(FLATPAK_INFO, encoding='utf-8') as fh:
@@ -140,6 +150,14 @@ def _unit_folder():
     variable = 'HOST_XDG_CONFIG_HOME' if constants.IS_FLATPAK else 'XDG_CONFIG_HOME'
     config = os.environ.get(variable) or os.path.join(constants.USERHOME, '.config')
     return os.path.join(config, 'systemd', 'user')
+
+
+def _units(folder):
+    """Returns the names of the units in a folder that fwbackups wrote"""
+    if not os.path.isdir(folder):
+        return set()
+    return {name for name in os.listdir(folder)
+            if name.startswith(UNIT_PREFIX) and name.endswith(('.timer', '.service'))}
 
 
 def _read(path):
@@ -197,10 +215,7 @@ def schedule(sets):
             command=' '.join(_quote(argument) for argument in [*command, setName]))
 
     try:
-        existing = set()
-        if os.path.isdir(folder):
-            existing = {name for name in os.listdir(folder)
-                        if name.startswith(UNIT_PREFIX) and name.endswith(('.timer', '.service'))}
+        existing = _units(folder)
         if not timers and not existing:
             return
         os.makedirs(folder, exist_ok=True)
@@ -227,3 +242,25 @@ def schedule(sets):
     _systemctl('daemon-reload')
     if timers:
         _systemctl('enable', '--now', *sorted(timers))
+
+
+def enable_lingering():
+    """Lets timers run while the user is logged out, also after a restart. This keeps the
+    user's other services running too. Users may do this for themselves without a
+    password. Raises SystemdError."""
+    _run('loginctl', '--no-ask-password', 'enable-linger')
+
+
+def remove_units():
+    """Removes the units of all sets without the help of systemd, for when it cannot be
+    reached. Otherwise they would come back the next time that it starts."""
+    folder = _unit_folder()
+    try:
+        # As root through sudo, this can be the folder of another user
+        if not os.path.isdir(folder) or os.stat(folder).st_uid != os.getuid():
+            return
+        for subfolder in (os.path.join(folder, 'timers.target.wants'), folder):
+            for name in _units(subfolder):
+                os.unlink(os.path.join(subfolder, name))
+    except OSError as error:
+        raise SystemdError(f"Could not remove the timers in {folder}: {error}") from error

@@ -23,7 +23,6 @@ import gi
 import fwbackups
 from fwbackups import (
     config,
-    cron,
     diagnostics,
     filecopy,
     fwlogger,
@@ -330,16 +329,16 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         self.ui.main.show()
         backup.removeLeftoverArchives(self.logger)
-        self._checkCronAvailable(prefs)
+        self._checkSchedulerAvailable(prefs)
 
-    def _checkCronAvailable(self, prefs):
-        """Warn if cron is not installed, as scheduled backups will not run"""
-        if cron.is_available():
+    def _checkSchedulerAvailable(self, prefs):
+        """Warn if there is no systemd or cron, as scheduled backups will not run"""
+        if scheduling.is_available():
             return
-        self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
+        self.logger.logmsg('WARNING', _('Neither systemd nor cron was found on this system; scheduled backups will not run'))
         if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
             return
-        dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."), dontShowMe=True)
+        dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("Neither systemd nor a cron service was found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."), dontShowMe=True)
         if dontShowMe:
             prefs.set('Preferences', 'DontShowMe_CronMissing', 1)
 
@@ -482,10 +481,10 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
             self.logger.logmsg('ERROR', message)
 
-    def regenerateCrontab(self):
-        """Regenerates the crontab"""
-        self.logger.logmsg('DEBUG', _('Regenerating crontab'))
-        self.statusbar.newmessage(_('Please wait... Regenerating crontab'), 10)
+    def updateSchedule(self):
+        """Schedules the backups of all sets"""
+        self.logger.logmsg('DEBUG', _('Updating the backup schedule'))
+        self.statusbar.newmessage(_('Please wait... Updating the backup schedule'), 10)
         widgets.doGtkEvents()
         sets, errors = scheduling.load_sets()
         for setName, error in errors.items():
@@ -498,7 +497,7 @@ class fwbackupsApp(Adw.Application):
         except scheduling.SchedulingError as error:
             self.logger.logmsg('ERROR', _("Could not update the backup schedule: {error}").format(error=error))
             self.displayError(self.ui.main, _("Could not update the backup schedule"),
-                              _("The previous backup schedule was kept.") + '\n\n' + str(error), error.details)
+                              str(error), error.details)
             return False
         for setName, error in errors.items():
             self.logger.logmsg('WARNING', _("Could not schedule automated backups for set '%s'") % setName)
@@ -526,7 +525,7 @@ class fwbackupsApp(Adw.Application):
             self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
             self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
         # Save set configurations schedule
-        self.regenerateCrontab()
+        self.updateSchedule()
         # Shutdown logging & quit the GTK mainloop
         self.logger.logmsg('INFO', _('fwbackups administrator closed'))
         fwlogger.shutdown()
