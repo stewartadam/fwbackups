@@ -235,6 +235,29 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertEqual(fh.read(), 'original')
         self.assertEqual(self.messages, [])
 
+    def test_folder_linked_to_another_drive_is_replaced(self):
+        # Even if the link was made on purpose, nothing on the drive may change
+        shm = '/dev/shm'
+        if not os.access(shm, os.W_OK) or os.stat(shm).st_dev == os.stat(self.work).st_dev:
+            self.skipTest('needs a second filesystem at %s' % shm)
+        drive = tempfile.mkdtemp(prefix='fwbackups-test-', dir=shm)
+        self.addCleanup(shutil.rmtree, drive)
+        os.chmod(drive, 0o755)
+        for name in ['plain', 'only-on-drive']:
+            with open(os.path.join(drive, name), 'w') as fh:
+                fh.write('old')
+        docs = os.path.join(self.destination, 'home', 'docs')
+        os.mkdir(os.path.dirname(docs))
+        os.symlink(drive, docs)
+        self.assertTrue(self.restore(), self.messages)
+        self.assertRestored()
+        self.assertFalse(os.path.islink(docs))
+        self.assertEqual(sorted(os.listdir(docs)), ['plain', 'script', 'sub'])
+        self.assertEqual(sorted(os.listdir(drive)), ['only-on-drive', 'plain'])
+        with open(os.path.join(drive, 'plain')) as fh:
+            self.assertEqual(fh.read(), 'old')
+        self.assertEqual(stat.S_IMODE(os.stat(drive).st_mode), 0o755)
+
     def test_rest_is_restored_after_errors(self):
         docs = os.path.join(self.remote, 'home', 'docs')
         for folder in [os.path.join(self.remote, 'home'), docs]:
