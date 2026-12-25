@@ -22,6 +22,7 @@ Run with: uv run pytest test/test_cli.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
+import configparser
 import json
 import os
 import shutil
@@ -101,6 +102,56 @@ class CommandLineTests(unittest.TestCase):
                 with open(os.path.join(path, self.source.lstrip('/'), 'file')) as fh:
                     self.assertEqual(fh.read(), 'content')
 
+    def test_runonce_options(self):
+        """Every option of fwbackups-runonce ends up in the settings of the backup"""
+        defaults = {'DestinationType': 'local', 'Engine': 'tar', 'Recursive': '0', 'BackupHidden': '0',
+                    'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '0', 'SingleFilesystem': '0',
+                    'FollowLinks': '0', 'Incremental': '0', 'Nice': '0', 'Excludes': '', 'RemoteHost': '',
+                    'RemoteUsername': '', 'RemotePassword': '', 'RemotePort': ''}
+        # A folder that can't be created, so that nothing is backed up
+        destination = os.path.join(self.source, 'file', 'destination')
+        for args, changes in [
+                ([], {}),
+                (['-r'], {'Recursive': '1'}),
+                (['--recursive'], {'Recursive': '1'}),
+                (['-i'], {'BackupHidden': '1'}),
+                (['--hidden'], {'BackupHidden': '1'}),
+                (['-p'], {'PkgListsToFile': '1'}),
+                (['--packages2file'], {'PkgListsToFile': '1'}),
+                (['-d'], {'DiskInfoToFile': '1'}),
+                (['--diskinfo2file'], {'DiskInfoToFile': '1'}),
+                (['-s'], {'Sparse': '1'}),
+                (['--sparse'], {'Sparse': '1'}),
+                (['-ris'], {'Recursive': '1', 'BackupHidden': '1', 'Sparse': '1'}),
+                (['-e', 'rsync'], {'Engine': 'rsync'}),
+                (['--engine=tar.gz'], {'Engine': 'tar.gz'}),
+                (['-n', '5'], {'Nice': '5'}),
+                (['--nice=19'], {'Nice': '19'}),
+                (['-x', '*.log', '--exclude=cache'], {'Excludes': '*.log\ncache'}),
+                (['--destination-type=remote (ssh)', '--remote-host=127.0.0.1', '--remote-port=1',
+                  '--remote-username=me', '--remote-password=secret'],
+                 {'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemotePort': '1',
+                  'RemoteUsername': 'me', 'RemotePassword': 'c2VjcmV0'})]:
+            with self.subTest(args=args):
+                # Not check(): a refused SSH connection is logged with its traceback
+                command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
+                                       self.source, self.missing, destination)
+                result = subprocess.run(command, env=self.env, timeout=60, stdout=subprocess.DEVNULL, check=False)
+                self.assertEqual(result.returncode, FAILED)
+                settings = configparser.RawConfigParser()
+                settings.optionxform = str
+                settings.read(os.path.join(self.home, '.fwbackups', 'fwbackups-OneTime.conf'))
+                self.assertEqual(dict(settings['Options']),
+                                 {**defaults, 'Destination': destination, 'RemoteFolder': destination, **changes})
+                self.assertEqual(sorted(settings['Paths'].values()), [self.missing, self.source])
+
+    def test_runonce_verbose(self):
+        for args, expected in [([], False), (['-v'], True), (['--verbose'], True)]:
+            with self.subTest(args=args):
+                output = self.runOnce(OK, 'tar', *args, self.source)
+                self.assertEqual(' :: DEBUG : ' in output, expected, output)
+                shutil.rmtree(self.destination)
+
     def test_runonce_errors(self):
         self.runOnce(PARTIAL, 'tar', self.source, self.missing)
         [name] = self.listing()
@@ -124,6 +175,26 @@ class CommandLineTests(unittest.TestCase):
         for tool in ['fwbackups-run', 'fwbackups-runonce']:
             self.assertIn('Exit status:', self.check(1, tool, '--help'))
         self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups')))
+
+    def test_usage_errors(self):
+        """Wrong usage says what is wrong, exits with 1 and changes nothing"""
+        local, tar = '--destination-type=local', '--engine=tar'
+        for message, tool, *args in [
+                ('option --unknown not recognized', 'fwbackups-run', '--unknown', 'docs'),
+                ('Requires at least one set name', 'fwbackups-run', '--silent'),
+                ('option --unknown not recognized', 'fwbackups-runonce', '--unknown', self.source, self.destination),
+                ('No such engine `zip\'', 'fwbackups-runonce', local, '--engine=zip', self.source, self.destination),
+                ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=20', self.source, self.destination),
+                ('Requires at least one path', 'fwbackups-runonce', local, tar, self.destination)]:
+            with self.subTest(tool=tool, args=args):
+                output = self.check(FAILED, tool, *args)
+                self.assertIn('Error: ', output)
+                self.assertIn(message, output)
+                self.assertIn('Run with --help for usage information.', output)
+        self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups')))
+        for message, option in [('Destination type was not specified', tar), ('An engine was not specified', local)]:
+            self.assertIn(message, self.check(FAILED, 'fwbackups-runonce', option, self.source, self.destination))
+        self.assertEqual(self.listing(), [])
 
     def test_run_status(self):
         """The worst result counts, and every set gets its turn"""
@@ -177,4 +248,23 @@ class CommandLineTests(unittest.TestCase):
                 process.send_signal(number)
                 self.assertEqual(process.wait(20), FAILED)
                 self.assertEqual(self.listing(), [])
+                os.remove(started)
+
+    def test_terminated(self):
+        """After being terminated, fwbackups-run leaves out the remaining sets"""
+        started = os.path.join(self.home, 'started')
+        self.saveSet('docs', self.source, CommandBefore='touch "%s"; sleep 2' % started)
+        self.saveSet('good', self.source)
+        for number, expected in [(signal.SIGINT, 1), (signal.SIGTERM, 0)]:
+            with self.subTest(signal=number):
+                process = subprocess.Popen(self.command('fwbackups-run', '-l', 'docs', 'good'), env=self.env,
+                                           stdout=subprocess.DEVNULL)
+                deadline = time.time() + 20
+                while not os.path.exists(started):
+                    self.assertLess(time.time(), deadline, 'The backup did not start')
+                    time.sleep(0.05)
+                process.send_signal(number)
+                self.assertEqual(process.wait(20), FAILED)
+                self.assertEqual(len(self.listing()), expected)
+                shutil.rmtree(self.destination, ignore_errors=True)
                 os.remove(started)
