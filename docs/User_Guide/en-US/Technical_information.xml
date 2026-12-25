@@ -83,8 +83,43 @@
 	<section id="sect-fwbackups-User_Guide-Technical_Information-Command_line_interface">
 		<title>Command-line interface</title>
 		<para>
-			fwbackups offers limited command-line tooling to run one-time backups or start a backup of an existing backup set. <command>fwbackups-run SetName</command> will execute an immediate backup using the settings configured for the named backup set. <command>fwbackups-runonce SrcPath DstPath</command> will run a one-time backup of the specified paths to the specified destination. Execute either command with the <code>--help</code> parameter for full options and usage details. Both commands exit with status 0 if everything was backed up, 1 if a backup failed or was cancelled, and 3 if a backup finished with errors and was saved as a partial backup.
+			fwbackups offers limited command-line tooling to run one-time backups or start a backup of an existing backup set. <command>fwbackups-run SetName</command> will execute an immediate backup using the settings configured for the named backup set. <command>fwbackups-runonce SrcPath DstPath</command> will run a one-time backup of the specified paths to the specified destination. Execute either command with the <code>--help</code> parameter for full options and usage details.
 		</para>
+		<section id="sect-fwbackups-User_Guide-Technical_Information-Exit_codes">
+			<title>Exit codes</title>
+			<para>
+				Both commands report the result of the backup in their exit code, so that a script or scheduler can act on it:
+			</para>
+			<variablelist>
+				<varlistentry>
+					<term>0</term>
+					<listitem>
+						<para>
+							Everything was backed up. <command>fwbackups-run</command> also counts a disabled set, which it skips, as a success.
+						</para>
+					</listitem>
+				</varlistentry>
+				<varlistentry>
+					<term>1</term>
+					<listitem>
+						<para>
+							A backup failed or was cancelled, or the command was not used correctly. For <command>fwbackups-run</command>, this also means that a set was not found, or that it was skipped because another backup of it was still running.
+						</para>
+					</listitem>
+				</varlistentry>
+				<varlistentry>
+					<term>3</term>
+					<listitem>
+						<para>
+							A backup finished with errors, for example because a file could not be read, and was saved as a partial backup.
+						</para>
+					</listitem>
+				</varlistentry>
+			</variablelist>
+			<para>
+				When <command>fwbackups-run</command> is given several sets, it always tries all of them unless it is terminated. It exits with 1 if any of them failed, or otherwise with 3 if any backup is partial.
+			</para>
+		</section>
 	</section>
 
 </chapter>
