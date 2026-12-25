@@ -23,6 +23,7 @@ Run with: uv run pytest test/test_cli.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
+import json
 import os
 import shutil
 import signal
@@ -37,13 +38,13 @@ OK, FAILED, PARTIAL = 0, 1, 3
 
 # Saves a set in the home folder of the process that runs it
 SAVE_SET = """
-import sys
+import json, sys
 from fwbackups import config, const
-name, destination, enabled, before, *paths = sys.argv[1:]
+name, changes, *paths = sys.argv[1:]
 config._setupConf()
 conf = config.BackupSetConf(str(const.SETLOC / (name + '.conf')), create=True)
 options = conf.getOptions()
-options.update({'Destination': destination, 'Enabled': enabled, 'CommandBefore': before, 'PkgListsToFile': 0})
+options.update(json.loads(changes))
 conf.save(paths, options, {'Custom': 'False', 'Entry': '0 0 * * *'})
 """
 
@@ -76,8 +77,9 @@ class CommandLineTests(unittest.TestCase):
         return self.check(status, 'fwbackups-runonce', '--destination-type=local', '--engine=' + engine,
                           '--recursive', *paths, self.destination)
 
-    def saveSet(self, name, *paths, enabled=1, before=''):
-        subprocess.run([sys.executable, '-c', SAVE_SET, name, self.destination, str(enabled), before, *paths],
+    def saveSet(self, name, *paths, **options):
+        options = {'Destination': self.destination, 'PkgListsToFile': 0, **options}
+        subprocess.run([sys.executable, '-c', SAVE_SET, name, json.dumps(options), *paths],
                        env=self.env, check=True)
 
     def listing(self):
@@ -129,7 +131,7 @@ class CommandLineTests(unittest.TestCase):
         self.saveSet('good', self.source)
         self.saveSet('partial', self.source, self.missing)
         self.saveSet('empty')
-        self.saveSet('disabled', self.source, enabled=0)
+        self.saveSet('disabled', self.source, Enabled=0)
         with open(os.path.join(self.home, '.fwbackups', 'Sets', 'damaged.conf'), 'w') as fh:
             fh.write('[General]\nVersion = 1\n')
         for status, names, expected in [
@@ -151,10 +153,20 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn('Starting automatic backup', result.stdout)
         self.assertEqual(len(self.listing()), 1)
 
+    def test_partial_updated_in_place(self):
+        """An incremental backup that is still partial may keep its name"""
+        self.saveSet('docs', self.source, self.missing, Engine='rsync', Incremental=1)
+        os.mkdir(self.destination)
+        if time.localtime().tm_sec > 45:  # both runs must be in the same minute
+            time.sleep(61 - time.localtime().tm_sec)
+        for _ in range(2):
+            self.check(PARTIAL, 'fwbackups-run', 'docs')
+            self.assertEqual(len(self.listing()), 1)
+
     def test_cancelled(self):
         """Being told to stop isn't a success"""
         started = os.path.join(self.home, 'started')
-        self.saveSet('docs', self.source, before='touch "%s"; sleep 2' % started)
+        self.saveSet('docs', self.source, CommandBefore='touch "%s"; sleep 2' % started)
         for number in [signal.SIGINT, signal.SIGTERM]:
             with self.subTest(signal=number):
                 process = subprocess.Popen(self.command('fwbackups-run', '-l', 'docs'), env=self.env,

@@ -131,6 +131,7 @@ class BackupOperation(operations.Common):
         if not retval:
             self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
         if self.workDest == self.dest:  # updated in place
+            self.partial = not retval
             return retval
         if self.options['DestinationType'] == 'remote (ssh)':
             dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
