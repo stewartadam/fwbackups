@@ -162,6 +162,19 @@ class SpecialCharactersTest(ConfigTestCase):
                 self.assertEqual(config.decodePassword(conf.get('Options', 'RemotePassword')), PASSWORD)
 
 
+class WrongTypeTest(ConfigTestCase):
+    def test_error_names_the_file(self):
+        for conf, path, kind in ((config.BackupSetConf, setPath('docs'), 'set'),
+                                 (config.OneTimeConf, constants.ONETIMELOC, 'one-time'),
+                                 (config.RestoreConf, constants.RESTORELOC, 'restore')):
+            with self.subTest(kind):
+                conf(path, True)
+                write(path, read(path).replace('Type = ', 'Type = Other'))
+                with self.assertRaises(config.ValidationError) as caught:
+                    conf(path)
+                self.assertEqual(caught.exception.value, f"'{path}' is not a {kind} configuration file.")
+
+
 class FailedSaveTest(ConfigTestCase):
     def assertSaveFails(self, conf, paths=('/new',), exception=OSError, **changes):
         """Checks that a save fails without any effect on the file or conf"""

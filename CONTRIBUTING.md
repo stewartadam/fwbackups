@@ -20,6 +20,8 @@ uv run coverage html
 
 This includes the command-line tools the tests start as separate processes. CI also adds the lines run by the Docker SSH operations test (see `INSTALL.md`). The summary of the **coverage** job lists the coverage of each file and of the lines a pull request changes, and the full HTML report is attached to the workflow run as `coverage-report`. The report for `main` is published at `https://stewartadam.github.io/fwbackups/`. Coverage is reported, not enforced.
 
+`test/flatpak.sh` runs a scheduled backup, and the tests of backups and restores, inside the installed Flatpak, where `tar` and `rsync` run on the host. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
+
 ## Checks
 
 Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a faster drop-in for pre-commit), from `.pre-commit-config.yaml`. Install the hooks once with `prek install`, or run them all with `prek run --all-files`. CI runs the same hooks, plus a meson build, an import of every module, the tests above and the Docker SSH operations test (see `INSTALL.md`).
@@ -45,7 +47,8 @@ Don't edit `ChangeLog` in a pull request. It is written from these notes when a 
 To release a new version, please:
 
 * Add `ChangeLog` entries [from the pull requests' notes](docs/contributing/release-notes.md#writing-the-changelog-for-a-release)
-* Update version in `meson.build`
+* Update the version in `fwbackups/VERSION`, such as `1.2.3` or `1.2.3-beta.1`. Everything else reads it from there
+* Add the release to `data/com.diffingo.fwbackups.metainfo.xml.in`, with `~` instead of `-` for a pre-release, such as `1.2.3~beta.1`. The tests check that the two match
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
 * Add changelog entry in `fwbackups.spec`

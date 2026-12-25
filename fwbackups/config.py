@@ -449,7 +449,7 @@ class BackupSetConf:
             raise ValidationError(_("Set '%s' failed to pass section validation") % self.getSetName())
         # Ensure the set configuration is really a set configuration file
         if self.__config.get("General", "Type") != "Set":
-            raise ValidationError(_("'%(a)s' is not a set configuration file.") % self.setPath)
+            raise ValidationError(_("'%(a)s' is not a set configuration file.") % {'a': self.setPath})
         # Check that all required values are present
         # Validate General section - remember the list is sorted
         if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
@@ -608,7 +608,7 @@ class OneTimeConf:
             raise ValidationError(_("One-time configuration failed to pass section validation"))
         # Ensure the set configuration is really a set configuration file
         if self.__config.get("General", "Type") != "OneTime":
-            raise ValidationError(_("'%(a)s' is not a one-time configuration file.") % self.onetPath)
+            raise ValidationError(_("'%(a)s' is not a one-time configuration file.") % {'a': self.onetPath})
         # Check that all required values are present
         # Validate General section - remember the list is sorted
         if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
@@ -729,7 +729,7 @@ class RestoreConf:
             raise ValidationError(_("Restore configuration failed to pass section validation"))
         # Ensure the set configuration is really a set configuration file
         if self.__config.get("General", "Type") != "Restore":
-            raise ValidationError(_("'%(a)s' is not a restore configuration file.") % self.restorePath)
+            raise ValidationError(_("'%(a)s' is not a restore configuration file.") % {'a': self.restorePath})
         # Check that all required values are present
         # Validate General section - remember the list is sorted
         if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
