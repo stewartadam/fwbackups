@@ -118,6 +118,16 @@ class SubfolderTests(unittest.TestCase):
         self.check(folders | {folder + '/' + name for folder in folders for name in names},
                    paths=[os.path.join(self.source, folder) for folder in sorted(folders)])
 
+    def test_unusual_rsync_paths(self):
+        """rsync only uses the part after /./ as the name in the backup"""
+        create(self.source, 'a.txt', 'sub/b.txt')
+        parent, name = os.path.split(self.source)
+        for path in [parent + '/./' + name, self.source + '/./', self.source + '/', self.source + '/.']:
+            with self.subTest(path=path):
+                self.backUp('rsync', [path])
+                files = [file for _, _, files in os.walk(self.destination) for file in files]
+                self.assertEqual(files, ['a.txt'])
+
     def test_links(self):
         """A link to a folder is a file, unless links are followed"""
         create(self.source, 'a.txt', 'sub/b.txt')

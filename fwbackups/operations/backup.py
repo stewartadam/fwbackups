@@ -684,8 +684,10 @@ class BackupOperation(operations.Common):
                     else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
                         pathCommand = command
                         if not self.options['Recursive']:
+                            # With -R, rsync leaves out what is before a `/./' in the path
+                            folder = os.path.normpath('/' + path.split('/./', 1)[-1].lstrip('/')).rstrip('/')
                             # Escape wildcards in the path; only the last * is one
-                            folder = re.sub(r'[\\*?\[]', r'\\\g<0>', os.path.normpath(path).rstrip('/'))
+                            folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
                             pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
                         path = fwbackups.escapeQuotes(path, 1)
                         self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'" % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)}))
