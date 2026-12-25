@@ -181,7 +181,8 @@ class SetUpgradeTests(unittest.TestCase):
             for name, value in changes.items():
                 line = re.compile('^%s = .*$' % name, re.MULTILINE | re.IGNORECASE)
                 self.assertRegex(text, line)
-                text = line.sub(lambda match: match[0].split(' = ')[0] + ' = ' + value.replace('\n', '\n\t'), text)
+                stored = value.replace('\n', '\n\t')
+                text = line.sub(lambda match, stored=stored: match[0].split(' = ')[0] + ' = ' + stored, text)
             name = 'path%i' if version == '1.43.1' else 'Path%i'
             paths = ''.join('%s = %s\n' % (name % number, path) for number, path in enumerate(self.PATHS))
             text = text.replace('[Paths]\n', '[Paths]\n' + paths)
