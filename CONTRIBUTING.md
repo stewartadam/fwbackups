@@ -12,11 +12,25 @@ Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a fast
 
 Actions in `.github/workflows/` are locked in `.github/workflows/actions.lock`. After changing a `uses:` line, run `gh actions-lock` (install it with `gh extension install github/gh-actions-lock`) and commit the lockfile.
 
+## Release notes
+
+Every pull request says in its description what changes for users, in a `Notes:` section:
+
+```markdown
+## Release notes
+
+Notes: fix(restore): Restoring a folder over SSH now keeps file permissions and dates.
+```
+
+Use `Notes: none (specific reason)` when users won't notice the change. CI checks the section. See [Release notes](docs/contributing/release-notes.md) for the format and what to write.
+
+Don't edit `ChangeLog` in a pull request. It is written from these notes when a release is made.
+
 ## Making a releases
 
 To release a new version, please:
 
-* Add `ChangeLog` entries
+* Add `ChangeLog` entries [from the pull requests' notes](docs/contributing/release-notes.md#writing-the-changelog-for-a-release)
 * Update version in `meson.build`
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
