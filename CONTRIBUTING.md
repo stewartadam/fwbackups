@@ -2,7 +2,7 @@
 
 ## Tests
 
-Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cron.py`. They need `tar`, `rsync`, `msgfmt` (from gettext) and `localedef` with the locale sources (from locales on Debian and Ubuntu), but no SSH server and no display.
+Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cron.py`. They need `tar`, `rsync`, `msgfmt` (from gettext) and `localedef` with the locale sources (from locales on Debian and Ubuntu), but no SSH server and no display. `test/test_window.py` drives the real window in an X server of its own, and is skipped if `xvfb-run` isn't installed.
 
 Add `-n auto` to run the whole suite in parallel, one process per CPU, as CI does. Each process has its own home folder, but tests in different files, or in the same file, then run at the same time and in no fixed order. Don't rely on a fixed port, a shared path such as `/tmp/something`, or an earlier test.
 

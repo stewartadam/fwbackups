@@ -1,0 +1,227 @@
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests how the window follows a set backup, a one-time backup and a restore: progress,
+result, notifications, errors, and that it is usable again afterwards.
+
+Needs GTK 4 and libadwaita, but no display: the window's widgets and the operations
+themselves are stand-ins.
+"""
+import threading
+import unittest
+from unittest import mock
+
+from fwbackups import config, ui
+from fwbackups.operations.backup import BackupStatus
+from fwbackups.operations.restore import RestoreStatus
+
+COMPLETE = '<span color="dark green">Operation complete</span>'
+ERROR = '<span color="Red">Error</span>'
+CANCELLED = '<span color="red">Operation cancelled</span>'
+
+
+def setUpModule():
+    config.PrefsConf(create=True)
+
+
+class FakeOperation:
+    """Stands in for an operation: ends with the given result, or fails with it"""
+
+    def __init__(self, result, progress):
+        self.result = result
+        self.progress = progress
+        self.mayEnd = threading.Event()
+        self.cancelOperation = mock.Mock(side_effect=self.mayEnd.set)
+
+    def start(self):
+        if not self.mayEnd.wait(30):
+            raise AssertionError('the operation was not told to end')
+        if isinstance(self.result, BaseException):
+            raise self.result
+        return self.result
+
+    def getProgress(self):
+        return self.progress
+
+
+class OperationTestCase:
+    """The tests for each operation. The subclasses say which one."""
+
+    def setUp(self):
+        self.app = mock.MagicMock()
+        view = self.app.ui.main2Iconview
+        view.get_model.return_value.get_value.return_value = 'docs'
+        self.bar = getattr(self.app, self.BAR)
+
+    def runOperation(self, result=True, cancel=False, createError=None):
+        """Runs the operation in the window and returns the stand-in for it"""
+        operation = FakeOperation(result, self.PROGRESS)
+
+        def whileRunning():
+            self.assertIs(self.app.operationInProgress, True)
+            if cancel and not operation.cancelOperation.called:
+                getattr(ui.fwbackupsApp, self.CANCEL)(self.app)
+            operation.mayEnd.set()
+
+        with mock.patch.object(self.MODULE, self.OPERATION, return_value=operation, side_effect=createError), \
+                mock.patch.object(ui.GLib, 'timeout_add') as self.timer, \
+                mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=whileRunning):
+            getattr(ui.fwbackupsApp, self.START)(self.app)
+        self.assertIs(self.app.operationInProgress, False)
+        self.assertTrue(self.app._toggleLocked.call_args.args[0])
+        return operation
+
+    def statuses(self):
+        return [call.args[0] for call in self.app.setStatus.call_args_list]
+
+    def notifications(self):
+        return [call.args[1] for call in self.app.sendNotification.call_args_list]
+
+    def logged(self, severity):
+        return [call.args[1] for call in self.app.logger.logmsg.call_args_list if call.args[0] == severity]
+
+    def test_complete(self):
+        self.runOperation()
+        self.assertEqual(self.statuses(), ['Initializing', 'Working', COMPLETE])
+        self.assertEqual(self.notifications(), [self.STARTED, self.FINISHED])
+        self.bar.set_text.assert_any_call(self.PROGRESS_TEXT)
+        self.bar.set_fraction.assert_called_with(1.0)
+        self.assertFinished()
+
+    def test_progress_timer_stops_at_the_end(self):
+        self.runOperation()
+        interval, update, *args = self.timer.call_args.args
+        self.assertEqual(interval, 1000)
+        self.assertFalse(update(*args))
+
+    def test_failed(self):
+        operation = self.runOperation(result=False)
+        self.assertEqual(self.statuses()[-1], ERROR)
+        self.assertEqual(self.notifications(), [self.STARTED, self.FAILED])
+        self.assertEqual(operation.cancelOperation.called, self.CANCELLED_AFTER_FAILURE)
+        self.assertFinished()
+
+    def test_crashed(self):
+        self.runOperation(result=ValueError('broken'))
+        self.assertEqual(self.statuses()[-1], ERROR)
+        self.assertEqual(self.notifications(), [self.STARTED, self.FAILED])
+        self.assertIn('ValueError: broken', '\n'.join(self.logged('ERROR')))
+        self.assertFinished()
+
+    def test_cancelled(self):
+        operation = self.runOperation(result=SystemExit(), cancel=True)
+        operation.cancelOperation.assert_called_once_with()
+        self.assertEqual(self.statuses(), ['Initializing', 'Working', 'Cancelling...', CANCELLED])
+        self.assertEqual(self.notifications(), [self.STARTED, self.WAS_CANCELLED])
+        self.bar.set_text.assert_called_with('Operation cancelled')
+        self.assertFinished()
+
+    def test_quit(self):
+        self.app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
+        # The real sshclient.shutdown() would stop later tests from connecting
+        with mock.patch.object(ui.fwlogger, 'shutdown'), mock.patch.object(ui, 'sshclient'), \
+                mock.patch.object(ui.fwbackupsApp, self.CANCEL, ui.fwbackupsApp.main_close):
+            operation = self.runOperation(result=SystemExit(), cancel=True)
+        operation.cancelOperation.assert_called_once_with()
+        self.app.ui.main.destroy.assert_called_once_with()
+
+    def test_cannot_start(self):
+        self.runOperation(createError=OSError('no such set'))
+        self.assertEqual(self.statuses(), ['Initializing', ERROR])
+        self.app.displayInfo.assert_called_once()
+        self.assertIn('no such set', self.app.displayInfo.call_args.args[2])
+        self.assertIn('no such set', self.logged('ERROR')[0])
+        self.assertIn('Traceback', self.logged('ERROR')[-1])
+        self.assertFinished()
+
+    def test_no_notifications(self):
+        config.PrefsConf().set('Preferences', 'ShowNotifications', 0)
+        self.addCleanup(config.PrefsConf().set, 'Preferences', 'ShowNotifications', 1)
+        self.runOperation()
+        self.assertEqual(self.notifications(), [])
+
+
+class SetBackupTests(OperationTestCase, unittest.TestCase):
+    MODULE, OPERATION = ui.backup, 'SetBackupOperation'
+    START, CANCEL = 'startSetBackup', 'cancelSetBackup'
+    BAR = 'main2BackupProgress'
+    PROGRESS = (BackupStatus.BACKING_UP, 2, 4, '/home/me/letter.txt\n')
+    PROGRESS_TEXT = '[2/4] Backing up: letter.txt'
+    STARTED, FINISHED = 'Backup started', 'Backup complete'
+    FAILED, WAS_CANCELLED = 'Error during backup', 'Backup cancelled'
+    CANCELLED_AFTER_FAILURE = False
+
+    def assertFinished(self):
+        self.app.ui.main2CancelBackupButton.hide.assert_called_once_with()
+        self.app.ui.main2FinishBackupButton.show.assert_called_once_with()
+
+    def test_nothing_selected(self):
+        self.app.ui.main2Iconview.get_selected_items.return_value = []
+        ui.fwbackupsApp.startSetBackup(self.app)
+        self.app.displayWarning.assert_called_once()
+        self.app._toggleLocked.assert_not_called()
+
+    def test_progress(self):
+        for progress, fraction, text in (
+                ([BackupStatus.INITIALIZING, 0, 0, ''], None, None),
+                ([BackupStatus.BACKING_UP, 1, 0, None], 0, '[1/0] Backing up files... Please wait'),
+                ([BackupStatus.BACKING_UP, 3, 4, ''], 0.5, '[3/4] Backing up files... Please wait'),
+                ([BackupStatus.CLEANING_OLD, 4, 4, ''], None, 'Cleaning old backups'),
+                ([BackupStatus.SENDING_TO_REMOTE, 1, 4, ''], 0, 'Sending files to remote server'),
+                ([BackupStatus.EXECING_USER_COMMAND, 1, 4, ''], None, 'Executing user command')):
+            with self.subTest(progress=progress):
+                self.setUp()
+                self.PROGRESS = progress
+                self.runOperation()
+                fractions = [call.args[0] for call in self.bar.set_fraction.call_args_list]
+                self.assertEqual(set(fractions[:-1]), set() if fraction is None else {fraction})
+                texts = [call.args[0] for call in self.bar.set_text.call_args_list]
+                self.assertEqual(set(texts), {'Please wait...'} if text is None else {'Please wait...', text})
+
+
+class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
+    MODULE, OPERATION = ui.backup, 'OneTimeBackupOperation'
+    START, CANCEL = 'startOneTimeBackup', 'cancelOneTimeBackup'
+    BAR = 'main3BackupProgress'
+    PROGRESS = SetBackupTests.PROGRESS
+    PROGRESS_TEXT = SetBackupTests.PROGRESS_TEXT
+    STARTED, FINISHED = 'Backup started', 'Backup complete'
+    FAILED, WAS_CANCELLED = 'Error during backup', 'Backup cancelled'
+    CANCELLED_AFTER_FAILURE = True
+
+    def assertFinished(self):
+        self.app.ui.main3FinishButton.set_sensitive.assert_called_with(True)
+        self.app.ui.main3CancelBackupButton.set_sensitive.assert_called_with(False)
+
+
+class RestoreTests(OperationTestCase, unittest.TestCase):
+    MODULE, OPERATION = ui.restore, 'RestoreOperation'
+    START, CANCEL = 'startRestore', 'cancelRestore'
+    BAR = 'restore2RestorationProgress'
+    PROGRESS = (RestoreStatus.RESTORING, 1, 1, '/home/me/letter.txt')
+    PROGRESS_TEXT = 'Restoring: letter.txt'
+    STARTED, FINISHED = 'Restore started', 'Restore finished'
+    FAILED, WAS_CANCELLED = 'Error during restore', 'Restore cancelled'
+    CANCELLED_AFTER_FAILURE = True
+
+    def assertFinished(self):
+        self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)
+        self.app.ui.restore2CancelRestoreButton.set_sensitive.assert_called_with(False)
+
+
+if __name__ == '__main__':
+    unittest.main()

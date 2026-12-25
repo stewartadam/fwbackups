@@ -25,6 +25,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
+from fwbackups.operations.backup import BackupStatus
 
 
 def setUpModule():
@@ -46,7 +47,7 @@ class EndlessBackup:
         self.cancelled.set()
 
     def getProgress(self):
-        return ui.BackupStatus.INITIALIZING, 0, 0, ''
+        return BackupStatus.INITIALIZING, 0, 0, ''
 
 
 class CancelTests(unittest.TestCase):

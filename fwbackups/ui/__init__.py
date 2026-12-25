@@ -38,8 +38,6 @@ from fwbackups.i18n import _
 
 from .. import const as constants
 from ..operations import backup, restore
-from ..operations.backup import BackupStatus
-from ..operations.restore import RestoreStatus
 from . import loader
 
 gi.require_version('Gtk', '4.0')
@@ -47,6 +45,8 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 gi.require_version('Adw', '1')
 from gi.repository import Adw
+
+from .operations import BackupRunner, Notification, Outcome, RestoreRunner
 
 # fwbackups 1.42.x scheduled its backups here
 SYSTEM_CRONTAB = '/etc/crontab'
@@ -92,6 +92,7 @@ class fwbackupsApp(Adw.Application):
         # The ID of the running operation's notifications, set when it starts. One is
         # enough because the window runs one backup or restore at a time.
         self.notificationID = None
+        self.runner = None  # the latest OperationRunner
         self.setup_cli()
 
     def setup_cli(self):
@@ -603,13 +604,8 @@ class fwbackupsApp(Adw.Application):
                                            _("An operation is currently in progress. Would you like to cancel it and quit anyways?"))
             if response == Gtk.ResponseType.YES:
                 self.statusbar.newmessage(_('Please wait... Canceling operations'), 10)
-                try:
-                    self.backupHandle.cancelOperation()
-                except BaseException:
-                    try:
-                        self.restoreHandle.cancelOperation()
-                    except BaseException:
-                        pass
+                if self.runner is not None and self.runner.operation is not None:
+                    self.runner.operation.cancelOperation()
             else:
                 return
         sshclient.shutdown()
@@ -2214,29 +2210,6 @@ class fwbackupsApp(Adw.Application):
 
     def startSetBackup(self):
         """Start a set backup"""
-
-        def updateProgress(self):
-            """Updates the statusbar"""
-            if self.updateReturn:
-                status, current, total, currentName = self.backupHandle.getProgress()
-            else:
-                return
-            if status not in [BackupStatus.INITIALIZING, BackupStatus.EXECING_USER_COMMAND, BackupStatus.CLEANING_OLD]:
-                self.main2BackupProgress.set_fraction(0 if not total else float(current - 1) / float(total))
-            # There is a current filename
-            if status == BackupStatus.BACKING_UP and currentName not in [None, '', '\n']:
-                self.main2BackupProgress.set_text(_('[%(a)i/%(b)i] Backing up: %(c)s') % {'a': current, 'b': total, 'c': os.path.basename(currentName).strip('\n')})
-            # There is no current filename
-            elif status == BackupStatus.BACKING_UP and not currentName:
-                self.main2BackupProgress.set_text(_('[%(a)i/%(b)i] Backing up files... Please wait') % {'a': current, 'b': total})
-            elif status == BackupStatus.CLEANING_OLD:
-                self.main2BackupProgress.set_text(_('Cleaning old backups'))
-            elif status == BackupStatus.SENDING_TO_REMOTE:
-                self.main2BackupProgress.set_text(_('Sending files to remote server'))
-            elif status == BackupStatus.EXECING_USER_COMMAND:
-                self.main2BackupProgress.set_text(_('Executing user command'))
-            return self.updateReturn
-
         try:
             selected = self.ui.main2Iconview.get_selected_items()[0]
             iterator = self.ui.main2Iconview.get_model().get_iter(selected)
@@ -2246,80 +2219,34 @@ class fwbackupsApp(Adw.Application):
             return
         self.ui.mainControlNotebook.set_current_page(1)
         self.ui.BackupSetsRadioTool.set_active(True)
-        prefs = config.PrefsConf()
-        self.operationInProgress = True
-        self.setStatus(_('Initializing'))
-        if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-            self.sendNotification(constants.EventType.BACKUP_STARTED.name, _('Backup started'), _('Starting a set backup operation of \'%(a)s\'') % {'a': name})
-        self._toggleLocked(True, [self.ui.BackupSetsRadioTool])
-        self.main2BackupProgress.startPulse()
-        self.main2BackupProgress.set_text(_('Please wait...'))
-        try:
-            self.backupHandle = backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger='manual')
-            self.backupThread = fwbackups.runFuncAsThread(self.backupHandle.start)
+
+        def onStarted():
             self.ui.main2CancelBackupButton.show()
             self.ui.main2CancelBackupButton.set_sensitive(True)
-            self.setStatus(_('Working'))
-            self.updateReturn = True
-            self.main2BackupProgress.stopPulse()
-            updateProgress(self)
-            GLib.timeout_add(1000, updateProgress, self)
-            while self.backupThread.retval is None:
-                widgets.doGtkEvents()
-                self.backupThread.join(0.01)  # without this, the loop keeps a CPU core busy
-            # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
-            # -1 indicates a syntax error or other bug in the backup code
-            # False indicates a detectable problem during the backup. In this case,
-            # the error has already been logged.
-            if self.backupThread.retval == -1:
-                self.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-                self.logger.logmsg('ERROR', self.backupThread.traceback)
-        except Exception as error:
-            self.operationInProgress = False
-            self.setStatus(_('<span color="Red">Error</span>'))
-            message = _("An error occurred while initializing the backup operation: %s") % error
-            self.updateReturn = False
-            self.main2BackupProgress.stopPulse()
-            self.main2BackupProgress.set_text('')
-            self.displayInfo(self.ui.main, _("Error initializing backup"), message)
-            self.logger.logmsg('ERROR', message)
 
-            import traceback
-            (etype, evalue, tb) = sys.exc_info()
-            tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('ERROR', tracebackText)
-
-            self.ui.main2CancelBackupButton.hide()
-            self.ui.main2FinishBackupButton.show()
-            return False
-        updateProgress(self)
-        self.updateReturn = False
-        self.main2BackupProgress.set_fraction(1.0)
-        if self.backupThread.retval is True:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_COMPLETE.name, _('Backup complete'), _('Finished the automatic backup operation of set `%(a)s\'') % {'a': name}, category='transfer.complete')
-            self.setStatus(_('<span color="dark green">Operation complete</span>'))
-        elif self.backupThread.retval == -1 or self.backupThread.retval is False:  # error
-            self.setStatus(_('<span color="Red">Error</span>'))
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_ERROR.name, _('Error during backup'), _('An error occured while performing the automatic backup operation of set `%(a)s\'') % {'a': name}, category='transfer.error')
-        else:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The automatic backup operation of set `%(a)s\' was cancelled') % {'a': name}, category='transfer.error')
-            self.setStatus(_('<span color="red">Operation cancelled</span>'))
-            self.main2BackupProgress.set_text(_('Operation cancelled'))
+        self.runner = BackupRunner(
+            self, self.main2BackupProgress,
+            lambda: backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger='manual'),
+            started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'),
+                                 _('Starting a set backup operation of \'%(a)s\'') % {'a': name}),
+            ended={
+                Outcome.COMPLETE: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
+                                               _('Finished the automatic backup operation of set `%(a)s\'') % {'a': name},
+                                               'transfer.complete'),
+                Outcome.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
+                                             _('An error occured while performing the automatic backup operation of set `%(a)s\'') % {'a': name},
+                                             'transfer.error'),
+                Outcome.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
+                                                _('The automatic backup operation of set `%(a)s\' was cancelled') % {'a': name},
+                                                'transfer.error'),
+            },
+            cancelAfterFailure=False)
+        self.runner.run(lock=lambda: self._toggleLocked(True, [self.ui.BackupSetsRadioTool]), onStarted=onStarted)
         self.ui.main2CancelBackupButton.hide()
         self.ui.main2FinishBackupButton.show()
-        del (self.backupThread)
-        del (self.backupHandle)
-        self.operationInProgress = False
 
     def cancelSetBackup(self):
-        self.updateReturn = False
-        self.backupHandle.cancelOperation()
-        self.main2BackupProgress.set_text(_('Please wait...'))
-        self.setStatus(_('Cancelling...'))
+        self.runner.cancel()
 
     # ----------------------------------------------------------
     # ----------------------------------------------------------
@@ -2382,205 +2309,58 @@ class fwbackupsApp(Adw.Application):
         oneTimeConf.save(paths, options)
 
     def startOneTimeBackup(self):
-        """Start a set backup"""
-
-        def updateProgress(self):
-            """Updates the statusbar"""
-            if self.updateReturn:
-                status, current, total, currentName = self.backupHandle.getProgress()
-            else:
-                return
-            if status not in [BackupStatus.INITIALIZING, BackupStatus.EXECING_USER_COMMAND, BackupStatus.CLEANING_OLD]:
-                self.main3BackupProgress.set_fraction(0 if not total else float(current - 1) / float(total))
-            # There is a current filename
-            if status == BackupStatus.BACKING_UP and currentName not in [None, '', '\n']:
-                self.main3BackupProgress.set_text(_('[%(a)i/%(b)i] Backing up: %(c)s') % {'a': current, 'b': total, 'c': os.path.basename(currentName).strip('\n')})
-            # There is no current filename
-            elif status == BackupStatus.BACKING_UP and not currentName:
-                self.main3BackupProgress.set_text(_('[%(a)i/%(b)i] Backing up files... Please wait') % {'a': current, 'b': total})
-            elif status == BackupStatus.CLEANING_OLD:
-                self.main3BackupProgress.set_text(_('Cleaning old backups'))
-            elif status == BackupStatus.SENDING_TO_REMOTE:
-                self.main3BackupProgress.set_text(_('Sending files to remote server'))
-            elif status == BackupStatus.EXECING_USER_COMMAND:
-                self.main3BackupProgress.set_text(_('Executing user command'))
-            return self.updateReturn
-
+        """Start a one-time backup"""
         oneTimeConfig = config.OneTimeConf(constants.ONETIMELOC, True)
         self.saveOneTimeConfiguration(oneTimeConfig)
         self.ui.main3ControlNotebook.set_current_page(3)
         self.ui.OneTimeRadioTool.set_active(True)
-        prefs = config.PrefsConf()
-        self.operationInProgress = True
-        self.setStatus(_('Initializing'))
-        if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-            self.sendNotification(constants.EventType.BACKUP_STARTED.name, _('Backup started'), _('Starting a one-time backup operation'))
-        self._toggleLocked(True, [self.ui.OneTimeRadioTool])
-        action_names = ["one_time_backup1"]
-        for action_name in action_names:
-            action = self.lookup_action(action_name)
-            action.set_enabled(True)
-        self.main3BackupProgress.startPulse()
-        self.main3BackupProgress.set_text(_('Please wait...'))
-        try:
-            self.backupHandle = backup.OneTimeBackupOperation(constants.ONETIMELOC, self.logger)
-            self.backupThread = fwbackups.runFuncAsThread(self.backupHandle.start)
-            self.setStatus(_('Working'))
-            self.updateReturn = True
-            self.main3BackupProgress.stopPulse()
-            updateProgress(self)
-            GLib.timeout_add(1000, updateProgress, self)
-            while self.backupThread.retval is None:
-                widgets.doGtkEvents()
-                self.backupThread.join(0.01)  # without this, the loop keeps a CPU core busy
-            # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
-            # -1 indicates a syntax error or other bug in the backup code
-            # False indicates a detectable problem during the backup. In this case,
-            # the error has already been logged.
-            if self.backupThread.retval == -1:
-                self.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-                self.logger.logmsg('ERROR', self.backupThread.traceback)
-        except Exception as error:
-            self.operationInProgress = False
-            self.setStatus(_('<span color="Red">Error</span>'))
-            self.updateReturn = False
-            self.main3BackupProgress.stopPulse()
-            self.main3BackupProgress.set_text('')
-            message = _("An error occurred while initializing the backup operation: %s") % error
-            self.displayInfo(self.ui.main, _("Error initializing backup"), message)
-            self.logger.logmsg('ERROR', message)
 
-            import traceback
-            (etype, evalue, tb) = sys.exc_info()
-            tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('ERROR', tracebackText)
+        def lock():
+            self._toggleLocked(True, [self.ui.OneTimeRadioTool])
+            self.lookup_action("one_time_backup1").set_enabled(True)
 
-            self.ui.main3FinishButton.show()
-            self.ui.main3FinishButton.set_sensitive(True)
-            self.ui.main3CancelBackupButton.set_sensitive(False)
-            return False
-        updateProgress(self)
-        self.updateReturn = False
-        self.main3BackupProgress.set_fraction(1.0)
-        if self.backupThread.retval is True:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_COMPLETE.name, _('Backup complete'), _('Finished the one-time backup operation'))
-            self.setStatus(_('<span color="dark green">Operation complete</span>'))
-        elif self.backupThread.retval == -1 or self.backupThread.retval is False:  # error
-            self.setStatus(_('<span color="Red">Error</span>'))
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_ERROR.name, _('Error during backup'), _('An error occured while performing the one-time backup operation'), category='transfer.error')
-            # just incase we have leftover stuff running
-            self.backupHandle.cancelOperation()
-        else:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The one-time backup operation was cancelled'), category='transfer.error')
-            self.setStatus(_('<span color="red">Operation cancelled</span>'))
-            self.main3BackupProgress.set_text(_('Operation cancelled'))
+        self.runner = BackupRunner(
+            self, self.main3BackupProgress,
+            lambda: backup.OneTimeBackupOperation(constants.ONETIMELOC, self.logger),
+            started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'), _('Starting a one-time backup operation')),
+            ended={
+                Outcome.COMPLETE: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
+                                               _('Finished the one-time backup operation')),
+                Outcome.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
+                                             _('An error occured while performing the one-time backup operation'), 'transfer.error'),
+                Outcome.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
+                                                _('The one-time backup operation was cancelled'), 'transfer.error'),
+            })
+        self.runner.run(lock=lock)
         self.ui.main3FinishButton.show()
         self.ui.main3FinishButton.set_sensitive(True)
         self.ui.main3CancelBackupButton.set_sensitive(False)
-        del (self.backupThread)
-        del (self.backupHandle)
-        self.operationInProgress = False
 
     def cancelOneTimeBackup(self):
-        self.updateReturn = False
-        self.backupHandle.cancelOperation()
-        self.main3BackupProgress.set_text(_('Please wait...'))
-        self.setStatus(_('Cancelling...'))
+        self.runner.cancel()
 
     def startRestore(self):
-        """Start a set backup"""
-
-        def updateProgress(self):
-            """Updates the statusbar"""
-            if self.updateReturn is True:
-                status, _current, _total, currentName = self.restoreHandle.getProgress()
-            else:
-                return
-            if status == RestoreStatus.RECEIVING_FROM_REMOTE:  # no "current file" yet
-                self.restore2RestorationProgress.set_text(_('Receiving files from remote server'))
-            elif status == RestoreStatus.RESTORING:  # we have a 'current file'
-                self.restore2RestorationProgress.set_text(_('Restoring: %s') % os.path.basename(currentName))
-            return self.updateReturn
-
+        """Start a restore"""
         self.ui.restoreControlNotebook.set_current_page(1)
-        prefs = config.PrefsConf()
-        self.operationInProgress = True
-        self.setStatus(_('Initializing'))
-        if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-            self.sendNotification(constants.EventType.RESTORE_STARTED.name, _('Restore started'), _('Starting a restore operation'))
-        self._toggleLocked(True, [self.ui.restore])
-        self.restore2RestorationProgress.startPulse()
-        self.restore2RestorationProgress.set_text(_('Please wait...'))
-        try:
-            self.restoreHandle = restore.RestoreOperation(constants.RESTORELOC, self.logger)
-            self.restoreThread = fwbackups.runFuncAsThread(self.restoreHandle.start)
-            self.ui.restore2CancelRestoreButton.set_sensitive(True)
-            self.setStatus(_('Working'))
-            self.updateReturn = True
-            self.restore2RestorationProgress.startPulse()
-            updateProgress(self)
-            GLib.timeout_add(1000, updateProgress, self)
-            while self.restoreThread.retval is None:
-                widgets.doGtkEvents()
-                self.restoreThread.join(0.01)  # without this, the loop keeps a CPU core busy
-            # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.restoreThread.retval)
-            if self.restoreThread.retval == -1:
-                self.logger.logmsg('WARNING', _('There was an error while performing the restore!'))
-                self.logger.logmsg('ERROR', self.restoreThread.traceback)
-        except Exception as error:
-            self.operationInProgress = False
-            self.setStatus(_('<span color="Red">Error</span>'))
-            self.updateReturn = False
-            self.restore2RestorationProgress.stopPulse()
-            message = _("An error occurred while initializing the restore operation: %s") % error
-            self.displayInfo(self.ui.main, _("Error initializing restore operation"), message)
-            self.logger.logmsg('ERROR', message)
-
-            import traceback
-            (etype, evalue, tb) = sys.exc_info()
-            tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('ERROR', tracebackText)
-
-            self.ui.restoreFinishButton.set_sensitive(True)
-            self.ui.restore2CancelRestoreButton.set_sensitive(False)
-            return False
-        updateProgress(self)
-        self.updateReturn = False
-        self.restore2RestorationProgress.set_text('')
-        self.restore2RestorationProgress.stopPulse()
-        self.restore2RestorationProgress.set_fraction(1.0)
-        if self.restoreThread.retval is True:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.RESTORE_COMPLETE.name, _('Restore finished'), _('Finished the restore operation'), category='transfer.error')
-            self.setStatus(_('<span color="dark green">Operation complete</span>'))
-            self.restore2RestorationProgress.set_text('')
-        elif self.restoreThread.retval == -1 or self.restoreThread.retval is False:  # error
-            self.setStatus(_('<span color="Red">Error</span>'))
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.RESTORE_ERROR.name, _('Error during restore'), _('An error occured while performing the restore operation'), category='transfer.error')
-            # just incase we have leftover stuff running
-            self.restoreHandle.cancelOperation()
-        else:
-            if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.RESTORE_CANCELLED.name, _('Restore cancelled'), _('The restore operation was cancelled'), category='transfer.error')
-            self.setStatus(_('<span color="red">Operation cancelled</span>'))
-            self.restore2RestorationProgress.set_text(_('Operation cancelled'))
+        self.runner = RestoreRunner(
+            self, self.restore2RestorationProgress,
+            lambda: restore.RestoreOperation(constants.RESTORELOC, self.logger),
+            started=Notification(constants.EventType.RESTORE_STARTED, _('Restore started'), _('Starting a restore operation')),
+            ended={
+                Outcome.COMPLETE: Notification(constants.EventType.RESTORE_COMPLETE, _('Restore finished'),
+                                               _('Finished the restore operation'), 'transfer.error'),
+                Outcome.FAILED: Notification(constants.EventType.RESTORE_ERROR, _('Error during restore'),
+                                             _('An error occured while performing the restore operation'), 'transfer.error'),
+                Outcome.CANCELLED: Notification(constants.EventType.RESTORE_CANCELLED, _('Restore cancelled'),
+                                                _('The restore operation was cancelled'), 'transfer.error'),
+            })
+        self.runner.run(lock=lambda: self._toggleLocked(True, [self.ui.restore]),
+                        onStarted=lambda: self.ui.restore2CancelRestoreButton.set_sensitive(True))
         self.ui.restoreFinishButton.set_sensitive(True)
         self.ui.restore2CancelRestoreButton.set_sensitive(False)
-        del (self.restoreThread)
-        del (self.restoreHandle)
-        self.operationInProgress = False
 
     def cancelRestore(self):
-        self.updateReturn = False
-        self.restoreHandle.cancelOperation()
-        self.restore2RestorationProgress.set_text(_('Please wait...'))
-        self.setStatus(_('Cancelling...'))
+        self.runner.cancel()
 
 
 def main(argv):
