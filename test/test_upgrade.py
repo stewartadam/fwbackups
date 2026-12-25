@@ -196,7 +196,7 @@ class SetUpgradeTests(unittest.TestCase):
                 self.assertEqual(conf.getPaths(), self.PATHS)
                 self.assertEqual({name: conf.getOptions()[name] for name in options}, options)
                 self.assertEqual(conf.get('Times', 'Custom'), 'True')
-                self.assertEqual(' '.join(conf.getCronLineText()[:5]), self.ENTRY)
+                self.assertEqual(' '.join(conf.get('Times', 'Entry').split(' ')[:5]), self.ENTRY)
                 # Backups went into other filesystems until 1.43.8-rc3 added the option
                 self.assertEqual(conf.get('Options', 'SingleFilesystem'), '0')
         # These are what a backup uses

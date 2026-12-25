@@ -18,10 +18,15 @@
 When backup sets run.
 """
 
+import os
 import re
 from dataclasses import astuple, dataclass
 
+import fwbackups
+from fwbackups import cron
 from fwbackups.i18n import _
+
+from . import const as constants
 
 # The name and the lowest and highest value of each time field, in cron's order
 FIELDS = (('minute', 0, 59), ('hour', 0, 23), ('day of month', 1, 31),
@@ -30,6 +35,15 @@ FIELDS = (('minute', 0, 59), ('hour', 0, 23), ('day of month', 1, 31),
 
 class ScheduleError(ValueError):
     """The schedule is not valid."""
+
+
+class SchedulingError(Exception):
+    """The schedule of the sets could not be saved, and was left as it was. `details` holds
+    the text that was rejected, if any."""
+
+    def __init__(self, message, details=None):
+        Exception.__init__(self, message)
+        self.details = details
 
 
 def _parse_field(text, name, low, high):
@@ -123,3 +137,64 @@ class Schedule:
     def _values(self):
         """Returns the values that each field stands for, as sets"""
         return [_parse_field(text, *field) for text, field in zip(astuple(self), FIELDS)]
+
+
+def load_sets():
+    """Reads the configuration of every set. Returns a dictionary of the set names and
+    their configuration, and one of the errors for sets that cannot be read."""
+    from fwbackups import config  # uses this module too
+    sets = {}
+    errors = {}
+    for file in sorted(os.listdir(constants.SETLOC)):
+        if file.endswith('.conf') and file != 'temporary_config.conf':
+            try:
+                setConf = config.BackupSetConf(os.path.join(constants.SETLOC, file))
+                sets[setConf.getSetName()] = setConf
+            except Exception as error:  # whatever is wrong with it, still schedule the others
+                errors[os.path.splitext(file)[0]] = error
+    return sets, errors
+
+
+def _cron_line(setName, entry):
+    """Returns the crontab line that runs a set. Raises ScheduleError if it could make
+    cron reject the crontab."""
+    command = "fwbackups-run -l '%s'" % fwbackups.escapeQuotes(setName, 1)
+    if constants.IS_FLATPAK:
+        command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
+    # Not a Schedule: some versions of cron accept more than it does
+    line = None
+    fields = entry.split(' ')[:len(FIELDS)]
+    if len(fields) == len(FIELDS):
+        line = cron.crontabLine(*fields, command, constants.CRON_SIGNATURE)
+    if line is None or not line.is_parsable():
+        raise ScheduleError(_("'{entry}' is not a valid schedule").format(entry=entry))
+    return line
+
+
+def apply(sets, isOurs=cron.is_fwbackups_entry):
+    """Schedules the sets, a dictionary of set names and their configuration, in place of
+    the ones that are scheduled now. isOurs tells which crontab lines to replace.
+
+    Returns a dictionary of the errors for sets that cannot be scheduled; the others are
+    still scheduled. Raises SchedulingError if nothing could be changed."""
+    try:
+        original = cron.read()
+    except FileNotFoundError as error:
+        raise SchedulingError(_("A cron service was not found on your system, and fwbackups will be unable to schedule backups as a result.\nPlease install a cron service from your package manager and try again.")) from error
+    except cron.CronError as error:
+        # Writing without knowing the current entries would discard them
+        raise SchedulingError(_("The current crontab could not be read:\n{error}").format(error=error.value)) from error
+    lines = [line for line in original if not isOurs(line)]
+    errors = {}
+    for setName, setConf in sets.items():
+        try:
+            lines.append(_cron_line(setName, setConf.get('Times', 'Entry')))
+        except ScheduleError as error:
+            errors[setName] = error
+    try:
+        if not cron.write(lines):
+            raise SchedulingError(_("The temporary crontab file could not be written."))
+    except cron.CronError as error:
+        # cron keeps the old crontab when it rejects a new one
+        raise SchedulingError(error.value, error.crontab) from error
+    return errors
