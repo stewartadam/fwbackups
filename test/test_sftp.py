@@ -18,17 +18,13 @@
 """
 Tests for uploading over SFTP, against a stand-in for the server.
 
-Run with: python test/test.sftp.py
 Needs no network and no SSH server; test.operations.py covers a real one.
 """
 import os
 import shutil
 import stat
-import sys
 import tempfile
 import unittest
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
 
 from fwbackups import sftp  # noqa: E402
 
@@ -120,7 +116,3 @@ class UploadTests(unittest.TestCase):
 
     def test_missing_source_is_not_uploaded(self):
         self.assertFalse(sftp.put(FakeServer(), os.path.join(self.work, 'missing'), '/backups'))
-
-
-if __name__ == '__main__':
-    unittest.main()

@@ -18,25 +18,12 @@
 """
 Tests that the window is usable again after a one-time backup is cancelled.
 
-Run with: python test/test_onetime_window.py
 Needs GTK 4 and libadwaita, but no display: the window's widgets and the backup
-itself are stand-ins. Uses a temporary home folder.
+itself are stand-ins.
 """
-import os
-import shutil
-import sys
-import tempfile
 import threading
 import unittest
 from unittest import mock
-
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.makedirs(os.path.join(SCRATCH, '.fwbackups', 'Sets'))
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
-sys.path.insert(0, ROOT)
 
 from fwbackups import config  # noqa: E402
 from fwbackups import ui  # noqa: E402
@@ -44,10 +31,6 @@ from fwbackups import ui  # noqa: E402
 
 def setUpModule():
     config.PrefsConf(create=True)
-
-
-def tearDownModule():
-    shutil.rmtree(SCRATCH, ignore_errors=True)
 
 
 class EndlessBackup:
@@ -86,7 +69,3 @@ class CancelTests(unittest.TestCase):
         app.main3BackupProgress.set_text.assert_called_with('Operation cancelled')
         notifications = [call.args[0] for call in app.sendNotification.call_args_list]
         self.assertEqual(notifications, ['BACKUP_STARTED', 'BACKUP_CANCELLED'])
-
-
-if __name__ == '__main__':
-    unittest.main()
