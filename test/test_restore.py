@@ -116,6 +116,26 @@ class FolderTests(RestoreTestCase):
                 self.assertEqual(os.listdir(outside), ['victim'])
                 self.assertEqual(read(os.path.join(outside, 'victim')), 'old')
 
+    def testFolderLinkedToAnotherDriveIsReplaced(self):
+        # Even if the link was made on purpose, nothing on the drive may change
+        shm = '/dev/shm'
+        if not os.access(shm, os.W_OK) or os.stat(shm).st_dev == os.stat(self.folder).st_dev:
+            self.skipTest('needs a second filesystem at %s' % shm)
+        drive = tempfile.mkdtemp(prefix='fwbackups-test-', dir=shm)
+        self.addCleanup(shutil.rmtree, drive)
+        write(os.path.join(drive, 'photo'), 'old')
+        write(os.path.join(drive, 'only-on-drive'), 'old')
+        os.symlink(drive, self.restored('photos'))
+        os.mkdir(os.path.join(self.source, 'photos'))
+        for name in ['photo', 'added']:
+            write(os.path.join(self.source, 'photos', name))
+        self.assertTrue(self.restore('local folder', self.source), self.errors)
+        self.assertFalse(os.path.islink(self.restored('photos')))
+        self.assertEqual({name: read(self.restored('photos', name)) for name in os.listdir(self.restored('photos'))},
+                         {'photo': 'new', 'added': 'new'})
+        self.assertEqual({name: read(os.path.join(drive, name)) for name in os.listdir(drive)},
+                         {'photo': 'old', 'only-on-drive': 'old'})
+
     def testReportsWhatCannotBeRestored(self):
         # Folders are in the way of these, which also fails when run as root
         os.mkdir(os.path.join(self.source, 'folder'))
