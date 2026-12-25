@@ -127,10 +127,6 @@ class RestoreOperation(operations.Common):
             import socket
             if thread.retval is True:
                 pass
-            elif isinstance(thread.exception, IOError):
-                self.logger.logmsg('ERROR', _('The restore source was either not ' +
-                                              'found or it cannot be read due to insufficient permissions.'))
-                return False
             elif isinstance(thread.exception, paramiko.AuthenticationException):
                 self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
                                               'failed. Please verify the username and password ' +
