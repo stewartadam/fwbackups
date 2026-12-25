@@ -20,6 +20,7 @@ This file contains the logic for the backup operation
 import os
 import re
 import shlex
+import subprocess
 import sys
 import tempfile
 import time
@@ -352,20 +353,56 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
         return allReadable
 
+    def runListCommand(self, command, stdoutfd):
+        """Runs a shell command that prints a list. Returns its exit status, or
+        None if it could not be started, and what it printed as errors."""
+        try:
+            sub = fwbackups.executeSub(command, env=self.environment, shell=True, stdoutfd=stdoutfd, text=False)
+        except OSError as error:
+            return None, str(error)
+        errors = sub.communicate()[1]
+        return sub.returncode, errors.decode('utf-8', errors='replace').strip()
+
     def createPkgLists(self):
-        """Create the pkg lists in tempdir. Returns the paths of the files."""
+        """Create the pkg lists in tempdir. A list that could not be made has the
+        reason in it, and there is always at least one file. Returns their paths."""
+        tools = [('rpm', 'rpm', 'rpm -qa'),
+                 ('pacman', 'Pacman', 'pacman -Qq'),
+                 ('dpkg', 'dpkg', 'dpkg -l')]
         pkgListFiles = []
-        for tool, name, command in [
-                ('rpm', 'rpm', 'rpm -qa'),
-                ('pacman', 'Pacman', 'pacman -Qq'),
-                ('dpkg', 'dpkg', 'dpkg -l')]:
+        problems = []
+        listed = False
+
+        def addProblem(fh, tool, reason):
+            fh.write(_('fwbackups could not get this information from %s:') % tool + '\n\n' + reason + '\n')
+            problems.append('%s: %s' % (tool, reason.splitlines()[0]))
+
+        notFound = _('No supported package manager was found.')
+        for tool, name, command in tools:
             # Not shutil.which(): inside Flatpak, the package manager is on the host
-            if fwbackups.execute('command -v %s >/dev/null' % tool, env=self.environment, shell=True)[0] != 0:
+            status, errors = self.runListCommand('command -v %s' % tool, subprocess.DEVNULL)
+            if status != 0:
+                notFound = errors or notFound  # such as why the host can't be reached
                 continue
             fd, path = tempfile.mkstemp(suffix='.txt', prefix='%s - Package list - tmp' % name)
-            with os.fdopen(fd, 'w') as fh:
-                fwbackups.execute(command, env=self.environment, shell=True, stdoutfd=fh)
             pkgListFiles.append(path)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                status, errors = self.runListCommand(command, fh)
+                size = os.path.getsize(path)
+                if status == 0 and size:
+                    listed = True
+                    continue
+                if size:  # keep what it did print
+                    fh.write('\n')
+                addProblem(fh, tool, errors or _('It printed no packages (exit status %s).') % status)
+        if not pkgListFiles:
+            fd, path = tempfile.mkstemp(suffix='.txt', prefix='Package list - tmp')
+            pkgListFiles.append(path)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                addProblem(fh, ', '.join(tool for tool, _name, _command in tools), notFound)
+        for problem in problems:
+            # Another package manager may be installed without being used for the system
+            self.logger.logmsg('INFO' if listed else 'WARNING', _('Could not get the package list. The file in the backup has the reason: %s') % problem)
         return pkgListFiles
 
     def createDiskInfo(self):
