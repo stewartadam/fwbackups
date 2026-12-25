@@ -1,0 +1,79 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests what only a real Flatpak does: tar and rsync run on the host there, outside
+of the sandbox. Skipped everywhere else.
+
+Needs pgrep on the host.
+"""
+import os
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+import unittest
+
+import fwbackups
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups.operations import backup
+
+
+@unittest.skipUnless(constants.IS_FLATPAK, 'only runs inside the Flatpak')
+class CancelTests(unittest.TestCase):
+    def setUp(self):
+        self.work = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.work)
+        self.source = os.path.join(self.work, 'source')
+        self.destination = os.path.join(self.work, 'backups')
+        os.mkdir(self.source)
+        os.mkdir(self.destination)
+        with open(os.path.join(self.source, 'big'), 'wb') as fh:
+            fh.truncate(2 ** 40)  # takes no space, but a long time to back up
+
+    def runningOnHost(self, tool):
+        """Returns whether the tool is still working on this backup"""
+        # The brackets keep the pattern from matching the command that has it
+        pattern = '[%s]%s .*%s' % (tool[0], tool[1:], self.work)
+        return fwbackups.execute(['pgrep', '-f', pattern], stdoutfd=subprocess.DEVNULL)[0] == 0
+
+    def waitFor(self, tool, running, message):
+        """Waits until the tool is running on the host, or no longer is"""
+        deadline = time.monotonic() + 20
+        while self.runningOnHost(tool) != running:
+            self.assertLess(time.monotonic(), deadline, message)
+            time.sleep(0.1)
+
+    def test_cancel_stops_the_tool_on_the_host(self):
+        for engine, tool in [('tar.gz', 'tar'), ('rsync', 'rsync')]:
+            with self.subTest(engine=engine):
+                path = os.path.join(constants.SETLOC, engine + '.conf')
+                conf = config.BackupSetConf(path, create=True)
+                conf.save([self.source], {**conf.getOptions(), 'Destination': self.destination, 'Engine': engine, 'PkgListsToFile': 0},
+                          {'Custom': False, 'Entry': '0 0 * * *'})
+                operation = backup.SetBackupOperation(path)
+                thread = threading.Thread(target=operation.start)
+                thread.start()
+                try:
+                    self.waitFor(tool, True, 'The backup did not start')
+                finally:
+                    operation.cancelOperation()
+                    thread.join()
+                self.waitFor(tool, False, '%s is still running' % tool)
+                self.assertEqual(os.listdir(self.destination), [])
