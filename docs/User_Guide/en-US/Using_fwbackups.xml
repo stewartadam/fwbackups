@@ -774,7 +774,7 @@ specificname.txt
 				<term>Override temporary directory</term>
 				<listitem>
 					<para>
-						Use this directory instead of /tmp (the default).
+						<guilabel>Archive</guilabel> backups to a remote host are created in this directory before they are uploaded, so it needs enough free space for the whole archive. By default, <application>fwbackups</application> uses the directory in the <envar>TMPDIR</envar> environment variable if it is set, and otherwise <filename>/var/tmp</filename>, or <filename>/tmp</filename> if <filename>/var/tmp</filename> can't be used. The Flatpak uses a directory of its own instead of <filename>/var/tmp</filename>.
 					</para>
 
 				</listitem>
