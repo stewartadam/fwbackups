@@ -16,6 +16,10 @@ RUN apt-get update \
 
 RUN python -m pip install --no-cache-dir "paramiko>=5.0.0,<6"
 
+# Keep this in step with the coverage version in uv.lock: CI combines the
+# coverage recorded here with that of the other tests.
+RUN python -m pip install --no-cache-dir "coverage>=7.10.0,<8"
+
 WORKDIR /workspace
 COPY . /workspace
 

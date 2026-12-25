@@ -22,7 +22,7 @@ import paramiko
 import re
 import stat
 
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import sshconfig
 from fwbackups.i18n import _
 
@@ -189,7 +189,7 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None):
         # Use same filename
         dst = os.path.join(dst, os.path.basename(src))
     if os.path.lexists(dst):
-        shutil_modded.makePrivate(dst, mode or 0)
+        filecopy.makePrivate(dst, mode or 0)
     else:
         os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     sftp.get(src, dst)
@@ -219,7 +219,7 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
         try:
             mode = sftp.lstat(src_abs).st_mode
             if stat.S_ISLNK(mode):
-                shutil_modded.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)
+                filecopy.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)
                 continue
             if os.path.islink(dst_abs):
                 # Such as from restoring an older backup. Replace the link: what
@@ -227,7 +227,7 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 os.remove(dst_abs)
             if stat.S_ISDIR(mode):
                 if os.path.exists(dst_abs):
-                    shutil_modded.makePrivate(dst_abs, mode)
+                    filecopy.makePrivate(dst_abs, mode)
                 else:
                     os.mkdir(dst_abs, 0o700)
                 try:

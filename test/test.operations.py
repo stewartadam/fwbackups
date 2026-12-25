@@ -19,6 +19,7 @@
 import base64
 import os
 import random
+import shutil
 import sys
 
 from getpass import getpass
@@ -31,7 +32,6 @@ from fwbackups.const import USER
 from fwbackups import config
 from fwbackups.operations import backup, restore, OperationError
 from fwbackups import sftp
-from fwbackups import shutil_modded
 
 TESTDIR = os.path.join(os.getcwd(), 'tests')
 SOURCEDIR = os.path.join(TESTDIR, 'sourcefiles')
@@ -68,7 +68,7 @@ for directory in [TESTDIR, SOURCEDIR, DESTDIR_BACKUP, DESTDIR_RESTORE]:
         print()
         sys.exit(0)
     print(_("Cleaning folder %s...") % directory)
-    shutil_modded.rmtree(directory)
+    shutil.rmtree(directory)
   os.mkdir(directory)
 
 # Initialize a collection of 1MB of files

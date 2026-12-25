@@ -23,7 +23,7 @@ import sys
 import time
 
 import fwbackups
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import cron
 from fwbackups import config
 from fwbackups import diagnostics
@@ -405,7 +405,7 @@ class fwbackupsApp(Adw.Application):
                         prefs.set('Preferences', 'DontShowMe_OldVerWarn', 1)
             if constants.UID == 0:
                 try:
-                    shutil_modded.copy('/etc/crontab', '/etc/crontab.fwbk')
+                    filecopy.copy('/etc/crontab', '/etc/crontab.fwbk')
                 except Exception:
                     self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
                     self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up."))
@@ -418,7 +418,7 @@ class fwbackupsApp(Adw.Application):
                         fh = open('/etc/crontab', 'w')
                         fh.write(newcrontab)
                 except Exception as error:
-                    shutil_modded.copy("/etc/crontab.fwbk", "/etc/crontab")
+                    filecopy.copy("/etc/crontab.fwbk", "/etc/crontab")
                     os.remove("/etc/crontab.fwbk")
                     message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
                     self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
@@ -766,7 +766,7 @@ class fwbackupsApp(Adw.Application):
                 else:
                     # The new, post-1.43 config type. The below is in case .conf is in the
                     # set name, as well as the filename
-                    shutil_modded.copy(oldSetPath, setPath)
+                    filecopy.copy(oldSetPath, setPath)
                     # This imports and validates the configuration automatically
                     setConf = config.BackupSetConf(setPath)
             # Now that all sets have been imported, regenerate the crontab to schedule
@@ -791,7 +791,7 @@ class fwbackupsApp(Adw.Application):
                     os.remove(destSetPath)
                 else:
                     return
-            shutil_modded.copy(setPath, destSetPath)
+            filecopy.copy(setPath, destSetPath)
             self.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'' % {'a': setName, 'b': dest}))
 
     def on_export_sets1_activate(self, widget, user_data):
@@ -847,7 +847,7 @@ class fwbackupsApp(Adw.Application):
             newSetPath = os.path.join(constants.SETLOC, "%s.conf" % newSetName)
             if not os.path.exists(newSetPath):
                 break
-        shutil_modded.copy(setPath, newSetPath)
+        filecopy.copy(setPath, newSetPath)
         self.regenerateCrontab()
         self.main2IconviewRefresh()
 

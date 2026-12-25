@@ -16,6 +16,12 @@ tests/
 _build/
 poetry.toml
 
+# test coverage
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+
 # ignore these file types
 *.exe
 *.pyc
