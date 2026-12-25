@@ -40,8 +40,8 @@ echo "$command"
 env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
 tar xOf "$work/backups/Backup-my 'docs'-"*.tar "${work#/}/documents/file" | grep -x content
 # lsblk runs on the host, without root permissions
-tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/lsblk.json' | grep '"kname"'
-tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/lsblk.txt' | tee /dev/stderr | grep -q MOUNTPOINT
+tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/Disk Information (lsblk).json' | grep '"kname"'
+tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/Disk Information (lsblk).txt' | tee /dev/stderr | grep -q MOUNTPOINT
 
 echo '== The tests of backups and restores'
 # The other tests replace programs that run on the host, or need rsync in the sandbox

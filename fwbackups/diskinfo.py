@@ -93,16 +93,16 @@ def _lsblkJson(environment):
 
 
 def save(folder, environment=None):
-    """Writes the disk layout to files in folder: lsblk.json, lsblk.txt and, for
-    root, fdisk.txt. Returns the paths of those that could be written, and a list
-    of the reasons why others could not."""
+    """Writes the disk layout to files in folder: from lsblk and, for root, also
+    from fdisk. Returns the paths of those that could be written, and a list of the
+    reasons why others could not."""
     outputs = {
-        'lsblk.json': _lsblkJson(environment),
-        'lsblk.txt': _lsblk('', TEXT_COLUMNS, environment),
+        'Disk Information (lsblk).json': _lsblkJson(environment),
+        'Disk Information (lsblk).txt': _lsblk('', TEXT_COLUMNS, environment),
     }
     if constants.UID == 0:
         # Usually in one of the sbin folders, which cron leaves out of PATH
-        outputs['fdisk.txt'] = _run('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', environment)
+        outputs['Disk Information (fdisk).txt'] = _run('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', environment)
     paths = []
     problems = []
     for name, (output, error) in outputs.items():

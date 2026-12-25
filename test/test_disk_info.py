@@ -90,12 +90,12 @@ class SaveTests(DiskInfoTestCase):
         self.fake('lsblk', LSBLK % '')
         self.fake('fdisk', FDISK)
         files, problems = self.save()
-        self.assertCountEqual(files, ['lsblk.json', 'lsblk.txt'])
+        self.assertCountEqual(files, ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt'])
         self.assertEqual(problems, [])
-        [disk] = json.loads(files['lsblk.json'])['blockdevices']
+        [disk] = json.loads(files['Disk Information (lsblk).json'])['blockdevices']
         self.assertEqual(disk['children'][0]['start'], 2048)
-        self.assertIn('Büro', files['lsblk.json'])
-        self.assertEqual(files['lsblk.txt'], ','.join(diskinfo.TEXT_COLUMNS) + '\n')
+        self.assertIn('Büro', files['Disk Information (lsblk).json'])
+        self.assertEqual(files['Disk Information (lsblk).txt'], ','.join(diskinfo.TEXT_COLUMNS) + '\n')
 
     def test_root_also_gets_fdisk(self):
         """An error for one disk, such as an empty card reader, is not a problem"""
@@ -103,8 +103,8 @@ class SaveTests(DiskInfoTestCase):
         self.fake('lsblk', LSBLK % '')
         self.fake('fdisk', FDISK)
         files, problems = self.save()
-        self.assertCountEqual(files, ['lsblk.json', 'lsblk.txt', 'fdisk.txt'])
-        self.assertEqual(files['fdisk.txt'], 'Disk /dev/sda: 1 GiB\n')
+        self.assertCountEqual(files, ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt', 'Disk Information (fdisk).txt'])
+        self.assertEqual(files['Disk Information (fdisk).txt'], 'Disk /dev/sda: 1 GiB\n')
         self.assertEqual(problems, [])
 
     def test_older_lsblk(self):
@@ -124,10 +124,10 @@ class SaveTests(DiskInfoTestCase):
         with mock.patch.object(diskinfo, 'open', fakeOpen, create=True):
             files, problems = self.save()
         self.assertEqual(problems, [])
-        [disk] = json.loads(files['lsblk.json'])['blockdevices']
+        [disk] = json.loads(files['Disk Information (lsblk).json'])['blockdevices']
         self.assertIsNone(disk['start'])
         self.assertEqual(disk['children'][0]['start'], 4096)
-        self.assertEqual(files['lsblk.txt'], 'NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINT\n')
+        self.assertEqual(files['Disk Information (lsblk).txt'], 'NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINT\n')
 
     def test_nothing_found(self):
         self.asUser(0)
@@ -135,8 +135,8 @@ class SaveTests(DiskInfoTestCase):
         self.fake('fdisk', NOT_PERMITTED)
         files, problems = self.save()
         self.assertEqual(files, {})
-        self.assertEqual(problems, ['lsblk.json: no disks were found', 'lsblk.txt: no disks were found',
-                                    'fdisk.txt: fdisk: cannot open /dev/sda: Permission denied'])
+        self.assertEqual(problems, ['Disk Information (lsblk).json: no disks were found', 'Disk Information (lsblk).txt: no disks were found',
+                                    'Disk Information (fdisk).txt: fdisk: cannot open /dev/sda: Permission denied'])
 
     @unittest.skipUnless(os.path.exists('/usr/sbin/fdisk'), 'needs fdisk')
     def test_path_from_cron(self):
@@ -177,7 +177,7 @@ class BackupTests(DiskInfoTestCase):
         path, messages = self.backUp()
         with tarfile.open(path) as tar:
             names = [name for name in tar.getnames() if 'Disk Information' in name]
-        self.assertCountEqual(map(os.path.basename, names), ['lsblk.json', 'lsblk.txt'])
+        self.assertCountEqual(map(os.path.basename, names), ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt'])
         self.assertEqual(messages, [])
 
     def test_folder(self):
@@ -186,7 +186,7 @@ class BackupTests(DiskInfoTestCase):
         self.fake('lsblk', LSBLK % '')
         path, messages = self.backUp('rsync')
         files = glob.glob(path + '/**/Disk Information*/*', recursive=True)
-        self.assertCountEqual(map(os.path.basename, files), ['lsblk.json', 'lsblk.txt'])
+        self.assertCountEqual(map(os.path.basename, files), ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt'])
         self.assertEqual(messages, [])
 
     def test_warning_if_nothing_was_saved(self):
@@ -194,7 +194,7 @@ class BackupTests(DiskInfoTestCase):
         self.fake('lsblk', 'echo "lsblk: broken" >&2; exit 1')
         path, [(severity, message)] = self.backUp()
         self.assertEqual(severity, 'WARNING')
-        self.assertIn('lsblk.json: lsblk: broken', message)
+        self.assertIn('Disk Information (lsblk).json: lsblk: broken', message)
         with tarfile.open(path) as tar:
             self.assertFalse([name for name in tar.getnames() if 'Disk Information' in name])
 
