@@ -18,28 +18,20 @@
 """
 Tests that a backup without subfolders has the files directly in each folder.
 
-Run with: python test/test_subfolders.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
-a temporary folder, including the fwbackups configuration and log.
+a temporary folder.
 """
 import os
 import shutil
-import sys
 import tarfile
 import tempfile
 import unittest
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups.operations import backup
+
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
-os.makedirs(SETS)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-
-from fwbackups import config  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
-
 ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2']
 
 
@@ -76,7 +68,7 @@ class SubfolderTests(unittest.TestCase):
                    'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
                    'Recursive': 0, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
                    'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0, **options}
-        path = os.path.join(SETS, 'docs.conf')
+        path = os.path.join(constants.SETLOC, 'docs.conf')
         config.BackupSetConf(path, create=True).save(paths or [self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(self.destination)
@@ -147,7 +139,3 @@ class SubfolderTests(unittest.TestCase):
         os.remove(os.path.join(self.source, 'b.txt'))
         create(self.source, 'new.txt')
         self.assertEqual(self.backUpAgain('rsync', Incremental=1), {'a.txt', 'new.txt'})
-
-
-if __name__ == '__main__':
-    unittest.main()
