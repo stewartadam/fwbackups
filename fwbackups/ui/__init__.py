@@ -14,38 +14,30 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import gi
-import paramiko
 import os
 import re
 import socket
 import sys
 import time
 
+import gi
+import paramiko
+
 import fwbackups
-from fwbackups import filecopy
-from fwbackups import cron
-from fwbackups import config
-from fwbackups import diagnostics
-from fwbackups import fwlogger
-from fwbackups import sshconfig
-from fwbackups import widgets
+from fwbackups import config, cron, diagnostics, filecopy, fwlogger, sshconfig, widgets
 from fwbackups.i18n import _
+
 from .. import const as constants
-from . import loader
+from ..operations import backup, restore
 from ..operations.backup import BackupStatus
 from ..operations.restore import RestoreStatus
-from ..operations import backup, restore
+from . import loader
 
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk  # noqa: E402
-from gi.repository import Gdk  # noqa: E402
-from gi.repository import GLib  # noqa: E402
-from gi.repository import Gio  # noqa: E402
-from gi.repository import GdkPixbuf  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 gi.require_version('Adw', '1')
-from gi.repository import Adw  # noqa: E402
+from gi.repository import Adw
 
 # fwbackups 1.42.x scheduled its backups here
 SYSTEM_CRONTAB = '/etc/crontab'
@@ -506,7 +498,7 @@ class fwbackupsApp(Adw.Application):
         notification.set_category(category)
         self.send_notification(None, notification)
 
-    def _toggleLocked(self, bool, keepSensitive=[]):
+    def _toggleLocked(self, bool, keepSensitive=()):
         """Toggle locking in the UI"""
         widgets_to_toggle = [
             self.ui.BackupSetsRadioTool,
@@ -621,7 +613,7 @@ class fwbackupsApp(Adw.Application):
             # Write the new crontab
             success = cron.write(fwbackupCronLines)
             if not success:
-                raise IOError(_("The temporary crontab file could not be written."))
+                raise OSError(_("The temporary crontab file could not be written."))
         except Exception as error:
             import traceback
             (etype, evalue, tb) = sys.exc_info()
@@ -701,10 +693,10 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
         elif isinstance(thread.exception, paramiko.AuthenticationException):
             self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
-        elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
-            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
         elif isinstance(thread.exception, socket.timeout):
             self.displayInfo(parent, _("The server '%s' is not responding") % host, _("Please verify your settings and try again."))
+        elif isinstance(thread.exception, (socket.gaierror, socket.error)):
+            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
         elif isinstance(thread.exception, paramiko.SSHException):
             self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error: %s. Please verify your settings and try again.") % str(thread.exception))
         else:
@@ -1579,12 +1571,12 @@ class fwbackupsApp(Adw.Application):
             elif isinstance(thread.exception, paramiko.AuthenticationException):
                 self.displayInfo(self.ui.restore, _("Authentication failed"),
                                  _("fwbackups was unable to authenticate on the remote server. Please verify the username and password for set '%s' and try again.") % setName)
-            elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
-                self.displayInfo(self.ui.restore, _("Connection failed"),
-                                 _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
             elif isinstance(thread.exception, socket.timeout):
                 self.displayInfo(self.ui.restore, _("Remote server is not responding"),
                                  _("Please verify your settings and try again."))
+            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
+                self.displayInfo(self.ui.restore, _("Connection failed"),
+                                 _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.displayInfo(self.ui.restore, _("Connection failed"),
                                  _("A connection to the server could not be established because an error occurred: %s\nPlease verify your settings and try again.") % str(thread.exception))
@@ -2167,7 +2159,7 @@ class fwbackupsApp(Adw.Application):
         for root, dirs, files in os.walk(constants.SETLOC):
             files.sort()
             for name in files:
-                if name.endswith('.conf') and not name.startswith('.conf') and not name == 'temporary_config.conf':
+                if name.endswith('.conf') and not name.startswith('.conf') and name != 'temporary_config.conf':
 
                     pixbuf = None
                     icon_theme = Gtk.IconTheme.get_for_display(self.ui.main2Iconview.get_display())
@@ -2245,7 +2237,7 @@ class fwbackupsApp(Adw.Application):
                     try:
                         os.remove(namepath)
                         self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
-                    except IOError as error:
+                    except OSError as error:
                         self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
                         self.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
@@ -2274,7 +2266,7 @@ class fwbackupsApp(Adw.Application):
         if os.path.exists(tempConfigPath):
             try:
                 os.remove(tempConfigPath)
-            except IOError:
+            except OSError:
                 pass
         self.ui.backupset.hide()
         self._toggleLocked(False)
@@ -2566,7 +2558,7 @@ class fwbackupsApp(Adw.Application):
         def updateProgress(self):
             """Updates the statusbar"""
             if self.updateReturn is True:
-                status, current, total, currentName = self.restoreHandle.getProgress()
+                status, _current, _total, currentName = self.restoreHandle.getProgress()
             else:
                 return
             if status == RestoreStatus.RECEIVING_FROM_REMOTE:  # no "current file" yet

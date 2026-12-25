@@ -17,10 +17,10 @@
 """
 All constants in the program
 """
-import os
-import sys
 import getpass
+import os
 import pathlib
+import sys
 from enum import Enum, auto
 
 MSWINDOWS = sys.platform.startswith('win')

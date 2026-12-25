@@ -24,6 +24,7 @@ import subprocess
 import tempfile
 
 from fwbackups import execute
+
 from . import const as constants
 
 # What 'crontab -l' prints for a user without a crontab: "no crontab for user"
@@ -57,9 +58,7 @@ class rawCrontabLine:
     def is_comment_or_whitespace(self):
         """Returns True if the crontab entry is a comment"""
         entry_text = self.get_raw_entry_text()
-        if not entry_text.strip() or entry_text.lstrip().startswith(b"#"):
-            return True
-        return False
+        return not entry_text.strip() or entry_text.lstrip().startswith(b"#")
 
     def get_raw_entry_text(self):
         """Return the raw text for the entry"""
@@ -107,7 +106,7 @@ def is_available():
     # printed because flatpak-spawn's own failures also exit with a non-zero
     # status, and those do not tell us whether cron is missing.
     try:
-        retval, stdout, stderr = execute(['sh', '-c', 'command -v crontab >/dev/null || echo missing'], stdoutfd=subprocess.PIPE)
+        _retval, stdout, _stderr = execute(['sh', '-c', 'command -v crontab >/dev/null || echo missing'], stdoutfd=subprocess.PIPE)
     except OSError:
         return True
     return stdout.read().strip() != 'missing'
@@ -133,7 +132,7 @@ def read():
     return lines
 
 
-def write(crontabEntries=[]):
+def write(crontabEntries=()):
     """Write a crontab-formatted file from the list of crontab lines. Returns
     True on success and False if the temporary crontab file could not be
     written. Raises CronError if cron rejects the crontab; its `crontab`
@@ -152,7 +151,7 @@ def write(crontabEntries=[]):
             fh.write(content)
             fh.flush()
             retval, stdout, stderr = execute(['crontab', fh.name])
-    except IOError:
+    except OSError:
         return False
     if retval != constants.EXIT_STATUS_OK:
         output = ' '.join(stream.read().strip() for stream in (stdout, stderr) if stream)
