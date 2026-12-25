@@ -90,19 +90,15 @@ def resolve(host, username, password, port):
     """Completes the settings for a connection with the user's configuration.
     Returns the host name, user name, port and list of private key files to use.
 
-    host can be an alias. A user name or port that was filled in is kept, but
-    the default port counts as not filled in: fwbackups always saves a port, so
-    there is no telling if the user chose it."""
+    host can be an alias. A user name that was filled in is kept. So is the port,
+    also if it is the default one: fwbackups always saves a port, so there is no
+    telling if the user chose it. A different one in the configuration is not
+    used."""
     port = int(port or DEFAULT_PORT)
     options = _lookup(host)
     if not options:
         return host, username, port, []
     logger = fwlogger.getLogger()
-    if port == DEFAULT_PORT and 'port' in options:
-        try:
-            port = int(options['port'])
-        except ValueError:
-            logger.logmsg('WARNING', _('Ignoring the invalid port `%(a)s\' for %(b)s in the SSH configuration') % {'a': options['port'], 'b': host})
     unsupported = [name for name in UNSUPPORTED if (options.get(name.lower()) or 'none').lower() != 'none']
     if unsupported:
         logger.logmsg('INFO', _('fwbackups does not support these options in the SSH configuration for %(a)s and connects without them: %(b)s') % {'a': host, 'b': ', '.join(unsupported)})

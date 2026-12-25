@@ -118,10 +118,10 @@ class ConnectionTests(SSHConfigTestCase):
         KEY.write_private_key_file(path, password)
         self.addCleanup(os.remove, path)
 
-    def test_alias_with_port_user_and_key(self):
+    def test_alias_with_user_and_key(self):
         self.writeKey('backup')
-        self.configure('Host nas\n  HostName 127.0.0.1\n  Port %s\n  User me\n  IdentityFile ~/.ssh/backup\n' % port)
-        self.assertTrue(sftp.testConnection('nas', '', '', 22, '/'))
+        self.configure('Host nas\n  HostName 127.0.0.1\n  User me\n  IdentityFile ~/.ssh/backup\n')
+        self.assertTrue(sftp.testConnection('nas', '', '', port, '/'))
 
     def test_password_with_unusable_keys(self):
         """These make paramiko raise an error instead of trying the password"""
@@ -177,32 +177,28 @@ class ResolveTests(SSHConfigTestCase):
         self.configure('Host nas\n  HostName nas.lan\n  Port 2222\n  User other\n')
         self.assertEqual(self.resolve('me', 2200), ('nas.lan', 'me', 2200, []))
 
-    def test_default_port_counts_as_not_filled_in(self):
-        self.configure('Host nas\n  Port 2222\n')
+    def test_configured_port_is_not_used(self):
+        """The default port may have been chosen, so it is kept too"""
+        self.configure('Host nas\n  HostName nas.lan\n  Port 2222\n')
         for value in (22, '22', ''):  # sets are saved as text
-            self.assertEqual(self.resolve('me', value), ('nas', 'me', 2222, []))
+            self.assertEqual(self.resolve('me', value), ('nas.lan', 'me', 22, []))
 
     def test_other_hosts_are_not_affected(self):
         self.configure('Host other\n  HostName other.lan\n  Port 2222\n  User other\n')
         self.assertEqual(self.resolve('me'), ('nas', 'me', 22, []))
 
-    def test_invalid_port(self):
-        self.configure('Host nas\n  Port ssh\n')
-        self.assertEqual(self.resolve('me'), ('nas', 'me', 22, []))
-        self.assertIn('WARNING', self.severities())
-
     def test_comments_after_values(self):
-        self.configure('Host nas\n  HostName nas.lan # upstairs\n  Port 2222 # not 22\n')
-        self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 2222, []))
+        self.configure('Host nas\n  HostName nas.lan # upstairs\n  User me # not root\n')
+        self.assertEqual(self.resolve(), ('nas.lan', 'me', 22, []))
 
     def test_match(self):
-        self.configure('Match originalhost nas\n  Port 2222\nMatch originalhost other\n  HostName other.lan\n')
-        self.assertEqual(self.resolve('me'), ('nas', 'me', 2222, []))
+        self.configure('Match originalhost nas\n  HostName nas.lan\nMatch originalhost other\n  HostName other.lan\n')
+        self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 22, []))
 
     def test_match_with_unknown_criteria_is_skipped(self):
         """paramiko would apply the section to every host"""
-        self.configure('Match localnetwork 192.0.2.0/24\n  HostName wrong.lan\nHost nas\n  Port 2222\n')
-        self.assertEqual(self.resolve('me'), ('nas', 'me', 2222, []))
+        self.configure('Match localnetwork 192.0.2.0/24\n  HostName wrong.lan\nHost nas\n  HostName nas.lan\n')
+        self.assertEqual(self.resolve('me'), ('nas.lan', 'me', 22, []))
 
     def test_unsupported_options_are_logged(self):
         self.configure('Host nas\n  HostName nas.lan\n  ProxyJump gateway\n')

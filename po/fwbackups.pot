@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 01:40+0000\n"
+"POT-Creation-Date: 2026-12-25 02:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2110,19 +2110,14 @@ msgstr ""
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
 msgstr ""
 
-#: fwbackups/sshconfig.py:105
-#, python-format
-msgid "Ignoring the invalid port `%(a)s' for %(b)s in the SSH configuration"
-msgstr ""
-
-#: fwbackups/sshconfig.py:108
+#: fwbackups/sshconfig.py:104
 #, python-format
 msgid ""
 "fwbackups does not support these options in the SSH configuration for %(a)s "
 "and connects without them: %(b)s"
 msgstr ""
 
-#: fwbackups/sshconfig.py:114
+#: fwbackups/sshconfig.py:110
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
 msgstr ""
