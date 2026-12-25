@@ -146,14 +146,18 @@ class SSHRestoreTests(unittest.TestCase):
         if severity in ('WARNING', 'ERROR'):
             self.messages.append((severity, message))
 
-    def restore(self):
-        """Runs a restore and returns whether it says that it succeeded"""
+    def prepare(self):
+        """Saves the settings of a restore and returns the operation for it"""
         path = os.path.join(self.work, 'restore.conf')
         config.RestoreConf(path, create=True).save({
             'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.destination,
             'RemoteHost': '127.0.0.1', 'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user',
             'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote})
-        return restore.RestoreOperation(path).start()
+        return restore.RestoreOperation(path)
+
+    def restore(self):
+        """Runs a restore and returns whether it says that it succeeded"""
+        return self.prepare().start()
 
     def assertRestored(self):
         for name, mode in self.MODES.items():
@@ -181,8 +185,9 @@ class SSHRestoreTests(unittest.TestCase):
         self.assertEqual(self.messages, [])
 
     def test_unsupported_permissions_are_only_a_warning(self):
+        operation = self.prepare()  # saving the settings uses chmod too
         with mock.patch('os.chmod', side_effect=PermissionError(1, 'Operation not permitted')):
-            self.assertTrue(self.restore(), self.messages)
+            self.assertTrue(operation.start(), self.messages)
         self.assertEqual([severity for severity, message in self.messages], ['WARNING'])
         self.assertIn('Could not restore the permissions or date of 6 files or folders', self.messages[0][1])
 
