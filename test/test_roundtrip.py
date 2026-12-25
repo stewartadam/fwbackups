@@ -204,9 +204,9 @@ class LocalTests(RoundTripTestCase):
         path = self.backup(engine)
         self.assertEqual(snapshot(self.source), expected, 'the backup changed the source')
         before = snapshot(path)
-        # The second restore finds the files of the first one in its place. From an
-        # archive, only root can replace the ones that are read-only by now.
-        for attempt in ['first', 'second'] if engine == 'rsync' else ['first']:
+        # The second restore finds the files of the first one in its place, some of
+        # them read-only
+        for attempt in ['first', 'second']:
             with self.subTest(attempt=attempt):
                 self.assertTrue(self.restoreSet(path), self.errors)
                 self.assertEqual(snapshot(self.destination + self.source), expected)
