@@ -221,7 +221,7 @@ RemoteFolder =
         config.BackupSetConf(setPath('docs'), True)
         self.assertFile(setPath('docs'), 'Set', '[Paths]\n\n[Times]\nCustom = False\nEntry = 0 0 * * *\n\n'
                         '[Options]\nEnabled = 1\nCommandBefore = \nCommandAfter = \nOldToKeep = 1\n' +
-                        self.BACKUP_OPTIONS + 'SingleFilesystem = 1\n')
+                        self.BACKUP_OPTIONS + 'SingleFilesystem = 1\nSchemaVersion = 7\n')
 
     def test_onetime(self):
         config.OneTimeConf(constants.ONETIMELOC, True)
@@ -236,7 +236,7 @@ RemoteFolder =
     def test_preferences(self):
         config.PrefsConf(create=True)
         self.assertFile(constants.PREFSLOC, 'Preferences', '[Preferences]\nShowNotifications = 1\nDontShowMe_OldVerWarn = 0\n'
-                        'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\n')
+                        'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\nSchemaVersion = 6\n')
 
     def test_onetime_and_restore_are_replaced(self):
         """Each new one-time backup or restore starts from the default values"""
