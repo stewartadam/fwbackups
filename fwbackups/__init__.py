@@ -18,12 +18,12 @@
 fwbackups package initialization.
 """
 import os
-import sys
 import shutil
 import subprocess
-
+import sys
 from importlib import resources
 from threading import Thread
+
 from . import const as constants
 
 __author__ = "Stewart Adam <s.adam@diffingo.com>"

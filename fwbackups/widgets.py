@@ -22,17 +22,17 @@ import os
 import threading
 import time
 from xml.sax.saxutils import escape
-from fwbackups.i18n import _
-from . import const as constants
-import fwbackups
-from fwbackups import fwlogger
 
 import gi
+
+import fwbackups
+from fwbackups import fwlogger
+from fwbackups.i18n import _
+
+from . import const as constants
+
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk  # noqa: E402
-from gi.repository import Gio  # noqa: E402
-from gi.repository import Pango  # noqa: E402
-from gi.repository import GLib  # noqa: E402
+from gi.repository import Gio, GLib, Gtk, Pango
 
 
 class TextViewConsole:
@@ -119,7 +119,7 @@ class TextViewConsole:
           txt: Text to write
           style: (optional) Predefinded pango style to use.
         """
-        start, end = self.buffer.get_bounds()
+        end = self.buffer.get_end_iter()
         if style is None:
             self.buffer.insert_with_tags(end, txt, self.default_style)
         else:

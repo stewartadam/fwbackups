@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -26,7 +25,7 @@ import stat
 import tempfile
 import unittest
 
-from fwbackups import sftp  # noqa: E402
+from fwbackups import sftp
 
 
 class FakeAttributes:
@@ -52,7 +51,7 @@ class FakeServer:
             return FakeAttributes(stat.S_IFDIR)
         if path in self.files:
             return FakeAttributes(stat.S_IFREG, self.files[path])
-        raise IOError('No such file')
+        raise OSError('No such file')
 
     lstat = stat
 
@@ -62,7 +61,7 @@ class FakeServer:
     def put(self, src, dst):
         size = os.path.getsize(src)
         if os.path.basename(src) in self.failing:
-            raise IOError('size mismatch in put!  0 != %i' % size)
+            raise OSError('size mismatch in put!  0 != %i' % size)
         if os.path.basename(src) in self.truncating:
             size = size // 2
         self.files[dst] = size

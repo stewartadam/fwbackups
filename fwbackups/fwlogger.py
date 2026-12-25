@@ -20,8 +20,9 @@ The fwbackups logger
 import datetime
 import logging
 
-from . import const as constants
 from fwbackups.i18n import _
+
+from . import const as constants
 
 L_DEBUG = logging.DEBUG
 L_INFO = logging.INFO

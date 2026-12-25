@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -26,6 +25,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import fwbackups
@@ -130,17 +130,15 @@ class UpgradeTestCase(unittest.TestCase):
     def test_upgrade_can_be_retried_after_a_failure(self):
         """Everyone who ran into a crash in the upgrade has half-upgraded preferences"""
         self.install('1.43.1', PREFS_1_43_1)
-        with mock.patch('fwbackups.cron.read', side_effect=TypeError):
-            with self.assertRaises(TypeError):
-                config.PrefsConf(create=True)
+        with mock.patch('fwbackups.cron.read', side_effect=TypeError), self.assertRaises(TypeError):
+            config.PrefsConf(create=True)
         self.assertUpgraded()
         self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY)
 
     def test_upgrade_is_not_finished_when_the_crontab_cannot_be_written(self):
         self.install('1.43.3rc2', PREFS_1_43_3RC2)
-        with mock.patch('fwbackups.cron.write', return_value=False):
-            with self.assertRaises(config.ConfigError):
-                config.PrefsConf(create=True)
+        with mock.patch('fwbackups.cron.write', return_value=False), self.assertRaises(config.ConfigError):
+            config.PrefsConf(create=True)
         self.assertUpgraded()
         self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY)
 
@@ -157,14 +155,14 @@ class UpgradeTestCase(unittest.TestCase):
 class SetUpgradeTests(unittest.TestCase):
     """Sets keep what they back up, where to, when, and with which password.
     The samples of 1.43.7 and 1.43.8-rc1 were written by those versions."""
-    PATHS = ['/etc', '/home/user', '/srv/mit Umlaut ä']
+    PATHS: ClassVar = ['/etc', '/home/user', '/srv/mit Umlaut ä']
     ENTRY = '30 2 * * 1,4'
     PASSWORD = 'correct horse battery staple'
-    LOCAL = {
+    LOCAL: ClassVar = {
         'Enabled': '0', 'Destination': '/mnt/my backups', 'Engine': 'tar.bz2', 'OldToKeep': '7.0', 'Nice': '5',
         'Recursive': '0', 'BackupHidden': '0', 'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '1', 'FollowLinks': '1',
         'Excludes': '*.bak\n/home/user/.cache', 'CommandBefore': 'mount /mnt', 'CommandAfter': 'date "+[set] %F"'}
-    REMOTE = {
+    REMOTE: ClassVar = {
         'Enabled': '1', 'DestinationType': 'remote (ssh)', 'Destination': '', 'Engine': 'tar.gz', 'OldToKeep': '5.0', 'Nice': '10',
         'Recursive': '1', 'BackupHidden': '0', 'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '0', 'FollowLinks': '1',
         'Incremental': '0', 'Excludes': '*.bak\n/home/user/.cache\n#*#', 'CommandBefore': 'mount /mnt/backup',
