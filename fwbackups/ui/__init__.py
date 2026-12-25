@@ -14,7 +14,6 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import base64
 import gi
 import paramiko
 import os
@@ -588,10 +587,12 @@ class fwbackupsApp(Adw.Application):
         files = sorted(os.listdir(constants.SETLOC))
         for file in files:
             if file.endswith('.conf') and file != 'temporary_config.conf':
-                from configparser import NoOptionError
                 try:
                     setConf = config.BackupSetConf(os.path.join(constants.SETLOC, file))
-                except (config.ConfigError, NoOptionError):
+                except Exception as error:
+                    # Whatever is wrong with this set, still schedule the others. Only
+                    # the kind of error is logged: its text can quote the settings.
+                    self.logger.logmsg('WARNING', _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0] + ' (%s)' % type(error).__name__)
                     self.displayError(self.ui.main, _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0],
                                       _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error." % file))
                     continue
@@ -1538,7 +1539,7 @@ class fwbackupsApp(Adw.Application):
         from fwbackups import sftp
         host = setConfig.get('Options', 'RemoteHost')
         username = setConfig.get('Options', 'RemoteUsername')
-        password = base64.b64decode(setConfig.get('Options', 'RemotePassword').encode('ascii')).decode('ascii')
+        password = config.decodePassword(setConfig.get('Options', 'RemotePassword'))
         port = setConfig.get('Options', 'RemotePort')
         destination = setConfig.get('Options', 'RemoteFolder')
         client, sftpClient = sftp.connect(host, username, password, port)
@@ -1677,7 +1678,7 @@ class fwbackupsApp(Adw.Application):
                 raise ValueError("Unknown restore source type")
             options["RemoteHost"] = self.ui.restore1HostEntry.get_text()
             options["RemoteUsername"] = self.ui.restore1UsernameEntry.get_text()
-            options["RemotePassword"] = base64.b64encode(self.ui.restore1PasswordEntry.get_text().encode('ascii')).decode('ascii')
+            options["RemotePassword"] = config.encodePassword(self.ui.restore1PasswordEntry.get_text())
             options["RemotePort"] = self.ui.restore1PortSpin.get_value_as_int()
             options["RemoteSource"] = self.ui.restore1PathEntry.get_text()
             # RemoteSource is transferred to Destination before restoring begins
@@ -1957,7 +1958,7 @@ class fwbackupsApp(Adw.Application):
         self.ui.backupset2HostEntry.set_text(setConf.get('Options', 'RemoteHost'))
         self.ui.backupset2PortSpin.set_value(float(setConf.get('Options', 'RemotePort') or 22))
         self.ui.backupset2UsernameEntry.set_text(setConf.get('Options', 'RemoteUsername'))
-        self.ui.backupset2PasswordEntry.set_text(base64.b64decode(setConf.get('Options', 'RemotePassword').encode('ascii')).decode('ascii'))
+        self.ui.backupset2PasswordEntry.set_text(config.decodePassword(setConf.get('Options', 'RemotePassword')))
         self.ui.backupset2RemoteFolderEntry.set_text(setConf.get('Options', 'RemoteFolder'))
         cron_is_custom = setConf.get('Options', 'Destination')
         self.ui.backupset2LocalFolderEntry.set_text(cron_is_custom)
@@ -2085,7 +2086,7 @@ class fwbackupsApp(Adw.Application):
         options["DestinationType"] = dtype
         options["RemoteHost"] = self.ui.backupset2HostEntry.get_text()
         options["RemoteUsername"] = self.ui.backupset2UsernameEntry.get_text()
-        options["RemotePassword"] = base64.b64encode(self.ui.backupset2PasswordEntry.get_text().encode('ascii')).decode('ascii')
+        options["RemotePassword"] = config.encodePassword(self.ui.backupset2PasswordEntry.get_text())
         options["RemotePort"] = self.ui.backupset2PortSpin.get_value_as_int()
         options["RemoteFolder"] = self.ui.backupset2RemoteFolderEntry.get_text()
         options["Destination"] = self.ui.backupset2LocalFolderEntry.get_text()
@@ -2124,15 +2125,6 @@ class fwbackupsApp(Adw.Application):
             options["Nice"] = 0
         # Finally, save all the information
         setConf.save(paths, options, times)
-        try:
-            self.regenerateCrontab()
-        except cron.ValidationError:
-            raise
-        except Exception as error:
-            self.displayInfo(self.ui.backupset,
-                             _("Error creating the automated backup schedules"),
-                             _('The crontab could not be written because an error occured:\n%s') % error)
-            return
 
     def main2IconviewSetup(self):
         """Setup the backupset window for use"""
@@ -2223,23 +2215,43 @@ class fwbackupsApp(Adw.Application):
         if newName is False:
             return
         newPath = os.path.join(constants.SETLOC, "%s.conf" % newName)
-        setConf = config.BackupSetConf(newPath, True)
+        # Save the new set configuration before anything else changes
+        isNewFile = not os.path.exists(newPath)
+        try:
+            setConf = config.BackupSetConf(newPath, True)
+            self.saveSetConfiguration(setConf)
+        except Exception as error:
+            # Don't leave a set behind that has only default settings
+            if isNewFile and os.path.exists(newPath):
+                os.remove(newPath)
+            self.logger.logmsg('ERROR', _("Could not save set '%(a)s': %(b)s") % {'a': newName, 'b': error})
+            self.displayError(self.ui.backupset, _("Could not save set '%s'") % newName,
+                              _("Your changes were not saved and the previous settings were kept. The following error occurred:\n%s") % error)
+            return False
         # editing a set - check if we need to rename
         if self.action is not None:
             action, name = self.action.split(';')
             if name != newName:
                 self.action = '%s;%s' % (action, newName)
                 namepath = os.path.join(constants.SETLOC, "%s.conf" % name)
-                if os.path.isfile(namepath):
+                # Where file names ignore case, both names can be the same file
+                if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
                     try:
                         os.remove(namepath)
                         self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s" % {'a': name, 'b': newName}))
                     except IOError as error:
                         self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s" % {'a': name, 'b': newName, 'c': error}))
                         self.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
-        # Attempt to save the new set configuration
+        # Update the schedule
         try:
-            self.saveSetConfiguration(setConf)
+            try:
+                self.regenerateCrontab()
+            except cron.ValidationError:
+                raise
+            except Exception as error:
+                self.displayInfo(self.ui.backupset,
+                                 _("Error creating the automated backup schedules"),
+                                 _('The crontab could not be written because an error occured:\n%s') % error)
             settingsNeedRevision = False
             if self.action is None:  # creating a set
                 message = _('Creating set `%s\'' % newName)
@@ -2408,7 +2420,7 @@ class fwbackupsApp(Adw.Application):
         options["DestinationType"] = dtype
         options["RemoteHost"] = self.ui.main3HostEntry.get_text()
         options["RemoteUsername"] = self.ui.main3UsernameEntry.get_text()
-        options["RemotePassword"] = base64.b64encode(self.ui.main3PasswordEntry.get_text().encode('ascii')).decode('ascii')
+        options["RemotePassword"] = config.encodePassword(self.ui.main3PasswordEntry.get_text())
         options["RemotePort"] = self.ui.main3PortSpin.get_value_as_int()
         options["RemoteFolder"] = self.ui.main3RemoteFolderEntry.get_text()
         options["Destination"] = self.ui.main3LocalFolderEntry.get_text()
