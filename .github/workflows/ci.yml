@@ -122,7 +122,9 @@ jobs:
           mkdir coverage
           mv .coverage coverage/unit
 
+      # From one version: the other would only count the same lines again
       - name: Upload coverage
+        if: matrix.python-version == '3.13'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage-unit
