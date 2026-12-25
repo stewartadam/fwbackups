@@ -15,7 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import base64
 import getopt
 import os
 import signal
@@ -74,16 +73,22 @@ Destination is the directory where the OneTime backup should be placed within.
 Defaults to tar engine and local destination unless specified otherwise.
 Supplying --remote* will have no effect unless thedestination type is
 `remote (ssh)'."""))
+        print()
+        print(_("""Exit status:
+  0  :  Everything was backed up
+  1  :  The backup failed or was cancelled
+  3  :  A backup finished with errors and was saved as a partial backup"""))
 
 
 def handleStop(arg1, arg2):
     """ Handles a sigint or sigterm """
-    backupHandle.cancelOperation()
+    if backupHandle is not None:
+        backupHandle.cancelOperation()
 
 
 # Only if we're in main execution
 if __name__ == "__main__":
-    onetime = config.OneTimeConf(constants.ONETIMELOC, True)
+    backupHandle = None
     # set the defaults
     options = {}
     options["Recursive"] = 0
@@ -91,6 +96,7 @@ if __name__ == "__main__":
     options["PkgListsToFile"] = 0
     options["DiskInfoToFile"] = 0
     options["Sparse"] = 0
+    options["SingleFilesystem"] = 0
     options["FollowLinks"] = 0
     options["Incremental"] = 0
     options["Nice"] = 0
@@ -157,7 +163,7 @@ if __name__ == "__main__":
             if opt == "--remote-username":
                 options["RemoteUsername"] = value
             if opt == "--remote-password":
-                options["RemotePassword"] = base64.b64encode(value.encode('ascii')).decode('ascii')
+                options["RemotePassword"] = config.encodePassword(value)
             if opt == "--remote-port":
                 options["RemotePort"] = value
     # handle ctrl + c
@@ -167,6 +173,11 @@ if __name__ == "__main__":
     if len(paths) < 2:
         usage(_('Requires at least one path to backup and a destination'))
         sys.exit(1)
+    try:
+        config._setupConf()
+    except config.ConfigError as error:
+        print(_('Error: %s') % error.value, file=sys.stderr)
+        sys.exit(constants.EXIT_STATUS_FAILED)
     prefs = config.PrefsConf(create=True)
     if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
         level = fwlogger.L_DEBUG
@@ -184,6 +195,7 @@ if __name__ == "__main__":
     if "Engine" not in options:
         usage(_('An engine was not specified'))
         sys.exit(1)
+    onetime = config.OneTimeConf(constants.ONETIMELOC, True)
     onetime.save(paths[:-1], options)
     try:
         backupHandle = backup.OneTimeBackupOperation(constants.ONETIMELOC, logger=logger)
@@ -206,3 +218,6 @@ if __name__ == "__main__":
     if backupThread.retval == -1:
         logger.logmsg('WARNING', _('There was an error while performing the backup!'))
         logger.logmsg('ERROR', backupThread.traceback)
+    # Not just "if not retval": it is negative after an error or a cancel
+    if backupThread.retval is not True:
+        sys.exit(constants.EXIT_STATUS_PARTIAL if backupHandle.partial else constants.EXIT_STATUS_FAILED)

@@ -1,0 +1,188 @@
+#!/usr/bin/python
+# Copyright (C) 2026 Stewart Adam
+# This file is part of fwbackups.
+
+# fwbackups is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+
+# fwbackups is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with fwbackups; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+"""
+Tests that a restore brings back everything in a backup, or else says that it
+failed.
+
+Needs no network and no SSH server.
+"""
+import io
+import os
+import shutil
+import stat
+import tarfile
+import tempfile
+import unittest
+from unittest import mock
+
+from fwbackups import config
+from fwbackups import fwlogger
+from fwbackups import shutil_modded
+from fwbackups.operations import restore
+
+
+def write(path, content='new'):
+    with open(path, 'w') as fh:
+        fh.write(content)
+
+
+def read(path):
+    with open(path) as fh:
+        return fh.read()
+
+
+class RestoreTestCase(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.source = os.path.join(self.folder, 'backup')
+        self.destination = os.path.join(self.folder, 'restored')
+        os.mkdir(self.source)
+        os.mkdir(self.destination)
+        self.errors = []
+        logger = fwlogger.getLogger()
+        logger.connect(self.onLog)
+        self.addCleanup(logger.unconnect, self.onLog)
+
+    def onLog(self, severity, message):
+        if severity == 'ERROR':
+            self.errors.append(message)
+
+    def restored(self, *names):
+        return os.path.join(self.destination, *names)
+
+    def restore(self, sourceType, source):
+        """Runs a restore and returns whether it says that it succeeded"""
+        path = os.path.join(self.folder, 'restore.conf')
+        config.RestoreConf(path, create=True).save({
+            'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
+            'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
+        return restore.RestoreOperation(path).start()
+
+
+class FolderTests(RestoreTestCase):
+    def testLinksStayLinks(self):
+        os.mkdir(os.path.join(self.source, 'folder'))
+        write(os.path.join(self.source, 'folder', 'file'))
+        links = {'to-file': 'folder/file', 'to-folder': 'folder', 'absolute': self.folder + '/elsewhere', 'broken': 'missing'}
+        write(os.path.join(self.folder, 'elsewhere'), 'old')
+        for name, target in links.items():
+            os.symlink(target, os.path.join(self.source, name))
+        # Whatever has the name of a link is replaced, but not what that links to
+        write(self.restored('to-file'), 'old')
+        os.symlink('../elsewhere', self.restored('broken'))
+        for sourceType in ['set', 'local folder']:
+            with self.subTest(sourceType):
+                self.assertTrue(self.restore(sourceType, self.source), self.errors)
+                self.assertEqual({name: os.readlink(self.restored(name)) for name in links}, links)
+                self.assertEqual(sorted(os.listdir(self.destination)), sorted([*links, 'folder']))
+        self.assertEqual(read(self.restored('folder', 'file')), 'new')
+        self.assertEqual(read(os.path.join(self.folder, 'elsewhere')), 'old')
+
+    def testReportsWhatCannotBeRestored(self):
+        # Folders are in the way of these, which also fails when run as root
+        os.mkdir(os.path.join(self.source, 'folder'))
+        os.symlink('folder', os.path.join(self.source, 'link'))
+        os.makedirs(self.restored('link'))
+        blocked = os.fsdecode(b'blocked-\xff')  # not valid UTF-8
+        os.makedirs(self.restored('folder', blocked, blocked))
+        for name in [blocked, 'a', 'z']:
+            write(os.path.join(self.source, 'folder', name))
+        self.assertFalse(self.restore('local folder', self.source))
+        self.assertEqual(len(self.errors), 1, self.errors)
+        self.assertIn(self.restored('link'), self.errors[0])
+        self.assertIn(self.restored('folder', 'blocked-\ufffd'), self.errors[0])
+        # The rest is still restored, and nothing is left behind
+        self.assertEqual(read(self.restored('folder', 'a')), 'new')
+        self.assertEqual(read(self.restored('folder', 'z')), 'new')
+        self.assertEqual(sorted(os.listdir(self.destination)), ['folder', 'link'])
+
+
+class CopyTreeCallerTests(RestoreTestCase):
+    def setUp(self):
+        RestoreTestCase.setUp(self)
+        write(os.path.join(self.source, 'file'))
+
+    def testMoveKeepsTheSourceIfTheCopyFails(self):
+        os.mkdir(self.restored('file'))
+        os.mkdir(self.restored('file', 'file'))
+        with self.assertRaises(shutil_modded.CopyTreeError):
+            shutil_modded.move(self.source, self.destination)
+        self.assertEqual(read(os.path.join(self.source, 'file')), 'new')
+
+    def testFullPathsCarriesOnAfterErrors(self):
+        # Backups on Windows call this for one path after the other
+        target = self.destination + self.source
+        os.makedirs(os.path.join(target, 'file', 'file'))
+        with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
+            shutil_modded.copytree_fullpaths(self.source, self.destination)
+        self.assertIn(os.path.join(target, 'file'), output.getvalue())
+
+
+class ArchiveTests(RestoreTestCase):
+    def setUp(self):
+        RestoreTestCase.setUp(self)
+        self.archive = os.path.join(self.folder, 'backup.tar.gz')
+        # The default of Python 3.14, so that older versions test the same
+        patcher = mock.patch.object(tarfile.TarFile, 'extraction_filter', staticmethod(tarfile.data_filter), create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def addMember(self, fh, name, content=None, **attributes):
+        member = tarfile.TarInfo(name)
+        for attribute, value in attributes.items():
+            setattr(member, attribute, value)
+        if content is not None:
+            member.size = len(content)
+            content = io.BytesIO(content)
+        fh.addfile(member, content)
+
+    def testLinksAndPermissions(self):
+        links = {'absolute': '/usr', 'outside': '../../elsewhere', 'broken': 'missing'}
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            for name, target in links.items():
+                self.addMember(fh, name, type=tarfile.SYMTYPE, linkname=target)
+            self.addMember(fh, 'file', b'new', mode=0o2664)
+            self.addMember(fh, 'hard', type=tarfile.LNKTYPE, linkname='file', mode=0o2664)
+        # The second restore finds the links from the first in its place
+        for sourceType in ['set', 'local archive']:
+            with self.subTest(sourceType):
+                self.assertTrue(self.restore(sourceType, self.archive), self.errors)
+                self.assertEqual({name: os.readlink(self.restored(name)) for name in links}, links)
+                self.assertEqual(read(self.restored('file')), 'new')
+                self.assertEqual(stat.S_IMODE(os.stat(self.restored('file')).st_mode), 0o2664)
+                self.assertTrue(os.path.samefile(self.restored('file'), self.restored('hard')))
+
+    def testNothingIsWrittenOutsideTheDestination(self):
+        outside = os.path.join(self.folder, 'outside')
+        write(outside, 'old')
+        members = {
+            'parent': [{'name': '../outside', 'content': b'new'}],
+            'symlink': [{'name': 'link', 'type': tarfile.SYMTYPE, 'linkname': self.folder},
+                        {'name': 'link/outside', 'content': b'new'}],
+            'symlink in a symlink': [{'name': 'folder', 'type': tarfile.SYMTYPE, 'linkname': self.folder},
+                                     {'name': 'folder/outside', 'type': tarfile.SYMTYPE, 'linkname': 'x'}],
+            'hard link': [{'name': 'link', 'type': tarfile.LNKTYPE, 'linkname': '../outside'},
+                          {'name': 'link', 'content': b'new'}]}
+        for name, attributes in members.items():
+            with self.subTest(name):
+                with tarfile.open(self.archive, 'w:gz') as fh:
+                    for member in attributes:
+                        self.addMember(fh, **member)
+                self.assertFalse(self.restore('local archive', self.archive))
+                self.assertEqual(read(outside), 'old')
