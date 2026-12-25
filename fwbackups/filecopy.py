@@ -115,7 +115,7 @@ def symlink(target, dst):
         raise
 
 
-def _copysubtree(src, dst, symlinks, attributeErrors):
+def _copysubtree(src, dst, symlinks, attributeErrors, checkCancel):
     """Copies the folder src to dst with copytree(), including its permissions
     and dates. Nobody gets more access to dst than to src in the meantime."""
     if os.path.exists(dst):
@@ -123,7 +123,7 @@ def _copysubtree(src, dst, symlinks, attributeErrors):
     else:
         os.mkdir(dst, 0o700)
     try:
-        copytree(src, dst, symlinks, attributeErrors)
+        copytree(src, dst, symlinks, attributeErrors, checkCancel)
     finally:
         # Only now: adding files changes the date, and isn't possible if the
         # folder is read-only
@@ -134,7 +134,7 @@ def _copysubtree(src, dst, symlinks, attributeErrors):
                 attributeErrors.append('%s --> %s: %s' % (src, dst, why))
 
 
-def copytree(src, dst, symlinks=False, attributeErrors=None):
+def copytree(src, dst, symlinks=False, attributeErrors=None, checkCancel=None):
     """Recursively copy a directory tree using copy2().
 
     If the destination directory exists, files in it are overwritten. Links
@@ -145,6 +145,9 @@ def copytree(src, dst, symlinks=False, attributeErrors=None):
     Permissions and dates are copied too, but not those of src itself. If that
     fails for a folder, a message is added to the list attributeErrors, if there
     is one, because the data is still there.
+
+    checkCancel, if any, is called before each file or folder. It can raise
+    SystemExit to stop there.
 
     If the optional symlinks flag is true, symbolic links in the
     source tree result in symbolic links in the destination tree; if
@@ -158,6 +161,8 @@ def copytree(src, dst, symlinks=False, attributeErrors=None):
         os.mkdir(dst, 0o755)
     errors = []
     for name in names:
+        if checkCancel is not None:
+            checkCancel()
         srcname = os.path.join(src, name)
         # dstname = os.path.join(dst, name)
         dstname = os.path.join(dst, os.path.split(name)[1])
@@ -171,7 +176,7 @@ def copytree(src, dst, symlinks=False, attributeErrors=None):
                     # Replace the link: what it points to can be outside of dst
                     os.remove(dstname)
                 if os.path.isdir(srcname):
-                    _copysubtree(srcname, dstname, symlinks, attributeErrors)
+                    _copysubtree(srcname, dstname, symlinks, attributeErrors, checkCancel)
                 else:
                     copy2(srcname, dstname)
             # XXX What about devices, sockets etc.? Done.
