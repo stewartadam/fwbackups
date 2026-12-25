@@ -573,11 +573,17 @@ class fwbackupsApp(Adw.Application):
         widgets.doGtkEvents()
         # Purge existing fwbackups entries from the crontab
         try:
-          originalCronLines = cron.read()
+            originalCronLines = cron.read()
+            fwbackupCronLines = cron.clean_fwbackups_entries()
         except FileNotFoundError:
             self.displayWarning(self.ui.main, _("Failed to schedule backups"), _("A cron service was not found on your system, and fwbackups will be unable to schedule backups as a result.\nPlease install a cron service from your package manager and try again."))
             return False
-        fwbackupCronLines = cron.clean_fwbackups_entries()
+        except cron.CronError as error:
+            # Writing without knowing the current entries would discard them
+            self.logger.logmsg('ERROR', _("Unable to read the crontab: {error}").format(error=error.value))
+            self.displayError(self.ui.main, _("Error reading the crontab"),
+                              _("The backup schedule was not updated, because the current crontab could not be read. Your existing crontab entries were not changed.\n\n") + error.value)
+            return False
         # Generate the new fwbackups entries
         files = sorted(os.listdir(constants.SETLOC))
         for file in files:
@@ -2530,7 +2536,7 @@ class fwbackupsApp(Adw.Application):
             self.backupHandle.cancelOperation()
         else:
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The one-time backup operation was cancelled', category='transfer.error'))
+                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The one-time backup operation was cancelled'), category='transfer.error')
             self.setStatus(_('<span color="red">Operation cancelled</span>'))
             self.main3BackupProgress.set_text(_('Operation cancelled'))
         self.ui.main3FinishButton.show()

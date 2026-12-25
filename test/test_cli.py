@@ -19,7 +19,7 @@
 Tests the command-line tools: that they work in a home folder without fwbackups
 settings, and that their exit status tells whether the backup worked.
 
-Run with: python test/test_cli.py
+Run with: uv run pytest test/test_cli.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
@@ -167,7 +167,3 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual(process.wait(20), FAILED)
                 self.assertEqual(self.listing(), [])
                 os.remove(started)
-
-
-if __name__ == '__main__':
-    unittest.main()
