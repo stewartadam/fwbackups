@@ -58,6 +58,19 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(self.run_('printf "%s|" "two  words" \'$HOME\' "it\'s" \\*; exit 3'), (3, "two  words|$HOME|it's|*|"))
 
 
+class PackageListTests(unittest.TestCase):
+    def test_packages_of_the_host(self):
+        tools = [tool for tool in ['rpm', 'pacman', 'dpkg'] if fwbackups.execute('command -v ' + tool, shell=True, stdoutfd=subprocess.DEVNULL)[0] == 0]
+        self.assertTrue(tools, 'The host has no package manager that fwbackups knows')
+        paths = backup.BackupOperation().createPkgLists()
+        for path in paths:
+            self.addCleanup(os.remove, path)
+        self.assertEqual([os.path.basename(path).split(' - ')[0].lower() for path in paths], tools)
+        if 'dpkg' in tools:
+            with open(paths[tools.index('dpkg')]) as fh:
+                self.assertRegex(fh.read(), r'(?m)^ii +dpkg ')
+
+
 class CancelTests(unittest.TestCase):
     def setUp(self):
         self.work = tempfile.mkdtemp()

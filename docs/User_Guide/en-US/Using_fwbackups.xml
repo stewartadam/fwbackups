@@ -384,7 +384,7 @@
 							If selected, a list of installed package names and versions will be saved to a text file that will be added to the backup. This option can be used to ease system re-installation in the unfortunate event of a crash or data loss.
 						</para>
 						<para>
-							Currently, the RPM, dpkg and pacman package managers are supported.
+							Currently, the RPM, dpkg and pacman package managers are supported. If the list cannot be made, the file contains the reason instead.
 						</para>
 
 					</listitem>
