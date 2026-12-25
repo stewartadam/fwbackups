@@ -209,6 +209,19 @@ class SSHFolderTests(unittest.TestCase):
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
 
+    def test_flatpak_backup_fails_if_the_host_lacks_the_temporary_folder(self):
+        # A stand-in for the host, which has none of the files
+        with mock.patch.object(constants, 'IS_FLATPAK', True), \
+                mock.patch.object(backup.fwbackups, 'execute', return_value=(1, None, None)) as execute, \
+                mock.patch.object(backup.BackupOperation, 'runBackupCommand') as run:
+            self.backup(Engine='tar.gz', expected=False)
+        run.assert_not_called()
+        staged = execute.call_args.args[0][-1]
+        self.assertIn(('ERROR', "The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. "
+                       "Choose another one in the preferences, such as a folder in your home folder." % os.path.dirname(staged)), self.messages)
+        self.assertFalse(os.path.exists(staged))
+        self.assertEqual(os.listdir(self.remote), [])
+
     def test_backup_is_private_from_the_start(self):
         seen = []
         upload = sftp._upload

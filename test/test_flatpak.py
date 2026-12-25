@@ -109,3 +109,22 @@ class CancelTests(unittest.TestCase):
         sub.wait()
         self.waitFor('tail', False, 'tail is still running')
         self.assertFalse(os.path.exists(os.path.join(self.work, 'end')))
+
+
+class PrivateFolderTests(unittest.TestCase):
+    def test_backup_fails_if_the_host_does_not_have_the_folder(self):
+        # /tmp in the sandbox is not the one of the host
+        folder = tempfile.mkdtemp(dir='/tmp')
+        self.addCleanup(shutil.rmtree, folder)
+        source = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, source)
+        for engine in ['tar', 'tar.gz', 'rsync']:
+            with self.subTest(engine=engine):
+                path = os.path.join(constants.SETLOC, 'private.conf')
+                if os.path.exists(path):
+                    os.remove(path)
+                conf = config.BackupSetConf(path, create=True)
+                conf.save([source], {**conf.getOptions(), 'Destination': folder, 'Engine': engine, 'PkgListsToFile': 0},
+                          {'Custom': False, 'Entry': '0 0 * * *'})
+                self.assertIs(backup.SetBackupOperation(path).start(), False)
+                self.assertEqual(os.listdir(folder), [])
