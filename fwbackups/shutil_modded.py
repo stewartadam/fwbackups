@@ -133,7 +133,8 @@ def copysymlink(src, dst):
 def copytree(src, dst, symlinks=False):
     """Recursively copy a directory tree using copy2().
 
-    If the destination directory exists, files in it are overwritten.
+    If the destination directory exists, files in it are overwritten. Links
+    in it are replaced, not followed; dst itself may be a link.
     If anything can't be copied, the rest is still copied and then a
     CopyTreeError is raised with a list of reasons.
 
@@ -155,12 +156,16 @@ def copytree(src, dst, symlinks=False):
         try:
             if symlinks and os.path.islink(srcname):
                 copysymlink(srcname, dstname)
-            elif os.path.isdir(srcname):
-                copytree(srcname, dstname, symlinks)
-            elif not os.path.isfile(srcname):
+            elif not os.path.isdir(srcname) and not os.path.isfile(srcname):
                 print(_('`%s\' isn\'t a file, folder or link! Skipping.') % srcname)
             else:
-                copy2(srcname, dstname)
+                if os.path.islink(dstname):
+                    # Replace the link: what it points to can be outside of dst
+                    os.remove(dstname)
+                if os.path.isdir(srcname):
+                    copytree(srcname, dstname, symlinks)
+                else:
+                    copy2(srcname, dstname)
             # XXX What about devices, sockets etc.? Done.
         # catch the error from the recursive copytree so that we can
         # continue with other files
