@@ -26,9 +26,11 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
+from fwbackups.operations import restore
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
 from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.restore import RestoreWindow
 
 COMPLETE = '<span color="dark green">Operation complete</span>'
 ERROR = '<span color="Red">Error</span>'
@@ -226,15 +228,20 @@ class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
 
 
 class RestoreTests(OperationTestCase, unittest.TestCase):
-    CLASS = ui.fwbackupsApp
-    MODULE, OPERATION = ui.restore, 'RestoreOperation'
+    CLASS = RestoreWindow
+    MODULE, OPERATION = restore, 'RestoreOperation'
     START, CANCEL = 'startRestore', 'cancelRestore'
-    BAR = 'restore2RestorationProgress'
+    BAR = 'progress'
     PROGRESS = (RestoreStatus.RESTORING, 1, 1, '/home/me/letter.txt')
     PROGRESS_TEXT = 'Restoring: letter.txt'
     STARTED, FINISHED = 'Restore started', 'Restore finished'
     FAILED, WAS_CANCELLED = 'Error during restore', 'Restore cancelled'
     CANCELLED_AFTER_FAILURE = True
+
+    def makePage(self):
+        page = RestoreWindow(self.app)
+        page.progress = mock.MagicMock()
+        return page
 
     def assertFinished(self):
         self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)

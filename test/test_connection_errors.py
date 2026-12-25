@@ -28,6 +28,7 @@ import fwbackups
 from fwbackups import config, sftp, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
+from fwbackups.ui.restore import RestoreWindow
 
 
 class PickyError(Exception):
@@ -132,8 +133,7 @@ class TimeoutTests(unittest.TestCase):
                    'SingleFilesystem': 0, **self.options, 'RemotePassword': 'cGFzc3dvcmQ='}
         config.BackupSetConf(path, create=True).save(['/etc'], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
         app = mock.MagicMock()
-        app.getRemoteBackupDates = lambda setConfig: ui.fwbackupsApp.getRemoteBackupDates(app, setConfig)
-        ui.fwbackupsApp._populateDates(app, 'docs')
+        RestoreWindow(app)._populateDates('docs')
         app.displayInfo.assert_called_once()
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
 

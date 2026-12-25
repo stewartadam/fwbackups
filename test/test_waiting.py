@@ -26,7 +26,9 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, sftp, ui
+from fwbackups.operations import restore
 from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.restore import RestoreWindow
 
 DURATION = 0.3  # seconds that each operation takes
 MAX_CHECKS = 100  # a loop that doesn't wait gets to thousands
@@ -60,11 +62,17 @@ class WaitingTests(unittest.TestCase):
         page.saveConfiguration = mock.Mock()
         page.startBackup()
 
+    @staticmethod
+    def startRestore(app):
+        window = RestoreWindow(app)
+        window.progress = mock.Mock()
+        window.startRestore()
+
     def test_operations(self):
         for module, operation, start in (
                 (ui.backup, 'SetBackupOperation', ui.fwbackupsApp.startSetBackup),
                 (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
-                (ui.restore, 'RestoreOperation', ui.fwbackupsApp.startRestore)):
+                (restore, 'RestoreOperation', self.startRestore)):
             with self.subTest(operation=operation), \
                     mock.patch.object(module, operation) as standIn, \
                     mock.patch.object(ui.GLib, 'timeout_add'):
