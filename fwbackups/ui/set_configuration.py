@@ -23,7 +23,7 @@ import time
 from gi.repository import Gtk
 
 import fwbackups
-from fwbackups import config, sshconfig, widgets
+from fwbackups import config, scheduling, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
 
@@ -278,78 +278,87 @@ class SetConfigurationWindow(Page):
         self.ui.backupset2HidePasswordCheck.set_active(True)
         self._setDefaultTimes()
 
+    def _showSchedule(self, entry, custom):
+        """Show the schedule of a set in the easy or the manual configuration"""
+        self.ui.backupset3EasyConfigExpander.set_expanded(not custom)
+        self.ui.backupset3ManualConfigExpander.set_expanded(custom)
+        self.ui.backupset3EasyConfigTable.set_sensitive(not custom)
+        self.ui.backupset3ManualConfigTable.set_sensitive(custom)
+        if custom:
+            # Not a Schedule: show what was entered, even if it isn't valid
+            fields = entry.split(' ')
+            if len(fields) < 5:
+                raise scheduling.ScheduleError(entry)
+            self.ui.ManualMinuteEntry.set_text(fields[0])
+            self.ui.ManualHourEntry.set_text(fields[1])
+            self.ui.ManualDaysOfMonthEntry.set_text(fields[2])
+            self.ui.ManualMonthEntry.set_text(fields[3])
+            self.ui.ManualDaysOfWeekEntry.set_text(fields[4])
+            return
+        minute, hour, month, dayOfWeek = scheduling.Schedule.parse(entry).simple_choices()
+        if minute is None:
+            self.ui.MinutesAll.set_active(True)
+        else:
+            self.ui.MinutesAt.set_active(True)
+            self.ui.MinutesAtScale.set_value(float(minute))
+        if hour is None:
+            self.ui.HoursAll.set_active(True)
+        else:
+            self.ui.HoursAt.set_active(True)
+            self.ui.HoursAtBox.set_active(hour)
+        if month is None:
+            self.ui.MonthAll.set_active(True)
+        elif isinstance(month, tuple):
+            self.ui.MonthFrom.set_active(True)
+            self.ui.MonthFromBox1.set_active(month[0] - 1)
+            self.ui.MonthFromBox2.set_active(month[1] - 1)
+        else:
+            self.ui.MonthOnly.set_active(True)
+            self.ui.MonthOnlyBox.set_active(month - 1)
+        if dayOfWeek is None:
+            self.ui.DaysWeekAll.set_active(True)
+        elif isinstance(dayOfWeek, tuple):
+            self.ui.DaysWeekFrom.set_active(True)
+            self.ui.DaysWeekFromBox1.set_active(dayOfWeek[0])
+            self.ui.DaysWeekFromBox2.set_active(dayOfWeek[1])
+        else:
+            self.ui.DaysWeekOnly.set_active(True)
+            self.ui.DaysWeekOnlyBox.set_active(dayOfWeek)
+
+    def _enteredSchedule(self):
+        """Returns the schedule that is set in the easy or the manual configuration.
+        Raises scheduling.ScheduleError if a manual entry is not valid."""
+        if not self.ui.backupset3EasyConfigExpander.get_expanded():
+            return scheduling.Schedule(*(entry.get_text().strip() for entry in (
+                self.ui.ManualMinuteEntry, self.ui.ManualHourEntry, self.ui.ManualDaysOfMonthEntry,
+                self.ui.ManualMonthEntry, self.ui.ManualDaysOfWeekEntry)))
+        minute = hour = month = dayOfWeek = None
+        if self.ui.MinutesAt.get_active():
+            minute = int(self.ui.MinutesAtScale.get_value())
+        if self.ui.HoursAt.get_active():
+            hour = self.ui.HoursAtBox.get_active()
+        if self.ui.MonthOnly.get_active():
+            month = self.ui.MonthOnlyBox.get_active() + 1
+        elif self.ui.MonthFrom.get_active():
+            month = (self.ui.MonthFromBox1.get_active() + 1, self.ui.MonthFromBox2.get_active() + 1)
+        if self.ui.DaysWeekOnly.get_active():
+            dayOfWeek = self.ui.DaysWeekOnlyBox.get_active()
+        elif self.ui.DaysWeekFrom.get_active():
+            dayOfWeek = (self.ui.DaysWeekFromBox1.get_active(), self.ui.DaysWeekFromBox2.get_active())
+        return scheduling.Schedule.simple(minute, hour, month, dayOfWeek)
+
     def showConfiguration(self, setConf):
         """Restore all the information from a .conf file"""
         self.ui.backupset1NameEntry.set_text(setConf.getSetName())
-        # Restore times
-        # FIXME: If this fails, we should set defaults instead of halting
         self._setDefaults()
         self.pathView.refresh(setConf)
-        cron_is_custom = setConf.get('Times', 'Custom')
-        cron_entry = setConf.get('Times', 'Entry').split(' ')
-        if cron_is_custom.strip() == 'False':  # easy config used
-            self.ui.backupset3EasyConfigExpander.set_expanded(True)
-            self.ui.backupset3ManualConfigExpander.set_expanded(False)
-            self.ui.backupset3EasyConfigTable.set_sensitive(True)
-            self.ui.backupset3ManualConfigTable.set_sensitive(False)
-            if cron_entry[0] == '*':  # Minute
-                self.ui.MinutesAll.set_active(True)
-            else:
-                self.ui.MinutesAt.set_active(True)
-                self.ui.MinutesAtScale.set_value(float(cron_entry[0]))
-            # Hour
-            if cron_entry[1] == '*':
-                self.ui.HoursAll.set_active(True)
-            else:
-                self.ui.HoursAt.set_active(True)
-                self.ui.HoursAtBox.set_active(int(cron_entry[1]))
-            # l[2] **Days of month would go here
-            # Months
-            cron_is_custom = cron_entry[3].split('-')
-            if cron_entry[3] == '*':
-                self.ui.MonthAll.set_active(True)
-            elif len(cron_is_custom) == 1:  # only one month
-                self.ui.MonthOnly.set_active(True)
-                self.ui.MonthOnlyBox.set_active(int(cron_entry[3]) - 1)
-            elif len(cron_is_custom) == 3:  # 2x range of months
-                self.ui.MonthFrom.set_active(True)
-                self.ui.MonthFromBox1.set_active(int(cron_is_custom[1].split(',')[1]) - 1)
-                self.ui.MonthFromBox2.set_active(int(cron_is_custom[1].split(',')[0]) - 1)
-            else:  # range of months
-                self.ui.MonthFrom.set_active(True)
-                self.ui.MonthFromBox1.set_active(int(cron_is_custom[0]) - 1)
-                self.ui.MonthFromBox2.set_active(int(cron_is_custom[1]) - 1)
-            # Day of Week
-            cron_is_custom = cron_entry[4].split('-')
-            if cron_entry[4] == '*':
-                self.ui.DaysWeekAll.set_active(True)
-            elif len(cron_is_custom) == 1:  # only one day
-                self.ui.DaysWeekOnly.set_active(True)
-                self.ui.DaysWeekOnlyBox.set_active(int(cron_entry[4]))
-            elif len(cron_is_custom) == 3:  # 2x range of days
-                self.ui.DaysWeekFrom.set_active(True)
-                self.ui.DaysWeekFromBox1.set_active(int(cron_is_custom[1].split(',')[1]))
-                self.ui.DaysWeekFromBox2.set_active(int(cron_is_custom[1].split(',')[0]))
-            else:  # range of days
-                self.ui.DaysWeekFrom.set_active(True)
-                self.ui.DaysWeekFromBox1.set_active(int(cron_is_custom[0]))
-                self.ui.DaysWeekFromBox2.set_active(int(cron_is_custom[1]))
-        else:  # fill the manual fields
-            self.ui.backupset3EasyConfigExpander.set_expanded(False)
-            self.ui.backupset3ManualConfigExpander.set_expanded(True)
-            self.ui.backupset3EasyConfigTable.set_sensitive(False)
-            self.ui.backupset3ManualConfigTable.set_sensitive(True)
-            try:
-                self.ui.ManualMinuteEntry.set_text(cron_entry[0])
-                self.ui.ManualHourEntry.set_text(cron_entry[1])
-                self.ui.ManualDaysOfMonthEntry.set_text(cron_entry[2])
-                self.ui.ManualMonthEntry.set_text(cron_entry[3])
-                self.ui.ManualDaysOfWeekEntry.set_text(cron_entry[4])
-            except IndexError:  # list isn't long enough - something's gone horrible wrong.
-                self.app.displayInfo(self.ui.backupset,
-                                     _("Error parsing configuration file"),
-                                     _("fwbackups will using the default times instead."))
-                self._setDefaultTimes()
+        try:
+            self._showSchedule(setConf.get('Times', 'Entry'), setConf.get('Times', 'Custom').strip() != 'False')
+        except scheduling.ScheduleError:
+            self.app.displayInfo(self.ui.backupset,
+                                 _("Error parsing configuration file"),
+                                 _("fwbackups will use the default times instead."))
+            self._setDefaultTimes()
         # Restore destination
         cron_is_custom = setConf.get('Options', 'DestinationType')
         if cron_is_custom == 'local':
@@ -423,59 +432,8 @@ class SetConfigurationWindow(Page):
             path = self.pathView.liststore.get_value(treeiter, 1)
             paths.append(path)
             treeiter = self.pathView.liststore.iter_next(treeiter)
-        # Configure the Times dict
-        times = {}
-        if self.ui.backupset3EasyConfigExpander.get_expanded():
-            # Easy configuration, must generate the crontab line manually
-            times["Custom"] = False
-            entry = []
-            # Order of appends must be same as crontab
-            # Minutes
-            if self.ui.MinutesAll.get_active():
-                entry.append('*')
-            if self.ui.MinutesAt.get_active():
-                entry.append(str(int(self.ui.MinutesAtScale.get_value())))
-            # Hours
-            if self.ui.HoursAll.get_active():
-                entry.append('*')
-            if self.ui.HoursAt.get_active():
-                entry.append(str(self.ui.HoursAtBox.get_active()))
-            # Days of month
-            entry.append('*')
-            # Months
-            if self.ui.MonthAll.get_active():
-                entry.append('*')
-            elif self.ui.MonthOnly.get_active():
-                entry.append(str(self.ui.MonthOnlyBox.get_active() + 1))
-            elif self.ui.MonthFrom.get_active():
-                from1 = int(self.ui.MonthFromBox1.get_active()) + 1
-                from2 = int(self.ui.MonthFromBox2.get_active()) + 1
-                if from1 > from2:
-                    entry.append('1-%i,%i-12' % (from2, from1))
-                else:
-                    entry.append('%i-%i' % (from1, from2))
-            # Days of week
-            if self.ui.DaysWeekAll.get_active():
-                entry.append('*')
-            if self.ui.DaysWeekOnly.get_active():
-                entry.append(str(self.ui.DaysWeekOnlyBox.get_active()))
-            if self.ui.DaysWeekFrom.get_active():
-                from1 = int(self.ui.DaysWeekFromBox1.get_active())
-                from2 = int(self.ui.DaysWeekFromBox2.get_active())
-                if from1 > from2:
-                    entry.append('0-%i,%i-7' % (from2, from1))
-                else:
-                    entry.append('%i-%i' % (from1, from2))
-        else:
-            # Custom format, do not validate
-            times["Custom"] = True
-            entry = []
-            entry.append(self.ui.ManualMinuteEntry.get_text().strip())
-            entry.append(self.ui.ManualHourEntry.get_text())
-            entry.append(self.ui.ManualDaysOfMonthEntry.get_text().strip())
-            entry.append(self.ui.ManualMonthEntry.get_text().strip())
-            entry.append(self.ui.ManualDaysOfWeekEntry.get_text().strip())
-        times["Entry"] = ' '.join(entry)
+        times = {"Custom": not self.ui.backupset3EasyConfigExpander.get_expanded(),
+                 "Entry": str(self._enteredSchedule())}
         # Configure the Options dict
         options = {}
         # Destination
