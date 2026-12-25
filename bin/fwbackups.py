@@ -15,7 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import os
 import sys
 from pathlib import Path
 
@@ -26,13 +25,10 @@ if init_py_file.exists():  # check if we are running from source
     sys.path.insert(0, str(local_fwbackups_root))
     print("Running from source: ", local_fwbackups_root)
 
-from fwbackups import const as constants
+import fwbackups
 from fwbackups.ui import main
 
 if __name__ == "__main__":
-    if constants.IS_FLATPAK and 'XDG_RUNTIME_DIR' in os.environ and 'FLATPAK_ID' in os.environ:
-        XDG_RUNTIME_DIR = os.environ.get('XDG_RUNTIME_DIR')
-        FLATPAK_ID = os.environ.get('FLATPAK_ID')
-        os.environ['TMPDIR'] = f"{XDG_RUNTIME_DIR}/app/{FLATPAK_ID}"
+    fwbackups.useSharedTempFolder()
 
     sys.exit(main(sys.argv))
