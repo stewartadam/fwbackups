@@ -140,6 +140,23 @@ class BackupOperation(operations.Common):
         except OSError:  # rmdir() refuses to remove a folder that isn't empty
             pass
 
+    def hostFindsBackup(self):
+        """Returns False if tar and rsync can't write to the file or folder of
+        the backup on this computer. In the Flatpak they run on the host, where
+        a folder such as /tmp isn't the same one: they would report success, but
+        leave the backup here empty. Logs an error in that case."""
+        if not constants.IS_FLATPAK or not os.path.exists(self.workDest):
+            return True  # if it doesn't exist, tar or rsync says why
+        if fwbackups.execute(['test', '-e', self.workDest])[0] == constants.EXIT_STATUS_OK:
+            return True
+        folder = os.path.dirname(self.workDest)
+        if self.usesStagingFolder():
+            message = _("The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. Choose another one in the preferences, such as a folder in your home folder.")
+        else:
+            message = _("The destination `%s' can't be used, because it is only visible inside the Flatpak. Choose another one, such as a folder in your home folder.")
+        self.logger.logmsg('ERROR', message % folder)
+        return False
+
     def createPrivateRemote(self, create, sftpClient, path):
         """Creates the backup path on the server with create, one of the
         sftp.createPrivate functions, before there is any data in it. Not every
@@ -602,6 +619,10 @@ class BackupOperation(operations.Common):
         # An rsync backup to a server doesn't write anything on this computer
         created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
             self.createPrivateLocal()
+        if not self.hostFindsBackup():
+            if created:
+                self.removeIfEmpty()
+            return False
         if self.options['Engine'] == 'tar':
             if constants.MSWINDOWS:
                 self.logger.logmsg('INFO', _('Using %s on Windows: Cancel function will only take effect after a path has been completed.') % self.options['Engine'])
