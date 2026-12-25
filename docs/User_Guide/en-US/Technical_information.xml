@@ -8,7 +8,7 @@
 	<section id="sect-fwbackups-User_Guide-Technical_Information-Backup_formats">
 		<title>Backup formats</title>
 		<para>
-			This section details how fwbackups create backups and each type of backup's storage requirements.
+			This section details how fwbackups creates backups and each type of backup's storage requirements.
 		</para>
 		<section id="sect-fwbackups-User_Guide-Backup_formats-Archivetar_backups">
 			<title>Archive/tar backups</title>
@@ -16,7 +16,7 @@
 				<guilabel>Archive</guilabel> backups call the <command>tar</command> executable directly to create a standard GNU tar archive, optionally with gzip or bzip2 compression. Backup compression is applied on-the-fly without the need for the tar archive to be created first.
 			</para>
 			<para>
-				Because the backup is in the format of a standard tar archive, should fwbackups ever fail to restore a backup any utility supporting the tar format such as GNOME's integrated <ulink url="http://library.gnome.org/users/file-roller/stable/">file-roller</ulink> utility may be used to extract files from the backup. For those confortable with the command line, a simple <command>tar xfz &lt;backup file&gt;</command> will extract all files from the backup.
+				Because the backup is in the format of a standard tar archive, should fwbackups ever fail to restore a backup any utility supporting the tar format may be used to extract files from the backup. For those comfortable with the command line, a simple <command>tar xf &lt;backup file&gt;</command> will extract all files from the backup.
 			</para>
 		</section>
 
@@ -39,7 +39,7 @@
 				For local backups, both the <guilabel>Archive</guilabel> and <guilabel>Direct copy</guilabel> backup engines will copy files from the disk source to the destination without the need for temporary storage, even if compression is enabled. Therefore, you should have no problems backing up a full disk so long as your destination is on another volume such as USB or removable storage.
 			</para>
 			<para>
-				Backups to remote destinations have different storage requirements. <guilabel>Archive</guilabel> backups with a remote destination create the archive locally and then upload it via SFTP to the remote host. Therefore, you must have free space equal to the size of the files being backed up (unless compression is enabled, in which case slightly less would be required). In a <guilabel>Direct copy</guilabel> backup with a remote destination, files are uploaded directly to the remote machine and therefore it is possible to backup a full drive. However, be warned that a remote direct copy is significantly slower than a archive backup.
+				Backups to remote destinations have different storage requirements. <guilabel>Archive</guilabel> backups with a remote destination create the archive locally and then upload it via SFTP to the remote host. Therefore, you must have free space equal to the size of the files being backed up (unless compression is enabled, in which case slightly less would be required). In a <guilabel>Direct copy</guilabel> backup with a remote destination, files are uploaded directly to the remote machine and therefore it is possible to backup a full drive. However, be warned that a remote direct copy is significantly slower than an archive backup.
 			</para>
 		</section>
 
@@ -47,7 +47,7 @@
 		<section id="sect-fwbackups-User_Guide-Technical_Information-Preservation_of_file_ownership_and_other_attributes">
 		<title>Preservation of file ownership and other attributes</title>
 			<para>
-			fwbackups uses the internal Python <ulink url="http://docs.python.org/library/tarfile.html">tarfile</ulink> and <ulink url="http://docs.python.org/library/shutil.html">shutil</ulink> modules to restore files (and <ulink url="http://www.lag.net/paramiko/">paramiko</ulink> for interfacing with remote hosts via SFTP). File permissions, modification time and access time are always preserved, as are symbolic links.
+			fwbackups uses the internal Python <ulink url="https://docs.python.org/3/library/tarfile.html">tarfile</ulink> module to restore archives (and <ulink url="https://www.paramiko.org/">paramiko</ulink> for interfacing with remote hosts via SFTP). File permissions and modification times are preserved, as are symbolic links.
 		</para>
 		<para>
 			Local backups should preserve ownership on Unix-like operating systems, however OSs commonly do not allow regular users to change the ownership of files and thus the backup would need to be extracted manually as root in order to preserve ownership. Remote backups will not preserve ownership, as any files uploaded over SFTP assume the owner of the user used to connect to the remote machine. Please note that in the case of an archive backup to a remote host, this only applies to the actual archive file. The archive itself may contain file ownership information and once it has been retrieved from the remote host, it can be extracted manually similarly to a local archive backup if the user wishes to preserve file ownership.
@@ -63,17 +63,17 @@
 			fwbackups is a user backup program and accordingly, should be able to backup your user data without issues. Although it is possible to use fwbackups to backup an entire operating system, this was not its intended purpose and this scenario is as of yet untested. Users should expect fwbackups to successfully backup and restore their data, however (as described above) extra metadata such as file ownership, ACLs and extended attributes that an OS may require to function properly are not guaranteed to be restored along with the actual file data.
 		</para>
 		<para>
-			Prior to each release of fwbackups, the code is put through a test suite which automates each possible type of backup and restore operation and verifies that each of those operations completed successfully. Nonetheless, unexpected bugs in software do happen and migitate the risk of unintentional data loss, users are recommended to check the fwbackups log regularly to ensure no errors are occuring, as well as periodically verify backups to ensure that no files are missing.
+			Prior to each release of fwbackups, the code is put through a test suite which automates each possible type of backup and restore operation and verifies that each of those operations completed successfully. Nonetheless, unexpected bugs in software do happen and to mitigate the risk of unintentional data loss, users are recommended to check the fwbackups log regularly to ensure no errors are occurring, as well as periodically verify backups to ensure that no files are missing.
 		</para>
 	</section>
 
 	<section id="sect-fwbackups-User_Guide-Technical_Information-Application_data_logging">
 		<title>Application data &amp; logging</title>
 		<para>
-			fwbackups stores all of its logs and configuration in the <filename>~/.fwbackups</filename> folder. The GUI adminsitrator's application preferences are written to a file named <filename>fwbackups-prefs.conf</filename>.
+			fwbackups stores all of its logs and configuration in the <filename>~/.fwbackups</filename> folder. The GUI administrator's application preferences are written to a file named <filename>fwbackups-prefs.conf</filename>.
 		</para>
 		<para>
-			The fwbackups log file is written to <filename>fwbackups-userlog.txt</filename> in the application data folder; it is not rotated automatically. Whenever the backup administrator is run or a backup/restore operation is started, the fwbackups log file will be appended to. 
+			The fwbackups log file is written to <filename>fwbackups-userlog.txt</filename> in the application data folder; it is not rotated automatically, but <application>fwbackups</application> offers to clear it on startup once it is larger than 1 MB. Whenever the backup administrator is run or a backup/restore operation is started, the fwbackups log file will be appended to. 
 		</para>
 		<para>
 			Backup sets are .ini-style files stored in the <filename>Sets</filename> subfolder of the application data, and must have a <code>.conf</code> extension in order to be read by fwbackups. The files are portable between different machines and platforms, and will be automatically upgraded on first read if they are from a prior fwbackups version.

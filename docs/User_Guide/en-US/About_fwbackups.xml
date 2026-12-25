@@ -8,7 +8,7 @@
 	<section id="sect-fwbackups-User_Guide-About_fwbackups-About_fwbackups">
 		<title>About fwbackups</title>
 		<para>
-			<application>fwbackups</application> is written by Stewart Adam (<email>s.adam@diffingo.com</email> ), To find more information about <application>fwbackups</application>, please visit the <ulink url="http://www.fwbackups.com">fwbackups homepage</ulink>.
+			<application>fwbackups</application> is written by Stewart Adam (<email>s.adam@diffingo.com</email>). To find more information about <application>fwbackups</application>, please visit the <ulink url="https://diffingo.com/oss/fwbackups">fwbackups homepage</ulink>.
 		</para>
 		<para>
 			This program is distributed under the terms of the GNU General Public license as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version. A copy of this license can be found in the file COPYING included with the source code of this program.
@@ -21,13 +21,13 @@
 	<section id="sect-fwbackups-User_Guide-About_fwbackups-Reporting_a_problem">
 		<title>Reporting a problem</title>
 		<para>
-			If you think you have found a problem or bug in fwbackups, please contact the author at <email>s.adam@diffingo.com</email> .
+			If you think you have found a problem or bug in fwbackups, please report it on <ulink url="https://github.com/stewartadam/fwbackups/issues">GitHub</ulink>.
 		</para>
 		<para>
-			If you can reliably reproduce the issue you are experiencing, enable debug messages in the preferences and try to reproduce the problem again. If you are able to, attach a copy of the fwbackups log and (if applicable) the set configuration in question to the email message.
+			If you can reliably reproduce the issue you are experiencing, enable debug messages in the preferences and try to reproduce the problem again. If you are able to, include the fwbackups log and (if applicable) the options of the set in question.
 		</para>
 		<para>
-			Any information sent will be kept confidential and will be used strictly for troubleshooting purposes.
+			Reports on GitHub are public, so remove anything private first. The log can contain file names and host names, and a set configuration file contains the password of the remote host in a form that is easy to decode. If you would rather not share something publicly, send it to <email>s.adam@diffingo.com</email> instead. It will be kept confidential and will be used strictly for troubleshooting purposes.
 		</para>
 
 	</section>

@@ -17,7 +17,7 @@
 [license]: https://img.shields.io/github/license/stewartadam/fwbackups
 
 A feature-rich user backup program that allows you to backup your documents on a
-one-off or recurring scheduled basis. It is compatible with MacOS and Linux systems with Python 3 and GTK 4.
+one-off or recurring scheduled basis. It is compatible with macOS and Linux systems with Python 3 and GTK 4.
 
 ***Note: fwbackups is in maintenance only mode.*** See below for details.
 
