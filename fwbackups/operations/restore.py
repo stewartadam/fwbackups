@@ -82,9 +82,7 @@ class RestoreOperation(operations.Common):
         def _bool(value):
             return value in [1, '1', True, 'True']
         options = conf.getOptions()
-        if not options['RemotePort']:
-            options['RemotePort'] = 22
-        else:
+        if options['RemotePort']:  # else it comes from the SSH configuration
             options['RemotePort'] = int(options['RemotePort'])
         options['RemotePassword'] = base64.b64decode(options['RemotePassword'])
         return options

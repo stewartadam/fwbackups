@@ -250,6 +250,7 @@
                                   <object class="GtkEntry" id="restore1PasswordEntry">
                                     <property name="focusable">1</property>
                                     <property name="invisible-char">•</property>
+                                    <property name="placeholder-text" translatable="yes">Password, or passphrase of your SSH key</property>
                                     <property name="text" translatable="yes"/>
                                     <property name="visibility">0</property>
                                     <layout>
@@ -262,6 +263,7 @@
                                   <object class="GtkEntry" id="restore1UsernameEntry">
                                     <property name="focusable">1</property>
                                     <property name="invisible-char">•</property>
+                                    <property name="placeholder-text" translatable="yes">Optional if set in ~/.ssh/config</property>
                                     <property name="text" translatable="yes"/>
                                     <layout>
                                       <property name="column">1</property>
@@ -676,6 +678,5 @@
     <property name="page-increment">10</property>
     <property name="step-increment">1</property>
     <property name="upper">65535</property>
-    <property name="value">22</property>
   </object>
 </interface>

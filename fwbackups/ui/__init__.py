@@ -904,7 +904,7 @@ class fwbackupsApp(Adw.Application):
         self.ui.restore1HostEntry.set_text('')
         self.ui.restore1UsernameEntry.set_text('')
         self.ui.restore1PasswordEntry.set_text('')
-        self.ui.restore1PortSpin.set_value(22.0)
+        self.restore1Port.set('')
         self.ui.restore1PathEntry.set_text('')
         self.ui.restore.show()
         self.ui.restore1SetNameCombobox.set_active(0)
@@ -1096,10 +1096,10 @@ class fwbackupsApp(Adw.Application):
         host = self.ui.backupset2HostEntry.get_text()
         username = self.ui.backupset2UsernameEntry.get_text()
         password = self.ui.backupset2PasswordEntry.get_text()
-        port = self.ui.backupset2PortSpin.get_value_as_int()
+        port = self.backupset2Port.get()
         folder = self.ui.backupset2RemoteFolderEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and port and folder):
-            self.displayInfo(self.ui.backupset, _("Missing information"), _("Please complete the host, username, folder and port fields."))
+        if not (host and (username or sshconfig.configuredUsername(host)) and folder):
+            self.displayInfo(self.ui.backupset, _("Missing information"), _('Please fill in the Host, Username and Folder fields.'))
             return False
         self.testConnection(self.ui.backupset, self.backupset2TestSettingsProgress, host, username, password, port, folder)
 
@@ -1367,8 +1367,8 @@ class fwbackupsApp(Adw.Application):
             elif active == 1:  # remote
                 host = self.ui.main3HostEntry.get_text()
                 if not host or not (self.ui.main3UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
-                        or not self.ui.main3PortSpin.get_value_as_int() or not self.ui.main3RemoteFolderEntry.get_text():
-                    self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username, Port and Folder fields.'))
+                        or not self.ui.main3RemoteFolderEntry.get_text():
+                    self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                     return
             self.ui.main3NextButton.hide()
             self.ui.main3StartBackupButton.show()
@@ -1403,7 +1403,7 @@ class fwbackupsApp(Adw.Application):
         self.ui.main3PkgListsToFileCheck.set_sensitive(False)
         self.ui.main3DiskInfoToFileCheck.set_active(False)
         self.ui.main3DiskInfoToFileCheck.set_sensitive(False)
-        self.ui.main3PortSpin.set_value(22.0)
+        self.main3Port.set('')
         self._toggleLocked(False)
         self.setStatus(_('Idle'))
 
@@ -1456,10 +1456,10 @@ class fwbackupsApp(Adw.Application):
         host = self.ui.main3HostEntry.get_text()
         username = self.ui.main3UsernameEntry.get_text()
         password = self.ui.main3PasswordEntry.get_text()
-        port = self.ui.main3PortSpin.get_value_as_int()
+        port = self.main3Port.get()
         folder = self.ui.main3RemoteFolderEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and port and folder):
-            self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
+        if not (host and (username or sshconfig.configuredUsername(host)) and folder):
+            self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
             return False
         self.testConnection(self.ui.main, self.main3TestSettingsProgress, host, username, password, port, folder)
 
@@ -1628,10 +1628,10 @@ class fwbackupsApp(Adw.Application):
         host = self.ui.restore1HostEntry.get_text()
         username = self.ui.restore1UsernameEntry.get_text()
         password = self.ui.restore1PasswordEntry.get_text()
-        port = self.ui.restore1PortSpin.get_value_as_int()
+        port = self.restore1Port.get()
         path = self.ui.restore1PathEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and port and path):
-            self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
+        if not (host and (username or sshconfig.configuredUsername(host)) and path):
+            self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
             return False
         if self.ui.restore1SourceTypeCombobox.get_active() == 3:
             self.testConnection(self.ui.restore, self.restore1TestSettingsProgress, host, username, password, port, path)
@@ -1646,7 +1646,7 @@ class fwbackupsApp(Adw.Application):
         options["Destination"] = self.ui.restore1DestinationEntry.get_text()
         # Default remote settings
         options["RemoteHost"] = ''
-        options["RemotePort"] = 22
+        options["RemotePort"] = ''
         options["RemoteUsername"] = ''
         options["RemotePassword"] = ''
         options["RemoteSource"] = ''
@@ -1681,7 +1681,7 @@ class fwbackupsApp(Adw.Application):
             options["RemoteHost"] = self.ui.restore1HostEntry.get_text()
             options["RemoteUsername"] = self.ui.restore1UsernameEntry.get_text()
             options["RemotePassword"] = config.encodePassword(self.ui.restore1PasswordEntry.get_text())
-            options["RemotePort"] = self.ui.restore1PortSpin.get_value_as_int()
+            options["RemotePort"] = self.restore1Port.get()
             options["RemoteSource"] = self.ui.restore1PathEntry.get_text()
             # RemoteSource is transferred to Destination before restoring begins
             # Source is ignored for remote folders, as transfering the folder to local finishes the backup
@@ -1730,10 +1730,9 @@ class fwbackupsApp(Adw.Application):
         elif active in [3, 4]:  # remote archive or remote folder
             host = self.ui.restore1HostEntry.get_text()
             username = self.ui.restore1UsernameEntry.get_text()
-            port = self.ui.restore1PortSpin.get_value_as_int()
             path = self.ui.restore1PathEntry.get_text()
-            if not (host and (username or sshconfig.configuredUsername(host)) and port and path):
-                self.displayInfo(self.ui.main, _('Missing information'), _('Please complete all of the host, username, folder and port fields.'))
+            if not (host and (username or sshconfig.configuredUsername(host)) and path):
+                self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                 return False
             if not self.saveRestoreConfiguration(restoreConfig):
                 return False
@@ -1958,7 +1957,7 @@ class fwbackupsApp(Adw.Application):
         else:
             raise fwbackups.fwbackupsError(_('Unknown destination type `%s\'' % cron_is_custom))
         self.ui.backupset2HostEntry.set_text(setConf.get('Options', 'RemoteHost'))
-        self.ui.backupset2PortSpin.set_value(float(setConf.get('Options', 'RemotePort') or 22))
+        self.backupset2Port.set(setConf.get('Options', 'RemotePort'))
         self.ui.backupset2UsernameEntry.set_text(setConf.get('Options', 'RemoteUsername'))
         self.ui.backupset2PasswordEntry.set_text(config.decodePassword(setConf.get('Options', 'RemotePassword')))
         self.ui.backupset2RemoteFolderEntry.set_text(setConf.get('Options', 'RemoteFolder'))
@@ -2089,7 +2088,7 @@ class fwbackupsApp(Adw.Application):
         options["RemoteHost"] = self.ui.backupset2HostEntry.get_text()
         options["RemoteUsername"] = self.ui.backupset2UsernameEntry.get_text()
         options["RemotePassword"] = config.encodePassword(self.ui.backupset2PasswordEntry.get_text())
-        options["RemotePort"] = self.ui.backupset2PortSpin.get_value_as_int()
+        options["RemotePort"] = self.backupset2Port.get()
         options["RemoteFolder"] = self.ui.backupset2RemoteFolderEntry.get_text()
         options["Destination"] = self.ui.backupset2LocalFolderEntry.get_text()
         # Save options
@@ -2134,6 +2133,9 @@ class fwbackupsApp(Adw.Application):
         self.main3TestSettingsProgress = widgets.ProgressBar(self.ui.main3TestSettingsProgress)
         self.backupset2TestSettingsProgress = widgets.ProgressBar(self.ui.backupset2TestSettingsProgress)
         self.restore1TestSettingsProgress = widgets.ProgressBar(self.ui.restore1TestSettingsProgress)
+        self.main3Port = widgets.PortSpin(self.ui.main3PortSpin)
+        self.backupset2Port = widgets.PortSpin(self.ui.backupset2PortSpin)
+        self.restore1Port = widgets.PortSpin(self.ui.restore1PortSpin)
         self.backupset1PathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.statusbar, self.ui, self.ui.backupset)
         self.ui.main2Iconview.set_model(Gtk.ListStore(str, GdkPixbuf.Pixbuf))
         # Setup Iconview
@@ -2209,8 +2211,8 @@ class fwbackupsApp(Adw.Application):
         elif active == 1:  # remote
             host = self.ui.backupset2HostEntry.get_text()
             if not host or not (self.ui.backupset2UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
-                    or not self.ui.backupset2PortSpin.get_value_as_int() or not self.ui.backupset2RemoteFolderEntry.get_text():
-                self.displayInfo(self.ui.backupset, _('Missing information'), _('Please fill in the Host, Username, Port and Folder fields.'))
+                    or not self.ui.backupset2RemoteFolderEntry.get_text():
+                self.displayInfo(self.ui.backupset, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                 return
         newName = self._verifySetName(self.ui.backupset1NameEntry.get_text(),
                                       self.ui.backupset,
@@ -2424,7 +2426,7 @@ class fwbackupsApp(Adw.Application):
         options["RemoteHost"] = self.ui.main3HostEntry.get_text()
         options["RemoteUsername"] = self.ui.main3UsernameEntry.get_text()
         options["RemotePassword"] = config.encodePassword(self.ui.main3PasswordEntry.get_text())
-        options["RemotePort"] = self.ui.main3PortSpin.get_value_as_int()
+        options["RemotePort"] = self.main3Port.get()
         options["RemoteFolder"] = self.ui.main3RemoteFolderEntry.get_text()
         options["Destination"] = self.ui.main3LocalFolderEntry.get_text()
         options["Recursive"] = int(self.ui.main3RecursiveCheck.get_active())

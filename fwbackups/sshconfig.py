@@ -90,16 +90,32 @@ def configuredUsername(host):
     return _lookup(host).get('user', '')
 
 
+def _port(host, options):
+    """Returns the port that the options from _lookup() have for host, or 22"""
+    port = options.get('port', DEFAULT_PORT)
+    try:
+        if 0 < int(port) < 65536:
+            return int(port)
+    except ValueError:
+        pass
+    fwlogger.getLogger().logmsg('WARNING', _('Ignoring the invalid port `%(a)s\' for %(b)s in the SSH configuration') % {'a': port, 'b': host})
+    return DEFAULT_PORT
+
+
+def configuredPort(host, username=''):
+    """Returns the port that is used for host if none is filled in: the
+    configured one, or 22"""
+    return _port(host, _lookup(host, username))
+
+
 def resolve(host, username, password, port):
     """Completes the settings for a connection with the user's configuration.
     Returns the host name, user name, port and list of private key files to use.
 
-    host can be an alias. A user name that was filled in is kept. So is the port,
-    also if it is the default one: fwbackups always saves a port, so there is no
-    telling if the user chose it. A different one in the configuration is not
-    used."""
-    port = int(port or DEFAULT_PORT)
+    host can be an alias. A user name or port that was filled in is kept, the
+    configuration is only used for one that is empty."""
     options = _lookup(host, username)
+    port = int(port or _port(host, options))
     if not options:
         return host, username, port, []
     logger = fwlogger.getLogger()

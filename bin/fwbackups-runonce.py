@@ -65,7 +65,7 @@ Options:
   --remote-host=HOSTNAME  :  Connect to remote host `HOSTNAME'
   --remote-username=USERNAME  :  Connect as specified username
   --remote-password=PASSWORD  :  Connect using password `PASSWORD'
-  --remote-port=PORT  :  Connect on specified port (default 22)
+  --remote-port=PORT  :  Connect on specified port (default: from ~/.ssh/config, or 22)
 
 Path(s) is space-seperated list of paths to include in the backup.
 Destination is the directory where the OneTime backup should be placed within.
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     options["RemoteHost"] = ''
     options["RemoteUsername"] = ''
     options["RemotePassword"] = ''
-    options["RemotePort"] = 22
+    options["RemotePort"] = ''
     verbose = False
     paths = []
     excludes = []
