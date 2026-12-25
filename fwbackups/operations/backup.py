@@ -925,7 +925,6 @@ class BackupOperation(operations.Common):
 
         # finally, we do this
         self._current = self._total
-        time.sleep(1)
         self.ifCancel()
         return (not wasAnError)
 
