@@ -24,6 +24,7 @@ jobs:
       code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
       flatpak: ${{ github.event_name != 'pull_request' || steps.filter.outputs.flatpak == 'true' }}
       build: ${{ github.event_name != 'pull_request' || steps.filter.outputs.build == 'true' }}
+      docs: ${{ github.event_name != 'pull_request' || steps.filter.outputs.docs == 'true' }}
       lint: ${{ github.event_name != 'pull_request' || steps.filter.outputs.lint == 'true' }}
     steps:
       - uses: dorny/paths-filter@v4.0.3
@@ -55,6 +56,11 @@ jobs:
               - '**/meson.build'
               - 'meson_options.txt'
               - 'fwbackups.spec.in'
+              - '.github/workflows/ci.yml'
+            # The user guide and its Publican brand.
+            docs:
+              - 'docs/User_Guide/**'
+              - 'docs/publican-diffingo/**'
               - '.github/workflows/ci.yml'
             # Every file the prek hooks check.
             lint:
@@ -333,6 +339,34 @@ jobs:
       - name: Back up and restore inside the Flatpak
         run: test/flatpak.sh
 
+  # Builds the user guide with Publican. The user-guide artifact has the HTML
+  # pages, the single-page version (index-single.html) and the PDF.
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Publican
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends publican
+
+      - name: Build the user guide
+        run: docs/User_Guide/build.sh
+
+      - name: Upload the user guide
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: user-guide
+          path: |
+            docs/html/
+            docs/pdf/
+          if-no-files-found: error
+
   # Checks that .github/workflows/actions.lock matches the workflows and that
   # every locked action commit still verifies upstream. After changing a
   # `uses:` line, run `gh actions-lock` to update the lockfile.
@@ -371,7 +405,7 @@ jobs:
   # The single required status check. Jobs skipped by the path filter count as
   # passing; a failed or cancelled job (including `changes`) fails this one.
   all-checks:
-    needs: [changes, python, meson, ssh-operations-test, flatpak, coverage, lockfile, lint]
+    needs: [changes, python, meson, ssh-operations-test, flatpak, coverage, docs, lockfile, lint]
     if: always()
     runs-on: ubuntu-latest
     steps:
