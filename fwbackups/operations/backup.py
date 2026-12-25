@@ -21,6 +21,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -376,45 +377,64 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
         return allReadable
 
+    def runListCommand(self, command, stdoutfd):
+        """Runs a shell command that prints a list. Returns its exit status, or
+        None if it could not be started, and what it printed as errors."""
+        try:
+            sub = fwbackups.executeSub(command, env=self.environment, shell=True, stdoutfd=stdoutfd, text=False)
+        except OSError as error:
+            return None, str(error)
+        errors = sub.communicate()[1]
+        return sub.returncode, errors.decode('utf-8', errors='replace').strip()
+
     def createPkgLists(self):
-        """Create the pkg lists in tempdir"""
-        # Start as a dictionary so we can keep track of which items we have already
-        # processed. See comment at retur for more info.
-        pkgListFiles = {}
-        for path in os.environ['PATH'].split(':'):
-            if os.path.exists(os.path.join(path, 'rpm')) and 'rpm' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='rpm - Package list - tmp')
-                fh = os.fdopen(fd, "w")
-                # try with rpm-python, but if not just execute it like the rest
-                try:
-                    import rpm
-                    pyrpm = True
-                except ImportError:
-                    pyrpm = False
-                if pyrpm:
-                    ts = rpm.ts()
-                    # Equivalent to rpm -qa
-                    mi = ts.dbMatch()
-                    for hdr in mi:
-                        fh.write("%s-%s-%s.%s\n" % (hdr['name'], hdr['version'], hdr['release'], hdr['arch']))
-                else:
-                    fwbackups.execute('rpm -qa', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['rpm'] = path
-                fh.close()
-            if os.path.exists(os.path.join(path, 'pacman')) and 'pacman' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='Pacman - Package list - tmp')
-                fh = os.fdopen(fd, 'w')
-                fwbackups.execute('pacman -Qq', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['pacman'] = path
-                fh.close()
-            if os.path.exists(os.path.join(path, 'dpkg')) and 'dpkg' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='dpkg - Package list - tmp')
-                fh = os.fdopen(fd, 'w')
-                fwbackups.execute('dpkg -l', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['dpkg'] = path
-                fh.close()
-        # We want to return a list of only the filenames
-        return list(pkgListFiles.values())
+        """Create the pkg lists in tempdir. A list that could not be made has the
+        reason in it. Returns their paths."""
+        pkgListFiles = []
+        try:
+            self.writePkgLists(pkgListFiles)
+        except OSError as error:  # such as a full disk: the backup can do without
+            self.logger.logmsg('WARNING', _('Could not save the package list, so the backup may not have all of it: %s') % error)
+        return pkgListFiles
+
+    def writePkgLists(self, pkgListFiles):
+        """Writes at least one file, and adds the paths to pkgListFiles"""
+        tools = [('rpm', 'rpm', 'rpm -qa'),
+                 ('pacman', 'Pacman', 'pacman -Qq'),
+                 ('dpkg', 'dpkg', 'dpkg -l')]
+        problems = []
+        listed = False
+
+        def addProblem(fh, tool, reason):
+            fh.write(_('fwbackups could not get this information from %s:') % tool + '\n\n' + reason + '\n')
+            problems.append('%s: %s' % (tool, reason.splitlines()[0]))
+
+        notFound = _('No supported package manager was found.')
+        for tool, name, command in tools:
+            # Not shutil.which(): inside Flatpak, the package manager is on the host
+            status, errors = self.runListCommand('command -v %s' % tool, subprocess.DEVNULL)
+            if status != 0:
+                notFound = errors or notFound  # such as why the host can't be reached
+                continue
+            fd, path = tempfile.mkstemp(suffix='.txt', prefix='%s - Package list - tmp' % name)
+            pkgListFiles.append(path)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                status, errors = self.runListCommand(command, fh)
+                size = os.path.getsize(path)
+                if status == 0 and size:
+                    listed = True
+                    continue
+                if size:  # keep what it did print
+                    fh.write('\n')
+                addProblem(fh, tool, errors or _('It printed no packages (exit status %s).') % status)
+        if not pkgListFiles:
+            fd, path = tempfile.mkstemp(suffix='.txt', prefix='Package list - tmp')
+            pkgListFiles.append(path)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                addProblem(fh, ', '.join(tool for tool, _name, _command in tools), notFound)
+        for problem in problems:
+            # Another package manager may be installed without being used for the system
+            self.logger.logmsg('INFO' if listed else 'WARNING', _('Could not get the package list. The file in the backup has the reason: %s') % problem)
 
     def createDiskInfo(self):
         """Save the disk layout to files in a folder in tempdir. Returns their paths."""
