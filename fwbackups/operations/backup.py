@@ -49,6 +49,9 @@ class BackupStatus(Enum):
     EXECING_USER_COMMAND = 4
 
 
+# Never translate these: backups are found again by name, maybe in another language.
+BACKUP_NAME = 'Backup'
+ONETIME_NAME = 'OneTime'
 # At the start of the name, so that these don't look like 'Backup-...' to anything
 # that looks for finished backups.
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
@@ -61,7 +64,7 @@ def parseBackupName(name, setName, prefix=''):
     # Match the date as well. Otherwise the set 'docs' would also claim the
     # backups of a set named 'docs-old'.
     match = re.fullmatch(r'%s%s-%s-(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})(?:\.(tar|tar\.gz|tar\.bz2))?' % (
-        re.escape(prefix), re.escape(_('Backup')), re.escape(setName)), name)
+        re.escape(prefix), BACKUP_NAME, re.escape(setName)), name)
     return (match.group(1), match.group(2) or 'rsync') if match else None
 
 
@@ -314,7 +317,7 @@ class BackupOperation(operations.Common):
         pkgListFiles = {}
         for path in os.environ['PATH'].split(':'):
             if os.path.exists(os.path.join(path, 'rpm')) and 'rpm' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix="%s - tmp" % _('rpm - Package list'))
+                fd, path = tempfile.mkstemp(suffix='.txt', prefix='rpm - Package list - tmp')
                 fh = os.fdopen(fd, "w")
                 # try with rpm-python, but if not just execute it like the rest
                 try:
@@ -333,13 +336,13 @@ class BackupOperation(operations.Common):
                 pkgListFiles['rpm'] = path
                 fh.close()
             if os.path.exists(os.path.join(path, 'pacman')) and 'pacman' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix="%s - tmp" % _('Pacman - Package list'))
+                fd, path = tempfile.mkstemp(suffix='.txt', prefix='Pacman - Package list - tmp')
                 fh = os.fdopen(fd, 'w')
                 retval, stdout, stderr = fwbackups.execute('pacman -Qq', env=self.environment, shell=True, stdoutfd=fh)
                 pkgListFiles['pacman'] = path
                 fh.close()
             if os.path.exists(os.path.join(path, 'dpkg')) and 'dpkg' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix="%s - tmp" % _('dpkg - Package list'))
+                fd, path = tempfile.mkstemp(suffix='.txt', prefix='dpkg - Package list - tmp')
                 fh = os.fdopen(fd, 'w')
                 retval, stdout, stderr = fwbackups.execute('dpkg -l', env=self.environment, shell=True, stdoutfd=fh)
                 pkgListFiles['dpkg'] = path
@@ -349,7 +352,7 @@ class BackupOperation(operations.Common):
 
     def createDiskInfo(self):
         """Print disk info to a file in tempdir"""
-        fd, path = tempfile.mkstemp(suffix='.txt', prefix="%s - tmp" % _('Disk Information'))
+        fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
         fh = os.fdopen(fd, 'w')
         retval, stdout, stderr = fwbackups.execute('fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
         fh.close()
@@ -706,7 +709,7 @@ class OneTimeBackupOperation(BackupOperation):
         self.options = self.getOptions(self.config)
         # Parse backup folder format
         date = time.strftime('%Y-%m-%d_%H-%M')
-        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (_('Backup'), _('OneTime'), date))
+        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, ONETIME_NAME, date))
         # IF tar || tar.gz, add .tar || tar.gz respectively to the dest since
         # the dest is to be a file, not a folder...
         if self.options['Engine'] == 'tar':
@@ -808,7 +811,7 @@ class SetBackupOperation(BackupOperation):
         # Parse backup folder format
         # date stored as class variable due to re-use in user commands later
         self.date = time.strftime('%Y-%m-%d_%H-%M')
-        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (_('Backup'), self.config.getSetName(), self.date))
+        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, self.config.getSetName(), self.date))
         # set-specific options
         # IF tar || tar.gz, add .tar || tar.gz respectively to the dest since
         # the dest is to be a file, not a folder...

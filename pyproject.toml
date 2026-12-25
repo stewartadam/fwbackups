@@ -25,12 +25,18 @@ Documentation = "https://downloads.diffingo.com/fwbackups/docs/html/"
 dev = [
     "pyinstaller>=6.12.0",
     "pyinstaller-versionfile>=2.1.1",
+    "pytest>=9.0.0,<10",
     "ruff>=0.9.7",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+# So that the tests also run without fwbackups being installed.
+pythonpath = ["."]
 
 [tool.ruff.lint]
 # Keep the pre-0.17 default rule set; ruff 0.17 expanded the defaults.

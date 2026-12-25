@@ -25,6 +25,11 @@ import tempfile
 from fwbackups import execute
 from . import const as constants
 
+# What 'crontab -l' prints for a user without a crontab: "no crontab for user"
+# (cronie, Vixie cron), "can't open 'user': No such file or directory" (BusyBox)
+NO_CRONTAB_MESSAGE = re.compile(r'\bno crontab\b|No such file or directory', re.IGNORECASE)
+
+
 class CronError(Exception):
     """Cron interfacing error. If the error happened while installing a
     crontab, `crontab` holds the text that cron was given."""
@@ -141,11 +146,18 @@ def is_available():
 
 def read():
     """Read in crontab entires from a crontab-formatted file. Returns a list of
-    rawCrontabLine objects, one for each line."""
+    rawCrontabLine objects, one for each line. Raises CronError if the crontab
+    could not be read; it must not be mistaken for an empty one, or the next
+    write() would discard the user's own entries."""
     # Read from the user's crontab
     retval, stdout, stderr = execute(['crontab', '-l'], stdoutfd=subprocess.PIPE, text=False)
-    if retval not in [constants.EXIT_STATUS_OK, 1]:  # retval=1 happens if user does not have a crontab to remove
-        raise CronError(f"Failure to remove crontab: program exited with status {retval}, {stdout.read() if stdout else ''} {stderr.read() if stderr else ''}")
+    if retval != constants.EXIT_STATUS_OK:
+        errors = stderr.read().decode('utf-8', errors='replace').strip()
+        # Having no crontab yet is also reported as a failure, with the same exit
+        # status as real ones, so only the message can tell them apart
+        if NO_CRONTAB_MESSAGE.search(errors) is None:
+            raise CronError(f"Failure to read crontab: program exited with status {retval}. {errors}".strip())
+        return []
     fh = stdout
     # Parse the lines
     lines = [rawCrontabLine(line) for line in fh.readlines()]
@@ -163,7 +175,8 @@ def write(crontabEntries=[]):
             content += crontabEntry.generate_entry_text().encode("utf-8")
         else:
             content += crontabEntry.get_raw_entry_text()
-    remove()
+    # crontab replaces the old entries only once it has accepted the new ones, so
+    # do not remove them first: a failure would leave the user without a crontab
     try:
         # We'll create a temporary file to pass to crontab as input
         with tempfile.NamedTemporaryFile(dir=constants.LOC, prefix='.cron-') as fh:
@@ -177,13 +190,6 @@ def write(crontabEntries=[]):
         raise CronError(f"Failure to install crontab: program exited with status {retval}. {output}".strip(),
                         crontab=content.decode('utf-8', errors='replace'))
     return True
-
-
-def remove():
-    """Removes/empties a user's crontab"""
-    retval, stdout, stderr = execute(['crontab', '-r'])
-    if retval not in [constants.EXIT_STATUS_OK, 1]:  # retval=1 happens if user does not have a crontab to list
-        raise CronError(f"Failure to read crontab: program exited with status {retval}, {stdout.read() if stdout else ''} {stderr.read() if stderr else ''}")
 
 
 def clean_fwbackups_entries():
