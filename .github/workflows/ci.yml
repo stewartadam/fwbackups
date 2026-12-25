@@ -105,29 +105,10 @@ jobs:
               print("imported", module.name)
           PY
 
-      # Needs tar and rsync, but no SSH server; everything is in a temporary folder.
-      - name: Run the interrupted backup tests
-        run: uv run --locked python test/test.interrupted.py
-
-      # Needs no SSH server; runs real local backups in a temporary folder.
-      - name: Run the diagnostics tests
-        run: uv run --locked python test/test.diagnostics.py
-
-      # Uploads against a stand-in for the server; needs no SSH server either.
-      - name: Run the SFTP upload tests
-        run: uv run --locked python test/test.sftp.py
-
-      # Compiles a small catalog with msgfmt and checks that it is used.
-      - name: Run the translation tests
-        run: uv run --locked python test/test_translations.py
-
-      # Runs the window's code against stand-ins, so it needs no display.
-      - name: Run the one-time backup window tests
-        run: uv run --locked python test/test_onetime_window.py
-
-      # Uses a stand-in for the crontab command, so the real crontab is not touched.
-      - name: Run the crontab tests
-        run: uv run --locked python test/test_cron.py
+      # Runs every test/test_*.py, so a new test file needs no change here. They need
+      # tar, rsync, gettext and locales, but no SSH server and no display.
+      - name: Run the tests
+        run: uv run --locked pytest
 
   # Builds and installs with meson, then validates the installed desktop file
   # and AppStream metadata.

@@ -19,28 +19,18 @@
 Tests that the user's own crontab entries survive when reading or saving the
 crontab fails.
 
-Run with: python test/test_cron.py
-Uses a stand-in for the crontab command and a temporary home folder, so the real
-crontab and the fwbackups configuration are left alone.
+Uses a stand-in for the crontab command, so the real crontab is left alone.
 """
 import os
 import shutil
-import sys
 import tempfile
 import unittest
 from unittest import mock
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.makedirs(os.path.join(SCRATCH, '.fwbackups', 'Sets'))
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
-sys.path.insert(0, ROOT)
-
 from fwbackups import cron  # noqa: E402
 from fwbackups import ui  # noqa: E402
 
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 SHIMS = os.path.join(SCRATCH, 'shims')
 CRONTAB = os.path.join(SCRATCH, 'crontab')
 OWN_ENTRIES = b'# my jobs\n0 1 * * * my-own-job\n'
@@ -147,7 +137,3 @@ class RegenerateTests(CrontabTestCase):
         self.assertFalse(ui.fwbackupsApp.regenerateCrontab(app))
         app.displayError.assert_called_once()
         self.assertEqual(self.installed(), OWN_ENTRIES + FWBACKUPS_ENTRY)
-
-
-if __name__ == '__main__':
-    unittest.main()

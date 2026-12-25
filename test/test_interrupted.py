@@ -19,9 +19,8 @@
 Tests that a backup which is cut off, or which finishes with errors, never
 replaces a full one.
 
-Run with: python test/test.interrupted.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
-a temporary folder, including the fwbackups configuration and log.
+a temporary folder.
 """
 import errno
 import os
@@ -34,19 +33,12 @@ import time
 import unittest
 from unittest import mock
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
-os.makedirs(SETS)
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
-sys.path.insert(0, ROOT)
-
 from fwbackups import config  # noqa: E402
 from fwbackups import const as constants  # noqa: E402
 from fwbackups.operations import backup  # noqa: E402
 
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 SOURCE = os.path.join(SCRATCH, 'source')
 SHIMS = os.path.join(SCRATCH, 'shims')
 GOOD = 'Backup-docs-2026-01-02_10-00'
@@ -98,7 +90,7 @@ class InterruptedBackupTests(unittest.TestCase):
                    'Incremental': incremental, 'Nice': 0, 'OldToKeep': keep, 'PkgListsToFile': 0,
                    'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
                    'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
-        setConf = config.BackupSetConf(os.path.join(SETS, '%s.conf' % name), create=True)
+        setConf = config.BackupSetConf(os.path.join(constants.SETLOC, '%s.conf' % name), create=True)
         setConf.save(list(paths), options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
 
     def addBackup(self, name, engine='tar'):
@@ -138,7 +130,7 @@ class InterruptedBackupTests(unittest.TestCase):
 
     def operation(self):
         """Returns the operation of the set 'docs', to run in this process"""
-        return backup.SetBackupOperation(os.path.join(SETS, 'docs.conf'))
+        return backup.SetBackupOperation(os.path.join(constants.SETLOC, 'docs.conf'))
 
     def log(self):
         with open(constants.LOGLOC) as fh:
@@ -431,7 +423,3 @@ class InterruptedBackupTests(unittest.TestCase):
         self.run_('docs')
         self.assertEqual(self.listing(), self.listing('Backup-docs-'))
         self.assertEqual(os.stat(os.path.join(self.destination, self.listing()[0])).st_ino, inode)
-
-
-if __name__ == '__main__':
-    unittest.main()
