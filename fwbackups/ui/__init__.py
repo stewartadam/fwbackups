@@ -340,7 +340,7 @@ class fwbackupsApp(Adw.Application):
         except config.ConfigError as error:
             self.displayInfo(None,
                              _("Could not setup the fwbackups configuration folder"),
-                             _("The following error occured: %s" % error))
+                             _("The following error occured: %s") % error)
             sys.exit(1)
 
         # Step 2: Setup the logger
@@ -378,7 +378,7 @@ class fwbackupsApp(Adw.Application):
         except Exception as error:
             self.displayInfo(None,
                              _("Could not setup the logger"),
-                             _("The following error occured: %s" % error))
+                             _("The following error occured: %s") % error)
             sys.exit(1)
         # Step 3: See what's available and what's not
         self.action = None
@@ -595,7 +595,7 @@ class fwbackupsApp(Adw.Application):
                     # the kind of error is logged: its text can quote the settings.
                     self.logger.logmsg('WARNING', _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0] + ' (%s)' % type(error).__name__)
                     self.displayError(self.ui.main, _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0],
-                                      _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error." % file))
+                                      _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error.") % file)
                     continue
                 setName = setConf.getSetName()
                 entry = setConf.getCronLineText()
@@ -620,7 +620,7 @@ class fwbackupsApp(Adw.Application):
             import traceback
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('WARNING', _("Unable to write new crontab: %s" % tracebackText))
+            self.logger.logmsg('WARNING', _("Unable to write new crontab: %s") % tracebackText)
             # Restore backup first, so the crontab is not left empty while the dialog is open
             try:
                 cron.write(originalCronLines)
@@ -688,7 +688,7 @@ class fwbackupsApp(Adw.Application):
             widgets.doGtkEvents()
         progress.stopPulse()
         progress.set_text('')
-        self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s' % str(thread.retval)))
+        self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s') % str(thread.retval))
         if thread.retval is True:
             self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
         elif thread.retval is False:
@@ -787,7 +787,7 @@ class fwbackupsApp(Adw.Application):
                 else:
                     return
             filecopy.copy(setPath, destSetPath)
-            self.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'' % {'a': setName, 'b': dest}))
+            self.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': dest})
 
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""
@@ -993,7 +993,7 @@ class fwbackupsApp(Adw.Application):
         for option in list(prefs.getPreferences().keys()):
             if option.lower().startswith('dontshowme_'):
                 prefs.set('Preferences', option, 0)
-                self.logger.logmsg('DEBUG', _('Resetting preference \'%(a)s\' to 0' % {'a': option}))
+                self.logger.logmsg('DEBUG', _('Resetting preference \'%(a)s\' to 0') % {'a': option})
 
     def on_preferencesCustomizeTempDirCheck_toggled(self, widget):
         active = self.ui.preferencesCustomizeTempDirCheck.get_active()
@@ -1246,7 +1246,7 @@ class fwbackupsApp(Adw.Application):
             try:
                 os.remove(setPath)
             except OSError as error:
-                message = _('An error occured while removing set `%(a)s\':\n%(b)s' % {'a': setName, 'b': error})
+                message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
                 self.displayError(self.ui.main, _("Could not remove backup set '%s'") % setName, message)
                 self.logger.logmsg('ERROR', message)
                 self.main2IconviewRefresh()
@@ -1254,7 +1254,7 @@ class fwbackupsApp(Adw.Application):
             try:
                 self.regenerateCrontab()
             except Exception as error:
-                message = _('An error occured while removing set `%(a)s\':\n%(b)s' % {'a': setName, 'b': error})
+                message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
                 self.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'"), message)
                 self.logger.logmsg('ERROR', message)
                 self.main2IconviewRefresh()
@@ -1269,7 +1269,7 @@ class fwbackupsApp(Adw.Application):
         try:
             selected = getSelectedItems(widget)
         except Exception as error:
-            self.displayInfo(self.ui.main, _("Unexpected error"), _("An unexpected error occured while attempting to obtain the selected set:\n%s" % error))
+            self.displayInfo(self.ui.main, _("Unexpected error"), _("An unexpected error occured while attempting to obtain the selected set:\n%s") % error)
             self.main2IconviewRefresh()
             selected = False
 
@@ -1596,7 +1596,7 @@ class fwbackupsApp(Adw.Application):
                 listing = os.listdir(destination)
             except OSError as error:
                 self.logger.logmsg("WARNING", _("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
-                self.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'" % setName), _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
+                self.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
                 return
         # In the order of the combobox, newest first. The engine can change while we
         # still have the old engine's backups, so it comes from each backup's name.
@@ -1950,7 +1950,7 @@ class fwbackupsApp(Adw.Application):
             self.ui.backupset2DestinationTypeCombobox.set_active(0)
             self.ui.backupset2DestinationTypeCombobox.set_active(1)
         else:
-            raise fwbackups.fwbackupsError(_('Unknown destination type `%s\'' % cron_is_custom))
+            raise fwbackups.fwbackupsError(_('Unknown destination type `%s\'') % cron_is_custom)
         self.ui.backupset2HostEntry.set_text(setConf.get('Options', 'RemoteHost'))
         self.backupset2Port.set(setConf.get('Options', 'RemotePort'))
         self.ui.backupset2UsernameEntry.set_text(setConf.get('Options', 'RemoteUsername'))
@@ -2238,9 +2238,9 @@ class fwbackupsApp(Adw.Application):
                 if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
                     try:
                         os.remove(namepath)
-                        self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s" % {'a': name, 'b': newName}))
+                        self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
                     except IOError as error:
-                        self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s" % {'a': name, 'b': newName, 'c': error}))
+                        self.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
                         self.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
@@ -2250,11 +2250,11 @@ class fwbackupsApp(Adw.Application):
                              _("Error creating the automated backup schedules"),
                              _('The crontab could not be written because an error occured:\n%s') % error)
         if self.action is None:  # creating a set
-            message = _('Creating set `%s\'' % newName)
+            message = _('Creating set `%s\'') % newName
             self.statusbar.newmessage(message, 3)
             self.logger.logmsg('DEBUG', message)
         else:  # editing a set
-            message = _('Saving changes to set `%s\'' % newName)
+            message = _('Saving changes to set `%s\'') % newName
             self.statusbar.newmessage(message, 3)
             self.logger.logmsg('DEBUG', message)
         self.action = None
@@ -2315,7 +2315,7 @@ class fwbackupsApp(Adw.Application):
         self.operationInProgress = True
         self.setStatus(_('Initializing'))
         if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-            self.sendNotification('backup.started', _('Backup started'), _('Starting a set backup operation of \'%(a)s\'' % {'a': name}))
+            self.sendNotification('backup.started', _('Backup started'), _('Starting a set backup operation of \'%(a)s\'') % {'a': name})
         self._toggleLocked(True, [self.ui.BackupSetsRadioTool])
         self.main2BackupProgress.startPulse()
         self.main2BackupProgress.set_text(_('Please wait...'))
@@ -2332,7 +2332,7 @@ class fwbackupsApp(Adw.Application):
             while self.backupThread.retval is None:
                 widgets.doGtkEvents()
             # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s' % self.backupThread.retval))
+            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
             # -1 indicates a syntax error or other bug in the backup code
             # False indicates a detectable problem during the backup. In this case,
             # the error has already been logged.
@@ -2342,7 +2342,7 @@ class fwbackupsApp(Adw.Application):
         except Exception as error:
             self.operationInProgress = False
             self.setStatus(_('<span color="Red">Error</span>'))
-            message = _("An error occurred while initializing the backup operation: %s" % error)
+            message = _("An error occurred while initializing the backup operation: %s") % error
             self.updateReturn = False
             self.main2BackupProgress.stopPulse()
             self.main2BackupProgress.set_text('')
@@ -2362,15 +2362,15 @@ class fwbackupsApp(Adw.Application):
         self.main2BackupProgress.set_fraction(1.0)
         if self.backupThread.retval is True:
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_COMPLETE.name, _('Backup complete'), _('Finished the automatic backup operation of set `%(a)s\'' % {'a': name}), category='transfer.complete')
+                self.sendNotification(constants.EventType.BACKUP_COMPLETE.name, _('Backup complete'), _('Finished the automatic backup operation of set `%(a)s\'') % {'a': name}, category='transfer.complete')
             self.setStatus(_('<span color="dark green">Operation complete</span>'))
         elif self.backupThread.retval == -1 or self.backupThread.retval is False:  # error
             self.setStatus(_('<span color="Red">Error</span>'))
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_ERROR.name, _('Error during backup'), _('An error occured while performing the automatic backup operation of set `%(a)s\'' % {'a': name}), category='transfer.error')
+                self.sendNotification(constants.EventType.BACKUP_ERROR.name, _('Error during backup'), _('An error occured while performing the automatic backup operation of set `%(a)s\'') % {'a': name}, category='transfer.error')
         else:
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The automatic backup operation of set `%(a)s\' was cancelled' % {'a': name}), category='transfer.error')
+                self.sendNotification(constants.EventType.BACKUP_CANCELLED.name, _('Backup cancelled'), _('The automatic backup operation of set `%(a)s\' was cancelled') % {'a': name}, category='transfer.error')
             self.setStatus(_('<span color="red">Operation cancelled</span>'))
             self.main2BackupProgress.set_text(_('Operation cancelled'))
         self.ui.main2CancelBackupButton.hide()
@@ -2497,7 +2497,7 @@ class fwbackupsApp(Adw.Application):
             while self.backupThread.retval is None:
                 widgets.doGtkEvents()
             # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s' % self.backupThread.retval))
+            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
             # -1 indicates a syntax error or other bug in the backup code
             # False indicates a detectable problem during the backup. In this case,
             # the error has already been logged.
@@ -2510,7 +2510,7 @@ class fwbackupsApp(Adw.Application):
             self.updateReturn = False
             self.main3BackupProgress.stopPulse()
             self.main3BackupProgress.set_text('')
-            message = _("An error occurred while initializing the backup operation: %s" % error)
+            message = _("An error occurred while initializing the backup operation: %s") % error
             self.displayInfo(self.ui.main, _("Error initializing backup"), message)
             self.logger.logmsg('ERROR', message)
 
@@ -2590,7 +2590,7 @@ class fwbackupsApp(Adw.Application):
             while self.restoreThread.retval is None:
                 widgets.doGtkEvents()
             # thread returned
-            self.logger.logmsg('DEBUG', _('Thread returned with retval %s' % self.restoreThread.retval))
+            self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.restoreThread.retval)
             if self.restoreThread.retval == -1:
                 self.logger.logmsg('WARNING', _('There was an error while performing the restore! Enable debug messages for more information.'))
                 self.logger.logmsg('DEBUG', self.restoreThread.traceback)
@@ -2599,7 +2599,7 @@ class fwbackupsApp(Adw.Application):
             self.setStatus(_('<span color="Red">Error</span>'))
             self.updateReturn = False
             self.restore2RestorationProgress.stopPulse()
-            message = _("An error occurred while initializing the restore operation: %s" % error)
+            message = _("An error occurred while initializing the restore operation: %s") % error
             self.displayInfo(self.ui.main, _("Error initializing restore operation"), message)
             self.logger.logmsg('ERROR', message)
 

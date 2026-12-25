@@ -68,7 +68,7 @@ def _setupConf():
             try:
                 os.mkdir(directory, 0o700)
             except OSError as error:
-                raise ConfigError(_("Could not create configuration folder `%s':" % error))
+                raise ConfigError(_("Could not create configuration folder `%s':") % error)
                 sys.exit(1)
         # Passwords that are base64-encoded are stored, so make sure they are secure
         if constants.LINUX or constants.DARWIN:

@@ -158,8 +158,8 @@ class RestoreOperation(operations.Common):
                 return False
             elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                              'Error %(a)s: %(b)s' % {'a': type(thread.exception), 'b': str(thread.exception)} +
-                                              '\nPlease verify your settings and try again.'))
+                                              'Error %(a)s: %(b)s' +
+                                              '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
                 return False
             elif isinstance(thread.exception, socket.timeout):
                 self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
@@ -167,8 +167,8 @@ class RestoreOperation(operations.Common):
                 return False
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                              'because an error occurred: %s' % str(thread.exception) +
-                                              '\nPlease verify your settings and try again.'))
+                                              'because an error occurred: %s' +
+                                              '\nPlease verify your settings and try again.') % str(thread.exception))
                 return False
         # source types:     'set' 'local archive' 'local folder'
         #                   'remote archive (SSH)', 'remote folder (SSH)'
@@ -194,7 +194,7 @@ class RestoreOperation(operations.Common):
                 sftpClient.close()
                 client.close()
             except Exception as error:
-                self.logger.logmsg('ERROR', _('Could not receive file from server: %s' % error))
+                self.logger.logmsg('ERROR', _('Could not receive file from server: %s') % error)
                 wasErrors = True
             if wasErrors or remoteSourceIsFolder:
                 # We are dealing with a remote folder - our job here is done
@@ -211,7 +211,7 @@ class RestoreOperation(operations.Common):
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
                     self.restoreFolder()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!') % self.options['Source'])
                     return False
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
@@ -220,11 +220,11 @@ class RestoreOperation(operations.Common):
                     fh.extractall(self.options['Destination'], filter=extractionFilter)
                     fh.close()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!') % self.options['Source'])
                     return False
             else:  # folders
                 if not os.path.isdir(self.options['Source']):
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a folder' % self.options['Source']))
+                    self.logger.logmsg('ERROR', _('Source `%s\' is not a folder') % self.options['Source'])
                     return False
                 if not self.prepareDestinationFolder(self.options['Destination']):
                     return False
@@ -245,7 +245,7 @@ class RestoreOperation(operations.Common):
             import traceback
             (etype, value, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, value, tb))
-            self.logger.logmsg('ERROR', _('Traceback: %s' % tracebackText))
+            self.logger.logmsg('ERROR', _('Traceback: %s') % tracebackText)
             wasErrors = True
 
         # All done!

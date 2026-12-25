@@ -64,7 +64,6 @@ ignore = [
     "EXE001",
     "FURB167",
     "I001",
-    "INT003",
     "PERF402",
     "PIE810",
     "PLW1510",

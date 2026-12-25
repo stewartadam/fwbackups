@@ -45,7 +45,7 @@ if constants.IS_FLATPAK and 'XDG_RUNTIME_DIR' in os.environ and 'FLATPAK_ID' in 
 
 def usage(error=None):
     if error:
-        print(_('Error: %s' % error))
+        print(_('Error: %s') % error)
         print(_('Run with --help for usage information.'))
     else:
         print(_("""Usage: fwbackups-runonce --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination
@@ -143,7 +143,7 @@ if __name__ == "__main__":
                 if value in ['tar', 'tar.gz', 'tar.bz2', 'rsync']:
                     options["Engine"] = value
                 else:
-                    usage(_('No such engine `%s\'' % value))
+                    usage(_('No such engine `%s\'') % value)
                     sys.exit(1)
             if opt == "-x" or opt == "--exclude":
                 excludes.append(value)
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     except IOError:  # ctrl+c raises this on Win32
         print('IOError while sleep!')
     # thread returned
-    logger.logmsg('DEBUG', _('Thread returned with retval %s' % backupThread.retval))
+    logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
     if backupThread.retval == -1:
         logger.logmsg('WARNING', _('There was an error while performing the backup!'))
         logger.logmsg('ERROR', backupThread.traceback)

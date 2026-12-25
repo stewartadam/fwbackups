@@ -64,6 +64,8 @@ Weblate's pull requests merge by themselves once the required checks pass, unles
 
 The template `po/fwbackups.pot` lists every translatable string. Weblate regenerates it from `main` with its [Update POT file (Meson)](https://docs.weblate.org/en/latest/admin/addons.html#addon-weblate-gettext-meson) add-on and commits it with the translations. Don't commit it in a pull request, even when you add or change translatable strings, because pull requests would conflict over it.
 
+Fill in values after `_()` has looked up the translation: write `_('Error: %s') % error`, not `_('Error: %s' % error)`. The second form is never translated, and a test rejects it.
+
 If you add a source file, run `bash update-potfiles.sh` from the `po/` directory and commit `po/POTFILES`, the list of files the template is made from. CI fails if it is out of date.
 
 To look at the template locally, run `meson setup _build` (once) and `meson compile -C _build fwbackups-pot`. Undo the change afterwards with `git restore po/fwbackups.pot`.
