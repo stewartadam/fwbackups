@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -26,5 +25,5 @@ import sys
 def test_translations():
     cases = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'translation_cases.py')
     result = subprocess.run([sys.executable, cases, '--verbose'], stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True)
+                            stderr=subprocess.STDOUT, text=True, check=False)
     assert result.returncode == 0, result.stdout
