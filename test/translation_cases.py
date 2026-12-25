@@ -120,7 +120,7 @@ class FixedNamesTestCase(unittest.TestCase):
         config.OneTimeConf(constants.ONETIMELOC, True).save([SCRATCH], options)
         operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
         self.assertRegex(os.path.basename(operation.dest), r'^Backup-OneTime-\d{4}-')
-        with mock.patch('fwbackups.diskinfo.save', return_value=([], [])):
+        with mock.patch('fwbackups.diskinfo.save', return_value=([], [], True)):
             operation.createDiskInfo()
         self.addCleanup(os.rmdir, operation.diskInfoFolder)
         self.assertRegex(os.path.basename(operation.diskInfoFolder), '^Disk Information - tmp')

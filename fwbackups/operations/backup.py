@@ -407,13 +407,13 @@ class BackupOperation(operations.Common):
         """Save the disk layout to files in a folder in tempdir. Returns their paths."""
         try:
             self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
-            paths, problems = diskinfo.save(self.diskInfoFolder, self.environment)
+            paths, problems, saved = diskinfo.save(self.diskInfoFolder, self.environment)
         except OSError as error:  # such as a full disk: the backup can do without
-            paths, problems = [], [str(error)]
-        if not paths:
-            self.logger.logmsg('WARNING', _('Could not get the disk information, so it is not in the backup: %s') % '; '.join(problems))
+            paths, problems, saved = [], [str(error)], False
+        if not saved:
+            self.logger.logmsg('WARNING', _('Could not get the disk information, so the backup does not have it: %s') % '; '.join(problems))
         elif problems:
-            self.logger.logmsg('INFO', _('Some of the disk information is not in the backup: %s') % '; '.join(problems))
+            self.logger.logmsg('INFO', _('The backup does not have all disk information: %s') % '; '.join(problems))
         return paths
 
     def parseCommand(self):

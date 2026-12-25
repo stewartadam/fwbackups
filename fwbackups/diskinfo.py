@@ -41,16 +41,13 @@ REPLACEMENT_COLUMNS = {'MOUNTPOINTS': 'MOUNTPOINT'}  # util-linux older than 2.3
 
 
 def _run(script, environment):
-    """Runs a shell script. Returns what it printed, and the first line of its
-    errors or None."""
+    """Runs a shell script. Returns what it printed, and its errors."""
     try:
         sub = fwbackups.executeSub(script, env=environment, shell=True, stdoutfd=subprocess.PIPE)
         stdout, stderr = sub.communicate()
     except (OSError, UnicodeError) as error:
         return '', str(error)
-    # One line is enough: fdisk repeats the same error for each disk
-    errors = stderr.strip().splitlines()
-    return stdout, errors[0] if errors else None
+    return stdout, stderr.strip()
 
 
 def _lsblk(options, columns, environment):
@@ -60,7 +57,7 @@ def _lsblk(options, columns, environment):
         # A fixed language for the error below, in an encoding that keeps labels readable
         output, error = _run('LC_ALL=C.UTF-8 lsblk %s -o %s' % (options, ','.join(columns)), environment)
         # Older versions of lsblk also print the columns that follow the unknown one
-        unknown = re.search(r'unknown column: ([^,\s]+)', error or '')
+        unknown = re.search(r'unknown column: ([^,\s]+)', error)
         if not unknown or unknown.group(1) not in columns:
             return output, error
         position = columns.index(unknown.group(1))
@@ -92,30 +89,42 @@ def _lsblkJson(environment):
     return json.dumps(layout, indent=2, ensure_ascii=False) + '\n', error
 
 
+def _errorText(name, tool, error):
+    """Returns what to write to the file with this name if the tool failed"""
+    message = _('fwbackups could not get this information from %s:') % tool
+    if name.endswith('.json'):  # still valid, for programs that read it
+        return json.dumps({'blockdevices': [], 'error': '%s %s' % (message, error)}, indent=2, ensure_ascii=False) + '\n'
+    return '%s\n\n%s\n' % (message, error)
+
+
 def save(folder, environment=None):
     """Writes the disk layout to files in folder: from lsblk and, for root, also
-    from fdisk. Returns the paths of those that could be written, and a list of the
-    reasons why others could not."""
+    from fdisk. If a tool fails, its files have the error instead. Returns (paths,
+    problems, saved): the files that were written, a list of what went wrong, and
+    whether there is any disk information."""
     outputs = {
-        'Disk Information (lsblk).json': _lsblkJson(environment),
-        'Disk Information (lsblk).txt': _lsblk('', TEXT_COLUMNS, environment),
+        'Disk Information (lsblk).json': ('lsblk', _lsblkJson(environment)),
+        'Disk Information (lsblk).txt': ('lsblk', _lsblk('', TEXT_COLUMNS, environment)),
     }
     if constants.UID == 0:
         # Usually in one of the sbin folders, which cron leaves out of PATH
-        outputs['Disk Information (fdisk).txt'] = _run('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', environment)
+        outputs['Disk Information (fdisk).txt'] = ('fdisk', _run('PATH="$PATH:/usr/sbin:/sbin" fdisk -l', environment))
     paths = []
     problems = []
-    for name, (output, error) in outputs.items():
+    for name, (tool, (output, error)) in outputs.items():
         # Not the exit status: fdisk's is 0 even if it could not read any disk
         if not output.strip():
-            problems.append('%s: %s' % (name, error or _('no disks were found')))
-            continue
+            error = error or _('no disks were found')
+            # One line is enough for the log: fdisk repeats the same error for each disk
+            problems.append('%s: %s' % (name, error.splitlines()[0]))
+            output = _errorText(name, tool, error)
         path = os.path.join(folder, name)
         try:
             with open(path, 'w', encoding='utf-8', opener=lambda name, flags: os.open(name, flags, 0o600)) as fh:
                 fh.write(output)
-        except (OSError, UnicodeError) as error:
-            problems.append('%s: %s' % (name, error))
+        except (OSError, UnicodeError) as writeError:
+            problems.append('%s: %s' % (name, writeError))
             continue
         paths.append(path)
-    return paths, problems
+    failed = {problem.partition(': ')[0] for problem in problems}
+    return paths, problems, len(failed) < len(outputs)

@@ -76,7 +76,7 @@ class SaveTests(DiskInfoTestCase):
     def save(self):
         """Returns the saved files as {name: content}, and the problems"""
         folder = tempfile.mkdtemp(dir=self.scratch)
-        paths, problems = diskinfo.save(folder, {'PATH': self.path})
+        paths, problems, self.saved = diskinfo.save(folder, {'PATH': self.path})
         self.assertCountEqual(paths, [os.path.join(folder, name) for name in os.listdir(folder)])
         files = {}
         for path in paths:
@@ -134,9 +134,25 @@ class SaveTests(DiskInfoTestCase):
         self.fake('lsblk', 'case "$*" in *--json*) echo \'{"blockdevices": []}\';; esac')
         self.fake('fdisk', NOT_PERMITTED)
         files, problems = self.save()
-        self.assertEqual(files, {})
+        self.assertFalse(self.saved)
+        layout = json.loads(files['Disk Information (lsblk).json'])
+        self.assertEqual(layout, {'blockdevices': [], 'error': 'fwbackups could not get this information from lsblk: no disks were found'})
+        self.assertEqual(files['Disk Information (lsblk).txt'], 'fwbackups could not get this information from lsblk:\n\nno disks were found\n')
+        # The file has all errors, but the log only the first
+        self.assertEqual(files['Disk Information (fdisk).txt'], 'fwbackups could not get this information from fdisk:\n\n'
+                         'fdisk: cannot open /dev/sda: Permission denied\nfdisk: cannot open /dev/sdb: Permission denied\n')
         self.assertEqual(problems, ['Disk Information (lsblk).json: no disks were found', 'Disk Information (lsblk).txt: no disks were found',
                                     'Disk Information (fdisk).txt: fdisk: cannot open /dev/sda: Permission denied'])
+
+    def test_missing_lsblk(self):
+        self.asUser(1000)
+        self.path = self.scratch
+        os.symlink(shutil.which('sh'), os.path.join(self.scratch, 'sh'))
+        files = self.save()[0]
+        self.assertFalse(self.saved)
+        self.assertCountEqual(files, ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt'])
+        self.assertIn('not found', files['Disk Information (lsblk).txt'])
+        self.assertIn('not found', json.loads(files['Disk Information (lsblk).json'])['error'])
 
     @unittest.skipUnless(os.path.exists('/usr/sbin/fdisk'), 'needs fdisk')
     def test_path_from_cron(self):
@@ -196,15 +212,16 @@ class BackupTests(DiskInfoTestCase):
         self.assertEqual(severity, 'WARNING')
         self.assertIn('Disk Information (lsblk).json: lsblk: broken', message)
         with tarfile.open(path) as tar:
-            self.assertFalse([name for name in tar.getnames() if 'Disk Information' in name])
+            [member] = [member for member in tar.getmembers() if member.name.endswith('(lsblk).txt')]
+            self.assertIn(b'lsblk: broken', tar.extractfile(member).read())
 
     def test_backup_succeeds_if_the_files_cannot_be_written(self):
         self.asUser(1000)
         self.fake('lsblk', LSBLK % '')
         full = OSError(28, 'No space left on device')
         with mock.patch.object(diskinfo.os, 'open', side_effect=full), self.subTest('files'):
-            files, problems = diskinfo.save(self.scratch, {'PATH': self.path})
-            self.assertEqual(files, [])
+            files, problems, saved = diskinfo.save(self.scratch, {'PATH': self.path})
+            self.assertEqual((files, saved), ([], False))
             self.assertEqual(len(problems), 2)
         with mock.patch.object(backup.tempfile, 'mkdtemp', side_effect=full), self.subTest('folder'):
             path, [(severity, message)] = self.backUp()
