@@ -94,6 +94,28 @@ class FolderTests(RestoreTestCase):
         self.assertEqual(read(self.restored('folder', 'file')), 'new')
         self.assertEqual(read(os.path.join(self.folder, 'elsewhere')), 'old')
 
+    def testLinksInTheDestinationAreNotFollowed(self):
+        outside = os.path.join(self.folder, 'outside')
+        os.mkdir(outside)
+        write(os.path.join(outside, 'victim'), 'old')
+        os.mkdir(os.path.join(self.source, 'folder'))
+        for name in ['file', 'broken', 'folder/victim', 'folder/new']:
+            write(os.path.join(self.source, name))
+        links = {'file': outside + '/victim', 'broken': outside + '/missing', 'folder': outside}
+        for sourceType in ['set', 'local folder']:
+            with self.subTest(sourceType):
+                shutil.rmtree(self.destination)
+                os.mkdir(self.destination)
+                for name, target in links.items():
+                    os.symlink(target, self.restored(name))
+                self.assertTrue(self.restore(sourceType, self.source), self.errors)
+                for name in links:
+                    self.assertFalse(os.path.islink(self.restored(name)), name)
+                for name in ['file', 'broken', 'folder/victim', 'folder/new']:
+                    self.assertEqual(read(self.restored(name)), 'new')
+                self.assertEqual(os.listdir(outside), ['victim'])
+                self.assertEqual(read(os.path.join(outside, 'victim')), 'old')
+
     def testReportsWhatCannotBeRestored(self):
         # Folders are in the way of these, which also fails when run as root
         os.mkdir(os.path.join(self.source, 'folder'))
