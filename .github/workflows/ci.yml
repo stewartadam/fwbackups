@@ -324,7 +324,7 @@ jobs:
       - name: Install Flatpak
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder dbus rsync
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync
           flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build and install
