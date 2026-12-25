@@ -15,7 +15,6 @@
     "--device=dri",
     "--socket=wayland",
     "--filesystem=host",
-    "--filesystem=/tmp",
     "--filesystem=~/.local/share/flatpak",
     "--filesystem=~/.var/app",
     "--share=network",

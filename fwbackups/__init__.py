@@ -98,7 +98,7 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
 
 def useSharedTempFolder():
     """Inside Flatpak, puts temporary files where tar and rsync find them under the
-    same path, because those run on the host. /tmp can be private to the sandbox, and
+    same path, because those run on the host. /tmp is private to the sandbox, and
     what the host calls the folder in XDG_RUNTIME_DIR depends on how Flatpak was
     started. The cache folder, in ~/.var/app, is the same on both sides."""
     if not constants.IS_FLATPAK or 'XDG_CACHE_HOME' not in os.environ:
