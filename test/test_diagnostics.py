@@ -18,29 +18,20 @@
 """
 Tests for the diagnostics that fwbackups writes to its log.
 
-Run with: python test/test.diagnostics.py
-Needs no network and no SSH server. Everything is written to a temporary
-folder, including the fwbackups configuration and log.
+Needs no network and no SSH server. Everything is written to a temporary folder.
 """
 import os
 import shutil
-import sys
 import tempfile
 import unittest
-
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.environ['USERPROFILE'] = SCRATCH
-os.mkdir(os.path.join(SCRATCH, '.fwbackups'))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
 
 from fwbackups import config  # noqa: E402
 from fwbackups import const as constants  # noqa: E402
 from fwbackups import diagnostics  # noqa: E402
 from fwbackups import fwlogger  # noqa: E402
 from fwbackups.operations import backup  # noqa: E402
+
+SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 
 FEDORA_OS_RELEASE = '''NAME="Fedora Linux"
 VERSION="43 (Workstation Edition)"
@@ -71,6 +62,10 @@ DF_OUTPUT = '''Filesystem     Type 1024-blocks    Used Available Capacity Mounte
 DF_OUTPUT_SPACES = '''Filesystem     Type 1024-blocks    Used Available Capacity Mounted on
 //nas/my share cifs        2048    1024      1024      50% /mnt/my share
 '''
+
+
+def tearDownModule():
+    shutil.rmtree(SCRATCH, ignore_errors=True)
 
 
 class ParserTests(unittest.TestCase):
@@ -308,11 +303,3 @@ class BackupLogTests(unittest.TestCase):
             self.assertIn('of 8.0 MB', info)
         finally:
             subprocess.call(['umount', self.destination])
-
-
-if __name__ == '__main__':
-    try:
-        unittest.main(warnings='ignore')
-    finally:
-        fwlogger.shutdown()
-        shutil.rmtree(SCRATCH, ignore_errors=True)

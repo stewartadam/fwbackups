@@ -18,7 +18,7 @@
 """
 Tests for saving and loading the settings of backup sets.
 
-Run with: python test/test_config.py
+Run with: uv run pytest test/test_config.py
 Needs no network and no SSH server. Everything is written to a temporary
 folder, and the crontab is never touched.
 """

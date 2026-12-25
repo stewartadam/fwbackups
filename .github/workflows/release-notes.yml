@@ -1,0 +1,33 @@
+name: Release notes
+
+# Separate from ci.yml because it also runs when a description is edited, which
+# shouldn't rerun the builds and tests.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-notes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Checks the Notes: section of the pull request's description, as described in
+  # docs/contributing/release-notes.md.
+  release-notes:
+    name: Release notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # Needs only the standard library.
+      - name: Run the release notes tests
+        run: python3 test/test_release_notes.py
+
+      - name: Check the pull request description
+        run: python3 scripts/release_notes.py check --event "$GITHUB_EVENT_PATH"
