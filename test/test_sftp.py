@@ -23,7 +23,9 @@ import os
 import shutil
 import stat
 import tempfile
+import threading
 import unittest
+from unittest import mock
 
 from fwbackups import sftp
 
@@ -115,3 +117,60 @@ class UploadTests(unittest.TestCase):
 
     def test_missing_source_is_not_uploaded(self):
         self.assertFalse(sftp.put(FakeServer(), os.path.join(self.work, 'missing'), '/backups'))
+
+    def test_folder_upload_stops_when_the_connection_is_lost(self):
+        server = FakeServer()
+        server.put = mock.Mock(side_effect=sftp.SSHError('Connection lost'))
+        with self.assertRaisesRegex(sftp.SSHError, 'Connection lost'):
+            sftp.put(server, self.source, '/backups')
+
+
+class TasksTests(unittest.TestCase):
+    """How folders are transferred: several files at once"""
+
+    def test_tasks_run_at_the_same_time(self):
+        tasks = sftp._Tasks()
+        # Only passed once this many threads wait for each other
+        barrier = threading.Barrier(sftp.PARALLEL_TRANSFERS)
+        for _number in range(sftp.PARALLEL_TRANSFERS * 3):
+            tasks.add(None, barrier.wait, 10)
+        self.assertLessEqual(tasks._threads, sftp.PARALLEL_TRANSFERS)
+        tasks.finish()
+
+    def test_steps_run_after_their_parts(self):
+        done = []
+
+        def folder(name, depth, step):
+            for number in range(3):
+                child = '%s/%i' % (name, number)
+                if depth:
+                    childStep = tasks.step(step, done.append, child)
+                    tasks.add(childStep, folder, child, depth - 1, childStep)
+                else:
+                    tasks.add(step, done.append, child)
+
+        tasks = sftp._Tasks()
+        step = tasks.step(None, done.append, '')
+        tasks.add(step, folder, '', 3, step)
+        tasks.finish()
+        self.assertEqual(len(done), 1 + 3 + 9 + 27 + 81)
+        for position, name in enumerate(done[:-1]):
+            self.assertGreater(done.index(os.path.dirname(name).rstrip('/')), position)
+
+    def test_an_error_stops_the_rest(self):
+        done = []
+        tasks = sftp._Tasks()
+
+        def fail():
+            for number in range(1000):
+                tasks.add(step, done.append, number)
+            raise SystemExit
+
+        step = tasks.step(None, done.append, 'step')
+        tasks.add(step, fail)
+        with self.assertRaises(SystemExit):
+            tasks.finish()
+        self.assertNotIn('step', done)
+
+    def test_nothing_to_do(self):
+        sftp._Tasks().finish()

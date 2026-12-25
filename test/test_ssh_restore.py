@@ -33,7 +33,7 @@ from unittest import mock
 
 import ssh_server
 
-from fwbackups import config, fwlogger
+from fwbackups import config, fwlogger, sftp
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
@@ -328,6 +328,18 @@ class SSHRestoreTests(unittest.TestCase):
         secret = os.path.join(self.destination, 'home', 'docs')
         self.cancel(self.prepare(), lambda: os.path.isdir(secret))
         self.assertEqual(os.listdir(secret), [])
+
+    def test_cancel_is_logged_once(self):
+        """Although several files are being downloaded"""
+        for number in range(sftp.PARALLEL_TRANSFERS):
+            with open(os.path.join(self.remote, 'home', str(number)), 'w'):
+                pass
+        operation = self.prepare()
+        opened = threading.Barrier(sftp.PARALLEL_TRANSFERS, operation.cancelOperation)
+        with (mock.patch.object(sftp, 'receiveFile', lambda *args: (opened.wait(30), args[-1]())),
+              self.assertLogs(operation.logger, 'INFO') as logs):
+            self.assertRaises(SystemExit, operation.start)
+        self.assertEqual(sum('has been cancelled' in line for line in logs.output), 1, logs.output)
 
     def test_cancel_while_the_server_is_slow(self):
         """The restore stops right away, not once the server answers"""

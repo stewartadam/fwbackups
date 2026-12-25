@@ -29,6 +29,7 @@ the same. What it doesn't do is why this module exists:
 import os
 import shutil
 import stat
+import threading
 from shutil import copyfileobj, copymode
 
 from fwbackups.i18n import _
@@ -106,7 +107,7 @@ def symlink(target, dst):
     a link. dst is left alone if that fails."""
     folder = os.path.dirname(dst)
     # Linking is not possible over an existing file, so rename the link into place
-    temporary = os.path.join(folder, '.fwbackups-%s-link' % os.getpid())
+    temporary = os.path.join(folder, '.fwbackups-%s-%s-link' % (os.getpid(), threading.get_ident()))
     os.symlink(target, temporary)
     try:
         os.replace(temporary, dst)
