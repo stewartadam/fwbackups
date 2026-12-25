@@ -371,7 +371,7 @@
 					<term>Print disk geometry information to a file</term>
 					<listitem>
 						<para>
-							If selected, disk geometry (including partition layout) will be saved to a file that will be added to the backup.
+							If selected, disk geometry (including partition layout) will be saved to a file that will be added to the backup. Reading it requires root permissions. If it cannot be read, the file is empty and the log has a warning with the reason.
 						</para>
 
 					</listitem>
