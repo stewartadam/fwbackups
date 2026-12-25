@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 

@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -67,7 +66,7 @@ class CommandLineTests(unittest.TestCase):
 
     def check(self, status, tool, *args):
         """Runs a tool, checks its exit status and returns what it printed"""
-        result = subprocess.run(self.command(tool, *args), env=self.env, text=True, timeout=60,
+        result = subprocess.run(self.command(tool, *args), env=self.env, text=True, timeout=60, check=False,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(result.returncode, status, result.stdout)
         self.assertNotIn('Traceback', result.stdout)
@@ -147,7 +146,7 @@ class CommandLineTests(unittest.TestCase):
         # Prints a traceback, also with --silent, but must not stop there
         shutil.rmtree(self.destination)
         result = subprocess.run(self.command('fwbackups-run', '--silent', 'damaged', 'good'), env=self.env,
-                                text=True, timeout=60, stdout=subprocess.PIPE)
+                                text=True, timeout=60, stdout=subprocess.PIPE, check=False)
         self.assertEqual(result.returncode, FAILED)
         self.assertIn('Traceback', result.stdout)
         self.assertNotIn('Starting automatic backup', result.stdout)

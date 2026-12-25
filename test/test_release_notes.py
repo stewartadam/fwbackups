@@ -33,7 +33,7 @@ from unittest import mock
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 
-import release_notes  # noqa: E402
+import release_notes
 
 
 def makePull(number, body, sha='a', login='stewartadam', merged='2026-12-24T00:00:00Z'):

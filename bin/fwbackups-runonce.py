@@ -20,7 +20,6 @@ import os
 import signal
 import sys
 import time
-
 from pathlib import Path
 
 launched_from = Path(__file__)
@@ -31,11 +30,10 @@ if init_py_file.exists():  # check if we are running from source
     print("Running from source: ", local_fwbackups_root)
 
 import fwbackups
-from fwbackups.i18n import _
+from fwbackups import config, fwlogger
 from fwbackups import const as constants
+from fwbackups.i18n import _
 from fwbackups.operations import backup
-from fwbackups import config
-from fwbackups import fwlogger
 
 if constants.IS_FLATPAK and 'XDG_RUNTIME_DIR' in os.environ and 'FLATPAK_ID' in os.environ:
     XDG_RUNTIME_DIR = os.environ.get('XDG_RUNTIME_DIR')
@@ -211,7 +209,7 @@ if __name__ == "__main__":
     try:
         while backupThread.is_alive():
             time.sleep(0.1)
-    except IOError:  # ctrl+c raises this on Win32
+    except OSError:  # ctrl+c raises this on Win32
         print('IOError while sleep!')
     # thread returned
     logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
