@@ -49,9 +49,35 @@ patch = ["subprocess"]
 relative_files = true
 
 [tool.ruff.lint]
-# Keep the pre-0.17 default rule set; ruff 0.17 expanded the defaults.
-select = ["E4", "E7", "E9", "F"]
-
-[tool.ruff.lint.per-file-ignores]
-# The launchers put the source tree on sys.path before importing fwbackups.
-"bin/*.py" = ["E402"]
+# Ruff's default rules, except for these.
+ignore = [
+    # Its automatic fix turns %s into {} in translatable text, which breaks the
+    # existing translations.
+    "UP031",
+    # Not clean yet: remove a rule from this list once its findings are fixed.
+    "B006",
+    "BLE001",
+    "EXE001",
+    "FURB167",
+    "I001",
+    "INT003",
+    "PERF402",
+    "PIE810",
+    "PLW1510",
+    "RUF012",
+    "RUF046",
+    "RUF059",
+    "RUF100",
+    "S110",
+    "S112",
+    "SIM101",
+    "SIM102",
+    "SIM103",
+    "SIM113",
+    "SIM115",
+    "SIM117",
+    "SIM201",
+    "TRY004",
+    "UP024",
+    "UP032",
+]
