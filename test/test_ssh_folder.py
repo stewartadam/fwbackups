@@ -214,6 +214,7 @@ class SSHFolderTests(unittest.TestCase):
         # A stand-in for the host, which has none of the files
         with mock.patch.object(constants, 'IS_FLATPAK', True), \
                 mock.patch.object(backup.fwbackups, 'execute', return_value=(1, None, None)) as execute, \
+                mock.patch.object(backup.hostfiles, 'readableOnHost', return_value=[True]), \
                 mock.patch.object(backup.BackupOperation, 'runBackupCommand') as run:
             self.backup(Engine='tar.gz', expected=False)
         run.assert_not_called()

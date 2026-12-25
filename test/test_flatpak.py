@@ -29,9 +29,9 @@ import time
 import unittest
 
 import fwbackups
-from fwbackups import config
+from fwbackups import config, hostfiles
 from fwbackups import const as constants
-from fwbackups.operations import backup
+from fwbackups.operations import backup, restore
 
 
 def setUpModule():
@@ -128,3 +128,40 @@ class PrivateFolderTests(unittest.TestCase):
                           {'Custom': False, 'Entry': '0 0 * * *'})
                 self.assertIs(backup.SetBackupOperation(path).start(), False)
                 self.assertEqual(os.listdir(folder), [])
+
+
+class HostFilesTests(unittest.TestCase):
+    def test_etc_and_usr_are_read_from_the_host(self):
+        files = hostfiles.HostFiles()
+        self.assertEqual(files.find('/etc/passwd'), '/run/host/etc/passwd')
+        self.assertEqual(files.find('/usr/bin'), '/run/host/usr/bin')
+        self.assertIsNone(files.find('/does/not/exist'))
+        self.assertIsNone(files.find('/'))
+        self.assertTrue(files.hasSharedFolders('/'))
+
+    def test_home_folder_is_shared(self):
+        files = hostfiles.HostFiles()
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home)
+        self.assertEqual(files.find(home), home)
+        files.checkWrite(os.path.join(home, 'new'))
+
+    def test_restore_to_a_folder_of_the_sandbox_fails(self):
+        source = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, source)
+        path = os.path.join(constants.LOC, 'restore.conf')
+        for destination in ['/etc/restored', '/usr/restored', '/app/restored']:
+            with self.subTest(destination=destination):
+                conf = config.RestoreConf(path, True)
+                conf.save({**conf.getOptions(), 'Source': source, 'Destination': destination, 'SourceType': 'local folder'})
+                self.assertIs(restore.RestoreOperation(path).start(), False)
+                self.assertFalse(os.path.exists(destination))
+
+    def test_backup_of_etc_is_not_partial(self):
+        destination = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, destination)
+        path = os.path.join(constants.SETLOC, 'etc.conf')
+        conf = config.BackupSetConf(path, create=True)
+        conf.save(['/etc/passwd', '/usr/bin/env'], {**conf.getOptions(), 'Destination': destination, 'Engine': 'tar', 'PkgListsToFile': 0},
+                  {'Custom': False, 'Entry': '0 0 * * *'})
+        self.assertIs(backup.SetBackupOperation(path).start(), True)

@@ -280,6 +280,11 @@ def _unescape_mount_field(field):
     return field
 
 
+def mount_points(text):
+    """Returns all mount points in the contents of /proc/self/mountinfo"""
+    return [_unescape_mount_field(line.split()[4]) for line in text.splitlines() if len(line.split()) > 4]
+
+
 def parse_mountinfo(text, path):
     """Returns the filesystem type of the mount that holds path, given the
     contents of /proc/self/mountinfo, or None."""

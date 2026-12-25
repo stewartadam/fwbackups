@@ -29,6 +29,7 @@ fwbackups/const.py
 fwbackups/diagnostics.py
 fwbackups/diskinfo.py
 fwbackups/filecopy.py
+fwbackups/hostfiles.py
 fwbackups/fwlogger.py
 bin/fwbackups-runonce.py
 bin/fwbackups.py

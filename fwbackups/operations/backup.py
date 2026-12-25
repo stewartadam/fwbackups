@@ -17,6 +17,7 @@
 """
 This file contains the logic for the backup operation
 """
+import functools
 import os
 import re
 import shlex
@@ -37,6 +38,7 @@ from fwbackups import (
     diagnostics,
     diskinfo,
     filecopy,
+    hostfiles,
     operations,
     sftp,
     sshconfig,
@@ -113,6 +115,7 @@ class BackupOperation(operations.Common):
         self.interrupted = False
         # Set once the backup was saved as a partial backup
         self.partial = False
+        self.hostFiles = hostfiles.HostFiles()
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
@@ -369,11 +372,21 @@ class BackupOperation(operations.Common):
         """Logs an error for each path that is missing or cannot be read.
         Returns True if all paths can be read. The backup still runs for the
         remaining paths, but must then be reported as failed."""
+        if constants.IS_FLATPAK:
+            # Not the same as what can be read in here. tar and rsync run on the host.
+            readable = hostfiles.readableOnHost(paths)
+        else:
+            readable = [os.access(path, os.R_OK) for path in paths]
+        # Some backups also need fwbackups itself to look inside of the folders
+        looksInside = not self.options['Recursive'] if self.options['Engine'] != 'rsync' else self.options['DestinationType'] == 'remote (ssh)'
         allReadable = True
-        for path in paths:
-            if not os.path.exists(path) or not os.access(path, os.R_OK):
+        for path, isReadable in zip(paths, readable):
+            if not isReadable:
                 allReadable = False
                 self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
+            elif looksInside and self.hostFiles.find(path) is None:
+                allReadable = False
+                self.logger.logmsg('ERROR', _("The Flatpak has no access to path `%s' of your computer. The backup will be incomplete.") % path)
         return allReadable
 
     def createPkgLists(self):
@@ -559,10 +572,11 @@ class BackupOperation(operations.Common):
         result = []
         for path in paths:
             result.append(path)
-            if os.path.isdir(path) and (followLinks or not os.path.islink(path)):
+            place = self.hostFiles.find(path)
+            if place and os.path.isdir(place) and (followLinks or not os.path.islink(place)):
                 try:
-                    with os.scandir(path) as entries:
-                        result += sorted(entry.path for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
+                    with os.scandir(place) as entries:
+                        result += sorted(os.path.join(path, entry.name) for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
                 except PermissionError:
                     pass  # already reported by checkPaths()
         return result
@@ -729,6 +743,7 @@ class BackupOperation(operations.Common):
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
                 excludes = parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
+                checkPath = functools.partial(self.hostFiles.checkRead, followLinks=self.options['FollowLinks'])
                 self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                 if not wasAnError:
                     for path in paths:
@@ -739,20 +754,28 @@ class BackupOperation(operations.Common):
                             break
                         self._current += 1
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                        # a missing path was already reported by checkPaths(); put() skips it
+                        place = self.hostFiles.find(path)
+                        if place is None:  # already reported by checkPaths()
+                            if not self.hostFiles.hasSharedFolders(path):
+                                continue
+                            place = path  # such as /, where some folders can be accessed
+                        localRoot = '' if place == path else hostfiles.HOST_FOLDER
                         try:
-                            sent = sftp.put(sftpClient, path, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
+                            if os.path.islink(place):
+                                checkPath(place)
+                            sent = sftp.put(sftpClient, place, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
                                             symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
                                             hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
-                                            singleFilesystem=self.options['SingleFilesystem'])
-                            if not sent and os.path.exists(path):
+                                            singleFilesystem=self.options['SingleFilesystem'],
+                                            localRoot=localRoot, checkPath=checkPath)
+                            if not sent and os.path.exists(place):
                                 raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except OSError as error:
                             # Carry on with the other paths, but the backup is incomplete
                             wasAnError = True
                             self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
-                        if os.path.exists(path):
-                            attributes.addParents(path, remoteDest)
+                        if os.path.exists(place):
+                            attributes.addParents(path, remoteDest, localRoot)
                 if not self.toCancel:
                     attributes.finish()
                     if '/' in paths:
