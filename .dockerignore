@@ -5,6 +5,9 @@
 .venv
 .vscode
 _build
+coverage
+htmlcov
+.coverage*
 _build_flatpak
 _linuxbuild
 build

@@ -29,7 +29,7 @@ from fwbackups.i18n import _
 from fwbackups import config
 from fwbackups import diagnostics
 from fwbackups import operations
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import sftp
 
 
@@ -106,7 +106,7 @@ class RestoreOperation(operations.Common):
         """Restores the local folder Source to Destination"""
         attributeErrors = []
         try:
-            shutil_modded.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
+            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors)
         finally:
             self.logAttributeErrors(attributeErrors)
 
@@ -214,7 +214,7 @@ class RestoreOperation(operations.Common):
             if self.options['SourceType'] == 'remote archive (SSH)' or (self.options['SourceType'] == 'set' and self.options['RemoteSource']):
                 os.remove(self.options['Source'])
 
-        except shutil_modded.CopyTreeError as error:
+        except filecopy.CopyTreeError as error:
             # Names that aren't valid UTF-8 can't be written to the log as they are
             reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
             self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
