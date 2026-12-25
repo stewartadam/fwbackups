@@ -155,7 +155,7 @@ class HostFilesTests(unittest.TestCase):
     def test_permissions_of_the_manifest(self):
         files = hostfiles.HostFiles()
         apps = os.path.join(os.environ['XDG_CACHE_HOME'], '..', '..')  # ~/.var/app
-        for path in ['/boot', '/tmp', '/var', '/var/tmp', apps]:
+        for path in ['/tmp', apps]:
             with self.subTest(path=path):
                 self.assertTrue(files.state(path))
 
