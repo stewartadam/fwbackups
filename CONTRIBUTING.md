@@ -53,6 +53,7 @@ To release a new version, please:
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
 * Add changelog entry in `fwbackups.spec`
 * Generate docs using publican (see `docs/README`)
+* Upload the HTML docs to `https://downloads.diffingo.com/fwbackups/docs/<version>-html/`, with the version exactly as in `fwbackups/VERSION`, because the Help menu opens that address. Upload them to `docs/html/` too, for the links that have no version
 
 Then do `meson setup _build;meson dist -C _build`.
 
