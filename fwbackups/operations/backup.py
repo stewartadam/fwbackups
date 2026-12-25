@@ -37,7 +37,7 @@ from fwbackups.i18n import _
 from fwbackups import config
 from fwbackups import diagnostics
 from fwbackups import operations
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups import sftp
 from fwbackups import sshconfig
 
@@ -199,7 +199,7 @@ class BackupOperation(operations.Common):
                 if os.path.exists(dest):
                     self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % dest)
                     if os.path.isdir(dest):
-                        shutil_modded.rmtree(dest, onerror=self.onError)
+                        self.removePath(dest)
                 os.replace(self.workDest, dest)
         if not found:
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
@@ -228,7 +228,7 @@ class BackupOperation(operations.Common):
             # A local backup, or an archive that was going to be uploaded
             if os.path.exists(self.workDest):
                 self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % self.workDest)
-                shutil_modded.rmtree(self.workDest, onerror=self.onError)
+                self.removePath(self.workDest)
             if self.options['DestinationType'] == 'remote (ssh)':
                 remoteBackup = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
                 client, sftpClient = self.connectRemote(timeout=30)
@@ -742,7 +742,7 @@ class BackupOperation(operations.Common):
                     if constants.MSWINDOWS:
                         # let's deal with real paths
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
-                        shutil_modded.copytree_fullpaths(path, self.workDest)
+                        filecopy.copytree_fullpaths(path, self.workDest)
                     else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
                         pathCommand = command
                         if not self.options['Recursive']:
@@ -1061,7 +1061,7 @@ class SetBackupOperation(BackupOperation):
         for name in names:
             path = os.path.join(folder, name)
             self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % path)
-            shutil_modded.rmtree(path, onerror=self.onError)
+            self.removePath(path)
 
     def removeBackups(self, names):
         """Removes the named backups from the destination"""
@@ -1114,7 +1114,7 @@ class SetBackupOperation(BackupOperation):
         self.removeSurplus(includingFull=False)
         if self.options['DestinationType'] != 'remote (ssh)' and os.path.exists(self.workDest):
             # From another run in this same minute; tar would append to it
-            shutil_modded.rmtree(self.workDest, onerror=self.onError)
+            self.removePath(self.workDest)
 
     def prepareInPlace(self):
         """Finds the folder that an incremental backup has to update"""

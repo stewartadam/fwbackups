@@ -32,7 +32,7 @@ from unittest import mock
 
 from fwbackups import config
 from fwbackups import fwlogger
-from fwbackups import shutil_modded
+from fwbackups import filecopy
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
@@ -179,7 +179,7 @@ class FolderTests(RestoreTestCase):
 
     def testFilesArePrivateDuringTheRestore(self):
         modes = self.makePrivateFolders()
-        copy = shutil_modded.copyfileobj
+        copy = filecopy.copyfileobj
         access = {}
 
         def recordAccess(fsrc, fdst):
@@ -189,7 +189,7 @@ class FolderTests(RestoreTestCase):
                 path = os.path.dirname(path)
             copy(fsrc, fdst)
 
-        with mock.patch.object(shutil_modded, 'copyfileobj', recordAccess):
+        with mock.patch.object(filecopy, 'copyfileobj', recordAccess):
             self.assertTrue(self.restore('local folder', self.source), self.errors)
             self.assertEqual(access, {'open/private/file': {0o600}, 'open/private/secret': {0o600},
                                       'open/private': {0o700}, 'open': {0o700}})
@@ -205,14 +205,14 @@ class FolderTests(RestoreTestCase):
 
     def testFolderPermissionsThatCannotBeSetAreOnlyAWarning(self):
         self.makePrivateFolders()
-        copystat = shutil_modded.copystat
+        copystat = filecopy.copystat
 
         def refuseFolders(src, dst):
             if os.path.isdir(dst):
                 raise PermissionError(1, 'Operation not permitted')
             copystat(src, dst)
 
-        with mock.patch.object(shutil_modded, 'copystat', refuseFolders):
+        with mock.patch.object(filecopy, 'copystat', refuseFolders):
             self.assertTrue(self.restore('local folder', self.source), self.errors)
         self.assertEqual(len(self.warnings), 1, self.warnings)
         self.assertIn('Could not restore the permissions or date of 2 files or folders', self.warnings[0])
@@ -248,19 +248,12 @@ class CopyTreeCallerTests(RestoreTestCase):
         RestoreTestCase.setUp(self)
         write(os.path.join(self.source, 'file'))
 
-    def testMoveKeepsTheSourceIfTheCopyFails(self):
-        os.mkdir(self.restored('file'))
-        os.mkdir(self.restored('file', 'file'))
-        with self.assertRaises(shutil_modded.CopyTreeError):
-            shutil_modded.move(self.source, self.destination)
-        self.assertEqual(read(os.path.join(self.source, 'file')), 'new')
-
     def testFullPathsCarriesOnAfterErrors(self):
         # Backups on Windows call this for one path after the other
         target = self.destination + self.source
         os.makedirs(os.path.join(target, 'file', 'file'))
         with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
-            shutil_modded.copytree_fullpaths(self.source, self.destination)
+            filecopy.copytree_fullpaths(self.source, self.destination)
         self.assertIn(os.path.join(target, 'file'), output.getvalue())
 
 

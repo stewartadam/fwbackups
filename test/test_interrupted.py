@@ -318,6 +318,33 @@ class InterruptedBackupTests(unittest.TestCase):
         self.assertEqual(len(self.listing()), 2)
         self.assertIn(GOOD + '.tar', self.listing())
 
+    def test_old_backups_of_each_kind_are_removed(self):
+        """Archives, folders and links; what a link points to is kept"""
+        self.saveSet('tar')
+        outside = tempfile.mkdtemp(dir=SCRATCH)
+        with open(os.path.join(outside, 'file'), 'w') as fh:
+            fh.write('old')
+        self.addBackup(OLDER, 'tar')
+        self.addBackup(GOOD, 'rsync')
+        os.symlink(outside, os.path.join(self.destination, 'link'))
+        operation = self.operation()
+        with mock.patch.object(operation, 'onError') as onError:
+            operation.removeLocal([OLDER + '.tar', GOOD, 'link'], self.destination)
+            onError.assert_not_called()
+            self.assertEqual(self.listing(), [])
+            self.assertEqual(os.listdir(outside), ['file'])
+            operation.removeLocal(['missing'], self.destination)
+            onError.assert_called_once()
+
+    def test_backup_that_cannot_be_removed_is_logged(self):
+        self.saveSet('tar')
+        self.addBackup(GOOD, 'rsync')
+        operation = self.operation()
+        with mock.patch('os.rmdir', side_effect=PermissionError(1, 'Operation not permitted')):
+            operation.removeLocal([GOOD], self.destination)
+        self.assertIn('Error handling file `%s\'' % os.path.join(self.destination, GOOD), self.log())
+        self.assertIn("PermissionError(1, 'Operation not permitted')", self.log())
+
     def test_same_minute(self):
         """A second run in the same minute replaces the first, and only that"""
         self.saveSet('tar')
