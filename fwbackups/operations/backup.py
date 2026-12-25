@@ -130,15 +130,15 @@ class BackupOperation(operations.Common):
             return False
         return True
 
-    def removeUnused(self):
-        """Removes what createPrivateLocal() has created if nothing was written
-        to it, so that it doesn't pass for a backup"""
+    def removeIfEmpty(self):
+        """Removes the archive or folder of the backup on this computer, but
+        only if there is nothing in it"""
         try:
             if self.options['Engine'] == 'rsync':
                 os.rmdir(self.workDest)
             elif os.path.getsize(self.workDest) == 0:
                 os.remove(self.workDest)
-        except OSError:  # most likely the folder isn't empty
+        except OSError:  # rmdir() refuses to remove a folder that isn't empty
             pass
 
     def createPrivateRemote(self, create, sftpClient, path):
@@ -759,7 +759,9 @@ class BackupOperation(operations.Common):
         self.logCommandStatuses()
         self.ifCancel()
         if created:
-            self.removeUnused()
+            # Still empty if tar or rsync failed before writing anything. Then
+            # it must not pass for a backup.
+            self.removeIfEmpty()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.
         if self.options['Engine'].startswith('tar') and self.options['DestinationType'] == 'remote (ssh)':
