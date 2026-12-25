@@ -17,7 +17,6 @@
 """
 This file contains the logic for the restore operation
 """
-import base64
 import os
 import stat
 import tarfile
@@ -94,17 +93,6 @@ class RestoreOperation(operations.Common):
         self.config = config.RestoreConf(restorePath)
         self.options = self.getOptions(self.config)
         self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
-
-    def getOptions(self, conf):
-        """Loads all the configuration options from a restore configuration file and
-        returns them in a dictionary"""
-        def _bool(value):
-            return value in [1, '1', True, 'True']
-        options = conf.getOptions()
-        if options['RemotePort']:  # else it comes from the SSH configuration
-            options['RemotePort'] = int(options['RemotePort'])
-        options['RemotePassword'] = base64.b64decode(options['RemotePassword'])
-        return options
 
     def restoreArchive(self):
         """Restores the local archive Source to Destination"""
