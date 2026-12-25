@@ -114,6 +114,32 @@ class SpecialCharactersTest(ConfigTestCase):
         self.assertEqual(options['CommandBefore'], 'date +%F')
         self.assertEqual(options['CommandAfter'], 'date +%F')
 
+    def test_exclusions_that_look_like_comments(self):
+        excludes = '#first\n#*#\n;*\n#\n*.bak\n\n# spaces = [x]: y\n;last'
+        conf = self.makeSet(Excludes=excludes)
+        options = config.BackupSetConf(setPath('docs')).getOptions()
+        self.assertEqual(options, conf.getOptions())
+        self.assertEqual(options['Excludes'], excludes)
+        # Also when there is nothing on the first line
+        self.makeSet(Excludes='\n#*#')
+        self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Excludes'), '\n#*#')
+        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
+        onetime.save(['/original'], dict(onetime.getOptions(), Excludes=excludes))
+        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getOptions()['Excludes'], excludes)
+
+    def test_existing_file_with_comments(self):
+        # fwbackups writes no comments, but they can be added by hand
+        self.makeSet(Excludes='*.bak\n#*#\n*.tmp', CommandBefore='BEFORE')
+        expected = config.BackupSetConf(setPath('docs')).getOptions()
+        text = read(setPath('docs'))
+        # This is how the exclusions have always been stored
+        self.assertIn('\nExcludes = *.bak\n\t#*#\n\t*.tmp\n', text)
+        text = text.replace('[Options]\n', '# one\n[Options]\n\t; two = 2\n; Nice = 5\n')
+        text = text.replace('CommandBefore = BEFORE\n', 'CommandBefore = BEFORE\n\t# three\n  ;four\n')
+        text = text.replace('\t*.tmp\n', '# five\n  # six\n\t*.tmp\n#seven\n')
+        write(setPath('docs'), text)
+        self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), expected)
+
     def test_password(self):
         self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
         operation = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock())
