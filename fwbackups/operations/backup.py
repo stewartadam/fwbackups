@@ -23,7 +23,6 @@ import shlex
 import sys
 import tempfile
 import time
-
 from enum import Enum
 
 try:
@@ -32,14 +31,10 @@ except ImportError:  # not available on Windows
     fcntl = None
 
 import fwbackups
-from .. import const as constants
+from fwbackups import config, diagnostics, filecopy, operations, sftp, sshconfig
 from fwbackups.i18n import _
-from fwbackups import config
-from fwbackups import diagnostics
-from fwbackups import operations
-from fwbackups import filecopy
-from fwbackups import sftp
-from fwbackups import sshconfig
+
+from .. import const as constants
 
 
 class BackupStatus(Enum):
@@ -149,7 +144,7 @@ class BackupOperation(operations.Common):
         can't be created at all, the upload fails with an error of its own."""
         try:
             create(sftpClient, path)
-        except (IOError, os.error) as error:
+        except OSError as error:
             self.logger.logmsg('WARNING', _('Could not restrict the permissions of `%(a)s\' on the server, so other users there may be able to read the backup: %(b)s') % {'a': path, 'b': error})
 
     def checkInterrupted(self, status):
@@ -260,10 +255,7 @@ class BackupOperation(operations.Common):
 
     def parsePaths(self, config):
         """Get the list of paths in the configuration file. Returns a list of paths to backup"""
-        paths = []
-        for path in config.getPaths():
-            paths.append(path)
-        return paths
+        return list(config.getPaths())
 
     def logDiagnostics(self, trigger):
         """Logs the environment this backup runs in. See fwbackups.diagnostics:
@@ -378,19 +370,19 @@ class BackupOperation(operations.Common):
                     for hdr in mi:
                         fh.write("%s-%s-%s.%s\n" % (hdr['name'], hdr['version'], hdr['release'], hdr['arch']))
                 else:
-                    retval, stdout, stderr = fwbackups.execute('rpm -qa', env=self.environment, shell=True, stdoutfd=fh)
+                    fwbackups.execute('rpm -qa', env=self.environment, shell=True, stdoutfd=fh)
                 pkgListFiles['rpm'] = path
                 fh.close()
             if os.path.exists(os.path.join(path, 'pacman')) and 'pacman' not in pkgListFiles:
                 fd, path = tempfile.mkstemp(suffix='.txt', prefix='Pacman - Package list - tmp')
                 fh = os.fdopen(fd, 'w')
-                retval, stdout, stderr = fwbackups.execute('pacman -Qq', env=self.environment, shell=True, stdoutfd=fh)
+                fwbackups.execute('pacman -Qq', env=self.environment, shell=True, stdoutfd=fh)
                 pkgListFiles['pacman'] = path
                 fh.close()
             if os.path.exists(os.path.join(path, 'dpkg')) and 'dpkg' not in pkgListFiles:
                 fd, path = tempfile.mkstemp(suffix='.txt', prefix='dpkg - Package list - tmp')
                 fh = os.fdopen(fd, 'w')
-                retval, stdout, stderr = fwbackups.execute('dpkg -l', env=self.environment, shell=True, stdoutfd=fh)
+                fwbackups.execute('dpkg -l', env=self.environment, shell=True, stdoutfd=fh)
                 pkgListFiles['dpkg'] = path
                 fh.close()
         # We want to return a list of only the filenames
@@ -400,7 +392,7 @@ class BackupOperation(operations.Common):
         """Print disk info to a file in tempdir"""
         fd, path = tempfile.mkstemp(suffix='.txt', prefix='Disk Information - tmp')
         fh = os.fdopen(fd, 'w')
-        retval, stdout, stderr = fwbackups.execute('fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
+        fwbackups.execute('fdisk -l', env=self.environment, shell=True, stdoutfd=fh)
         fh.close()
         return path
 
@@ -484,8 +476,9 @@ class BackupOperation(operations.Common):
             time.sleep(0.1)
 
         # check for errors, if any
-        import paramiko
         import socket
+
+        import paramiko
         if thread.retval is True:
             self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=self.options['RemoteHost']))
             return True
@@ -499,7 +492,7 @@ class BackupOperation(operations.Common):
             elif isinstance(thread.exception, socket.timeout):
                 self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
                                             'Please verify your settings and try again.'))
-            elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
+            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
                                             'Error %(a)s: %(b)s' +
                                             '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
@@ -710,8 +703,8 @@ class BackupOperation(operations.Common):
                                             hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
                                             singleFilesystem=self.options['SingleFilesystem'])
                             if not sent and os.path.exists(path):
-                                raise IOError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
-                        except (IOError, os.error) as error:
+                                raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
+                        except OSError as error:
                             # Carry on with the other paths, but the backup is incomplete
                             wasAnError = True
                             self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
@@ -777,7 +770,7 @@ class BackupOperation(operations.Common):
                     self.createPrivateRemote(sftp.createPrivateFile, sftpClient,
                                              os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
                     if not sftp.put(sftpClient, self.workDest, self.options['RemoteFolder'], stats=uploaded):
-                        raise IOError(_('The destination folder on the server could not be used.'))
+                        raise OSError(_('The destination folder on the server could not be used.'))
                     self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
                         'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
                         'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
@@ -852,9 +845,9 @@ class OneTimeBackupOperation(BackupOperation):
             return False
         pathsReadable = self.checkPaths(paths)
 
-        if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
-            if not self.checkRemoteServer():
-                return False
+        # check if server settings are OK
+        if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
+            return False
 
         if self.options['PkgListsToFile']:
             pkgListfiles = self.createPkgLists()
@@ -864,9 +857,9 @@ class OneTimeBackupOperation(BackupOperation):
             pkgListfiles.append(self.createDiskInfo())
 
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                not self.options['DestinationType'] == 'remote (ssh)':
-            if not self.prepareDestinationFolder(self.options['Destination']):
-                return False
+                self.options['DestinationType'] != 'remote (ssh)' and \
+                not self.prepareDestinationFolder(self.options['Destination']):
+            return False
         self.ifCancel()
         self.logDestinationDiagnostics()
         self.ifCancel()
@@ -1183,15 +1176,15 @@ class SetBackupOperation(BackupOperation):
 
         self.ifCancel()
 
-        if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
-            if not self.checkRemoteServer():
-                return False
+        # check if server settings are OK
+        if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
+            return False
 
         self._status = BackupStatus.CLEANING_OLD
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                not self.options['DestinationType'] == 'remote (ssh)':
-            if not self.prepareDestinationFolder(self.options['Destination']):
-                return False
+                self.options['DestinationType'] != 'remote (ssh)' and \
+                not self.prepareDestinationFolder(self.options['Destination']):
+            return False
         self.ifCancel()
 
         # Remove old stuff

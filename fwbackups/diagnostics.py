@@ -36,6 +36,7 @@ import subprocess
 import sys
 
 import fwbackups
+
 from . import const as constants
 from .i18n import _
 
@@ -77,7 +78,7 @@ def format_size(size):
 
 def format_duration(seconds):
     """Formats a duration in seconds for people, e.g. 3m 41s"""
-    seconds = int(round(seconds))
+    seconds = round(seconds)
     hours, remainder = divmod(seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
     if hours:
@@ -293,10 +294,9 @@ def parse_mountinfo(text, path):
             continue
         mount = _unescape_mount_field(fields[4])
         prefix = mount if mount.endswith('/') else mount + '/'
-        if path == mount or path.startswith(prefix):
-            # the longest mount point wins; of equal ones, the last mounted
-            if best_mount is None or len(mount) >= len(best_mount):
-                best_mount, best_type = mount, fields[separator + 1]
+        # the longest mount point wins; of equal ones, the last mounted
+        if (path == mount or path.startswith(prefix)) and (best_mount is None or len(mount) >= len(best_mount)):
+            best_mount, best_type = mount, fields[separator + 1]
     return best_type
 
 
@@ -415,7 +415,7 @@ def describe_remote_filesystem(client, folder):
     the paramiko SSHClient client is connected to, or None if the server would
     not say (it may not allow commands, or may not have df)."""
     try:
-        stdin, stdout, stderr = client.exec_command('df -PT -- %s' % shlex.quote(folder), timeout=COMMAND_TIMEOUT)
+        stdin, stdout, _stderr = client.exec_command('df -PT -- %s' % shlex.quote(folder), timeout=COMMAND_TIMEOUT)
         stdin.close()
         parsed = parse_df(stdout.read().decode('utf-8', 'replace'))
     except Exception:

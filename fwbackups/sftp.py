@@ -18,12 +18,12 @@
 Functions for operations on remote computers
 """
 import os
-import paramiko
 import re
 import stat
 
-from fwbackups import filecopy
-from fwbackups import sshconfig
+import paramiko
+
+from fwbackups import filecopy, sshconfig
 from fwbackups.i18n import _
 
 
@@ -78,7 +78,7 @@ def exists(sftp, path):
     try:
         sftp.stat(path)
         return True
-    except IOError:
+    except OSError:
         return False
 
 
@@ -88,14 +88,14 @@ def isFolder(sftp, path):
         return False
     try:
         mode = sftp.lstat(path).st_mode
-    except os.error:
+    except OSError:
         mode = 0  # so below returns False
     return stat.S_ISDIR(mode)
 
 
 def mkdir_p(sftp, folder):
     """Creates a folder, and all its parents, on the remote server"""
-    path, name = os.path.split(folder)
+    path = os.path.dirname(folder)
     if not exists(sftp, path):
         mkdir_p(sftp, path)
     if not exists(sftp, folder):
@@ -268,12 +268,12 @@ class AttributeCopier:
             info = os.stat(src)
             try:
                 self.sftp.chmod(dst, stat.S_IMODE(info.st_mode))
-            except (IOError, os.error) as reason:
+            except OSError as reason:
                 reasons.append(str(reason))
             # The protocol has whole seconds, as unsigned 32-bit numbers
             self.sftp.utime(dst, tuple(min(max(int(seconds), 0), 0xffffffff)
                                        for seconds in (info.st_atime, info.st_mtime)))
-        except (IOError, os.error) as reason:
+        except OSError as reason:
             reasons.append(str(reason))
         if reasons:
             self.errors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
@@ -441,7 +441,7 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, att
         if device is not None and os.stat(src).st_dev != device:
             return []
         items = os.listdir(src)
-    except (IOError, os.error) as reason:
+    except OSError as reason:
         return ['%s --> %s: %s' % (src, dst, reason)]
     for item in items:
         # make absolute paths
@@ -462,7 +462,7 @@ def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, att
                 _uploadWithAttributes(sftp, src_abs, dst_abs, stats, attributes)
             else:
                 print(_('`%s\' is not a file, folder or link! Skipping.') % src_abs)
-        except (IOError, os.error) as reason:
+        except OSError as reason:
             # don't halt the entire copy, just print the errors at the end
             errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
     return errors

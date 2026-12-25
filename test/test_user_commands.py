@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -32,12 +31,9 @@ from unittest import mock
 import paramiko
 import test_ssh_folder
 
-from fwbackups import config
+from fwbackups import config, fwlogger, sftp
 from fwbackups import const as constants
-from fwbackups import fwlogger
-from fwbackups import sftp
-from fwbackups.operations import backup
-from fwbackups.operations import restore
+from fwbackups.operations import backup, restore
 
 PASSWORD = 'Tr0ub4dor-&-3'
 

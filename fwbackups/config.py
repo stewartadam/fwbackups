@@ -26,9 +26,10 @@ import shutil
 import sys
 import tempfile
 
-from . import const as constants
 import fwbackups
 from fwbackups.i18n import _
+
+from . import const as constants
 
 
 class ConfigError(Exception):
@@ -71,9 +72,8 @@ def _setupConf():
                 raise ConfigError(_("Could not create configuration folder `%s':") % error)
                 sys.exit(1)
         # Passwords that are base64-encoded are stored, so make sure they are secure
-        if constants.LINUX or constants.DARWIN:
-            if os.stat(constants.LOC).st_mode != 16832:
-                os.chmod(constants.LOC, 0o700)
+        if (constants.LINUX or constants.DARWIN) and os.stat(constants.LOC).st_mode != 16832:
+            os.chmod(constants.LOC, 0o700)
         if not fwbackups.CheckPerms(directory):
             raise ConfigError(_("You do not have read and write permissions on folder `%s'.") % directory)
             sys.exit(1)
@@ -419,9 +419,8 @@ class BackupSetConf:
                 self.__config.remove_option("Options", "sparce")
 
         if oldVersion in ['1.43.3rc3', '1.43.3rc4', '1.43.3rc5', '1.43.3rc6'] \
-          or oldVersion.startswith('1.43.3') or oldVersion.startswith('1.43.4') \
-          or oldVersion.startswith('1.43.5') or oldVersion.startswith('1.43.6') \
-          or oldVersion.startswith('1.43.7') or oldVersion in ['1.43.8-rc1', '1.43.8-rc2'] \
+          or oldVersion.startswith(('1.43.3', '1.43.4', '1.43.5', '1.43.6', '1.43.7')) \
+          or oldVersion in ['1.43.8-rc1', '1.43.8-rc2'] \
           or fromHereUp:
             fromHereUp = True
             # default migrating to cross-filesystem to preserve original behavior
@@ -536,10 +535,8 @@ class BackupSetConf:
             for option, value in list(options.items()):
                 config["Options"][option] = value
             paths.sort()
-            counter = 0
-            for path in paths:
+            for counter, path in enumerate(paths):
                 config["Paths"]["Path%s" % counter] = path
-                counter += 1
             self.__config.importDict(config)
             self.__validate()
 
@@ -668,10 +665,8 @@ class OneTimeConf:
             for option, value in list(options.items()):
                 config["Options"][option] = value
             paths.sort()
-            counter = 0
-            for path in paths:
+            for counter, path in enumerate(paths):
                 config["Paths"]["Path%s" % counter] = path
-                counter += 1
             self.__config.importDict(config)
             self.__validate()
 

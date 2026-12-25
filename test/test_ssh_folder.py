@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -38,9 +37,8 @@ from unittest import mock
 
 import paramiko
 
-from fwbackups import config
+from fwbackups import config, sftp
 from fwbackups import const as constants
-from fwbackups import sftp
 from fwbackups.operations import backup
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
