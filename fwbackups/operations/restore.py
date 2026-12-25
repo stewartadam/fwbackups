@@ -24,7 +24,7 @@ import time
 from enum import Enum
 
 import fwbackups
-from fwbackups import config, diagnostics, filecopy, operations, sftp
+from fwbackups import config, diagnostics, filecopy, hostfiles, operations, sftp
 from fwbackups.i18n import _
 
 
@@ -92,16 +92,31 @@ class RestoreOperation(operations.Common):
         self.logger.logmsg('INFO', _('Starting restore operation'))
         self.config = config.RestoreConf(restorePath)
         self.options = self.getOptions(self.config)
+        self.hostFiles = hostfiles.HostFiles()
         self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
 
     def restoreArchive(self):
-        """Restores the local archive Source to Destination"""
+        """Restores the local archive Source to Destination. Raises a
+        CopyTreeError if files were left out."""
+        errors = []
+
         def cancelOrFilter(member, path):
             """Called for each member, before it is extracted"""
             self.ifCancel()
-            return extractionFilter(member, path)
+            member = extractionFilter(member, path)
+            target = os.path.join(path, member.name)
+            try:
+                self.hostFiles.checkWrite(target)
+            except hostfiles.HidingError as error:
+                # Folders on the way to files that can be restored, such as / itself
+                if not (member.isdir() and self.hostFiles.hasSharedFolders(target)):
+                    errors.append('%s: %s' % (target, error))
+                return None
+            return member
         with ArchiveFile.open(self.options['Source'], 'r') as archive:
             archive.extractall(self.options['Destination'], filter=cancelOrFilter)
+        if errors:
+            raise filecopy.CopyTreeError(errors)
 
     def logAttributeErrors(self, errors):
         """Logs a warning if permissions or dates could not be restored. errors
@@ -115,9 +130,24 @@ class RestoreOperation(operations.Common):
         """Restores the local folder Source to Destination"""
         attributeErrors = []
         try:
-            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors, checkCancel=self.ifCancel)
+            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors,
+                              checkCancel=self.ifCancel, checkPath=self.hostFiles.checkWrite)
         finally:
             self.logAttributeErrors(attributeErrors)
+
+    def hostHasDestination(self):
+        """Returns False if nothing that is restored to Destination would reach
+        this computer, because the Flatpak has a folder of its own there. Logs an
+        error in that case."""
+        destination = self.options['Destination']
+        try:
+            if self.hostFiles.state(destination, followLinks=True) or self.hostFiles.hasSharedFolders(destination):
+                return True
+        except OSError as error:
+            self.logger.logmsg('ERROR', str(error))
+            return False
+        self.logger.logmsg('ERROR', _("Can't restore to `%s', because the Flatpak has no access to that folder of your computer. Choose another one, such as a folder in your home folder.") % destination)
+        return False
 
     def start(self):
         """Restores a backup. If it is cancelled, what was restored until then
@@ -163,6 +193,8 @@ class RestoreOperation(operations.Common):
 
         # We don't want to raise a hard error, that's already in the log.
         # So we settle for a simple return false.
+        if not self.hostHasDestination():
+            return False
         # don't need source type logic, /destination/ is always a folder
         if not self.prepareDestinationFolder(self.options['Destination']):
             return False
@@ -176,7 +208,8 @@ class RestoreOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 try:
                     attributeErrors = []
-                    sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors, checkCancel=self.ifCancel)
+                    sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors,
+                                 checkCancel=self.ifCancel, checkPath=self.hostFiles.checkWrite)
                     self.logAttributeErrors(attributeErrors)
                     # This is used later to terminate the restore operation early
                     remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])
