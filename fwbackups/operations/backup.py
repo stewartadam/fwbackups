@@ -336,44 +336,20 @@ class BackupOperation(operations.Common):
         return allReadable
 
     def createPkgLists(self):
-        """Create the pkg lists in tempdir"""
-        # Start as a dictionary so we can keep track of which items we have already
-        # processed. See comment at retur for more info.
-        pkgListFiles = {}
-        for path in os.environ['PATH'].split(':'):
-            if os.path.exists(os.path.join(path, 'rpm')) and 'rpm' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='rpm - Package list - tmp')
-                fh = os.fdopen(fd, "w")
-                # try with rpm-python, but if not just execute it like the rest
-                try:
-                    import rpm
-                    pyrpm = True
-                except ImportError:
-                    pyrpm = False
-                if pyrpm:
-                    ts = rpm.ts()
-                    # Equivalent to rpm -qa
-                    mi = ts.dbMatch()
-                    for hdr in mi:
-                        fh.write("%s-%s-%s.%s\n" % (hdr['name'], hdr['version'], hdr['release'], hdr['arch']))
-                else:
-                    fwbackups.execute('rpm -qa', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['rpm'] = path
-                fh.close()
-            if os.path.exists(os.path.join(path, 'pacman')) and 'pacman' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='Pacman - Package list - tmp')
-                fh = os.fdopen(fd, 'w')
-                fwbackups.execute('pacman -Qq', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['pacman'] = path
-                fh.close()
-            if os.path.exists(os.path.join(path, 'dpkg')) and 'dpkg' not in pkgListFiles:
-                fd, path = tempfile.mkstemp(suffix='.txt', prefix='dpkg - Package list - tmp')
-                fh = os.fdopen(fd, 'w')
-                fwbackups.execute('dpkg -l', env=self.environment, shell=True, stdoutfd=fh)
-                pkgListFiles['dpkg'] = path
-                fh.close()
-        # We want to return a list of only the filenames
-        return list(pkgListFiles.values())
+        """Create the pkg lists in tempdir. Returns the paths of the files."""
+        pkgListFiles = []
+        for tool, name, command in [
+                ('rpm', 'rpm', 'rpm -qa'),
+                ('pacman', 'Pacman', 'pacman -Qq'),
+                ('dpkg', 'dpkg', 'dpkg -l')]:
+            # Not shutil.which(): inside Flatpak, the package manager is on the host
+            if fwbackups.execute('command -v %s >/dev/null' % tool, env=self.environment, shell=True)[0] != 0:
+                continue
+            fd, path = tempfile.mkstemp(suffix='.txt', prefix='%s - Package list - tmp' % name)
+            with os.fdopen(fd, 'w') as fh:
+                fwbackups.execute(command, env=self.environment, shell=True, stdoutfd=fh)
+            pkgListFiles.append(path)
+        return pkgListFiles
 
     def createDiskInfo(self):
         """Print disk info to a file in tempdir"""
