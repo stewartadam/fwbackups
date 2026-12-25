@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -172,7 +171,7 @@ class GuideTest(unittest.TestCase):
 
     def test_tables_match(self):
         with open(os.path.join(ROOT, release_notes.GUIDE), encoding='utf-8') as guide:
-            documented = re.findall(r'^\| `(\w+)` \|', guide.read(), re.M)
+            documented = re.findall(r'^\| `(\w+)` \|', guide.read(), re.MULTILINE)
         self.assertEqual(tuple(documented), release_notes.TYPES + release_notes.AREAS)
 
 

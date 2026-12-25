@@ -45,7 +45,8 @@ Don't edit `ChangeLog` in a pull request. It is written from these notes when a 
 To release a new version, please:
 
 * Add `ChangeLog` entries [from the pull requests' notes](docs/contributing/release-notes.md#writing-the-changelog-for-a-release)
-* Update version in `meson.build`
+* Update the version in `fwbackups/VERSION`, such as `1.2.3` or `1.2.3-beta.1`. Everything else reads it from there
+* Add the release to `data/com.diffingo.fwbackups.metainfo.xml.in`, with `~` instead of `-` for a pre-release, such as `1.2.3~beta.1`. The tests check that the two match
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
 * Add changelog entry in `fwbackups.spec`

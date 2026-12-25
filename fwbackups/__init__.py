@@ -22,12 +22,13 @@ import sys
 import shutil
 import subprocess
 
+from importlib import resources
 from threading import Thread
 from . import const as constants
-from .i18n import encode
 
 __author__ = "Stewart Adam <s.adam@diffingo.com>"
-__version__ = "1.43.8-rc4"
+# meson.build and pyproject.toml read the version from the same file
+__version__ = resources.files(__name__).joinpath('VERSION').read_text(encoding='utf-8').strip()
 __license__ = "GPL-2.0-or-later"
 
 
@@ -79,13 +80,17 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
         env.pop('G_MESSAGES_DEBUG', None)
         env.pop('G_DEBUG', None)
 
-        flatpak_spawn = shutil.which("flatpak-spawn")
+        # Without the "or", a missing flatpak-spawn would be a TypeError for a list
+        # instead of the OSError that callers expect for a missing program
+        flatpak_spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
+        # With --watch-bus, a command on the host ends when flatpak-spawn is killed.
+        # Otherwise it would keep running after the operation was cancelled.
         if type(command) is list:
-            command = [flatpak_spawn, '--host'] + command
+            command = [flatpak_spawn, '--watch-bus', '--host'] + command
         else:
-            command = f'{flatpak_spawn} --host {command}'
+            command = f'{flatpak_spawn} --watch-bus --host {command}'
 
-    sub = subprocess.Popen(encode(command), stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
+    sub = subprocess.Popen(command, stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub
 
 
@@ -117,7 +122,6 @@ def CheckPerms(path, mustExist=False):
 
 def CheckPermsRead(path, mustExist=False):
     """Checks for read permissions."""
-    path = encode(path)
     if not os.path.exists(path) and not mustExist:
         path = os.path.dirname(path)
     return os.access(path, os.R_OK)
@@ -125,7 +129,6 @@ def CheckPermsRead(path, mustExist=False):
 
 def CheckPermsWrite(path, mustExist=False):
     """Checks for write permissions."""
-    path = encode(path)
     if not os.path.exists(path) and not mustExist:
         path = os.path.dirname(path)
     return os.access(path, os.W_OK)
