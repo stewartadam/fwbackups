@@ -36,6 +36,26 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-25" version="1.44.0">
+      <description translate="no">
+        <p>This release makes backups and restores more reliable, fixes several security problems and changes some behavior. Please check these points after updating:</p>
+        <ul>
+          <li>If you back up to a remote host with "Direct copy of the files and folders", make a new backup. Older ones made with the Flatpak can lack files.</li>
+          <li>Other users of a remote host may be able to read backups made there by older versions. Restrict or delete them.</li>
+          <li>A backup that finishes with errors, such as a missing path, is now saved as a partial backup and never replaces a full one.</li>
+          <li>Old backups are removed only after the new one succeeds, so the destination needs room for one more backup.</li>
+          <li>Variables such as $HOME in exclusions are no longer replaced. Write the full path instead.</li>
+          <li>In the Flatpak, "before" and "after" commands now run completely on the host.</li>
+        </ul>
+        <p>Other changes:</p>
+        <ul>
+          <li>Host names, user names, keys and ports can come from ~/.ssh/config.</li>
+          <li>Disk information can be saved without root permissions.</li>
+          <li>Restoring a folder keeps permissions, dates and links.</li>
+          <li>Translations work again.</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-11-04" version="1.43.8" />
     <release date="2025-11-02" version="1.43.8~rc4" type="development" />
     <release date="2025-02-24" version="1.43.8~rc3" type="development" />

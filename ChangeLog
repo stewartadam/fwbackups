@@ -1,30 +1,150 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
-|| Version 1.43.8 changes ||
-  * Thu Dec 24 2026 Stewart Adam <s.adam at diffingo.com>
-    - Write backups under a temporary name until they are finished, so that an
-      interrupted backup no longer replaces the last good one
-    - Keep the last good backup until the new one is finished, also when the
-      number of old backups to keep is 0
-    - Save a backup that finished with errors as a partial backup, and never
-      remove a full backup to make room for one
-    - Fix cancelling a backup leaving tar or rsync running
-    - Skip a backup of a set while another one of the same set is running
-    - Fix a set removing the backups of sets whose name starts with its own name
-    - Cancel command line backups cleanly on SIGTERM, such as when logging out
-    - Log the environment, tool versions, destination filesystem and free
-      space, and a summary for each backup (#23)
-    - Report a backup as failed when one of its paths is missing or unreadable
-    - Log the exit status of tar and rsync, and any messages they print when
-      they succeed
-    - Report a backup as failed when files could not be uploaded to a remote
-      host, and log how much was uploaded
-    - Fix translations not being loaded, and always use the English names for
-      backups and log levels so that they are recognised in any language
-    - Fix the window staying locked after cancelling a one-time backup
-    - Fix losing the user's own crontab entries when the crontab could not be
-      read, or when installing the new one failed
+|| Version 1.44.0 changes ||
+  * Fri Dec 25 2026 Stewart Adam <s.adam at diffingo.com>
+    Changes that may need your attention:
+    - If you use the Flatpak and back up to a remote host with "Direct copy of
+      the files and folders", make a new backup after updating. Backups made
+      by 1.43.8 can lack files without any warning, such as the data of other
+      Flatpak apps (#152)
+    - A path in a set that is missing or can't be read, an error from tar, and
+      a failed upload to a remote host now count as errors. Some of these
+      backups were reported as successful before (#51, #55, #59)
+    - A backup that finishes with errors is saved as Partial-Backup-...
+      instead of Backup-..., and never replaces a full backup (#61)
+    - Old backups are removed only after the new one has succeeded, so the
+      destination needs room for one more backup than before (#56, #61)
+    - A backup of a set is skipped while another one of the same set is
+      running (#56)
+    - Exclusion patterns are used exactly as written. $HOME and other
+      variables in a pattern are no longer replaced: write the full path
+      instead (#66)
+    - Direct copy backups to a remote host now follow the options for hidden
+      files, subfolders and filesystem boundaries, and match exclusions like
+      local ones. Existing sets may upload fewer files than before (#65, #84)
+    - New backups on a remote host can be read only by the account that made
+      them. Other accounts that copy them from there lose access (#92)
+    - The command-line tools exit with status 1 when a backup fails or a set
+      is not found, and 3 when it is saved as a partial backup (#64)
+    - The command to run after a backup now also runs if the backup could not
+      start, for example because the server could not be used (#130)
+    - In the Flatpak, all parts of a "before" or "after" command now run on
+      the host. Parts after ;, &&, | or a line break used to run in the
+      sandbox (#131)
+    - In the Flatpak, backups and restores to a folder that only the Flatpak
+      can see, such as /tmp, now fail with an error. Before, the backups were
+      empty and the restored files were lost (#148, #152)
+    - Remote host connections use the host names, user names and keys from
+      ~/.ssh/config, and fwbackups-runonce uses its port when --remote-port is
+      not given (#76, #81)
+    - Archives for a remote host are prepared in /var/tmp instead of /tmp,
+      unless another temporary folder is set (#149)
+    - Windows is no longer supported (#106)
 
+    Security:
+    - Direct copy backups to a remote host now keep file permissions, and
+      other users of the remote host can no longer read new backups. Existing
+      backups keep their permissions: restrict or delete them yourself (#65,
+      #92)
+    - Restoring a tampered archive can no longer write files outside the
+      destination (#68)
+    - Restoring a folder no longer overwrites files outside the destination by
+      following links in it (#86, #89)
+    - A malicious server can no longer write files outside the destination
+      when a folder is restored from it (#90)
+    - Private files and folders restored from a folder backup, local or on a
+      remote host, are no longer readable by other users of the computer, also
+      while the restore is running (#71, #91, #94)
+
+    New features and improvements:
+    - The port of a remote host can be left empty to use the one from
+      ~/.ssh/config, or 22 (#81)
+    - The Flatpak can now back up the data of other Flatpak apps to a remote
+      host (#153)
+    - Disk information no longer needs root, and is saved as a readable table
+      and as JSON (#141)
+    - Warn when the window opens if cron is not installed, as scheduled
+      backups will not run (#53)
+    - Show the rejected crontab when the schedule can't be saved (#52)
+    - Log the environment, tool versions, destination filesystem and free
+      space, a summary of each backup, and the exit status and messages of tar
+      and rsync (#54, #58)
+    - The log says in full why a backup or restore could not start or a
+      restore crashed, without turning on debug messages (#140)
+    - Opening fwbackups deletes temporary archives that interrupted backups to
+      a remote host left on this computer (#150)
+    - Backups finish one second sooner (#155)
+
+    Backup fixes:
+    - An interrupted backup no longer replaces the last good one (#56)
+    - Cancelling a backup now also stops tar and rsync, and the command-line
+      tools cancel cleanly on SIGTERM, such as when logging out (#56, #128)
+    - A set no longer removes the backups of sets whose name starts with its
+      own name (#56)
+    - Removing an old backup that is a link to a folder no longer deletes the
+      files in that folder (#104)
+    - Backups without subfolders now include the files directly in the chosen
+      folders (#74)
+    - Backups made with the Flatpak now include the list of installed
+      packages. If the list can't be made, its file in the backup has the
+      reason (#145)
+    - The package list can be chosen again after the first one-time backup,
+      without restarting fwbackups (#142)
+    - The log has a warning when disk information could not be saved (#134)
+    - The window no longer stays locked after cancelling a one-time backup
+      (#69)
+
+    Restore fixes:
+    - Restoring a folder keeps permissions and dates, and restores symbolic
+      links as links (#68, #71, #86, #94)
+    - When some files of a folder can't be restored, the rest still is, the
+      restore is reported as failed and the log lists what failed (#68, #86)
+    - Restoring an archive no longer stops at read-only files that exist
+      already or, in the Flatpak, at links to absolute paths (#68, #129)
+    - Cancelling a restore now stops it. What was restored until then is kept
+      (#137)
+
+    Remote host fixes:
+    - Direct copy backups to a remote host keep the dates of files and folders
+      (#65)
+    - If a server can't be reached or does not respond, backups, restores and
+      the connection test now say so (#111, #138)
+
+    Set and schedule fixes:
+    - Saving a set with a % in a path or command no longer fails and empties
+      its settings, and the previous settings are kept when saving fails (#67)
+    - A blank line in the exclusions no longer leaves everything out of tar
+      backups (#66)
+    - Exclusions that start with # or ; no longer disappear when a set is
+      loaded (#72)
+    - Clearer messages for a settings file of the wrong type and for a set
+      that can't be opened for editing (#107, #126)
+    - The user's own crontab entries are no longer lost when the crontab can't
+      be read or saved (#63)
+    - Old fwbackups 1.42 entries in /etc/crontab are kept if the file can't be
+      backed up first (#126)
+    - Saving the schedule no longer fails when the crontab has a line that is
+      not UTF-8, or adds one more entry each time for a set with a # in its
+      name (#101)
+    - Other sets are still scheduled when the settings of one set are damaged
+      (#67)
+    - Scheduled Flatpak backups no longer upload empty archives to a remote
+      host (#146)
+
+    Other fixes:
+    - fwbackups-runonce no longer crashes on every run, both command-line
+      tools work even if the app was never opened, and fwbackups-run continues
+      when one set can't be loaded (#64)
+    - Translations are loaded again, also for many messages that always
+      appeared in English (#75, #114)
+    - Backups, restores and connection tests started from the window no longer
+      keep a CPU core busy (#139)
+    - fwbackups no longer crashes on start after upgrading from 1.43.3rc5 or
+      older (#70)
+    - The About window and the log show the right version instead of
+      1.43.8-rc4 (#112)
+
+|| Version 1.43.8 changes ||
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
     - Add option to constrain backups to single filesystem (fixes #32)
 
