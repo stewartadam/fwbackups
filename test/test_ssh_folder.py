@@ -223,6 +223,102 @@ class SSHFolderTests(unittest.TestCase):
         self.assertFalse(os.path.exists(staged))
         self.assertEqual(os.listdir(self.remote), [])
 
+    def stagingFolder(self, tempDir='', **environment):
+        """Returns where archives are built if Python's own choice is /tmp"""
+        operation = backup.BackupOperation()
+        with mock.patch.dict(os.environ, environment), mock.patch.object(tempfile, 'tempdir', '/tmp'), \
+                mock.patch.object(config.PrefsConf, 'get', return_value=tempDir):
+            for name in {'TMPDIR', 'TEMP', 'TMP'} - set(environment):
+                os.environ.pop(name, None)
+            return operation.getStagingFolder()
+
+    def test_archives_are_not_built_in_tmp_by_default(self):
+        large = os.path.join(self.work, 'large')
+        with mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large):
+            self.assertEqual(self.stagingFolder(), '/tmp')  # it doesn't exist
+            os.mkdir(large)
+            self.assertEqual(self.stagingFolder(), large)
+            self.assertEqual(self.stagingFolder(TMPDIR='/does/not/exist'), large)
+            # What the user chose wins
+            self.assertEqual(self.stagingFolder(tempDir='/chosen'), '/chosen')
+            self.assertEqual(self.stagingFolder(TMPDIR='/tmp/'), '/tmp')
+            with mock.patch.object(backup.os, 'access', return_value=False):
+                self.assertEqual(self.stagingFolder(), '/tmp')
+            with mock.patch.object(constants, 'IS_FLATPAK', True):
+                self.assertEqual(self.stagingFolder(), '/tmp')
+
+    def test_archive_in_the_large_temporary_folder(self):
+        # Inside the source, like /var/tmp in a backup of /var
+        large = os.path.join(self.source, 'large')
+        os.mkdir(large)
+        leftover = os.path.join(large, 'Incomplete-Backup-docs-2020-01-01_00-00.tar.gz')
+        staged = []
+        upload = sftp._upload
+
+        def recordingUpload(sftpClient, src, dst, stats=None):
+            staged.append((os.path.dirname(src), stat.S_IMODE(os.stat(src).st_mode)))
+            return upload(sftpClient, src, dst, stats)
+
+        environment = {name: value for name, value in os.environ.items() if name not in ('TMPDIR', 'TEMP', 'TMP')}
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            write(leftover)
+            with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
+                    mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
+                    mock.patch.object(sftp, '_upload', recordingUpload):
+                archive = self.backup(Engine=engine)
+                self.assertEqual(staged.pop(), (large, 0o600))
+                self.assertEqual(os.listdir(large), [])
+                with tarfile.open(archive) as fh:
+                    self.assertEqual([name for name in fh.getnames() if 'Incomplete-' in name], [])
+
+    def smallFolder(self, folder):
+        """Makes tar run out of space in folder after 100 KB or less. A limit on the
+        file size stands in for a full disk, which would need root: writing
+        fails halfway through the archive in the same way."""
+        executeSub = backup.fwbackups.executeSub
+
+        def limitedExecuteSub(command, **options):
+            if "'%s/Incomplete-" % folder in command:
+                command = "trap '' XFSZ; ulimit -f 100; " + command
+            return executeSub(command, **options)
+
+        return mock.patch.object(backup.fwbackups, 'executeSub', limitedExecuteSub)
+
+    def writeLargeFile(self):
+        """Adds a 1 MB file that can't be compressed. Returns (path, content)"""
+        path, content = os.path.join(self.source, 'big'), os.urandom(1024 * 1024)
+        with open(path, 'wb') as fh:
+            fh.write(content)
+        return path, content
+
+    def test_backup_is_complete_if_tmp_is_too_small(self):
+        path, content = self.writeLargeFile()
+        large = os.path.join(self.work, 'large')
+        os.mkdir(large)
+        environment = {name: value for name, value in os.environ.items() if name not in ('TMPDIR', 'TEMP', 'TMP')}
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
+                    mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
+                    self.smallFolder('/tmp'):
+                archive = self.backup(Engine=engine)
+                self.assertTrue(os.path.basename(archive).startswith('Backup-docs-'), archive)
+                with tarfile.open(archive) as fh:
+                    self.assertEqual(fh.extractfile(path.lstrip('/')).read(), content)
+
+    def test_temporary_folder_runs_out_of_space(self):
+        self.writeLargeFile()
+        staging = os.path.join(self.work, 'staging')
+        os.mkdir(staging)
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging), self.smallFolder(staging):
+                archive = self.backup(Engine=engine, expected=False)
+                self.assertIn('File too large', ''.join(message for level, message in self.messages if level == 'ERROR'))
+                # Saved, but never as a complete backup
+                self.assertTrue(os.path.basename(archive).startswith('Partial-Backup-docs-'), archive)
+                self.assertEqual(os.listdir(self.remote), [os.path.basename(archive)])
+                self.assertEqual(os.listdir(staging), [])
+                os.remove(archive)
+
     def test_backup_is_private_from_the_start(self):
         seen = []
         upload = sftp._upload

@@ -106,6 +106,12 @@ class PackageListTests(unittest.TestCase):
         self.assertIn('no packages found', lists['dpkg'])
         self.assertEqual(severity, 'INFO')
 
+    def test_full_disk(self):
+        with mock.patch('tempfile.mkstemp', side_effect=OSError(28, 'No space left on device')):
+            lists, [(severity, message)] = self.packageLists(self.host)
+        self.assertEqual((lists, severity), ({}, 'WARNING'))
+        self.assertIn('No space left on device', message)
+
     def test_flatpak_lists_the_packages_of_the_host(self):
         self.fake(self.host, 'dpkg', 'echo "dpkg $*"')
         self.fake(self.sandbox, 'rpm', 'echo sandbox')

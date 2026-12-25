@@ -40,6 +40,9 @@ echo "$command"
 # another path on the host, so temporary files such as the disk information can't be there.
 env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
 tar xOf "$work/backups/Backup-my 'docs'-"*.tar "${work#/}/documents/file" | grep -x content
+# lsblk runs on the host, without root permissions
+tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/Disk Information (lsblk).json' | grep '"kname"'
+tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/Disk Information (lsblk).txt' | tee /dev/stderr | grep -q MOUNTPOINT
 
 echo '== A scheduled backup to a server'
 cat > "$work/server.py" <<'PYTHON'
