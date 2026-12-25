@@ -18,36 +18,24 @@
 """
 Tests that connections follow the user's ~/.ssh/config.
 
-Run with: python test/test_ssh_config.py
-The SSH server runs inside the test, on a free local port. Everything is written
-to a temporary folder, which is also the home folder with the configuration.
+The SSH server runs inside the test, on a free local port.
 """
 import logging
 import os
-import shutil
 import socket
-import sys
-import tempfile
 import threading
 import unittest
 from unittest import mock
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
-SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-os.environ.pop('SSH_AUTH_SOCK', None)
-os.makedirs(os.path.join(SCRATCH, '.fwbackups'))
-os.makedirs(os.path.join(SCRATCH, '.ssh'))
-CONFIG = os.path.join(SCRATCH, '.ssh', 'config')
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+import paramiko
 
-import paramiko  # noqa: E402
+from fwbackups import const as constants
+from fwbackups import fwlogger
+from fwbackups import sftp
+from fwbackups import sshconfig
 
-from fwbackups import fwlogger  # noqa: E402
-from fwbackups import sftp  # noqa: E402
-from fwbackups import sshconfig  # noqa: E402
-
+SSH = os.path.join(constants.USERHOME, '.ssh')
+CONFIG = os.path.join(SSH, 'config')
 KEY = paramiko.ECDSAKey.generate()
 
 # The server logs each connection that fwbackups closes as an error
@@ -74,7 +62,7 @@ class FileServer(paramiko.SFTPServerInterface):
     """Has nothing but folders"""
 
     def stat(self, path):
-        return paramiko.SFTPAttributes.from_stat(os.stat(SCRATCH))
+        return paramiko.SFTPAttributes.from_stat(os.stat(SSH))
 
     lstat = stat
 
@@ -92,7 +80,10 @@ def serve(listener, key):
 
 
 def setUpModule():
-    global listener, port
+    global environment, listener, port
+    environment = dict(os.environ)
+    os.environ.pop('SSH_AUTH_SOCK', None)  # no keys from the user's agent
+    os.mkdir(SSH)
     listener = socket.create_server(('127.0.0.1', 0))
     port = listener.getsockname()[1]
     threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
@@ -100,7 +91,7 @@ def setUpModule():
 
 def tearDownModule():
     listener.close()
-    shutil.rmtree(SCRATCH, ignore_errors=True)
+    os.environ.update(environment)
 
 
 class SSHConfigTestCase(unittest.TestCase):
@@ -123,7 +114,7 @@ class ConnectionTests(SSHConfigTestCase):
     """Real connections, with the arguments that the backup operations use"""
 
     def writeKey(self, name, password=None):
-        path = os.path.join(SCRATCH, '.ssh', name)
+        path = os.path.join(SSH, name)
         KEY.write_private_key_file(path, password)
         self.addCleanup(os.remove, path)
 
@@ -134,7 +125,7 @@ class ConnectionTests(SSHConfigTestCase):
 
     def test_password_with_unusable_keys(self):
         """These make paramiko raise an error instead of trying the password"""
-        with open(os.path.join(SCRATCH, '.ssh', 'binary'), 'wb') as fh:
+        with open(os.path.join(SSH, 'binary'), 'wb') as fh:
             fh.write(b'\x30\x82\xff\xfe')
         self.configure('Host *\n  IdentityFile ~/.ssh/missing\n  IdentityFile ~/.ssh\n  IdentityFile ~/.ssh/binary\n')
         self.assertTrue(sftp.testConnection('127.0.0.1', 'me', 'secret', port, '/'))
@@ -227,7 +218,3 @@ class ResolveTests(SSHConfigTestCase):
         self.configure('Host nas\n  User me\n')
         self.assertEqual(sshconfig.configuredUsername('nas'), 'me')
         self.assertEqual(sshconfig.configuredUsername('other'), '')
-
-
-if __name__ == '__main__':
-    unittest.main()
