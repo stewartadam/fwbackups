@@ -116,7 +116,7 @@ learned a lot through maintaining fwbackups and want to thank all the users for
 the support, feature requests, pull requests. I hope that you still find the
 software useful.
 
-Given the above, the plans around the 1.44 C++ rewrite of fwbackups are also on
+Given the above, the plans around a C++ rewrite of fwbackups are also on
 hold. The `cplusplus` branch of this repo has a functional, cross-platform
 Qt4-based UI and cmake build system with limited bindings to boxbackup, but
 should be considered as abandoned/for reference only.
