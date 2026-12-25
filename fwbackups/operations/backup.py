@@ -19,6 +19,7 @@ This file contains the logic for the backup operation
 """
 import os
 import re
+import shlex
 import sys
 import tempfile
 import time
@@ -55,6 +56,13 @@ ONETIME_NAME = 'OneTime'
 # that looks for finished backups.
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
+
+
+def parseExcludes(text):
+    """Returns the list of patterns in a set's Excludes option, which has one
+    per line. Blank lines are left out: tar takes an empty pattern to match
+    everything."""
+    return [line for line in (text or '').split('\n') if line.strip()]
 
 
 def parseBackupName(name, setName, prefix=''):
@@ -243,7 +251,7 @@ class BackupOperation(operations.Common):
                         'FollowLinks', 'Sparse', 'SingleFilesystem', 'PkgListsToFile',
                         'DiskInfoToFile', 'Nice', 'OldToKeep'] if option in self.options]
             summary.append('Paths=%i' % len(self.config.getPaths()))
-            summary.append('Excludes=%i' % len([i for i in (self.options.get('Excludes') or '').split('\n') if i]))
+            summary.append('Excludes=%i' % len(parseExcludes(self.options.get('Excludes'))))
             summary.append('CommandBefore=%s' % bool(self.options.get('CommandBefore')))
             summary.append('CommandAfter=%s' % bool(self.options.get('CommandAfter')))
             self.logger.logmsg('DEBUG', _('Set options: %s') % ', '.join(summary))
@@ -368,11 +376,11 @@ class BackupOperation(operations.Common):
         if self.options['DestinationType'] == 'remote (ssh)':
             self.workDest = os.path.join(self.getStagingFolder(), os.path.basename(self.incompletePath(self.dest)))
         if self.options['Engine'] == 'rsync':
-            command = 'rsync -g -o -p -t -R'
+            # Always with -r: without it, rsync skips folders altogether. If
+            # subfolders are not wanted, backupPaths() excludes them.
+            command = 'rsync -r -g -o -p -t -R'
             if self.options['Incremental']:
                 command += ' -u --del'
-            if self.options['Recursive']:
-                command += ' -r'
             if not self.options['BackupHidden']:
                 command += ' --exclude=.*'
             if self.options['SingleFilesystem']:
@@ -383,9 +391,6 @@ class BackupOperation(operations.Common):
                 command += ' -L'
             else:
                 command += ' -l'
-            if self.options['Excludes'] is not None and self.options['Excludes'] != "":
-                for i in self.options['Excludes'].split('\n'):
-                    command += ' --exclude="%s"' % i
         elif self.options['Engine'] == 'tar':
             command = "tar rf '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
         elif self.options['Engine'] == 'tar.gz':
@@ -409,9 +414,9 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
-        if self.options['Excludes']:
-            for i in self.options['Excludes'].split('\n'):
-                command += ' --exclude="%s"' % i
+        # The command runs in a shell, but only tar or rsync may interpret the patterns
+        for pattern in parseExcludes(self.options['Excludes']):
+            command += ' ' + shlex.quote('--exclude=' + pattern)
         # Finally...
         return command
 
@@ -478,17 +483,49 @@ class BackupOperation(operations.Common):
 
             return False
 
-    def runBackupCommand(self, command, path):
+    def pathsToArchive(self, paths):
+        """Returns the paths to add to a tar archive. If subfolders are not
+        included, tar doesn't look inside folders at all. So each folder is
+        followed by what is directly in it, other than its subfolders."""
+        if self.options['Recursive']:
+            return paths
+        followLinks = bool(self.options['FollowLinks'])
+        result = []
+        for path in paths:
+            result.append(path)
+            if os.path.isdir(path) and (followLinks or not os.path.islink(path)):
+                try:
+                    with os.scandir(path) as entries:
+                        result += sorted(entry.path for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
+                except PermissionError:
+                    pass  # already reported by checkPaths()
+        return result
+
+    def tarArguments(self, paths):
+        """Returns what to put after the tar command to add the paths, and the
+        text to send to its stdin (or None)"""
+        if self.options['Recursive']:
+            # This is a fancy way for getting "'one' 'two' 'three'"
+            return "'%s'" % "' '".join(fwbackups.escapeQuotes(path, 1) for path in paths), None
+        # The files in a folder may not all fit on a command line
+        return '--null -T -', '\0'.join(self.pathsToArchive(paths))
+
+    def runBackupCommand(self, command, path, stdin=None):
         """Runs a backup command in a shell and waits for it to finish, while
         letting it be cancelled. Logs its exit status and anything it printed
-        to stderr. Returns True if it exited successfully."""
+        to stderr. Returns True if it exited successfully. The text in stdin,
+        if any, is sent to the command."""
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
         if not constants.IS_FLATPAK and not constants.MSWINDOWS:
             # Replace the shell, or cancelling only kills that and not the command
             command = 'exec ' + command
-        sub = fwbackups.executeSub(command, env=self.environment, shell=True, pass_fds=locks)
+        with tempfile.TemporaryFile() as stdinFile:
+            # Not a pipe: writing to one waits until the command reads it
+            stdinFile.write(os.fsencode(stdin or ''))
+            stdinFile.seek(0)
+            sub = fwbackups.executeSub(command, env=self.environment, shell=True, pass_fds=locks, stdinfd=stdinFile)
         self.pids.append(sub.pid)
         self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
         # track stderr, using nonblocking I/O
@@ -549,15 +586,17 @@ class BackupOperation(operations.Common):
                     self.ifCancel()
                     self._current += 1
                     self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
-                    fh.add(path, recursive=self.options['Recursive'])
+                    for name in self.pathsToArchive([path]):
+                        fh.add(name, recursive=self.options['Recursive'])
                 fh.close()
             else:  # not constants.MSWINDOWS
                 for path in paths:
-                    path = fwbackups.escapeQuotes(path, 1)
                     self.ifCancel()
                     self._current += 1
-                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s '%(c)s'" % {'a': self.options['Nice'], 'b': command, 'c': path}))
-                    if not self.runBackupCommand("nice -n %i %s '%s'" % (self.options['Nice'], command, path), path):
+                    arguments, stdin = self.tarArguments([path])
+                    self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                    if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                         wasAnError = True
 
         elif self.options['Engine'] == 'tar.gz':
@@ -570,19 +609,18 @@ class BackupOperation(operations.Common):
                     self._current += 1
                     self.ifCancel()
                     self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
-                    fh.add(path, recursive=self.options['Recursive'])
+                    for name in self.pathsToArchive([path]):
+                        fh.add(name, recursive=self.options['Recursive'])
                     self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive' % path))
                 fh.close()
             else:  # not constants.MSWINDOWS
                 self._current = 1
-                escapedPaths = [fwbackups.escapeQuotes(i, 1) for i in paths]
-                # This is a fancy way for getting i = "'one' 'two' 'three'"
-                path = "'%s'" % "' '".join(escapedPaths)
+                path = ' '.join(paths)
+                arguments, stdin = self.tarArguments(paths)
                 self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.' % self.options['Engine']))
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path.replace("'", '')})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': path}))
-                # Don't wrap i in quotes; we did this above already when mering the paths
-                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, path), path):
+                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] == 'tar.bz2':
@@ -595,19 +633,18 @@ class BackupOperation(operations.Common):
                     self._current += 1
                     self.ifCancel()
                     self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
-                    fh.add(path, recursive=self.options['Recursive'])
+                    for name in self.pathsToArchive([path]):
+                        fh.add(name, recursive=self.options['Recursive'])
                     self.logger.logmsg('DEBUG', _('Adding path `%s\' to the archive' % path))
                 fh.close()
             else:  # not constants.MSWINDOWS
                 self._current = 1
-                escapedPaths = [fwbackups.escapeQuotes(i, 1) for i in paths]
-                # This is a fancy way for getting i = "'one' 'two' 'three'"
-                path = "'%s'" % "' '".join(escapedPaths)
+                path = ' '.join(paths)
+                arguments, stdin = self.tarArguments(paths)
                 self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.' % self.options['Engine']))
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': path}))
-                # Don't wrap i in quotes; we did this above already when mering the paths
-                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, path), path):
+                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s" % {'a': self.options['Nice'], 'b': command, 'c': arguments}))
+                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] == 'rsync':
@@ -616,6 +653,9 @@ class BackupOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
                 uploaded = {}
+                remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
+                excludes = parseExcludes(self.options['Excludes'])
+                attributes = sftp.AttributeCopier(sftpClient)
                 if not wasAnError:
                     for path in paths:
                         if self.toCancel:
@@ -627,17 +667,26 @@ class BackupOperation(operations.Common):
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                         # a missing path was already reported by checkPaths(); put() skips it
                         try:
-                            sent = sftp.put(sftpClient, path, os.path.normpath(self.options['RemoteFolder'] + os.sep + os.path.basename(self.workDest) + os.sep + os.path.dirname(path)), symlinks=not self.options['FollowLinks'], excludes=self.options['Excludes'].split('\n'), stats=uploaded)
+                            sent = sftp.put(sftpClient, path, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
+                                            symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
+                                            hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes)
                             if not sent and os.path.exists(path):
                                 raise IOError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except (IOError, os.error) as error:
                             # Carry on with the other paths, but the backup is incomplete
                             wasAnError = True
                             self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                        if os.path.exists(path):
+                            attributes.addParents(path, remoteDest)
                 if not self.toCancel:
+                    attributes.finish()
                     # Raises an error if files are missing because the connection
                     # was lost: then the backup was cut off, not finished with errors
                     sftpClient.stat(self.options['RemoteFolder'])
+                if attributes.errors:
+                    # Not an error: some servers don't support it, and no data is missing
+                    self.logger.logmsg('WARNING', _('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
+                        'count': len(attributes.errors), 'error': attributes.errors[0]})
                 self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
                     'files': uploaded.get('files', 0),
                     'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
@@ -653,9 +702,16 @@ class BackupOperation(operations.Common):
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s' % {'a': self._current, 'b': self._total, 'c': path}))
                         shutil_modded.copytree_fullpaths(path, self.workDest)
                     else:  # not constants.MSWINDOWS; UNIX/OS X can call rsync binary
+                        pathCommand = command
+                        if not self.options['Recursive']:
+                            # With -R, rsync leaves out what is before a `/./' in the path
+                            folder = os.path.normpath('/' + path.split('/./', 1)[-1].lstrip('/')).rstrip('/')
+                            # Escape wildcards in the path; only the last * is one
+                            folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
+                            pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
                         path = fwbackups.escapeQuotes(path, 1)
-                        self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'" % {'a': self.options['Nice'], 'b': command, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)}))
-                        if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], command, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
+                        self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'" % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)}))
+                        if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], pathCommand, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
                             wasAnError = True
 
         self.logCommandStatuses()

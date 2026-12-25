@@ -23,6 +23,7 @@ fwbackups/engines/tar.py
 fwbackups/engines/__init__.py
 fwbackups/i18n.py
 fwbackups/sftp.py
+fwbackups/sshconfig.py
 fwbackups/__main__.py
 fwbackups/const.py
 fwbackups/diagnostics.py
