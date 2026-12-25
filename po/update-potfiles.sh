@@ -10,13 +10,13 @@ fi
 
 pushd ..
 
-# Sorted, so the order doesn't depend on the file system.
-{
-  find fwbackups -name '*.ui'
-  find fwbackups -name '*.py'
-  find bin -name 'fwbackups*'
-  echo "data/com.diffingo.fwbackups.desktop.in"
-  echo "data/com.diffingo.fwbackups.metainfo.xml.in"
-} | LC_ALL=C sort > "$POTFILES"
+rm -f "$POTFILES"
+
+find fwbackups -name '*.ui' >> "$POTFILES"
+find fwbackups -name '*.py' >> "$POTFILES"
+find bin -name 'fwbackups*' >> "$POTFILES"
+
+echo "data/com.diffingo.fwbackups.desktop.in" >> "$POTFILES"
+echo "data/com.diffingo.fwbackups.metainfo.xml.in" >> "$POTFILES"
 
 popd
