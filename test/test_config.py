@@ -22,6 +22,7 @@ Needs no network and no SSH server. Everything is written to a temporary
 folder, and the crontab is never touched.
 """
 import base64
+import json
 import os
 import shutil
 import stat
@@ -38,6 +39,7 @@ os.environ['USERPROFILE'] = SCRATCH
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
+import fwbackups
 from fwbackups import config, cron, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
@@ -190,6 +192,31 @@ class OperationOptionsTest(ConfigTestCase):
                     self.assertIs(type(operation.options[option]), type(value))
         forced = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock(), forceRun=True)
         self.assertIs(forced.options['Enabled'], True)
+
+
+class OldFilesTest(ConfigTestCase):
+    """Files in test/configs are as each old version wrote them. upgraded.json
+    is what 1.43.8-rc4 turned them into: later versions must do the same."""
+
+    def assertUpgraded(self, kind, folder, path, conf):
+        with open(os.path.join(HERE, 'configs', 'upgraded.json'), encoding='utf-8') as fh:
+            expected = json.load(fh)[kind]
+        for name, sections in expected.items():
+            with self.subTest(name):
+                shutil.copy(os.path.join(folder, name), path)
+                for attempt in ('upgrade', 'reload'):
+                    settings = conf()
+                    self.assertEqual(settings.get('General', 'Version'), fwbackups.__version__, attempt)
+                    actual = config.ConfigFile(path).generateDict()
+                    del actual['General']['Version']
+                    self.assertEqual(actual, sections, attempt)
+
+    def test_sets(self):
+        self.assertUpgraded('sets', os.path.join(HERE, 'configs'), setPath('old'), lambda: config.BackupSetConf(setPath('old')))
+
+    def test_preferences(self):
+        with mock.patch.object(cron, 'is_available', return_value=False):
+            self.assertUpgraded('prefs', os.path.join(HERE, 'configs', 'prefs'), constants.PREFSLOC, config.PrefsConf)
 
 
 class WrongTypeTest(ConfigTestCase):
