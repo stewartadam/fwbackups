@@ -544,7 +544,7 @@ class fwbackupsApp(Adw.Application):
     def help(self):
         """Open the online user manual"""
         import webbrowser
-        webbrowser.open_new(constants.USER_GUIDE_URL)
+        webbrowser.open_new('http://downloads.diffingo.com/fwbackups/docs/%s-html/' % fwbackups.__version__)
 
     def hide(self, widget, event=None):
         """Wrapper for closing a window non-destructively"""
