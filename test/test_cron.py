@@ -137,7 +137,7 @@ class RegenerateTests(CrontabTestCase):
     def test_own_entries_are_kept_when_a_schedule_is_saved(self):
         own = (b'# my jobs\n\nMAILTO=me@example.com\nPATH = "/usr/bin:/bin"\n@daily other-job\n@reboot\ttabbed-job\n'
                b'*/5 1-3,7 * jan mon-fri  date "+\\%F" # not by fwbackups\n#0 1 * * * switched-off-job\n'
-               b'0 1 * * * my-fwbackups-run-wrapper\n   0 2 * * * indented-job\n' + 'ünï-job 文\n'.encode('utf-8'))
+               b'0 1 * * * my-fwbackups-run-wrapper\n   0 2 * * * indented-job\n' + 'ünï-job 文\n'.encode())
         path = constants.SETLOC.joinpath('docs.conf')
         self.addCleanup(os.remove, path)
         for entry in ['0 2 * * *', '30 4 1 * 1,5']:
