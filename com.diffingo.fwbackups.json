@@ -16,7 +16,6 @@
     "--socket=wayland",
     "--filesystem=host",
     "--filesystem=/boot",
-    "--filesystem=/run/media",
     "--filesystem=/tmp",
     "--filesystem=/var",
     "--filesystem=~/.local/share/flatpak",
