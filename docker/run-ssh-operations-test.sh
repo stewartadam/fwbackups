@@ -66,5 +66,16 @@ while True:
         time.sleep(0.2)
 PY
 
-cd /workspace/test
-python test.operations.py
+# With FWBACKUPS_TEST_COVERAGE_FILE set, also records which lines the test runs.
+# This runs in /workspace, because the coverage settings and file paths are
+# relative to it.
+cd /workspace
+if [[ -n "${FWBACKUPS_TEST_COVERAGE_FILE:-}" ]]; then
+    export COVERAGE_FILE=/tmp/coverage/ssh
+    mkdir -p /tmp/coverage
+    coverage run test/test.operations.py
+    coverage combine
+    cp "${COVERAGE_FILE}" "${FWBACKUPS_TEST_COVERAGE_FILE}"
+else
+    python test/test.operations.py
+fi

@@ -23,6 +23,7 @@ Documentation = "https://downloads.diffingo.com/fwbackups/docs/html/"
 
 [dependency-groups]
 dev = [
+    "coverage>=7.10.0,<8",
     "pyinstaller>=6.12.0",
     "pyinstaller-versionfile>=2.1.1",
     "pytest>=9.0.0,<10",
@@ -37,6 +38,14 @@ build-backend = "hatchling.build"
 testpaths = ["test"]
 # So that the tests also run without fwbackups being installed.
 pythonpath = ["."]
+
+[tool.coverage.run]
+# Folders, so that files no test imports are counted too.
+source = ["fwbackups", "bin"]
+# The tests also start the command-line tools as separate processes.
+patch = ["subprocess"]
+# So that coverage recorded in the Docker SSH test can be combined with the rest.
+relative_files = true
 
 [tool.ruff.lint]
 # Keep the pre-0.17 default rule set; ruff 0.17 expanded the defaults.

@@ -6,6 +6,18 @@ Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cr
 
 pytest finds every `test/test_*.py`, so a new test file needs no change to the CI workflow. `test/conftest.py` gives the tests a throwaway home folder, which is emptied before each file, so a test file can import `fwbackups` directly. Run the tests through pytest only: without `conftest.py` they would use your real `~/.fwbackups`.
 
+### Coverage
+
+To see which lines the tests run, record their coverage and make an HTML report in `htmlcov/`:
+
+```sh
+uv run coverage run -m pytest
+uv run coverage combine
+uv run coverage html
+```
+
+This includes the command-line tools the tests start as separate processes. CI also adds the lines run by the Docker SSH operations test (see `INSTALL.md`). The summary of the **coverage** job lists the coverage of each file and of the lines a pull request changes, and the full HTML report is attached to the workflow run as `coverage-report`. The report for `main` is published at `https://stewartadam.github.io/fwbackups/`. Coverage is reported, not enforced.
+
 ## Checks
 
 Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a faster drop-in for pre-commit), from `.pre-commit-config.yaml`. Install the hooks once with `prek install`, or run them all with `prek run --all-files`. CI runs the same hooks, plus a meson build, an import of every module, the tests above and the Docker SSH operations test (see `INSTALL.md`).
