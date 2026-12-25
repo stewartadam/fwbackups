@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from importlib import resources
 from threading import Thread
 
@@ -94,6 +95,25 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
 
     sub = subprocess.Popen(command, stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub
+
+
+def useSharedTempFolder():
+    """Inside Flatpak, puts temporary files where tar and rsync find them under the
+    same path, because those run on the host. /tmp is private to the sandbox."""
+    if not constants.IS_FLATPAK or 'XDG_RUNTIME_DIR' not in os.environ or 'FLATPAK_ID' not in os.environ:
+        return
+    folder = os.path.join(os.environ['XDG_RUNTIME_DIR'], 'app', os.environ['FLATPAK_ID'])
+    # Without XDG_RUNTIME_DIR on the host, such as from cron, Flatpak keeps this folder
+    # elsewhere there. The host can still have one with this name, so look for a file.
+    try:
+        with tempfile.NamedTemporaryFile(dir=folder) as probe:
+            shared = execute(['test', '-e', probe.name])[0] == constants.EXIT_STATUS_OK
+    except OSError:
+        shared = False
+    if not shared and 'XDG_CACHE_HOME' in os.environ:
+        folder = os.path.join(os.environ['XDG_CACHE_HOME'], 'tmp')  # in ~/.var/app
+        os.makedirs(folder, exist_ok=True)
+    os.environ['TMPDIR'] = folder
 
 
 def kill(PID, signal):

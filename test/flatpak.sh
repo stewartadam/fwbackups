@@ -30,15 +30,68 @@ assert constants.IS_FLATPAK
 config._setupConf()
 conf = config.BackupSetConf(os.path.join(constants.SETLOC, "my 'docs'.conf"), create=True)
 home = os.environ['HOME']
-conf.save([home + '/documents'], {**conf.getOptions(), 'Destination': home + '/backups', 'PkgListsToFile': 0},
+conf.save([home + '/documents'], {**conf.getOptions(), 'Destination': home + '/backups', 'PkgListsToFile': 0, 'DiskInfoToFile': 1},
           {'Custom': False, 'Entry': '0 0 * * *'})
 print(conf.getCronLineText()[5])
 PYTHON
 )
 echo "$command"
-# cron sets hardly any variables
+# cron sets hardly any variables. Without XDG_RUNTIME_DIR, the temporary files, such as
+# the disk information, are in another place on the host than in the sandbox.
 env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
 tar xOf "$work/backups/Backup-my 'docs'-"*.tar "${work#/}/documents/file" | grep -x content
+
+echo '== A scheduled backup to a server'
+cat > "$work/server.py" <<'PYTHON'
+import os
+import socket
+import sys
+import threading
+import time
+
+import paramiko
+
+sys.path.insert(0, sys.argv[1])
+import test_ssh_folder
+
+listener = socket.create_server(('127.0.0.1', 0))
+threading.Thread(target=test_ssh_folder.serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+port = os.path.join(os.environ['HOME'], 'port')
+with open(port + '.new', 'w') as fh:
+    fh.write(str(listener.getsockname()[1]))
+os.rename(port + '.new', port)
+while os.path.exists(port):  # until the temporary folder is removed
+    time.sleep(0.2)
+PYTHON
+sandboxPython "$work/server.py" "$tests" &
+tries=0
+until [ -e "$work/port" ]; do
+    tries=$((tries + 1))
+    [ "$tries" -le 60 ] || { echo 'The server did not start'; exit 1; }
+    sleep 1
+done
+mkdir "$work/server"
+command=$(sandboxPython - <<'PYTHON'
+import base64
+import os
+
+from fwbackups import config
+from fwbackups import const as constants
+
+home = os.environ['HOME']
+with open(home + '/port') as fh:
+    port = int(fh.read())
+conf = config.BackupSetConf(os.path.join(constants.SETLOC, 'server.conf'), create=True)
+conf.save([home + '/documents'],
+          {**conf.getOptions(), 'Engine': 'tar.gz', 'PkgListsToFile': 0, 'DestinationType': 'remote (ssh)',
+           'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user',
+           'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': home + '/server'},
+          {'Custom': False, 'Entry': '0 0 * * *'})
+print(conf.getCronLineText()[5])
+PYTHON
+)
+env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
+tar xzOf "$work/server/Backup-server-"*.tar.gz "${work#/}/documents/file" | grep -x content
 
 echo '== The tests of backups and restores'
 # The other tests replace programs that run on the host, or need rsync in the sandbox

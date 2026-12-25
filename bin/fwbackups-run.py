@@ -36,10 +36,7 @@ from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import backup
 
-if constants.IS_FLATPAK and 'XDG_RUNTIME_DIR' in os.environ and 'FLATPAK_ID' in os.environ:
-    XDG_RUNTIME_DIR = os.environ.get('XDG_RUNTIME_DIR')
-    FLATPAK_ID = os.environ.get('FLATPAK_ID')
-    os.environ['TMPDIR'] = f"{XDG_RUNTIME_DIR}/app/{FLATPAK_ID}"
+fwbackups.useSharedTempFolder()
 
 
 def usage(error=None):

@@ -30,6 +30,7 @@ import shutil
 import socket
 import stat
 import subprocess
+import tarfile
 import tempfile
 import threading
 import unittest
@@ -229,6 +230,17 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertEqual(set(seen), {mode})
                 self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), mode)
                 self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
+
+    def test_archive_does_not_contain_itself(self):
+        # The temporary folder may be in a folder that is backed up
+        staging = os.path.join(self.source, 'tmp [1]*')
+        os.mkdir(staging)
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging):
+                archive = self.backup(Engine=engine)
+                with tarfile.open(archive) as fh:
+                    names = [name for name in fh.getnames() if 'tmp [1]*' in name]
+                self.assertEqual(names, [os.path.join(self.source, 'tmp [1]*').lstrip('/')])
 
     def test_backup_of_the_root_folder_is_private(self):
         # Only / itself. The backup folder stands for it, but isn't as public.
