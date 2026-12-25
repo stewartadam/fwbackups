@@ -47,6 +47,9 @@ from gi.repository import GdkPixbuf  # noqa: E402
 gi.require_version('Adw', '1')
 from gi.repository import Adw  # noqa: E402
 
+# fwbackups 1.42.x scheduled its backups here
+SYSTEM_CRONTAB = '/etc/crontab'
+
 
 def busyCursor(mainwin, insensitive=False):
     """Set busy cursor in mainwin and make it insensitive if selected"""
@@ -395,34 +398,16 @@ class fwbackupsApp(Adw.Application):
 
         self._setDefaults()
         # Clean up, clean up, everybody do your share...
-        if os.path.exists('/etc/crontab') and fwbackups.CheckPermsRead('/etc/crontab'):
-            fh = open('/etc/crontab', 'r')
-            crontab = fh.read()
+        if os.path.exists(SYSTEM_CRONTAB) and fwbackups.CheckPermsRead(SYSTEM_CRONTAB):
+            with open(SYSTEM_CRONTAB, 'r') as fh:
+                crontab = fh.read()
             if re.search('.*fwbackups.*', crontab):
                 if int(prefs.get('Preferences', 'DontShowMe_OldVerWarn')) == 0:
                     dontShowMe = self.displayInfo(self.ui.main, _("Previous installation of fwbackups 1.42.x or older detected"), _("Because of certain major changes in fwbackups, your configuration must be imported manually. To do this, run fwbackups as the root user and select <i>File > Import</i> from the menu to import your old configuration.\nIf this action is not completed, the backups from version 1.42.x <b>will not run automatically</b>.\n<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."), dontShowMe=True)
                     if dontShowMe:
                         prefs.set('Preferences', 'DontShowMe_OldVerWarn', 1)
-            if constants.UID == 0:
-                try:
-                    filecopy.copy('/etc/crontab', '/etc/crontab.fwbk')
-                except Exception:
-                    self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
-                    self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up."))
-                try:
-                    if re.search('.*fwbackups.*', crontab):
-                        self.logger.logmsg('INFO', _('Cleaning up /etc/crontab from previous installation of fwbackups'))
-                        p = re.compile('.*fwbackups.*')
-                        newcrontab = p.sub('', crontab)
-                        fh.close()
-                        fh = open('/etc/crontab', 'w')
-                        fh.write(newcrontab)
-                except Exception as error:
-                    filecopy.copy("/etc/crontab.fwbk", "/etc/crontab")
-                    os.remove("/etc/crontab.fwbk")
-                    message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
-                    self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
-                    self.logger.logmsg('ERROR', message)
+                if constants.UID == 0:
+                    self._cleanSystemCrontab(crontab)
 
         # Welcome...
         self.operationInProgress = False
@@ -565,6 +550,27 @@ class fwbackupsApp(Adw.Application):
         """Wrapper for closing a window non-destructively"""
         widget.hide()
         return True  # don't kill the window after we call hide()
+
+    def _cleanSystemCrontab(self, crontab):
+        """Removes the entries of fwbackups 1.42.x from the system crontab, which
+        contains the text crontab. Changes nothing if it can't be backed up."""
+        backupPath = SYSTEM_CRONTAB + '.fwbk'
+        try:
+            filecopy.copy(SYSTEM_CRONTAB, backupPath)
+        except Exception as error:  # else the window would not open
+            self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
+            self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up.") + ' (%s)' % error)
+            return
+        self.logger.logmsg('INFO', _('Cleaning up /etc/crontab from previous installation of fwbackups'))
+        try:
+            with open(SYSTEM_CRONTAB, 'w') as fh:
+                fh.write(re.sub('.*fwbackups.*', '', crontab))
+        except Exception as error:  # whatever it is, don't leave the file cut off
+            filecopy.copy(backupPath, SYSTEM_CRONTAB)
+            os.remove(backupPath)
+            message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
+            self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
+            self.logger.logmsg('ERROR', message)
 
     def regenerateCrontab(self):
         """Regenerates the crontab"""
@@ -1219,7 +1225,7 @@ class fwbackupsApp(Adw.Application):
             iterator = model.get_iter(selected)
             setName = model.get_value(iterator, 0)
             setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-        except BaseException:
+        except IndexError:
             self.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to edit.'))
             return
         self.action = 'editingSet;%s' % setName
