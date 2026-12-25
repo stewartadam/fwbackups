@@ -72,7 +72,7 @@ def reply(function, *args):
 
 class FileServer(paramiko.SFTPServerInterface):
     """Serves the real filesystem"""
-    refuseAttributes = False
+    refused = ()  # names of attributes that can't be set
 
     def list_folder(self, path):
         try:
@@ -123,7 +123,7 @@ class FileServer(paramiko.SFTPServerInterface):
         return reply(os.symlink, target, path)
 
     def chattr(self, path, attr):
-        if self.refuseAttributes:
+        if any(getattr(attr, name) is not None for name in self.refused):
             return paramiko.SFTP_OP_UNSUPPORTED
         return reply(paramiko.SFTPServer.set_file_attr, path, attr)
 
@@ -280,9 +280,17 @@ class SSHFolderTests(unittest.TestCase):
         self.assertEqual(os.listdir(self.remote), [os.path.basename(folder)])
 
     def test_server_without_permissions_is_only_a_warning(self):
-        FileServer.refuseAttributes = True
-        self.addCleanup(setattr, FileServer, 'refuseAttributes', False)
-        self.assertEqual(self.uploaded(self.backup()), tree(self.source))
-        warnings = [message for level, message in self.messages if level == 'WARNING']
-        self.assertEqual(len(warnings), 1)
-        self.assertIn('Could not keep the permissions or date', warnings[0])
+        script = os.path.join(self.source, 'script')
+        write(script, 0o750)
+        self.addCleanup(setattr, FileServer, 'refused', ())
+        for refused in [('st_mode',), ('st_mtime',), ('st_mode', 'st_mtime')]:
+            with self.subTest(refused=refused):
+                FileServer.refused = refused
+                folder = self.backup()
+                self.assertEqual(self.uploaded(folder), tree(self.source))
+                warnings = [message for level, message in self.messages if 'Could not keep the permissions or date' in message]
+                self.assertEqual(len(warnings), 1)
+                # What the server does support is still kept
+                info = os.stat(folder + script)
+                self.assertEqual(stat.S_IMODE(info.st_mode) == 0o750, 'st_mode' not in refused)
+                self.assertEqual(info.st_mtime == OLD, 'st_mtime' not in refused)

@@ -161,15 +161,22 @@ class AttributeCopier:
         self.errors = []
 
     def copy(self, src, dst):
-        """Copies the attributes of src (local) to dst (remote) right away"""
+        """Copies the attributes of src (local) to dst (remote) right away. If
+        the server refuses one of them, the other one is still set."""
+        reasons = []
         try:
             info = os.stat(src)
-            self.sftp.chmod(dst, stat.S_IMODE(info.st_mode))
+            try:
+                self.sftp.chmod(dst, stat.S_IMODE(info.st_mode))
+            except (IOError, os.error) as reason:
+                reasons.append(str(reason))
             # The protocol has whole seconds, as unsigned 32-bit numbers
             self.sftp.utime(dst, tuple(min(max(int(seconds), 0), 0xffffffff)
                                        for seconds in (info.st_atime, info.st_mtime)))
         except (IOError, os.error) as reason:
-            self.errors.append('%s --> %s: %s' % (src, dst, reason))
+            reasons.append(str(reason))
+        if reasons:
+            self.errors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
 
     def addFolder(self, src, dst):
         """Remembers to copy the attributes of the folder src to dst"""
