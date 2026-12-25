@@ -17,7 +17,6 @@
 """
 This file contains the logic for the backup operation
 """
-import base64
 import os
 import re
 import sys
@@ -206,7 +205,7 @@ class BackupOperation(operations.Common):
         else:
             options['RemotePort'] = int(options['RemotePort'])
         options['Nice'] = int(options['Nice'])
-        options['RemotePassword'] = base64.b64decode(options['RemotePassword']).decode('ascii')
+        options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
         for option in ['Recursive', 'PkgListsToFile', 'DiskInfoToFile',
                        'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem']:
             options[option] = _bool(options[option])
