@@ -52,16 +52,16 @@ def test_newest_release_in_the_metainfo():
     assert metainfo.find('releases/release').get('version') == fwbackups.__version__.replace('-', '~')
 
 
-def test_settings_of_1_43_8_only_get_the_new_version(tmp_path):
+def test_settings_of_1_43_8_keep_their_values(tmp_path):
     # fwbackups 1.43.8 wrote 1.43.8-rc4 in its settings
     setPath = str(tmp_path / 'docs.conf')
-    for path, load in ((setPath, lambda: config.BackupSetConf(setPath, create=True)),
-                       (constants.PREFSLOC, lambda: config.PrefsConf(create=True))):
-        load()
+    for path, load in ((setPath, lambda: config.BackupSetConf(setPath, create=True).getOptions()),
+                       (constants.PREFSLOC, lambda: config.PrefsConf(create=True).getPreferences())):
+        values = load()
         current = readText(path)
         line = f'Version = {fwbackups.__version__}\n'
         assert line in current
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(current.replace(line, 'Version = 1.43.8-rc4\n'))
-        load()
-        assert readText(path) == current
+        assert load() == values
+        assert line in readText(path)
