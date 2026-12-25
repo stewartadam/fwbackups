@@ -17,7 +17,6 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 import os
 import sys
-
 from pathlib import Path
 
 launched_from = Path(__file__)
@@ -27,8 +26,8 @@ if init_py_file.exists():  # check if we are running from source
     sys.path.insert(0, str(local_fwbackups_root))
     print("Running from source: ", local_fwbackups_root)
 
-from fwbackups.ui import main
 from fwbackups import const as constants
+from fwbackups.ui import main
 
 if __name__ == "__main__":
     if constants.IS_FLATPAK and 'XDG_RUNTIME_DIR' in os.environ and 'FLATPAK_ID' in os.environ:

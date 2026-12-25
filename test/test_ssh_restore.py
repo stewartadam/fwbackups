@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -30,12 +29,12 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import paramiko
 
-from fwbackups import config
-from fwbackups import fwlogger
+from fwbackups import config, fwlogger
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
@@ -60,7 +59,7 @@ class SSHServer(paramiko.ServerInterface):
 class FileServer(paramiko.SFTPServerInterface):
     """Serves the real filesystem, read-only"""
     onOpen = None  # called with the path of each file before it is sent
-    unsafeNames = {}  # names to add to the list of files, by folder
+    unsafeNames: ClassVar = {}  # names to add to the list of files, by folder
 
     def list_folder(self, path):
         return [paramiko.SFTPAttributes.from_stat(os.lstat(os.path.join(path, name)), name)
@@ -123,7 +122,7 @@ def removeTree(path):
 
 class SSHRestoreTests(unittest.TestCase):
     # Each file and folder in the backup, with its permissions
-    MODES = {
+    MODES: ClassVar = {
         'home/docs/plain': 0o644, 'home/docs/script': 0o750, 'home/docs/sub/secret': 0o400,
         'home/docs/sub': 0o500, 'home/docs': 0o700, 'home': 0o711}
 

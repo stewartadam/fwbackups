@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -29,12 +28,8 @@ from unittest import mock
 
 import paramiko
 
-from fwbackups import config
+from fwbackups import config, fwlogger, sftp, sshconfig, widgets
 from fwbackups import const as constants
-from fwbackups import fwlogger
-from fwbackups import sftp
-from fwbackups import sshconfig
-from fwbackups import widgets
 from fwbackups.operations import backup
 
 SSH = os.path.join(constants.USERHOME, '.ssh')

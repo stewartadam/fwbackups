@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -27,10 +26,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from fwbackups import config  # noqa: E402
-from fwbackups import const as constants  # noqa: E402
-from fwbackups import cron  # noqa: E402
-from fwbackups import ui  # noqa: E402
+from fwbackups import config, cron, ui
+from fwbackups import const as constants
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 SHIMS = os.path.join(SCRATCH, 'shims')

@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -34,9 +33,9 @@ import time
 import unittest
 from unittest import mock
 
-from fwbackups import config  # noqa: E402
-from fwbackups import const as constants  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups.operations import backup
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
@@ -59,7 +58,7 @@ def setUpModule():
         with open(path, 'w') as fh:
             fh.write('#!/bin/sh\n%s "$@"\n' % shutil.which(tool))
             fh.write('[ "$1" = --version ] && exit\n')  # only asked for the log
-            fh.write('touch "{0}/hanging"\nwhile [ -e "{0}/hanging" ]; do sleep 0.1; done\n'.format(SCRATCH))
+            fh.write(f'touch "{SCRATCH}/hanging"\nwhile [ -e "{SCRATCH}/hanging" ]; do sleep 0.1; done\n')
         os.chmod(path, 0o755)
 
 
