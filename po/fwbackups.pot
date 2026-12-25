@@ -1781,6 +1781,11 @@ msgstr ""
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr ""
 
+#: fwbackups/operations/backup.py:555
+#, python-format
+msgid "Running command: nice -n %(a)i %(b)s '%(c)s'"
+msgstr ""
+
 #: fwbackups/operations/backup.py:570 fwbackups/operations/backup.py:595
 #, python-format
 msgid "Adding path `%s' to the archive"
