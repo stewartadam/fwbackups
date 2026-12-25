@@ -85,7 +85,8 @@ def serve(listener, key):
         FileServer.transports.append(transport)
         transport.add_server_key(key)
         transport.set_subsystem_handler('sftp', paramiko.SFTPServer, FileServer)
-        transport.start_server(server=test_ssh_folder.SSHServer())
+        # With an event, it neither waits for the client nor raises its errors here
+        transport.start_server(threading.Event(), test_ssh_folder.SSHServer())
 
 
 def setUpModule():
