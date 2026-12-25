@@ -16,8 +16,8 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests that restoring a folder from a remote host brings back permissions and
-dates.
+Tests that restoring a folder from a remote host brings back permissions, dates
+and symbolic links, and doesn't stop at the first error.
 
 The SSH server runs inside the test, on a free local port.
 """
@@ -75,7 +75,12 @@ class FileServer(paramiko.SFTPServerInterface):
     def lstat(self, path):
         return self._stat(os.lstat, path)
 
+    def readlink(self, path):
+        return os.readlink(path)
+
     def open(self, path, flags, attr):
+        if os.path.basename(path) == 'forbidden':
+            return paramiko.SFTP_PERMISSION_DENIED
         handle = paramiko.SFTPHandle(flags)
         handle.readfile = open(path, 'rb')
         handle.stat = lambda: self.stat(path)
@@ -180,3 +185,41 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertTrue(self.restore(), self.messages)
         self.assertEqual([severity for severity, message in self.messages], ['WARNING'])
         self.assertIn('Could not restore the permissions or date of 6 files or folders', self.messages[0][1])
+
+    def test_links_are_restored_as_links(self):
+        docs = os.path.join(self.remote, 'home', 'docs')
+        links = {'folder': 'sub', 'file': 'plain', 'absolute': '/etc', 'broken': 'missing'}
+        for name, target in links.items():
+            os.symlink(target, os.path.join(docs, name))
+        os.utime(docs, (OLD, OLD))
+        # The second restore has to replace the links of the first one
+        for attempt in ['first', 'second']:
+            with self.subTest(attempt=attempt):
+                self.assertTrue(self.restore(), self.messages)
+                self.assertRestored()
+                for name, target in links.items():
+                    self.assertEqual(os.readlink(os.path.join(self.destination, 'home', 'docs', name)), target)
+
+        # A file in this backup that was a link in the one restored before
+        os.remove(os.path.join(docs, 'file'))
+        with open(os.path.join(docs, 'file'), 'w') as fh:
+            fh.write('no link')
+        self.assertTrue(self.restore(), self.messages)
+        self.assertFalse(os.path.islink(os.path.join(self.destination, 'home', 'docs', 'file')))
+        with open(os.path.join(self.destination, 'home', 'docs', 'plain')) as fh:
+            self.assertEqual(fh.read(), 'home/docs/plain')
+        self.assertEqual(self.messages, [])
+
+    def test_rest_is_restored_after_errors(self):
+        docs = os.path.join(self.remote, 'home', 'docs')
+        for folder in [os.path.join(self.remote, 'home'), docs]:
+            with open(os.path.join(folder, 'forbidden'), 'w'):
+                pass
+        os.symlink('plain', os.path.join(docs, 'link'))
+        with mock.patch('os.symlink', side_effect=PermissionError(1, 'Operation not permitted')):  # like on FAT
+            self.assertFalse(self.restore())
+        for name in self.MODES:
+            self.assertTrue(os.path.exists(os.path.join(self.destination, name)), name)
+        self.assertEqual([severity for severity, message in self.messages], ['ERROR'])
+        for name in ['home/forbidden', 'home/docs/forbidden', 'home/docs/link']:
+            self.assertIn(os.path.join(self.remote, name) + ' --> ', self.messages[0][1])
