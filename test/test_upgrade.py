@@ -16,11 +16,13 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests that the preferences and schedule of old fwbackups versions are upgraded.
+Tests that the preferences, schedule and sets of old fwbackups versions are
+upgraded.
 
 Uses a stand-in for the crontab command, so the real crontab is left alone.
 """
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -29,6 +31,7 @@ from unittest import mock
 import fwbackups
 from fwbackups import config
 from fwbackups import const as constants
+from fwbackups.operations import backup
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,3 +152,74 @@ class UpgradeTestCase(unittest.TestCase):
         self.setEnv(PATH=path)
         self.install('1.43.3rc2', PREFS_1_43_3RC2)
         self.assertUpgraded()
+
+
+class SetUpgradeTests(unittest.TestCase):
+    """Sets keep what they back up, where to, when, and with which password.
+    The samples of 1.43.7 and 1.43.8-rc1 were written by those versions."""
+    PATHS = ['/etc', '/home/user', '/srv/mit Umlaut ä']
+    ENTRY = '30 2 * * 1,4'
+    PASSWORD = 'correct horse battery staple'
+    LOCAL = {
+        'Enabled': '0', 'Destination': '/mnt/my backups', 'Engine': 'tar.bz2', 'OldToKeep': '7.0', 'Nice': '5',
+        'Recursive': '0', 'BackupHidden': '0', 'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '1', 'FollowLinks': '1',
+        'Excludes': '*.bak\n/home/user/.cache', 'CommandBefore': 'mount /mnt', 'CommandAfter': 'date "+[set] %F"'}
+    REMOTE = {
+        'Enabled': '1', 'DestinationType': 'remote (ssh)', 'Destination': '', 'Engine': 'tar.gz', 'OldToKeep': '5.0', 'Nice': '10',
+        'Recursive': '1', 'BackupHidden': '0', 'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '0', 'FollowLinks': '1',
+        'Incremental': '0', 'Excludes': '*.bak\n/home/user/.cache\n#*#', 'CommandBefore': 'mount /mnt/backup',
+        'CommandAfter': 'echo "[set]: [successful]" >> "/home/user/$(date +%F).log"',
+        'RemoteHost': 'backup.example.com', 'RemotePort': '2222', 'RemoteUsername': 'user', 'RemoteFolder': '/srv/backups'}
+
+    def install(self, version, options=None):
+        """Installs the sample of an old version as the set docs. Its options,
+        paths and schedule are changed if options are given."""
+        with open(os.path.join(HERE, 'configs', version + '.conf'), encoding='utf-8') as fh:
+            text = fh.read()
+        if options:
+            changes = {**options, 'Custom': 'True', 'Entry': self.ENTRY + (" fwbackups-run 'docs'" if version == '1.43.1' else '')}
+            for name, value in changes.items():
+                line = re.compile('^%s = .*$' % name, re.MULTILINE | re.IGNORECASE)
+                self.assertRegex(text, line)
+                text = line.sub(lambda match: match[0].split(' = ')[0] + ' = ' + value.replace('\n', '\n\t'), text)
+            name = 'path%i' if version == '1.43.1' else 'Path%i'
+            paths = ''.join('%s = %s\n' % (name % number, path) for number, path in enumerate(self.PATHS))
+            text = text.replace('[Paths]\n', '[Paths]\n' + paths)
+        with open(constants.SETLOC / 'docs.conf', 'w', encoding='utf-8') as fh:
+            fh.write(text)
+
+    def assertUpgraded(self, options, password=''):
+        path = str(constants.SETLOC / 'docs.conf')
+        for attempt in ['upgrade', 'reload']:
+            with self.subTest(attempt):
+                conf = config.BackupSetConf(path)
+                self.assertEqual(conf.get('General', 'Version'), fwbackups.__version__)
+                self.assertEqual(conf.getPaths(), self.PATHS)
+                self.assertEqual({name: conf.getOptions()[name] for name in options}, options)
+                self.assertEqual(conf.get('Times', 'Custom'), 'True')
+                self.assertEqual(' '.join(conf.getCronLineText()[:5]), self.ENTRY)
+                # Backups went into other filesystems until 1.43.8-rc3 added the option
+                self.assertEqual(conf.get('Options', 'SingleFilesystem'), '0')
+        # These are what a backup uses
+        operation = backup.SetBackupOperation(path, logger=mock.Mock())
+        self.assertEqual(operation.options['RemotePassword'], password)
+        self.assertEqual(operation.options['OldToKeep'], int(float(options['OldToKeep'])))
+
+    def test_1_43_1(self):
+        # This had no remote backups yet
+        self.install('1.43.1', self.LOCAL)
+        self.assertUpgraded({**self.LOCAL, 'DestinationType': 'local', 'Incremental': '0'})
+
+    def test_1_43_2(self):
+        # The last version that stored the password as plain text
+        self.install('1.43.2', {**self.REMOTE, 'RemotePassword': self.PASSWORD})
+        self.assertUpgraded(self.REMOTE, self.PASSWORD)
+
+    def test_1_43_7(self):
+        # The last version on Python 2, which added a line break to the password
+        self.install('1.43.7')
+        self.assertUpgraded(self.REMOTE, self.PASSWORD)
+
+    def test_1_43_8_rc1(self):
+        self.install('1.43.8-rc1')
+        self.assertUpgraded(self.REMOTE, self.PASSWORD)
