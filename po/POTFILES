@@ -18,9 +18,6 @@ fwbackups/operations/backup.py
 fwbackups/operations/__init__.py
 fwbackups/operations/restore.py
 fwbackups/widgets.py
-fwbackups/engines/rsync.py
-fwbackups/engines/tar.py
-fwbackups/engines/__init__.py
 fwbackups/i18n.py
 fwbackups/sftp.py
 fwbackups/sshconfig.py
