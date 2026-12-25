@@ -21,7 +21,7 @@ __all__ = ['backup', 'restore']
 
 import os
 import fwbackups
-from fwbackups.i18n import _, encode
+from fwbackups.i18n import _
 
 
 class OperationError(Exception):
@@ -91,12 +91,12 @@ class Common:
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""
-        if os.path.exists(encode(folder)):
+        if os.path.exists(folder):
             self.logger.logmsg('DEBUG', _('Destination folder `%s\' exists') % folder)
         # folder doesn't exist; try to create if specified
         elif createNonExistant:
             try:
-                os.mkdir(encode(folder), 0o755)
+                os.mkdir(folder, 0o755)
                 self.logger.logmsg('DEBUG', _("Created destination folder `%s'") % folder)
             except OSError as error:
                 self.logger.logmsg('ERROR', _("The destination folder `%(a)s' could not be created: %(b)s") % {'a': folder, 'b': error})

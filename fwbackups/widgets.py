@@ -18,7 +18,6 @@
 """
 Classes used by the GUI, mostly to make callbacks easier
 """
-import logging
 import os
 import threading
 import time
@@ -162,67 +161,6 @@ class TextViewConsole:
         else:
             self.write_line('-- %s --%s' % (_('No previous log messages to display'), os.linesep), self.style_ps2)
         self.write_line('-- %s --%s%s' % (_('Current session\'s log messages'), os.linesep, os.linesep), self.style_ps2)
-
-
-class TextViewLogHandler(logging.FileHandler):
-    """Python logging handler for writing in a TextViewConsole AND a file"""
-
-    def __init__(self, console):
-        logging.FileHandler.__init__(self, constants.LOGLOC)
-        self.console = console
-        self.history()
-        self.stream = None
-        self.console.write_line('-- %s --%s%s' % (_('Current session\'s log messages'), os.linesep, os.linesep), self.console.style_ps2)
-
-    def history(self):
-        """Get + print all old log messages stored in the log file"""
-        stream = open(constants.LOGLOC, 'r')
-        text = stream.read()
-        stream.close()
-        if text.strip() != '':
-            self.console.write_line('-- %s --%s%s' % (_('Previous log messages'), os.linesep, os.linesep), self.console.style_ps2)
-            for i in text.split(os.linesep):
-                errType = i.split(' ')
-                if len(errType) >= 5:
-                    if errType[4] in ['CRITICAL', 'ERROR']:
-                        self.console.write_line('%s%s' % (i, os.linesep), self.console.style_err)
-                    elif errType[4] == 'WARNING':
-                        self.console.write_line('%s%s' % (i, os.linesep), self.console.style_warn)
-                    else:
-                        self.console.write_line('%s%s' % (i, os.linesep), self.console.style_ps1)
-                else:
-                    self.console.write_line('%s%s' % (i, os.linesep), self.console.style_ps1)
-        else:
-            self.console.write_line('-- %s --%s' % (_('No previous log messages to display'), os.linesep), self.console.style_ps2)
-
-    def emit(self, record):
-        """Emit a message"""
-        self.stream = open(constants.LOGLOC, 'a')
-        msg = self.format(record)
-
-        if self.console:
-            if record.levelno < 30:
-                self.console.write_line("%s\n" % msg)
-            elif record.levelno == 30:
-                self.console.write_line("%s\n" % msg, self.console.style_warn)
-            else:
-                self.console.write_line("%s\n" % msg, self.console.style_err)
-        fs = "%s\n"
-        try:
-            self.stream.write(fs % msg)
-        except UnicodeError:
-            self.stream.write(fs % msg.encode("UTF-8"))
-        self.flush()
-
-    def clear(self):
-        """Clear the log file and the text view"""
-        self.console.clear()
-        stream = open(constants.LOGLOC, 'w')
-        stream.write('')
-        stream.close()
-        if self.stream:
-            self.stream.flush()
-        self.history()
 
 
 class StatusBar:
