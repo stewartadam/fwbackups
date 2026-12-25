@@ -17,7 +17,6 @@
 """
 This file contains the logic for the backup operation
 """
-import base64
 import os
 import re
 import shlex
@@ -102,6 +101,8 @@ class BackupOperation(operations.Common):
         operations.Common.__init__(self, logger)
         # Set if the backup was cut off without anyone asking to cancel it
         self.interrupted = False
+        # Set once the backup was saved as a partial backup
+        self.partial = False
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
@@ -137,6 +138,7 @@ class BackupOperation(operations.Common):
         if not retval:
             self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
         if self.workDest == self.dest:  # updated in place
+            self.partial = not retval
             return retval
         if self.options['DestinationType'] == 'remote (ssh)':
             dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
@@ -167,6 +169,7 @@ class BackupOperation(operations.Common):
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
             return False
         if not retval:
+            self.partial = True
             self.logger.logmsg('WARNING', _('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
         return retval
 
@@ -214,9 +217,10 @@ class BackupOperation(operations.Common):
         else:
             options['RemotePort'] = int(options['RemotePort'])
         options['Nice'] = int(options['Nice'])
-        options['RemotePassword'] = base64.b64decode(options['RemotePassword']).decode('ascii')
+        options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
         for option in ['Recursive', 'PkgListsToFile', 'DiskInfoToFile',
-                       'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem']:
+                       'BackupHidden', 'FollowLinks', 'Sparse', 'SingleFilesystem',
+                       'Incremental']:
             options[option] = _bool(options[option])
         return options
 
@@ -617,6 +621,9 @@ class BackupOperation(operations.Common):
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
                 self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
                 uploaded = {}
+                remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
+                excludes = parseExcludes(self.options['Excludes'])
+                attributes = sftp.AttributeCopier(sftpClient)
                 if not wasAnError:
                     for path in paths:
                         if self.toCancel:
@@ -628,17 +635,26 @@ class BackupOperation(operations.Common):
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                         # a missing path was already reported by checkPaths(); put() skips it
                         try:
-                            sent = sftp.put(sftpClient, path, os.path.normpath(self.options['RemoteFolder'] + os.sep + os.path.basename(self.workDest) + os.sep + os.path.dirname(path)), symlinks=not self.options['FollowLinks'], excludes=self.options['Excludes'].split('\n'), stats=uploaded)
+                            sent = sftp.put(sftpClient, path, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
+                                            symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
+                                            hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes)
                             if not sent and os.path.exists(path):
                                 raise IOError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except (IOError, os.error) as error:
                             # Carry on with the other paths, but the backup is incomplete
                             wasAnError = True
                             self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                        if os.path.exists(path):
+                            attributes.addParents(path, remoteDest)
                 if not self.toCancel:
+                    attributes.finish()
                     # Raises an error if files are missing because the connection
                     # was lost: then the backup was cut off, not finished with errors
                     sftpClient.stat(self.options['RemoteFolder'])
+                if attributes.errors:
+                    # Not an error: some servers don't support it, and no data is missing
+                    self.logger.logmsg('WARNING', _('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
+                        'count': len(attributes.errors), 'error': attributes.errors[0]})
                 self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
                     'files': uploaded.get('files', 0),
                     'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
