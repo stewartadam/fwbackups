@@ -20,6 +20,8 @@ uv run coverage html
 
 This includes the command-line tools the tests start as separate processes. CI also adds the lines run by the Docker SSH operations test (see `INSTALL.md`). The summary of the **coverage** job lists the coverage of each file and of the lines a pull request changes, and the full HTML report is attached to the workflow run as `coverage-report`. The report for `main` is published at `https://stewartadam.github.io/fwbackups/`. Coverage is reported, not enforced.
 
+`test/flatpak.sh` runs a scheduled backup, and the tests of backups and restores, inside the installed Flatpak, where `tar` and `rsync` run on the host. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
+
 ## Checks
 
 Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a faster drop-in for pre-commit), from `.pre-commit-config.yaml`. Install the hooks once with `prek install`, or run them all with `prek run --all-files`. CI runs the same hooks, plus a meson build, an import of every module, the tests above and the Docker SSH operations test (see `INSTALL.md`).

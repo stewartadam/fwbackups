@@ -3,7 +3,7 @@ name = "fwbackups"
 dynamic = ["version"]
 description = "A feature-rich, user-friendly backup program"
 authors = [{ name = "Stewart Adam", email = "s.adam@diffingo.com" }]
-requires-python = "~=3.13.0"
+requires-python = ">=3.13,<3.15"
 readme = "README.md"
 license = "GPL-2.0-or-later"
 license-files = ["COPYING"]
