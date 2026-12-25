@@ -24,7 +24,7 @@
 				</listitem>
 				<listitem>
 					<para>
-						A tray icon to monitor the current progress of backups or restore operations
+						Notifications when backup or restore operations start, finish or fail
 					</para>
 
 				</listitem>
@@ -52,10 +52,46 @@
 		</para>
 
 	</section>
+	<section id="sect-fwbackups-User_Guide-Getting_Started-Installing_fwbackups">
+		<title>Installing <application>fwbackups</application></title>
+		<para>
+			If your distribution offers <application>fwbackups</application> in its software repositories, install it from there with your package manager.
+		</para>
+		<para>
+			<application>fwbackups</application> is also available as a Flatpak from <ulink url="https://flathub.org/apps/com.diffingo.fwbackups">Flathub</ulink>. If your distribution's software application supports Flathub, search for <application>fwbackups</application> there. Otherwise, <ulink url="https://flathub.org/setup">set up Flathub</ulink> and then run this command in a terminal:
+		</para>
+<screen><command>flatpak install flathub com.diffingo.fwbackups</command></screen>
+		<important>
+			<title>The Flatpak uses programs of your system</title>
+			<para>
+				Install these with the package manager of your distribution if you do not have them yet:
+			</para>
+			<itemizedlist>
+				<listitem>
+					<para>
+						A cron service, such as <application>cronie</application>, to run backups on a schedule. Make sure that it is enabled at startup.
+					</para>
+
+				</listitem>
+				<listitem>
+					<para>
+						<command>rsync</command>, for <guilabel>Direct copy</guilabel> backups to a local folder.
+					</para>
+
+				</listitem>
+
+			</itemizedlist>
+
+		</important>
+		<para>
+			See <xref linkend="sect-fwbackups-User_Guide-Technical_Information-Flatpak" /> for what else is different in the Flatpak. To install <application>fwbackups</application> from source, follow the <ulink url="https://github.com/stewartadam/fwbackups/blob/main/INSTALL.md">installation instructions</ulink>.
+		</para>
+
+	</section>
 	<section id="sect-fwbackups-User_Guide-Getting_Started-Starting_fwbackups">
 		<title>Starting <application>fwbackups</application></title>
 		<para>
-			There are two ways to start the fwbackups:
+			There are two ways to start fwbackups:
 		</para>
 		<orderedlist>
 			<listitem>
@@ -63,7 +99,7 @@
 					Graphically (recommended for most users):
 				</para>
 				<para>
-					Select <menuchoice> <guimenu>Applications</guimenu> <guisubmenu>System Tools</guisubmenu> <guimenuitem>fwbackups</guimenuitem> </menuchoice> from the menu.
+					Open <application>fwbackups</application> from the list of applications of your desktop.
 				</para>
 
 			</listitem>
@@ -72,7 +108,7 @@
 					From the command line interface:
 				</para>
 				<para>
-					Start a terminal, type <command>fwbackups</command> and then press the <keycap>Return</keycap> key.
+					Start a terminal, type <command>fwbackups</command> and then press the <keycap>Return</keycap> key. If you installed the Flatpak, type <command>flatpak run com.diffingo.fwbackups</command> instead.
 				</para>
 				<note>
 					<para>
@@ -98,7 +134,7 @@
 
 		</figure>
 		<para>
-			<application>fwbackups</application> starts on the Overview page. To begin using <application>fwbackups</application>, simply click a one of the toolbar buttons to switch pages.
+			<application>fwbackups</application> starts on the Overview page. To begin using <application>fwbackups</application>, simply click one of the toolbar buttons to switch pages.
 		</para>
 		<variablelist>
 			<varlistentry id="varl-fwbackups-User_Guide-Starting_fwbackups-Backup_Sets">
@@ -137,23 +173,16 @@
 							</listitem>
 							<listitem>
 								<para>
-									Messages from previous sessions are displayed as purple text
+									Messages are displayed as purple text, errors as red text and warnings as orange text
 								</para>
 
 							</listitem>
 							<listitem>
 								<para>
-									Messages from the current session are displayed as blue text
+									Messages from previous sessions are listed first, followed by those from the current session under their own heading
 								</para>
 
 							</listitem>
-							<listitem>
-								<para>
-									Errors and warnings are displayed as red and yellow text respectively
-								</para>
-
-							</listitem>
-
 						</itemizedlist>
 
 					</note>

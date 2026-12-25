@@ -1,5 +1,5 @@
 The documentation for fwbackups is written in DocBook XML and uses the Publican
-publishing tool: https://fedorahosted.org/publican/
+publishing tool: https://sourceware.org/publican/
 
 CI builds the user guide for every pull request that changes it and for every
 push to main. Download it from the "user-guide" artifact of the CI run: html/

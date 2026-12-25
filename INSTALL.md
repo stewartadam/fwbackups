@@ -161,5 +161,5 @@ flatpak run com.diffingo.fwbackups
 Run one of the CLI commands:
 
 ```sh
-flatpak run com.diffingo.fwbackups --command=/bin/env -- fwbackups-run 'setname'
+flatpak run --command=fwbackups-run com.diffingo.fwbackups 'setname'
 ```

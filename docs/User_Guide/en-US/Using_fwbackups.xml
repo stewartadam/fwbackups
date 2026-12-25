@@ -8,10 +8,10 @@
 	<section id="sect-fwbackups-User_Guide-Using_fwbackups-Backup_types">
 		<title>Backup types</title>
 		<para>
-			<application>fwbackups</application> supports two main types of backups: recurring backups that automatically backup your files on a schedule, and backups that are run once and not scheduled again. These are referred to as as <emphasis>backup sets</emphasis> and <emphasis>one-time backups</emphasis> respectively.
+			<application>fwbackups</application> supports two main types of backups: recurring backups that automatically backup your files on a schedule, and backups that are run once and not scheduled again. These are referred to as <emphasis>backup sets</emphasis> and <emphasis>one-time backups</emphasis> respectively.
 		</para>
 		<para>
-			You will be able to configure any number of backup sets, each backing up on a regular schedule at a time of your choice. Each set operates independently, so if you wish you may group files into two or more sets and have them backup at different times or to different destination folders. You may also perform one-time, however in this case the backup will not be scheduled to start again in the future.
+			You will be able to configure any number of backup sets, each backing up on a regular schedule at a time of your choice. Each set operates independently, so if you wish you may group files into two or more sets and have them backup at different times or to different destination folders. You may also perform one-time backups, however in this case the backup will not be scheduled to start again in the future.
 		</para>
 		<important>
 			<title>When to use set or one-time backups</title>
@@ -38,24 +38,16 @@
 
 		</figure>
 		<para>
-			To create a new set, click <guibutton>Backup Sets</guibutton> on the toolbar to switch pages and then click the <guibutton>New Set</guibutton> on the left.
+			To create a new set, click <guibutton>Backup Sets</guibutton> on the toolbar to switch pages and then click <guibutton>New set</guibutton> on the left.
 		</para>
 		<section id="sect-fwbackups-User_Guide-Creating_a_backup_set-Paths">
 			<title>Paths</title>
 			<para>
-				The paths tab allows you to select which files and folder are to be included in the backup. To add files, click <guibutton>Add File</guibutton> or <guibutton>Add Folder</guibutton>. If you wish to remove a file or folder from the backup, select one or more paths from the list and click <guibutton>Remove</guibutton>.
+				The paths tab allows you to select which files and folders are to be included in the backup. To add files, click <guibutton>Add files</guibutton> or <guibutton>Add folder</guibutton>. If you wish to remove a file or folder from the backup, select one or more paths from the list and click <guibutton>Remove</guibutton>.
 			</para>
 			<para>
-				Each path in the list will have either a green or red icon next to it. A green icon indicates that <application>fwbackups</application> is able to read path, while a red icon indicates that the file is missing or unable to read the path and it may be excluded from future backups.
+				Each path in the list will have an icon next to it. A check mark indicates that <application>fwbackups</application> has full access to the path. A crossed-out circle indicates that the path is missing, or that you do not have permission to read and change it. Files that you can read but not change are still backed up, but a backup with a path that is missing or cannot be read finishes with errors.
 			</para>
-			<note>
-				<title>Drag 'n' Drop!</title>
-				<para>
-					Adding files or folders is as easy as dragging them from your favourite file manager and dropping them onto the path list.
-				</para>
-
-			</note>
-
 		</section>
 		<section id="sect-fwbackups-User_Guide-Creating_a_backup_set-Destination">
 			<title>Destination</title>
@@ -87,7 +79,7 @@
 			<important>
 				<title>Remember to test settings for remote destinations</title>
 				<para>
-					If you choose to backup to a remote host, be sure to click <guibutton>Test Settings</guibutton> before saving your set! A typo in the password (and other fields) can leave <application>fwbackups</application> unable to connect to to the remote host, resulting in a failed backup.
+					If you choose to backup to a remote host, be sure to click <guibutton>Test Settings</guibutton> before saving your set! A typo in the password (and other fields) can leave <application>fwbackups</application> unable to connect to the remote host, resulting in a failed backup.
 				</para>
 
 			</important>
@@ -99,7 +91,7 @@
 				This tab controls the time and date at which the backup should be started at. Both easy configuration and manual configuration (crontab) methods are supported. Using the easy configuration is recommended for most users.
 			</para>
 			<para>
-				The easy configuration uses a series of drop-down boxes, and sliders to determine at which time fwbackups should schedule a backup. A backup of the set is run whenever the date matches the chosen parameters. That being said, be careful when selecting the minute for your backup operation! A common user error is choosing <guilabel>Every minute</guilabel> for the backup time, causing a a new backup to start at every minute of the hour. It is recommended instead to choose a specific minute at which the backup will start at, for example "0" (at the beginning of the hour) or "30" (for half-way through the hour).
+				The easy configuration uses a series of drop-down boxes and a slider to determine at which time fwbackups should schedule a backup. A backup of the set is run whenever the date matches the chosen parameters. That being said, be careful when selecting the minute for your backup operation! A common user error is choosing <guilabel>All Minutes</guilabel> for the backup time, causing a new backup to start at every minute of the hour. It is recommended instead to choose a specific minute at which the backup will start at, for example "0" (at the beginning of the hour) or "30" (for half-way through the hour).
 			</para>
 			<figure float="0" id="figu-fwbackups-User_Guide-Times-Setting_a_backup_schedule_for_a_set">
 				<title>Setting a backup schedule for a set</title>
@@ -128,7 +120,7 @@
 						*	 *	 *	 *	 *	command
 </literallayout>
 			<para>
-				Simply enter the same values you would into a crontab, as outlined above, into the designated entry boxes. Please note that you cannot enter all five fields onto one line; the four fields are divided among four different entry boxes. As well, it is important to note that in manual configuration mode <emphasis>no validation is performed on user input</emphasis> and you must supply valid values for the first five fields. The sixth field, used for the command, is generated automatically by fwbackups.
+				Simply enter the same values you would into a crontab, as outlined above, into the designated entry boxes. Please note that you cannot enter all five fields onto one line; they are divided among five different entry boxes. As well, it is important to note that in manual configuration mode <emphasis>no validation is performed on user input</emphasis> and you must supply valid values for the first five fields. The sixth field, used for the command, is generated automatically by fwbackups.
 			</para>
 			<itemizedlist>
 				<listitem>
@@ -209,10 +201,10 @@
 					<term>Backup Format</term>
 					<listitem>
 						<para>
-							Your backup will be stored differently depending on the backup format selected (this option replaces the <guilabel>Backup Engine</guilabel> selection in versions 1.43.2 and earlier).
+							Your backup will be stored differently depending on the backup format selected.
 						</para>
 						<para>
-							An <guilabel>Archive</guilabel> backup packs all of the files into a single (often large) "tar" archive file. Archive backups do not support incremental backups; a full snapshot must be created each time. Archive backups support both gzip and bzip2 on-the-fly compression. This backup format was formerly called the "tar" backup engine (".gz" or ".bz2" was appended if gzip or bzip2 compression was enabled, respectively).
+							An <guilabel>Archive</guilabel> backup packs all of the files into a single (often large) "tar" archive file. Archive backups do not support incremental backups; a full snapshot must be created each time. Archive backups support both gzip and bzip2 on-the-fly compression.
 							<note>
 								<title>Reducing backup size with compression</title>
 								<para>
@@ -223,11 +215,11 @@
 
 						</para>
 						<para>
-							A <guilabel>Direct copy</guilabel> backup will simply copy your files and folder structure as-is (similar to a drag-and-drop copy in your file browser). Although this backup type does not support compression, incremental backups are available. This backup format was formerly called the "rsync" backup engine.
+							A <guilabel>Direct copy</guilabel> backup will simply copy your files and folder structure as-is (similar to a drag-and-drop copy in your file browser). Although this backup type does not support compression, incremental backups are available.
 							<note>
 								<title>Increasing backup speed</title>
 								<para>
-									Enabling the <guibutton>Backups are incremental</guibutton> option will run an incremental backup instead of a full one, copying only the changes since your last backup. Currently, the incremental backups are only available for set backups on Unix-like platforms (such as Linux and OS X) and cannot be used when backing up to a remote host.
+									Enabling the <guibutton>Backups are incremental</guibutton> option will run an incremental backup instead of a full one, copying only the changes since your last backup. Currently, the incremental backups are only available for set backups and cannot be used when backing up to a remote host.
 								</para>
 								<para>
 									Additionally, running an incremental backup will update the backup folder in-place so no old backups will be kept if you choose to enable incremental backups. If an incremental backup finishes with errors, the folder is renamed to a partial backup until an incremental backup finishes without errors.
@@ -359,6 +351,16 @@
 					</listitem>
 
 				</varlistentry>
+				<varlistentry id="varl-fwbackups-User_Guide-Options_Simple-Do_not_cross_filesystems">
+					<term>Do not cross filesystems</term>
+					<listitem>
+						<para>
+							If selected, the contents of folders on which another filesystem is mounted, such as a USB drive or a network share, are left out of the backup, unless those folders are listed in the paths themselves. On macOS, this option does not work with <guilabel>Archive</guilabel> backups.
+						</para>
+
+					</listitem>
+
+				</varlistentry>
 				<varlistentry id="varl-fwbackups-User_Guide-Options_Simple-Print_disk_geometry_information_to_a_file">
 					<term>Print disk geometry information to a file</term>
 					<listitem>
@@ -478,7 +480,7 @@
 									<term>[remote_host]</term>
 									<listitem>
 										<para>
-											The hostname of the remote machine where the backup will be store
+											The hostname of the remote machine where the backup will be stored
 										</para>
 
 									</listitem>
@@ -529,7 +531,7 @@
 					<term>Nice value of backup process</term>
 					<listitem>
 						<para>
-							This controls the priority of the backup (a lower nice value indicates a higher priority). This feature is only available on Unix-like platforms. Only the root user may select negative nice values.
+							This controls the priority of the backup (a lower nice value indicates a higher priority). Only the root user may select negative nice values.
 						</para>
 
 					</listitem>
@@ -564,7 +566,7 @@ specificname.txt
 	<section id="sect-fwbackups-User_Guide-Using_fwbackups-Editing_an_existing_set">
 		<title>Editing an existing set</title>
 		<para>
-			Switch to the <guilabel>Backup Sets</guilabel> page and select the desired set. Click <guilabel>Edit Set</guilabel> to open the backup configuration dialog. You can configure existing sets in the same way you would configure a new set (see <xref linkend="sect-fwbackups-User_Guide-Using_fwbackups-Creating_a_backup_set" /> ).
+			Switch to the <guilabel>Backup Sets</guilabel> page and select the desired set. Click <guibutton>Edit set</guibutton> to open the backup configuration dialog. You can configure existing sets in the same way you would configure a new set (see <xref linkend="sect-fwbackups-User_Guide-Using_fwbackups-Creating_a_backup_set" /> ).
 		</para>
 
 	</section>
@@ -579,7 +581,7 @@ specificname.txt
 			</listitem>
 			<listitem>
 				<para>
-					Add the files and/or folders you would like to backup to the list. Similar to the Paths tab in the backup configuration dialog, you may use the <guibutton>Add File(s)/Folder(s)</guibutton> buttons or simply drag-and-drop the files and folders into the list. When finished, click <guibutton>Next</guibutton>.
+					Add the files and/or folders you would like to backup to the list. Similar to the Paths tab in the backup configuration dialog, you may use the <guibutton>Add files</guibutton> and <guibutton>Add folder</guibutton> buttons. When finished, click <guibutton>Next</guibutton>.
 				</para>
 				<figure float="0" id="figu-fwbackups-User_Guide-Running_a_backup_only_once-Adding_paths_to_a_One_Time_Backup">
 					<title>Adding paths to a One-Time Backup</title>
@@ -598,7 +600,7 @@ specificname.txt
 			</listitem>
 			<listitem>
 				<para>
-					Choose your backup options (see <xref linkend="sect-fwbackups-User_Guide-Creating_a_backup_set-Options_Simple" />). When finished, click <guibutton>Start Backup</guibutton> to begin the operation.
+					Choose your backup options (see <xref linkend="sect-fwbackups-User_Guide-Creating_a_backup_set-Options_Simple" />). When finished, click <guibutton>Start backup</guibutton> to begin the operation.
 				</para>
 
 			</listitem>
@@ -620,15 +622,15 @@ specificname.txt
 			</listitem>
 			<listitem>
 				<para>
-					Enter the folder where you wish to restore your files to into the entry labeled <guilabel>Restore to</guilabel>. To the make selection more convenient, you may use the <guibutton>Browse...</guibutton> button to open a file browser dialog. A green icon indicates that the folder entered is writable and a red icon indicates that the folder is unwritable (another must be chosen or the restore operation will fail).
+					Enter the folder where you wish to restore your files to into the entry labeled <guilabel>Restore to</guilabel>. To make the selection more convenient, you may use the <guibutton>Browse...</guibutton> button to open a file browser dialog. A check mark indicates that the folder entered is writable and a crossed-out circle indicates that the folder is unwritable (another must be chosen or the restore operation will fail).
 				</para>
 				<note>
 					<title>Folder structure</title>
 					<para>
-						Folder structure is preserved in restore operations, so files will be restored relative to their original location. For example, restoring a backup of of <filename>/home/myusername</filename> to <filename>/tmp</filename> will result in your files being restored to <filename>/tmp/home/myusername</filename>.
+						Folder structure is preserved in restore operations, so files will be restored relative to their original location. For example, restoring a backup of <filename>/home/myusername</filename> to <filename>/home/myusername/Restored</filename> will result in your files being restored to <filename>/home/myusername/Restored/home/myusername</filename>.
 					</para>
 					<para>
-						Setting the restore location to the root directory (<filename>/</filename> on Linux, Mac OS X and other Unix-based platforms) will restore your files to their original locations.
+						Setting the restore location to the root directory (<filename>/</filename>) will restore your files to their original locations.
 					</para>
 
 				</note>
@@ -686,9 +688,9 @@ specificname.txt
 								Same as <guilabel>Local folder</guilabel> with the exception that the folder will be retrieved from a remote machine before restoring its contents.
 							</para>
 							<important>
-								<title>This feature is a work in progress</title>
+								<title>Restoring remote folders can be slow</title>
 								<para>
-									Restoring from remote folders is a new feature that is supported not speed-optimized yet. This operation may be slow.
+									Files are retrieved one at a time, so restoring a remote folder with many files may take much longer than restoring a remote archive.
 								</para>
 
 							</important>
@@ -713,11 +715,11 @@ specificname.txt
 			To import set configuration files (<filename>.conf</filename> files), select <menuchoice> <guimenu>File</guimenu> <guimenuitem>Import Sets</guimenuitem> </menuchoice> and then select the .conf file(s) to be imported. All versions of <application>fwbackups</application> configuration files can be imported.
 		</para>
 		<para>
-			To export a set so that you can import again it later, select <menuchoice> <guimenu>File</guimenu> <guimenuitem>Export Sets</guimenuitem> </menuchoice> and select the sets you would like to export by selecting the checkbox next to the set name. After choosing a folder, click <guibutton>Export Sets</guibutton> to save the selected sets to the chosen folder.
+			To export a set so that you can import it again later, select <menuchoice> <guimenu>File</guimenu> <guimenuitem>Export Sets</guimenuitem> </menuchoice> and select the sets you would like to export by selecting the checkbox next to the set name. After choosing a folder, click <guibutton>Export</guibutton> to save the selected sets to the chosen folder.
 		</para>
 		<note>
 			<para>
-				The location at which set configurations are stored is <filename>~/.fwbackups/Sets</filename> on Linux, Mac OS X and other Unix-based platforms.
+				The location at which set configurations are stored is <filename>~/.fwbackups/Sets</filename>.
 			</para>
 		</note>
 
