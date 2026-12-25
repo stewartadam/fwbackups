@@ -406,6 +406,7 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('INFO', _('fwbackups administrator started'))
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         self.ui.main.show()
+        backup.removeLeftoverArchives(self.logger)
         self._checkCronAvailable(prefs)
 
     def _checkCronAvailable(self, prefs):

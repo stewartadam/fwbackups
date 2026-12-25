@@ -314,7 +314,7 @@
 
 						</note>
 						<para>
-							While a backup is running, its name starts with <emphasis>Incomplete-Backup</emphasis>. If it is interrupted, for example by a power loss, the next backup of the set removes what was left behind. Interrupted backups never count as old backups. If a set is started while a backup of it is still running, the new run is skipped and a warning is logged.
+							While a backup is running, its name starts with <emphasis>Incomplete-Backup</emphasis>. If it is interrupted, for example by a power loss, the next backup of the set removes what was left behind. Temporary archives that a backup to a remote host left on this computer are also removed when the fwbackups window is opened. Interrupted backups never count as old backups. If a set is started while a backup of it is still running, the new run is skipped and a warning is logged.
 						</para>
 
 					</listitem>

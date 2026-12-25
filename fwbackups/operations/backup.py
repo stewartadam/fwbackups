@@ -20,6 +20,7 @@ This file contains the logic for the backup operation
 import os
 import re
 import shlex
+import stat
 import sys
 import tempfile
 import time
@@ -53,6 +54,10 @@ ONETIME_NAME = 'OneTime'
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
 
+# Shared by all running one-time backups. The names of the locks of sets start
+# with a dot, so this isn't one of them.
+ONETIME_LOCK = constants.LOC / 'onetime.lock'
+
 
 def parseExcludes(text):
     """Returns the list of patterns in a set's Excludes option, which has one
@@ -83,6 +88,61 @@ def listBackups(names, setName):
     return sorted(backups, key=lambda backup: (backup[1], not backup[3]), reverse=True)
 
 
+def lockIfUnused(path):
+    """Returns the lock file at path, opened and locked, or None if a running
+    backup holds the lock or that can't be determined"""
+    if fcntl is None:
+        return None
+    lockFile = None
+    try:
+        lockFile = open(path, 'w')
+        fcntl.flock(lockFile, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return lockFile
+    except OSError:  # includes BlockingIOError
+        if lockFile is not None:
+            lockFile.close()
+        return None
+
+
+def removeLeftoverArchives(logger):
+    """Removes the archives that backups to a server left in the temporary
+    folder when they were cut off, for example by a crash. Leaves those of
+    backups that are still running alone. Never raises an OSError."""
+    try:
+        folder = BackupOperation(logger).getStagingFolder()
+        names = os.listdir(folder)
+    except OSError as error:
+        logger.logmsg('DEBUG', _('Could not look for leftover archives: %s') % error)
+        return
+    for name in sorted(names):
+        match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.tar(\.gz|\.bz2)?' % (INCOMPLETE_PREFIX, BACKUP_NAME), name)
+        if not match:
+            continue
+        lockPaths = [constants.LOC / ('.%s.lock' % match.group(1))]
+        if match.group(1) == ONETIME_NAME:  # may also be the name of a set
+            lockPaths.append(ONETIME_LOCK)
+        path = os.path.join(folder, name)
+        locks = []
+        try:
+            info = os.lstat(path)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != constants.UID:
+                continue
+            for lockPath in lockPaths:
+                locks.append(lockIfUnused(lockPath))
+            if None in locks:
+                continue
+            os.remove(path)
+            logger.logmsg('INFO', _('Removed `%(path)s\' (%(size)s), left behind by a backup that was interrupted') % {
+                'path': path, 'size': diagnostics.format_size(info.st_size)})
+        except OSError as error:
+            logger.logmsg('WARNING', _('Could not remove `%(path)s\', left behind by a backup that was interrupted: %(error)s') % {
+                'path': path, 'error': error})
+        finally:
+            for lockFile in locks:
+                if lockFile is not None:
+                    lockFile.close()
+
+
 class BackupOperation(operations.Common):
     """A parent class for all backups operations.
 
@@ -110,6 +170,12 @@ class BackupOperation(operations.Common):
         """Returns the path to use for the backup 'path' until it is finished"""
         folder, name = os.path.split(path)
         return os.path.join(folder, INCOMPLETE_PREFIX + name)
+
+    def releaseLock(self):
+        """Undoes acquireLock()"""
+        if self.lockFile is not None:
+            self.lockFile.close()
+            self.lockFile = None
 
     def connectRemote(self, timeout=120):
         """Connects to the set's remote host. Returns (client, sftpClient)"""
@@ -855,7 +921,26 @@ class OneTimeBackupOperation(BackupOperation):
             sftpClient.close()
             client.close()
 
+    def acquireLock(self):
+        """Tells removeLeftoverArchives() that a one-time backup is running,
+        until releaseLock() is called. Other one-time backups can still run."""
+        if fcntl is None:
+            return
+        try:
+            self.lockFile = open(ONETIME_LOCK, 'w')
+            fcntl.flock(self.lockFile, fcntl.LOCK_SH)
+        except OSError:  # then it can't remove anything either
+            self.releaseLock()
+
     def start(self):
+        """Start the one-time backup"""
+        self.acquireLock()
+        try:
+            return self.makeBackup()
+        finally:
+            self.releaseLock()
+
+    def makeBackup(self):
         """One-time backup"""
         startTime = time.time()
         self.logDiagnostics('one-time')
@@ -1044,12 +1129,6 @@ class SetBackupOperation(BackupOperation):
             self.releaseLock()
             self.logger.logmsg('WARNING', _('Could not check if another backup of this set is running, so incomplete backups will not be cleaned up: %s') % error)
         return True
-
-    def releaseLock(self):
-        """Undoes acquireLock()"""
-        if self.lockFile is not None:
-            self.lockFile.close()
-            self.lockFile = None
 
     def updatesInPlace(self):
         """Returns True if each backup updates the previous one"""
