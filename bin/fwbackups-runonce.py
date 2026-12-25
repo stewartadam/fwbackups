@@ -16,9 +16,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 import getopt
-import signal
 import sys
-import time
 from pathlib import Path
 
 launched_from = Path(__file__)
@@ -29,7 +27,7 @@ if init_py_file.exists():  # check if we are running from source
     print("Running from source: ", local_fwbackups_root)
 
 import fwbackups
-from fwbackups import config, fwlogger
+from fwbackups import cli, config
 from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import backup
@@ -37,12 +35,8 @@ from fwbackups.operations import backup
 fwbackups.useSharedTempFolder()
 
 
-def usage(error=None):
-    if error:
-        print(_('Error: %s') % error)
-        print(_('Run with --help for usage information.'))
-    else:
-        print(_("""Usage: fwbackups-runonce --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination
+def usage():
+    print(_("""Usage: fwbackups-runonce --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination
 Options:
   -v, --verbose  :  Increase verbosity (print debug messages)
   -h, --help  :  Print this message and exit
@@ -67,22 +61,15 @@ Destination is the directory where the OneTime backup should be placed within.
 Defaults to tar engine and local destination unless specified otherwise.
 Supplying --remote* will have no effect unless thedestination type is
 `remote (ssh)'."""))
-        print()
-        print(_("""Exit status:
+    print()
+    print(_("""Exit status:
   0  :  Everything was backed up
   1  :  The backup failed or was cancelled
   3  :  A backup finished with errors and was saved as a partial backup"""))
 
 
-def handleStop(arg1, arg2):
-    """ Handles a sigint or sigterm """
-    if backupHandle is not None:
-        backupHandle.cancelOperation()
-
-
 # Only if we're in main execution
 if __name__ == "__main__":
-    backupHandle = None
     # set the defaults
     options = {}
     options["Recursive"] = 0
@@ -111,8 +98,7 @@ if __name__ == "__main__":
         # letter: = option with arg
         (opts, paths) = getopt.gnu_getopt(sys.argv[1:], "hvripdse:x:n:", avalableOptions)
     except (getopt.GetoptError) as e:
-        usage(e)
-        sys.exit(1)
+        cli.exitWithUsageError(e)
     # Parse args, take action
     if opts == []:
         pass
@@ -137,19 +123,16 @@ if __name__ == "__main__":
                 if value in ['tar', 'tar.gz', 'tar.bz2', 'rsync']:
                     options["Engine"] = value
                 else:
-                    usage(_('No such engine `%s\'') % value)
-                    sys.exit(1)
+                    cli.exitWithUsageError(_('No such engine `%s\'') % value)
             if opt == "-x" or opt == "--exclude":
                 excludes.append(value)
             if opt == "-n" or opt == "--nice":
                 if int(value) >= -20 and int(value) <= 19:
                     if constants.UID != 0 and int(value) < 0:
-                        usage(_('You must be root to set a niceness below 0'))
-                        sys.exit(1)
+                        cli.exitWithUsageError(_('You must be root to set a niceness below 0'))
                     options["Nice"] = value
                 else:
-                    usage(_('Nice value must be an integer between -20 and 19'))
-                    sys.exit(1)
+                    cli.exitWithUsageError(_('Nice value must be an integer between -20 and 19'))
             if opt == "--destination-type":
                 options["DestinationType"] = value
             if opt == "--remote-host":
@@ -160,55 +143,17 @@ if __name__ == "__main__":
                 options["RemotePassword"] = config.encodePassword(value)
             if opt == "--remote-port":
                 options["RemotePort"] = value
-    # handle ctrl + c
     options["Excludes"] = '\n'.join(excludes)
-    signal.signal(signal.SIGINT, handleStop)
-    signal.signal(signal.SIGTERM, handleStop)
     if len(paths) < 2:
-        usage(_('Requires at least one path to backup and a destination'))
-        sys.exit(1)
-    try:
-        config._setupConf()
-    except config.ConfigError as error:
-        print(_('Error: %s') % error.value, file=sys.stderr)
-        sys.exit(constants.EXIT_STATUS_FAILED)
-    prefs = config.PrefsConf(create=True)
-    if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
-        level = fwlogger.L_DEBUG
-    else:
-        level = fwlogger.L_INFO
-    logger = fwlogger.getLogger()
-    logger.setLevel(level)
-    logger.setPrintToo(True)
+        cli.exitWithUsageError(_('Requires at least one path to backup and a destination'))
+    runner = cli.BackupRunner(cli.setupLogger(verbose))
     # FIXME: Why both? Make RemoteDestination == Destination
     options["Destination"] = paths[-1]
     options["RemoteFolder"] = paths[-1]
     if "DestinationType" not in options:
-        usage(_('Destination type was not specified'))
-        sys.exit(1)
+        cli.exitWithUsageError(_('Destination type was not specified'))
     if "Engine" not in options:
-        usage(_('An engine was not specified'))
-        sys.exit(1)
+        cli.exitWithUsageError(_('An engine was not specified'))
     onetime = config.OneTimeConf(constants.ONETIMELOC, True)
     onetime.save(paths[:-1], options)
-    try:
-        backupHandle = backup.OneTimeBackupOperation(constants.ONETIMELOC, logger=logger)
-        backupThread = fwbackups.FuncAsThread(backupHandle.start, {})
-    except BaseException:
-        import traceback
-        (etype, evalue, tb) = sys.exc_info()
-        tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-        logger.logmsg('WARNING', _("An error occurred while initializing the backup operation!"))
-        logger.logmsg('ERROR', tracebackText)
-        sys.exit(1)
-    backupThread.start()
-    while backupThread.is_alive():
-        time.sleep(0.1)
-    # thread returned
-    logger.logmsg('DEBUG', _('Thread returned with retval %s') % backupThread.retval)
-    if backupThread.retval == -1:
-        logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-        logger.logmsg('ERROR', backupThread.traceback)
-    # Not just "if not retval": it is negative after an error or a cancel
-    if backupThread.retval is not True:
-        sys.exit(constants.EXIT_STATUS_PARTIAL if backupHandle.partial else constants.EXIT_STATUS_FAILED)
+    sys.exit(runner.run(backup.OneTimeBackupOperation, constants.ONETIMELOC))
