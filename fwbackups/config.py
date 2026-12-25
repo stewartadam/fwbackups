@@ -273,6 +273,11 @@ class _SettingsFile:
     OPTIONS_SECTION = 'Options'
     # Options that a file may lack, as files from before the option was added do
     NOT_REQUIRED = ()
+    # The steps that bring a file from an older version up to date, oldest first.
+    # Each is a pattern for the versions whose files need this step and all the
+    # ones after it, and the method that makes the change. Files from versions
+    # that match none of the patterns are not changed.
+    UPGRADES = ()
 
     def __init__(self, path, create=False):
         """Opens the configuration file at path and ensures that it is valid. If
@@ -298,6 +303,32 @@ class _SettingsFile:
 
     def _upgrade(self):
         """Changes a file from an older version to the current format"""
+        # Option names were in lowercase until 1.43.2beta3
+        name = 'Version' if self._config.has_option('General', 'Version') else 'version'
+        version = self._config.get('General', name)
+        if version == fwbackups.__version__:
+            return
+        for versions, step in self.UPGRADES[self._firstUpgrade(version):]:
+            step(self)
+        self._config.set('General', 'Version', fwbackups.__version__)
+
+    @classmethod
+    def _firstUpgrade(cls, version):
+        """Returns the number of the first of the UPGRADES that a file from
+           version needs"""
+        for number, (versions, step) in enumerate(cls.UPGRADES):
+            if re.fullmatch(versions, version):
+                return number
+        return len(cls.UPGRADES)
+
+    def _renameLowercase(self, section, options):
+        """Renames options that are still in lowercase"""
+        for option in options:
+            if self._config.has_option(section, option.lower()):
+                # An earlier attempt that failed may have renamed some already
+                if not self._config.has_option(section, option):
+                    self._config.set(section, option, self._config.get(section, option.lower()))
+                self._config.remove_option(section, option.lower())
 
     def _errorMessage(self, problem, names=None):
         """Returns the message for a problem found by _validate(). This is
@@ -439,117 +470,68 @@ class BackupSetConf(_PathsMixin, _SettingsFile):
         """Returns the set name being used"""
         return os.path.basename(os.path.splitext(self.path)[0])
 
-    def _upgrade(self):
-        """
-        Import old configurations. Only runs if not current version.
-        """
-        try:
-            oldVersion = self._config.get('General', 'Version')
-        except BaseException:  # old config which was non-case sensitive
-            oldVersion = self._config.get('General', 'version')
-        # Only if it's a version mismatch should we import...
-        # Skip further checks if the configuration file matches the current version
-        if fwbackups.__version__ == oldVersion:
-            return True
-        # The code below is an effective "else". The configuration file is not newer
-        # than the current version and it is not equal to the current version, so
-        # therefore it is older and an import needs to be done.
+    def _addNiceAndExcludes(self):
+        """The cron format changed in 1.43.0beta2 or beta3. The sparse, excludes
+           and niceness options were added in 1.43.0rc3, followlinks in 1.43.1."""
+        entry = self._config.get('Times', 'entry').split(' ')[:5] + ['fwbackups-run']
+        self._config.set('Times', 'entry', ' '.join(entry))
+        self._config.set('Options', 'excludes', '')
+        self._config.set('Options', 'nice', 0)
+        self._config.set('Options', 'sparse', 0)
+        self._config.set('Options', 'followlinks', 0)
 
-        # This lets us do what needs to be done for version X and _above_
-        fromHereUp = False
-        # --------------------------------------------------------
-        # oldest first, newest last in for the order of IF clauses
-        # --------------------------------------------------------
-        # The cron format changed in beta2 or beta3?
-        # sparse, excludes and niceness options added in 1.43.0rc3
-        # followlinks option added in 1.43.1
-        if oldVersion == '1.43' or oldVersion.startswith('1.43.0') or fromHereUp:
-            fromHereUp = True
-            cron = self._config.get('Times', 'entry').split(' ')
-            tempCron = cron[:5]
-            tempCron.append('fwbackups-run')
-            self._config.set('Times', 'entry', ' '.join(tempCron))
-            self._config.set('Options', 'excludes', '')
-            self._config.set('Options', 'nice', 0)
-            self._config.set('Options', 'sparse', 0)
+    def _addRemoteDestinations(self):
+        """Remote destinations were added in 1.43.2. The upgrade to 1.43.1 could
+           leave out followlinks."""
+        if not self._config.has_option('Options', 'followlinks'):
             self._config.set('Options', 'followlinks', 0)
-        # Excludes became newline-separated in 1.43.2
-        # Support for remote destinations was added
-        # Import in 1.43.1 for followlinks was messed up
-        if oldVersion == '1.43.1' or fromHereUp:
-            fromHereUp = True
-            if not self._config.has_option('Options', 'followlinks'):
-                self._config.set('Options', 'followlinks', 0)
-            self._config.set('Options', 'destinationtype', 'local')
-            self._config.set('Options', 'remotehost', '')
-            self._config.set('Options', 'remoteport', 22)
-            self._config.set('Options', 'remoteusername', '')
-            self._config.set('Options', 'remotepassword', '')
-            self._config.set('Options', 'remotefolder', '')
-        # Configuration file option names became case-sensitive in 1.43.2rc1
-        # Beta 1 accidentally had version as '1.43.2' and there was no 1.43.2beta2
-        # So the '1.43.2' version check below is targeting beta1, not the final.
-        # This is why has_option is used before each option rename
-        if oldVersion in ['1.43.2beta3', '1.43.2'] or fromHereUp:
-            fromHereUp = True
-            # For each option in each section, the lowercase option is read, written
-            # to the case-sensitive equivalent, then the lowercase option is removed
-            for option in self._config.options('Paths'):
-                if not self._config.has_option('Paths', option):
-                    self._config.set('Paths', option.title(), self._config.get('Paths', option))
-                    self._config.remove_option('Paths', option.lower())
-            for option in ['Version', 'Type']:
-                if not self._config.has_option('General', option):
-                    self._config.set('General', option, self._config.get('General', option.lower()))
-                    self._config.remove_option('General', option.lower())
-            for option in ['Custom', 'Entry']:
-                if not self._config.has_option('Times', option):
-                    self._config.set('Times', option, self._config.get('Times', option.lower()))
-                    self._config.remove_option('Times', option.lower())
-            for option in ['Enabled', 'CommandBefore', 'CommandAfter', 'OldToKeep',
-                           'DestinationType', 'Destination', 'Recursive',
-                           'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden',
-                           'Engine', 'Sparse', 'Nice', 'Excludes', 'FollowLinks',
-                           'RemoteHost', 'RemotePort', 'RemoteUsername',
-                           'RemotePassword', 'RemoteFolder']:
-                if not self._config.has_option('Options', option):
-                    self._config.set('Options', option, self._config.get('Options', option.lower()))
-                    self._config.remove_option('Options', option.lower())
-        # Incremental backups was added in 1.43.2rc2
-        if oldVersion == '1.43.2rc1' or fromHereUp:
-            fromHereUp = True
-            if not self._config.has_option('Options', 'Incremental'):
-                self._config.set('Options', 'Incremental', 0)
-        # Nothing for these versions, but keep doing the below
-        if oldVersion in ['1.43.2rc2', '1.43.2rc3'] or fromHereUp:
-            fromHereUp = True
-            # Remote password was obuscated in 1.43.3rc1
-        if oldVersion == '1.43.2' or fromHereUp:
-            fromHereUp = True
-            self._config.set('Options', 'RemotePassword', encodePassword(self._config.get('Options', 'RemotePassword')))
-        # Nothing for these versions, but keep doing the below
-        # However, there was a typo ("Sparce" vs "Sparse") in the upgrade procedures
-        # of previous versions, leaving a lowercase "sparce" key in the config
-        if oldVersion in ['1.43.3rc1', '1.43.3rc2'] or fromHereUp:
-            fromHereUp = True
-            if self._config.has_option("Options", "sparce"):
-                self._config.remove_option("Options", "sparce")
+        self._config.set('Options', 'destinationtype', 'local')
+        self._config.set('Options', 'remotehost', '')
+        self._config.set('Options', 'remoteport', 22)
+        self._config.set('Options', 'remoteusername', '')
+        self._config.set('Options', 'remotepassword', '')
+        self._config.set('Options', 'remotefolder', '')
 
-        if oldVersion in ['1.43.3rc3', '1.43.3rc4', '1.43.3rc5', '1.43.3rc6'] \
-          or oldVersion.startswith(('1.43.3', '1.43.4', '1.43.5', '1.43.6', '1.43.7')) \
-          or oldVersion in ['1.43.8-rc1', '1.43.8-rc2'] \
-          or fromHereUp:
-            fromHereUp = True
-            # default migrating to cross-filesystem to preserve original behavior
-            self._config.set('Options', 'SingleFilesystem', 0)
+    def _makeCaseSensitive(self):
+        """Option names became case-sensitive in 1.43.2rc1"""
+        self._renameLowercase('General', ['Version', 'Type'])
+        self._renameLowercase('Times', ['Custom', 'Entry'])
+        self._renameLowercase('Options', ['Enabled', 'CommandBefore', 'CommandAfter', 'OldToKeep',
+                                          'DestinationType', 'Destination', 'Recursive',
+                                          'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden',
+                                          'Engine', 'Sparse', 'Nice', 'Excludes', 'FollowLinks',
+                                          'RemoteHost', 'RemotePort', 'RemoteUsername',
+                                          'RemotePassword', 'RemoteFolder'])
 
-        if oldVersion in ['1.43.8-rc3']:
-            # No config changes to migrate, but apply future migrations
-            fromHereUp = True
+    def _addIncremental(self):
+        """Incremental backups were added in 1.43.2rc2"""
+        if not self._config.has_option('Options', 'Incremental'):
+            self._config.set('Options', 'Incremental', 0)
 
-        # Now that the configuration file been imported, reset the version option
-        self._config.set("General", "Version", fwbackups.__version__)
-        return True
+    def _encodeRemotePassword(self):
+        """The remote password was obscured in 1.43.3rc1"""
+        self._config.set('Options', 'RemotePassword', encodePassword(self._config.get('Options', 'RemotePassword')))
+
+    def _removeSparce(self):
+        """A typo in earlier upgrades left an option `sparce' in the file"""
+        self._config.remove_option('Options', 'sparce')
+
+    def _addSingleFilesystem(self):
+        """SingleFilesystem was added in 1.43.8-rc3. Older sets keep crossing
+           filesystems, as they always did."""
+        self._config.set('Options', 'SingleFilesystem', 0)
+
+    UPGRADES = (
+        (r'1\.43|1\.43\.0.*', _addNiceAndExcludes),
+        (r'1\.43\.1', _addRemoteDestinations),
+        # 1.43.2beta1 called itself 1.43.2, and there was no 1.43.2beta2. The
+        # final 1.43.2 has nothing left to rename.
+        (r'1\.43\.2beta3|1\.43\.2', _makeCaseSensitive),
+        (r'1\.43\.2rc1', _addIncremental),
+        (r'1\.43\.2rc[23]', _encodeRemotePassword),
+        (r'1\.43\.3rc[12]', _removeSparce),
+        (r'1\.43\.[3-7].*|1\.43\.8-rc[12]', _addSingleFilesystem),
+    )
 
     def getCronLineText(self):
         """Returns the cron line in text form"""
@@ -657,87 +639,63 @@ class PrefsConf(_SettingsFile):
 
     def _upgrade(self):
         """Changes a file from an older version to the current format"""
-        self.__import()
-        # Not done in __import() because it skips files that are already marked
-        # with the current version, and those may not have this option yet
+        super()._upgrade()
+        # Not one of the steps, because those skip files that are already marked
+        # with the current version, and they may not have this option yet
         if self._config.has_section('Preferences') and not self._config.has_option('Preferences', 'DontShowMe_CronMissing'):
             self._config.set('Preferences', 'DontShowMe_CronMissing', 0)
 
-    def __import(self):
-        """Import old configurations. Only runs if not current version"""
-        try:
-            oldVersion = self._config.get('General', 'Version')
-        except BaseException:  # old config from beta3
-            oldVersion = self._config.get('General', 'version')
-        # only if it's a version mismatch should we import
-        if oldVersion == fwbackups.__version__:
-            return True
-        # This lets us do what needs to be done for version X and _above_
-        fromHereUp = False
-        # just make it add stuff from next
-        # remember, preferences first started in 1.43.0 final
-        if oldVersion == '1.43.0' or fromHereUp:
-            fromHereUp = True
-        # I added log verbosity overrides, pycron support (win32), network warning
-        # (don't show me) in 1.43.2beta1
-        if oldVersion == '1.43.1' or fromHereUp:
-            fromHereUp = True
-            self._config.set('Preferences', 'alwaysshowdebug', 0)
-            self._config.set('Preferences', 'pycronloc', 'C:\\Program Files\\pycron')
-            self._config.set('Preferences', 'dontshowme_netconnectunresponsive', 0)
-        # just do the other stuff
-        if oldVersion == '1.43.2beta1' or fromHereUp:
-            fromHereUp = True
-        # There was no 1.43.2beta2
-        if oldVersion == '1.43.2beta3' or fromHereUp:
-            fromHereUp = True
-            # we forgot to add the 1.43.2beta2 if clause in 1.43.2beta3
-            if not self._config.has_option('Preferences', 'minimizetrayclose'):
-                self._config.set('Preferences', 'minimizetrayclose', 0)
-            if not self._config.has_option('Preferences', 'startminimized'):
-                self._config.set('Preferences', 'startminimized', 0)
-            # An earlier attempt that failed further down has already renamed some
-            for option in ['Version', 'Type']:
-                if self._config.has_option('General', option.lower()):
-                    self._config.set('General', option, self._config.get('General', option.lower()))
-                    self._config.remove_option('General', option.lower())
-            for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized',
-                           'ShowNotifications', 'DontShowMe_OldVerWarn',
-                           'DontShowMe_ClearLog', 'DontShowMe_NetConnectUnresponsive',
-                           'pycronLoc', 'AlwaysShowDebug']:
-                if self._config.has_option('Preferences', option.lower()):
-                    self._config.set('Preferences', option, self._config.get('Preferences', option.lower()))
-                    self._config.remove_option('Preferences', option.lower())
-            # --
-            self._config.remove_option('Preferences', 'DontShowMe_NetConnectUnresponsive')
-        # just do stuff below
-        if oldVersion in ['1.43.2rc1', '1.43.2rc2', '1.43.2rc3', '1.43.2', '1.43.3rc1',
-                          '1.43.3rc2', '1.43.3rc3', '1.43.3rc4'] or fromHereUp:
-            fromHereUp = True
-        if oldVersion == '1.43.3rc5' or fromHereUp:
-            fromHereUp = True
-            # In 1.43.3rc5 we added an "# autogenerated" comment to any of the crontab
-            # entries fwbackups generates to distinguish them. This removes any
-            # fwbackups-related entries for the last time so that new entries can be
-            # generated with the comment.
-            #
-            # This allows us to remove only entries specificially generated by
-            # fwbackups, and keep entries with "fwbackups-run" that we did not
-            # generate.
-            from fwbackups import cron
-            # Without cron there are no entries to clean, and none can be added
-            if cron.is_available():
-                self.__rescheduleSets(cron)
-        if oldVersion in ['1.43.3rc6', '1.43.3', '1.43.4'] or fromHereUp:
-            fromHereUp = True
-            self._config.set("Preferences", "TempDir", "")
-        if oldVersion in ['1.43.5', '1.43.6', '1.43.7'] or fromHereUp:
-            fromHereUp = True
-            for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized', 'pycronLoc']:
-                self._config.remove_option('Preferences', option)
+    def _addLogOptions(self):
+        """Log verbosity overrides, pycron support (win32) and the network warning
+           (don't show me) were added in 1.43.2beta1"""
+        self._config.set('Preferences', 'alwaysshowdebug', 0)
+        self._config.set('Preferences', 'pycronloc', 'C:\\Program Files\\pycron')
+        self._config.set('Preferences', 'dontshowme_netconnectunresponsive', 0)
 
-        self._config.set("General", "Version", fwbackups.__version__)
-        return True
+    def _makeCaseSensitive(self):
+        """Option names became case-sensitive after 1.43.2beta3, which also forgot
+           to add the tray options"""
+        for option in ['minimizetrayclose', 'startminimized']:
+            if not self._config.has_option('Preferences', option):
+                self._config.set('Preferences', option, 0)
+        self._renameLowercase('General', ['Version', 'Type'])
+        self._renameLowercase('Preferences', ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized',
+                                              'ShowNotifications', 'DontShowMe_OldVerWarn',
+                                              'DontShowMe_ClearLog', 'DontShowMe_NetConnectUnresponsive',
+                                              'pycronLoc', 'AlwaysShowDebug'])
+        self._config.remove_option('Preferences', 'DontShowMe_NetConnectUnresponsive')
+
+    def _signCrontabEntries(self):
+        """In 1.43.3rc5 we added an "# autogenerated" comment to any of the crontab
+           entries fwbackups generates to distinguish them. This removes any
+           fwbackups-related entries for the last time so that new entries can be
+           generated with the comment.
+
+           This allows us to remove only entries specificially generated by
+           fwbackups, and keep entries with "fwbackups-run" that we did not
+           generate."""
+        from fwbackups import cron
+        # Without cron there are no entries to clean, and none can be added
+        if cron.is_available():
+            self.__rescheduleSets(cron)
+
+    def _addTempDir(self):
+        """The temporary folder became a preference in 1.43.5"""
+        self._config.set('Preferences', 'TempDir', '')
+
+    def _removeTrayOptions(self):
+        """The tray icon and pycron support were removed in 1.43.8"""
+        for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized', 'pycronLoc']:
+            self._config.remove_option('Preferences', option)
+
+    # Preferences first started in 1.43.0 final
+    UPGRADES = (
+        (r'1\.43\.[01]', _addLogOptions),
+        (r'1\.43\.2beta[13]', _makeCaseSensitive),
+        (r'1\.43\.2(rc[123])?|1\.43\.3rc[1-5]', _signCrontabEntries),
+        (r'1\.43\.3(rc6)?|1\.43\.4', _addTempDir),
+        (r'1\.43\.[567]', _removeTrayOptions),
+    )
 
     def __rescheduleSets(self, cron):
         """Replaces all crontab entries that run fwbackups-run, even unmarked
