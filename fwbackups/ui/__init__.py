@@ -679,6 +679,7 @@ class fwbackupsApp(Adw.Application):
         while thread.retval is None:
             progress.set_text(_('Attempting to connect'))
             widgets.doGtkEvents()
+            thread.join(0.01)  # without this, the loop keeps a CPU core busy
         progress.stopPulse()
         progress.set_text('')
         self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s') % str(thread.retval))
@@ -2322,6 +2323,7 @@ class fwbackupsApp(Adw.Application):
             GLib.timeout_add(1000, updateProgress, self)
             while self.backupThread.retval is None:
                 widgets.doGtkEvents()
+                self.backupThread.join(0.01)  # without this, the loop keeps a CPU core busy
             # thread returned
             self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
             # -1 indicates a syntax error or other bug in the backup code
@@ -2487,6 +2489,7 @@ class fwbackupsApp(Adw.Application):
             GLib.timeout_add(1000, updateProgress, self)
             while self.backupThread.retval is None:
                 widgets.doGtkEvents()
+                self.backupThread.join(0.01)  # without this, the loop keeps a CPU core busy
             # thread returned
             self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.backupThread.retval)
             # -1 indicates a syntax error or other bug in the backup code
@@ -2580,6 +2583,7 @@ class fwbackupsApp(Adw.Application):
             GLib.timeout_add(1000, updateProgress, self)
             while self.restoreThread.retval is None:
                 widgets.doGtkEvents()
+                self.restoreThread.join(0.01)  # without this, the loop keeps a CPU core busy
             # thread returned
             self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % self.restoreThread.retval)
             if self.restoreThread.retval == -1:
