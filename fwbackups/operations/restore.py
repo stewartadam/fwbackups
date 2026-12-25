@@ -156,14 +156,14 @@ class RestoreOperation(operations.Common):
                                               'failed. Please verify the username and password ' +
                                               'and try again.'))
                 return False
+            elif isinstance(thread.exception, socket.timeout):
+                self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
+                                              'Please verify your settings and try again.'))
+                return False
             elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
                                               'Error %(a)s: %(b)s' +
                                               '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-                return False
-            elif isinstance(thread.exception, socket.timeout):
-                self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
-                                              'Please verify your settings and try again.'))
                 return False
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +

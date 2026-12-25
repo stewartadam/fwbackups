@@ -19,11 +19,15 @@ Tests that an error in a thread reaches the code that reports it.
 
 Needs GTK 4 and libadwaita, but no display and no SSH server.
 """
+import os
 import socket
 import unittest
 from unittest import mock
 
 import fwbackups
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups import sftp
 from fwbackups import ui
 from fwbackups.operations import backup, restore
 
@@ -83,6 +87,57 @@ class UnreachableServerTests(unittest.TestCase):
         ui.fwbackupsApp.testConnection(app, None, mock.Mock(), '127.0.0.1', 'user', 'password', self.port, '/backups')
         app.displayInfo.assert_called_once()
         self.assertIn('could not be established', app.displayInfo.call_args.args[1])
+
+
+class TimeoutTests(unittest.TestCase):
+    """The server doesn't answer. That has a message of its own, although a
+    timeout is a connection error too."""
+
+    def setUp(self):
+        for function in ['testConnection', 'connect']:
+            patcher = mock.patch.object(sftp, function, side_effect=TimeoutError('timed out'))
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.options = {'RemoteHost': 'nas', 'RemotePort': 22, 'RemoteUsername': 'user', 'RemotePassword': 'password'}
+
+    def assertTimeout(self, logger):
+        errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn('has timed out', errors[0])
+
+    def test_backup(self):
+        operation = backup.BackupOperation.__new__(backup.BackupOperation)
+        operation.logger = mock.Mock()
+        operation.options = dict(self.options, RemoteFolder='/backups', DestinationType='remote (ssh)')
+        self.assertFalse(operation.checkRemoteServer())
+        self.assertTimeout(operation.logger)
+
+    def test_restore(self):
+        operation = restore.RestoreOperation.__new__(restore.RestoreOperation)
+        operation.logger = mock.Mock()
+        operation.options = dict(self.options, RemoteSource='/backups/set')
+        self.assertFalse(operation.start())
+        self.assertTimeout(operation.logger)
+
+    def test_test_button_in_the_window(self):
+        app = mock.MagicMock()
+        ui.fwbackupsApp.testConnection(app, None, mock.Mock(), 'nas', 'user', 'password', 22, '/backups')
+        app.displayInfo.assert_called_once()
+        self.assertIn('is not responding', app.displayInfo.call_args.args[1])
+
+    def test_list_of_backups_in_the_restore_window(self):
+        path = os.path.join(constants.SETLOC, 'docs.conf')
+        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
+                   'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'tar',
+                   'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
+                   'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '/backups', 'Sparse': 0,
+                   'SingleFilesystem': 0, **self.options, 'RemotePassword': 'cGFzc3dvcmQ='}
+        config.BackupSetConf(path, create=True).save(['/etc'], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        app = mock.MagicMock()
+        app.getRemoteBackupDates = lambda setConfig: ui.fwbackupsApp.getRemoteBackupDates(app, setConfig)
+        ui.fwbackupsApp._populateDates(app, 'docs')
+        app.displayInfo.assert_called_once()
+        self.assertIn('is not responding', app.displayInfo.call_args.args[1])
 
 
 if __name__ == '__main__':

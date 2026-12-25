@@ -701,10 +701,10 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
         elif isinstance(thread.exception, paramiko.AuthenticationException):
             self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
-        elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
-            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
         elif isinstance(thread.exception, socket.timeout):
             self.displayInfo(parent, _("The server '%s' is not responding") % host, _("Please verify your settings and try again."))
+        elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
+            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
         elif isinstance(thread.exception, paramiko.SSHException):
             self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error: %s. Please verify your settings and try again.") % str(thread.exception))
         else:
@@ -1579,12 +1579,12 @@ class fwbackupsApp(Adw.Application):
             elif isinstance(thread.exception, paramiko.AuthenticationException):
                 self.displayInfo(self.ui.restore, _("Authentication failed"),
                                  _("fwbackups was unable to authenticate on the remote server. Please verify the username and password for set '%s' and try again.") % setName)
-            elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
-                self.displayInfo(self.ui.restore, _("Connection failed"),
-                                 _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
             elif isinstance(thread.exception, socket.timeout):
                 self.displayInfo(self.ui.restore, _("Remote server is not responding"),
                                  _("Please verify your settings and try again."))
+            elif isinstance(thread.exception, socket.gaierror) or isinstance(thread.exception, socket.error):
+                self.displayInfo(self.ui.restore, _("Connection failed"),
+                                 _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
             elif isinstance(thread.exception, paramiko.SSHException):
                 self.displayInfo(self.ui.restore, _("Connection failed"),
                                  _("A connection to the server could not be established because an error occurred: %s\nPlease verify your settings and try again.") % str(thread.exception))
