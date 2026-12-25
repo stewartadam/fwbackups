@@ -111,18 +111,23 @@ def copy2(src, dst):
     copystat(src, dst)
 
 
-def copysymlink(src, dst):
-    """Creates the symbolic link dst with the same target as src, replacing dst
-    if it is a file or a link. dst is left alone if that fails."""
+def symlink(target, dst):
+    """Creates the symbolic link dst to target, replacing dst if it is a file or
+    a link. dst is left alone if that fails."""
     folder, name = os.path.split(dst)
     # Linking is not possible over an existing file, so rename the link into place
     temporary = os.path.join(folder, '.fwbackups-%s-link' % os.getpid())
-    os.symlink(os.readlink(src), temporary)
+    os.symlink(target, temporary)
     try:
         os.replace(temporary, dst)
     except OSError:
         os.remove(temporary)
         raise
+
+
+def copysymlink(src, dst):
+    """Creates the symbolic link dst with the same target as src. See symlink()"""
+    symlink(os.readlink(src), dst)
 
 
 def copytree(src, dst, symlinks=False):

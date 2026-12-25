@@ -22,12 +22,21 @@ import paramiko
 import re
 import stat
 
+from fwbackups import shutil_modded
 from fwbackups import sshconfig
 from fwbackups.i18n import _
 
 
 class UploadError(IOError):
     """Raised when one or more files could not be uploaded. `errors` is a list
+    with one message per file."""
+    def __init__(self, errors):
+        IOError.__init__(self, '\n'.join(errors))
+        self.errors = errors
+
+
+class DownloadError(IOError):
+    """Raised when one or more files could not be downloaded. `errors` is a list
     with one message per file."""
     def __init__(self, errors):
         IOError.__init__(self, '\n'.join(errors))
@@ -183,22 +192,42 @@ def receiveFile(sftp, src, dst, attributeErrors=None):
 
 
 def receiveFolder(sftp, src, dst, attributeErrors=None):
-    """Gets the contents of src (remote) to dst (local). Ignores symbolic
-       links. dst keeps its own permissions, because it can be any folder that
-       the user chose. See receive() for attributeErrors."""
+    """Gets the contents of src (remote) to dst (local). Symbolic links stay
+       links. Everything is attempted; if anything failed, a DownloadError
+       listing it is raised at the end. dst keeps its own permissions, because
+       it can be any folder that the user chose. See receive() for
+       attributeErrors."""
+    errors = []
     if not os.path.exists(dst):
         os.mkdir(dst)
     for name in sftp.listdir(src):
         src_abs = os.path.join(src, name)
         dst_abs = os.path.join(dst, name)
-        if isFolder(sftp, src_abs):
-            _makeWritable(dst_abs)
-            receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
-            # Only now: adding files changes the date, and isn't possible if
-            # the folder is read-only
-            _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
-        elif exists(sftp, src_abs):
-            receiveFile(sftp, src_abs, dst_abs, attributeErrors)
+        try:
+            mode = sftp.lstat(src_abs).st_mode
+            if stat.S_ISLNK(mode):
+                shutil_modded.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)
+                continue
+            if os.path.islink(dst_abs):
+                # Such as from restoring an older backup. Replace the link: what
+                # it points to can be outside of the folder to restore to.
+                os.remove(dst_abs)
+            if stat.S_ISDIR(mode):
+                _makeWritable(dst_abs)
+                try:
+                    receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
+                except DownloadError as error:
+                    errors += error.errors
+                # Only now: adding files changes the date, and isn't possible if
+                # the folder is read-only
+                _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
+            else:
+                receiveFile(sftp, src_abs, dst_abs, attributeErrors)
+        except (OSError, paramiko.SFTPError) as reason:
+            # carry on with the rest
+            errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
+    if errors:
+        raise DownloadError(errors)
     return True
 
 
