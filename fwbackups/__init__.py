@@ -60,7 +60,7 @@ def execute(*args, **kwargs):
     return sub.wait(), sub.stdout, sub.stderr
 
 
-def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fds=()):
+def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fds=(), stdinfd=subprocess.PIPE):
     """Execute a command in the background. pass_fds is a sequence of file
     descriptors to share with it (not on Windows)."""
     if env is None:
@@ -85,7 +85,7 @@ def executeSub(command, env=None, shell=False, stdoutfd=None, text=True, pass_fd
         else:
             command = f'{flatpak_spawn} --host {command}'
 
-    sub = subprocess.Popen(encode(command), stdin=subprocess.PIPE, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
+    sub = subprocess.Popen(encode(command), stdin=stdinfd, stdout=stdoutfd, stderr=subprocess.PIPE, shell=shell, env=env, text=text, pass_fds=pass_fds)
     return sub
 
 
