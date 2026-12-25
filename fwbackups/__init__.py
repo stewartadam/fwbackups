@@ -22,14 +22,14 @@ import sys
 import shutil
 import subprocess
 
+from importlib import resources
 from threading import Thread
 from . import const as constants
 from .i18n import encode
 
 __author__ = "Stewart Adam <s.adam@diffingo.com>"
 # meson.build and pyproject.toml read the version from the same file
-with open(os.path.join(os.path.dirname(__file__), 'VERSION'), encoding='utf-8') as _versionFile:
-    __version__ = _versionFile.read().strip()
+__version__ = resources.files(__name__).joinpath('VERSION').read_text(encoding='utf-8').strip()
 __license__ = "GPL-2.0-or-later"
 
 
