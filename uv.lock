@@ -170,7 +170,6 @@ wheels = [
 
 [[package]]
 name = "fwbackups"
-version = "1.43.8"
 source = { editable = "." }
 dependencies = [
     { name = "paramiko" },

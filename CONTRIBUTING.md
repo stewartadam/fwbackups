@@ -45,7 +45,8 @@ Don't edit `ChangeLog` in a pull request. It is written from these notes when a 
 To release a new version, please:
 
 * Add `ChangeLog` entries [from the pull requests' notes](docs/contributing/release-notes.md#writing-the-changelog-for-a-release)
-* Update version in `meson.build`
+* Update the version in `fwbackups/VERSION`, such as `1.2.3` or `1.2.3-beta.1`. Everything else reads it from there
+* Add the release to `data/com.diffingo.fwbackups.metainfo.xml.in`, with `~` instead of `-` for a pre-release, such as `1.2.3~beta.1`. The tests check that the two match
 * Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`
 * Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
 * Add changelog entry in `fwbackups.spec`
@@ -60,6 +61,8 @@ Translations happen on [Weblate](https://hosted.weblate.org/projects/fwbackups/)
 Weblate's pull requests merge by themselves once the required checks pass, unless they change anything other than translations.
 
 The template `po/fwbackups.pot` lists every translatable string. Weblate regenerates it from `main` with its [Update POT file (Meson)](https://docs.weblate.org/en/latest/admin/addons.html#addon-weblate-gettext-meson) add-on and commits it with the translations. Don't commit it in a pull request, even when you add or change translatable strings, because pull requests would conflict over it.
+
+Fill in values after `_()` has looked up the translation: write `_('Error: %s') % error`, not `_('Error: %s' % error)`. The second form is never translated, and a test rejects it.
 
 If you add a source file, run `bash update-potfiles.sh` from the `po/` directory and commit `po/POTFILES`, the list of files the template is made from. CI fails if it is out of date.
 

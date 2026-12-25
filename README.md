@@ -1,6 +1,21 @@
 <!-- omit from toc -->
 # Overview of fwbackups
 
+[![Documentation][docs]][docs-link] [![Flathub version][flathub]][flathub-link] [![Flathub installs][installs]][flathub-link] [![Build][build]][build-link] [![Coverage][coverage]][coverage-link] [![Translations][translations]][translations-link] [![License][license]](COPYING)
+
+[docs]: https://img.shields.io/badge/docs-user%20guide-blue
+[docs-link]: https://www.diffingo.com/oss/fwbackups/documentation
+[flathub]: https://img.shields.io/flathub/v/com.diffingo.fwbackups
+[installs]: https://img.shields.io/flathub/downloads/com.diffingo.fwbackups
+[flathub-link]: https://flathub.org/apps/com.diffingo.fwbackups
+[build]: https://img.shields.io/github/actions/workflow/status/stewartadam/fwbackups/ci.yml?branch=main&event=push&label=build
+[build-link]: https://github.com/stewartadam/fwbackups/actions/workflows/ci.yml?query=branch%3Amain
+[coverage]: https://img.shields.io/endpoint?url=https%3A%2F%2Fstewartadam.github.io%2Ffwbackups%2Fcoverage.json
+[coverage-link]: https://stewartadam.github.io/fwbackups/
+[translations]: https://img.shields.io/weblate/progress/fwbackups?server=https%3A%2F%2Fhosted.weblate.org
+[translations-link]: https://hosted.weblate.org/projects/fwbackups/
+[license]: https://img.shields.io/github/license/stewartadam/fwbackups
+
 A feature-rich user backup program that allows you to backup your documents on a
 one-off or recurring scheduled basis. It is compatible with MacOS and Linux systems with Python 3 and GTK 4.
 
