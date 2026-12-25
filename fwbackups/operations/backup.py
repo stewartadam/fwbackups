@@ -1171,6 +1171,64 @@ class SetBackupOperation(BackupOperation):
         finally:
             self.releaseLock()
 
+    def makeBackup(self):
+        """Makes the backup, without the user commands. Returns True if it was
+        successful. Raises SystemExit if it was cancelled."""
+        # Get the list of paths...
+        paths = self.parsePaths(self.config)
+        if not paths:
+            self.logger.logmsg('WARNING', _('There are no paths to backup!'))
+            return False
+        pathsReadable = self.checkPaths(paths)
+
+        self.ifCancel()
+
+        if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
+            if not self.checkRemoteServer():
+                return False
+
+        self._status = BackupStatus.CLEANING_OLD
+        if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
+                not self.options['DestinationType'] == 'remote (ssh)':
+            if not self.prepareDestinationFolder(self.options['Destination']):
+                return False
+        self.ifCancel()
+
+        # Remove old stuff
+        self.oldBackups = []
+        self.removedCount = 0
+        if self.updatesInPlace():
+            self.prepareInPlace()
+        else:
+            self.prepareDestination()
+        self.ifCancel()
+        # After the cleanup, so the free space is what the backup gets
+        self.logDestinationDiagnostics()
+        self.ifCancel()
+
+        self._status = BackupStatus.INITIALIZING
+        if self.options['PkgListsToFile']:
+            pkgListfiles = self.createPkgLists()
+        else:
+            pkgListfiles = []
+        if self.options['DiskInfoToFile']:
+            pkgListfiles.append(self.createDiskInfo())
+        self.ifCancel()
+        command = self.parseCommand()
+        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
+        # Now that the paths & commands are set up...
+        retval = self.backupPaths(paths, command) and pathsReadable
+        self.deleteListFiles(pkgListfiles)
+        retval = self.finishBackup(retval)
+
+        if self.options['DestinationType'] == 'local':
+            try:
+                octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
+                os.chmod(self.dest, octal_permissions)
+            except BaseException:
+                pass  # might be ntfs
+        return retval
+
     def runBackup(self):
         """Back up the set, between its user commands"""
         self.logger.logmsg('INFO', _('Starting automatic backup operation of set `%s\'') % self.config.getSetName())
@@ -1184,59 +1242,7 @@ class SetBackupOperation(BackupOperation):
             self.execute_user_command(1, tokenized_command)
 
         try:
-            # Get the list of paths...
-            paths = self.parsePaths(self.config)
-            if not paths:
-                self.logger.logmsg('WARNING', _('There are no paths to backup!'))
-                return False
-            pathsReadable = self.checkPaths(paths)
-
-            self.ifCancel()
-
-            if self.options['DestinationType'] == 'remote (ssh)':  # check if server settings are OK
-                if not self.checkRemoteServer():
-                    return False
-
-            self._status = BackupStatus.CLEANING_OLD
-            if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                    not self.options['DestinationType'] == 'remote (ssh)':
-                if not self.prepareDestinationFolder(self.options['Destination']):
-                    return False
-            self.ifCancel()
-
-            # Remove old stuff
-            self.oldBackups = []
-            self.removedCount = 0
-            if self.updatesInPlace():
-                self.prepareInPlace()
-            else:
-                self.prepareDestination()
-            self.ifCancel()
-            # After the cleanup, so the free space is what the backup gets
-            self.logDestinationDiagnostics()
-            self.ifCancel()
-
-            self._status = BackupStatus.INITIALIZING
-            if self.options['PkgListsToFile']:
-                pkgListfiles = self.createPkgLists()
-            else:
-                pkgListfiles = []
-            if self.options['DiskInfoToFile']:
-                pkgListfiles.append(self.createDiskInfo())
-            self.ifCancel()
-            command = self.parseCommand()
-            self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
-            # Now that the paths & commands are set up...
-            retval = self.backupPaths(paths, command) and pathsReadable
-            self.deleteListFiles(pkgListfiles)
-            retval = self.finishBackup(retval)
-
-            if self.options['DestinationType'] == 'local':
-                try:
-                    octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
-                    os.chmod(self.dest, octal_permissions)
-                except BaseException:
-                    pass  # might be ntfs
+            retval = self.makeBackup()
 
         # Exception handlers in FuncAsThread() must return retval same values
         except SystemExit:

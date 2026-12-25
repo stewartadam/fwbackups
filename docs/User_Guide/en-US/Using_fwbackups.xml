@@ -424,7 +424,7 @@
 					<term>Command to run after backup</term>
 					<listitem>
 						<para>
-							Command(s) entered here will run in the default system shell after fwbackups has finished backing up (not available in one-time backups).
+							Command(s) entered here will run in the default system shell after fwbackups has finished backing up (not available in one-time backups). They also run if the backup failed, for example because the destination could not be used, but not if it was cancelled.
 						</para>
 						<note>
 							<title>Tokens</title>
