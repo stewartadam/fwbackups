@@ -152,6 +152,10 @@ class HostFilesTests(unittest.TestCase):
         self.assertIsNone(files.find('/'))
         self.assertTrue(files.hasSharedFolders('/'))
 
+    def test_data_of_other_apps_is_shared(self):
+        apps = os.path.join(os.environ['XDG_CACHE_HOME'], '..', '..')  # ~/.var/app
+        self.assertTrue(hostfiles.HostFiles().state(apps))
+
     def test_home_folder_is_shared(self):
         files = hostfiles.HostFiles()
         home = tempfile.mkdtemp()
