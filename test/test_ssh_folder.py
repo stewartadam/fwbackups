@@ -19,10 +19,9 @@
 Tests that folder backups to a remote host (the rsync engine over SSH) follow
 the options of the set, and keep permissions and dates.
 
-Run with: python test/test_ssh_folder.py
 Needs rsync, to compare exclusions with a local backup. The SSH server runs
 inside the test, on a free local port. Everything is written to a temporary
-folder, including the fwbackups configuration and log.
+folder.
 """
 import base64
 import logging
@@ -31,25 +30,18 @@ import shutil
 import socket
 import stat
 import subprocess
-import sys
 import tempfile
 import threading
 import unittest
 
-# Use a throwaway home so the real configuration and log are left alone. This
-# must happen before fwbackups is imported: it reads the home folder on import.
+import paramiko
+
+from fwbackups import config
+from fwbackups import const as constants
+from fwbackups import sftp
+from fwbackups.operations import backup
+
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-os.environ['HOME'] = SCRATCH
-SETS = os.path.join(SCRATCH, '.fwbackups', 'Sets')
-os.makedirs(SETS)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-
-import paramiko  # noqa: E402
-
-from fwbackups import config  # noqa: E402
-from fwbackups import sftp  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
-
 OLD = 1000000000  # 2001-09-09
 
 # The server logs each connection that fwbackups closes as an error
@@ -198,7 +190,7 @@ class SSHFolderTests(unittest.TestCase):
             'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user', 'Sparse': 0,
             'SingleFilesystem': 0}
         options.update(changes)
-        path = os.path.join(SETS, 'docs.conf')
+        path = os.path.join(constants.SETLOC, 'docs.conf')
         if os.path.exists(path):
             os.remove(path)
         config.BackupSetConf(path, create=True).save(
@@ -294,7 +286,3 @@ class SSHFolderTests(unittest.TestCase):
         warnings = [message for level, message in self.messages if level == 'WARNING']
         self.assertEqual(len(warnings), 1)
         self.assertIn('Could not keep the permissions or date', warnings[0])
-
-
-if __name__ == '__main__':
-    unittest.main()
