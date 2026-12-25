@@ -71,13 +71,11 @@ subprocess.run(['msgfmt', '-o', os.path.join(MESSAGES, 'fwbackups.mo'), '-'],
 # Stands in for the module that meson generates when it installs fwbackups
 sys.modules['fwbackups.localedir'] = types.SimpleNamespace(LOCALEDIR=LOCALEDIR)
 
-from fwbackups import config  # noqa: E402
-from fwbackups import const as constants  # noqa: E402
-from fwbackups import fwlogger  # noqa: E402
-from fwbackups import widgets  # noqa: E402
-from fwbackups.i18n import _  # noqa: E402
-from fwbackups.operations import backup  # noqa: E402
-from fwbackups.ui import loader  # noqa: E402
+from fwbackups import config, fwlogger, widgets
+from fwbackups import const as constants
+from fwbackups.i18n import _
+from fwbackups.operations import backup
+from fwbackups.ui import loader
 
 UI = '''<interface>
   <object class="GtkStringList" id="types">

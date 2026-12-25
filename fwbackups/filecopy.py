@@ -104,7 +104,7 @@ def copy2(src, dst):
 def symlink(target, dst):
     """Creates the symbolic link dst to target, replacing dst if it is a file or
     a link. dst is left alone if that fails."""
-    folder, name = os.path.split(dst)
+    folder = os.path.dirname(dst)
     # Linking is not possible over an existing file, so rename the link into place
     temporary = os.path.join(folder, '.fwbackups-%s-link' % os.getpid())
     os.symlink(target, temporary)
@@ -198,10 +198,9 @@ def copytree_fullpaths(src, dst, symlinks=False):
     Files that can't be copied are printed, but don't raise an error."""
     src = os.path.abspath(src)
     dst = os.path.abspath(dst)
-    srcDrive, srcPath = os.path.splitdrive(src)
-    dstDrive, dstPath = os.path.splitdrive(dst)
+    srcPath = os.path.splitdrive(src)[1]
     if os.path.isfile(src):
-        srcPath, srcFile = os.path.split(srcPath)
+        srcPath = os.path.dirname(srcPath)
 
     # we don't want the drive in there - tarfile doesn't do it so we won't
     # dst then append srcPath to it

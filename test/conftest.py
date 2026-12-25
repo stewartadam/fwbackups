@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # Copyright (C) 2026 Stewart Adam
 # This file is part of fwbackups.
 
@@ -34,8 +33,8 @@ os.environ['HOME'] = HOME
 os.environ['USERPROFILE'] = HOME
 
 # This must come after the above: fwbackups reads the home folder on import.
-from fwbackups import const as constants  # noqa: E402
-from fwbackups import fwlogger  # noqa: E402
+from fwbackups import const as constants
+from fwbackups import fwlogger
 
 os.makedirs(constants.SETLOC)
 

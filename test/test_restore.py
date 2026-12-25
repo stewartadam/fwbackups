@@ -29,9 +29,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from fwbackups import config
-from fwbackups import fwlogger
-from fwbackups import filecopy
+from fwbackups import config, filecopy, fwlogger
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
