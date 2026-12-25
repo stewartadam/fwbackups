@@ -131,10 +131,11 @@ def rmtree(sftp, folder):
 def receive(sftp, src, dst, attributeErrors=None):
     """Calls recieveFile or recieveFolder depending on 'src' (remote).
 
-    Files and folders get the permissions and modification dates that they have
-    on the server, except for dst itself if src is a folder. If some can't be
-    set, the data is still there, so that isn't an error: a message for each
-    file or folder is added to the list attributeErrors, if there is one."""
+    A single file is an archive with a whole backup, so only the user can access
+    it. Files and folders in a folder get the permissions and modification dates
+    that they have on the server. If some can't be set, the data is still there,
+    so that isn't an error: a message for each file or folder is added to the
+    list attributeErrors, if there is one."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
@@ -143,20 +144,21 @@ def receive(sftp, src, dst, attributeErrors=None):
         return receiveFile(sftp, src, dst, attributeErrors)
 
 
-def _makeWritable(path):
-    """Lets us write to the local file or folder path if it exists, because an
-    earlier restore may have made it read-only"""
-    if os.path.isdir(path):
-        access, mode = os.W_OK | os.X_OK, stat.S_IRWXU
-    else:
-        access, mode = os.W_OK, stat.S_IWUSR
-    if os.path.exists(path) and not os.access(path, access):
-        try:
-            os.chmod(path, stat.S_IMODE(os.stat(path).st_mode) | mode)
-        except OSError:
-            # Someone else's. That only matters if something in it has to be
-            # written, and then that fails with an error of its own.
-            pass
+def _makePrivate(path, mode):
+    """Prepares the existing local file or folder path for new contents, which
+    get the permissions mode afterwards. Until then, others only keep the access
+    that they have in both cases: taking away more could disturb the system when
+    restoring over one of its folders. We always need access, but an earlier
+    restore may have made path read-only."""
+    try:
+        old = stat.S_IMODE(os.stat(path).st_mode)
+        new = old & mode | (stat.S_IRWXU if os.path.isdir(path) else stat.S_IRUSR | stat.S_IWUSR)
+        if new != old:
+            os.chmod(path, new)
+    except OSError:
+        # Someone else's. That only matters if something in it has to be
+        # written, and then that fails with an error of its own.
+        pass
 
 
 def _receiveAttributes(sftp, src, dst, attributeErrors):
@@ -179,15 +181,21 @@ def _receiveAttributes(sftp, src, dst, attributeErrors):
         attributeErrors.append('%s --> %s: %s' % (src, dst, '; '.join(reasons)))
 
 
-def receiveFile(sftp, src, dst, attributeErrors=None):
+def receiveFile(sftp, src, dst, attributeErrors=None, mode=None):
     """Gets src (remote) to dst (local). dst may be a specific filename or a
-       folder. See receive() for attributeErrors."""
+       folder. mode has the permissions of src: nobody gets more access than
+       that, also not during the download. Without it, dst stays private and
+       doesn't get the attributes of src. See receive() for attributeErrors."""
     if os.path.isdir(dst):
         # Use same filename
         dst = os.path.join(dst, os.path.basename(src))
-    _makeWritable(dst)
+    if os.path.lexists(dst):
+        _makePrivate(dst, mode or 0)
+    else:
+        os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     sftp.get(src, dst)
-    _receiveAttributes(sftp, src, dst, attributeErrors)
+    if mode is not None:
+        _receiveAttributes(sftp, src, dst, attributeErrors)
     return True
 
 
@@ -219,7 +227,10 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 # it points to can be outside of the folder to restore to.
                 os.remove(dst_abs)
             if stat.S_ISDIR(mode):
-                _makeWritable(dst_abs)
+                if os.path.exists(dst_abs):
+                    _makePrivate(dst_abs, mode)
+                else:
+                    os.mkdir(dst_abs, 0o700)
                 try:
                     receiveFolder(sftp, src_abs, dst_abs, attributeErrors)
                 except DownloadError as error:
@@ -228,7 +239,7 @@ def receiveFolder(sftp, src, dst, attributeErrors=None):
                 # the folder is read-only
                 _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
             else:
-                receiveFile(sftp, src_abs, dst_abs, attributeErrors)
+                receiveFile(sftp, src_abs, dst_abs, attributeErrors, mode)
         except (OSError, paramiko.SFTPError) as reason:
             # carry on with the rest
             errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))

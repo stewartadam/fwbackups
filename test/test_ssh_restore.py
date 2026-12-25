@@ -26,6 +26,7 @@ import os
 import shutil
 import socket
 import stat
+import tarfile
 import tempfile
 import threading
 import unittest
@@ -58,6 +59,7 @@ class SSHServer(paramiko.ServerInterface):
 
 class FileServer(paramiko.SFTPServerInterface):
     """Serves the real filesystem, read-only"""
+    onOpen = None  # called with the path of each file before it is sent
     unsafeNames = {}  # names to add to the list of files, by folder
 
     def list_folder(self, path):
@@ -82,6 +84,8 @@ class FileServer(paramiko.SFTPServerInterface):
     def open(self, path, flags, attr):
         if os.path.basename(path) == 'forbidden':
             return paramiko.SFTP_PERMISSION_DENIED
+        if self.onOpen:
+            self.onOpen(path)
         handle = paramiko.SFTPHandle(flags)
         handle.readfile = open(path, 'rb')
         handle.stat = lambda: self.stat(path)
@@ -147,13 +151,14 @@ class SSHRestoreTests(unittest.TestCase):
         if severity in ('WARNING', 'ERROR'):
             self.messages.append((severity, message))
 
-    def prepare(self):
+    def prepare(self, **changes):
         """Saves the settings of a restore and returns the operation for it"""
         path = os.path.join(self.work, 'restore.conf')
-        config.RestoreConf(path, create=True).save({
+        options = {
             'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.destination,
             'RemoteHost': '127.0.0.1', 'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user',
-            'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote})
+            'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote}
+        config.RestoreConf(path, create=True).save({**options, **changes})
         return restore.RestoreOperation(path)
 
     def restore(self):
@@ -294,3 +299,75 @@ class SSHRestoreTests(unittest.TestCase):
         self.assertEqual([severity for severity, message in self.messages], ['ERROR'])
         for name in ['home/forbidden', 'home/docs/forbidden', 'home/docs/link']:
             self.assertIn(os.path.join(self.remote, name) + ' --> ', self.messages[0][1])
+
+    def recordAccess(self):
+        """Returns a dictionary that gets the permissions of all that is in the
+        destination, from just before the content of each file arrives"""
+        access = {}
+
+        def record(source):
+            name = os.path.relpath(source, self.remote)
+            access[name] = {
+                os.path.relpath(path, self.destination): stat.S_IMODE(os.stat(path).st_mode)
+                for parent, folders, files in os.walk(self.destination)
+                for path in [os.path.join(parent, child) for child in folders + files]}
+
+        patch = mock.patch.object(FileServer, 'onOpen', staticmethod(record))
+        patch.start()
+        self.addCleanup(patch.stop)
+        return access
+
+    def test_files_are_private_during_the_restore(self):
+        access = self.recordAccess()
+        self.assertTrue(self.restore(), self.messages)
+        for name in ['home/docs/plain', 'home/docs/script', 'home/docs/sub/secret']:
+            with self.subTest(name=name):
+                self.assertEqual(oct(access[name][name]), oct(0o600))
+                for folder in ['home', 'home/docs']:
+                    self.assertEqual(oct(access[name][folder]), oct(0o700))
+        self.assertRestored()
+
+    def test_existing_files_get_no_extra_access_during_the_restore(self):
+        for name in ['home', 'home/docs', 'home/docs/sub']:
+            os.mkdir(os.path.join(self.destination, name))
+            os.chmod(os.path.join(self.destination, name), 0o755)
+        for name in ['home/docs/plain', 'home/docs/sub/secret']:
+            path = os.path.join(self.destination, name)
+            with open(path, 'w'):
+                pass
+            os.chmod(path, 0o644)
+        access = self.recordAccess()
+        self.assertTrue(self.restore(), self.messages)
+        # Whoever could use these before and can afterwards isn't disturbed
+        self.assertEqual(oct(access['home/docs/plain']['home']), oct(0o711))
+        self.assertEqual(oct(access['home/docs/plain']['home/docs/plain']), oct(0o644))
+        self.assertEqual(oct(access['home/docs/sub/secret']['home/docs/sub']), oct(0o700))
+        self.assertEqual(oct(access['home/docs/sub/secret']['home/docs/sub/secret']), oct(0o600))
+        self.assertRestored()
+
+    def test_failed_download_stays_private(self):
+        forbidden = os.path.join(self.remote, 'home', 'forbidden')
+        with open(forbidden, 'w'):
+            pass
+        os.chmod(forbidden, 0o644)
+        self.assertFalse(self.restore())
+        self.assertEqual(oct(stat.S_IMODE(os.stat(os.path.join(self.destination, 'home', 'forbidden')).st_mode)), oct(0o600))
+
+    def test_archive_is_private(self):
+        archive = os.path.join(self.remote, 'home', 'backup.tar')
+        with tarfile.open(archive, 'w') as fh:
+            fh.add(os.path.join(self.remote, 'home', 'docs'), 'docs')
+        os.chmod(archive, 0o644)
+        local = os.path.join(self.destination, 'backup.tar')
+        operation = self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive)
+        modes = []
+        extract = tarfile.open
+
+        def recordingOpen(path, *args):
+            modes.append(oct(stat.S_IMODE(os.stat(path).st_mode)))
+            return extract(path, *args)
+
+        with mock.patch('tarfile.open', recordingOpen):
+            self.assertTrue(operation.start(), self.messages)
+        self.assertEqual(modes, [oct(0o600)])
+        self.assertEqual(os.listdir(self.destination), ['docs'])
