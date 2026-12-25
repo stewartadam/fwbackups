@@ -268,6 +268,8 @@ class OldFilesTest(ConfigTestCase):
                     self.assertEqual(settings.get('General', 'Version'), fwbackups.__version__, attempt)
                     actual = config.ConfigFile(path).generateDict()
                     del actual['General']['Version']
+                    number = actual[settings.OPTIONS_SECTION].pop('SchemaVersion')
+                    self.assertEqual(number, str(len(settings.UPGRADES)), attempt)
                     self.assertEqual(actual, sections, attempt)
 
     def test_sets(self):
@@ -293,6 +295,55 @@ class OldFilesTest(ConfigTestCase):
             for version, first in versions.items():
                 with self.subTest(conf=conf.__name__, version=version):
                     self.assertEqual(conf._firstUpgrade(version), first)
+
+
+class SchemaVersionTest(ConfigTestCase):
+    def setNumber(self, number):
+        text = read(setPath('docs'))
+        self.assertIn('\nSchemaVersion = 7\n', text)
+        write(setPath('docs'), text.replace('SchemaVersion = 7', f'SchemaVersion = {number}'))
+
+    def test_only_later_steps_run(self):
+        """The number counts, whatever the version is"""
+        steps = []
+        upgrades = config.BackupSetConf.UPGRADES + ((None, lambda conf: steps.append('8')), (None, lambda conf: steps.append('9')))
+        for number, expected in ((7, ['8', '9']), (8, ['9']), (9, []), (12, [])):
+            for version in (fwbackups.__version__, '1.43.1', '2.0.0-beta.1'):
+                with self.subTest(number=number, version=version):
+                    self.makeSet(Nice=5)
+                    self.setNumber(number)
+                    write(setPath('docs'), read(setPath('docs')).replace(fwbackups.__version__, version))
+                    steps.clear()
+                    with mock.patch.object(config.BackupSetConf, 'UPGRADES', upgrades):
+                        conf = config.BackupSetConf(setPath('docs'))
+                    self.assertEqual(steps, expected)
+                    self.assertEqual(conf.get('Options', 'SchemaVersion'), str(max(number, 9)))
+                    self.assertEqual(conf.get('Options', 'Nice'), '5')
+
+    def test_files_without_a_number(self):
+        """1.43.8-rc4 leaves out the number when it saves a set"""
+        for number in ('', 'x', '-1'):
+            with self.subTest(number=number):
+                self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
+                expected = config.BackupSetConf(setPath('docs')).getOptions()
+                self.setNumber(number)
+                conf = config.BackupSetConf(setPath('docs'))
+                self.assertEqual(conf.getOptions(), expected)
+                self.assertEqual(conf.get('Options', 'SchemaVersion'), '7')
+
+    def test_current_file_is_not_written(self):
+        self.makeSet()
+        config.PrefsConf(create=True)
+        with mock.patch.object(config.os, 'replace', side_effect=AssertionError('written')):
+            config.BackupSetConf(setPath('docs'))
+            config.PrefsConf()
+
+    def test_not_among_the_options(self):
+        self.assertNotIn('SchemaVersion', self.makeSet().getOptions())
+        self.assertNotIn('SchemaVersion', config.PrefsConf(create=True).getPreferences())
+        # Files that only pass on settings are never upgraded
+        config.OneTimeConf(constants.ONETIMELOC, True)
+        self.assertNotIn('SchemaVersion', read(constants.ONETIMELOC))
 
 
 class WrongTypeTest(ConfigTestCase):
