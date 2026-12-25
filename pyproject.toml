@@ -34,7 +34,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "fwbackups/__init__.py"
+path = "fwbackups/VERSION"
+pattern = "(?P<version>.+)"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

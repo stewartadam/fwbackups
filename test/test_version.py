@@ -20,8 +20,6 @@ Tests that everything that states the version agrees with fwbackups.__version__.
 """
 import os
 import re
-import subprocess
-import sys
 from xml.etree import ElementTree
 
 import fwbackups
@@ -38,12 +36,6 @@ def readText(path):
 
 def test_version_is_semantic():
     assert re.fullmatch(r'\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?', fwbackups.__version__)
-
-
-def test_meson_reads_the_same_version():
-    script = os.path.join(ROOT, 'scripts', 'get_version.py')
-    version = subprocess.run([sys.executable, script], check=True, stdout=subprocess.PIPE, text=True).stdout
-    assert version.strip() == fwbackups.__version__
 
 
 def test_newest_release_in_the_metainfo():

@@ -27,8 +27,9 @@ from . import const as constants
 from .i18n import encode
 
 __author__ = "Stewart Adam <s.adam@diffingo.com>"
-# The only place that sets the version: meson.build and pyproject.toml read it from here
-__version__ = "1.43.8"
+# meson.build and pyproject.toml read the version from the same file
+with open(os.path.join(os.path.dirname(__file__), 'VERSION'), encoding='utf-8') as _versionFile:
+    __version__ = _versionFile.read().strip()
 __license__ = "GPL-2.0-or-later"
 
 

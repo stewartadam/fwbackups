@@ -1,5 +1,5 @@
 project('fwbackups',
-          version: run_command('scripts/get_version.py', check: true).stdout().strip(),
+          version: files('fwbackups/VERSION'),
     meson_version: '>= 0.62.0',
   default_options: [ 'warning_level=2', 'werror=false', ],
 )
@@ -8,9 +8,6 @@ project('fwbackups',
 i18n = import('i18n')
 python = import('python').find_installation('python3')
 gnome = import('gnome')
-
-# Reading the file makes meson configure again when the version in it changes
-import('fs').read('fwbackups/__init__.py')
 
 # common definitions
 bindir = get_option('bindir')
