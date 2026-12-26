@@ -21,12 +21,13 @@ import os
 import re
 import stat
 import threading
+import traceback
 
 from fwbackups import OperationCancelled, filecopy, sshclient
 from fwbackups.i18n import _
 
 # For the callers of the functions here
-from fwbackups.sshclient import AuthenticationError, SSHError  # noqa: F401
+from fwbackups.sshclient import AuthenticationError, SSHError
 
 
 class UploadError(IOError):
@@ -626,3 +627,17 @@ def testConnection(host, username, password, port, path):
     finally:
         sftp.close()
         client.close()
+
+
+def describeError(error, host):
+    """Returns what to tell the user about an exception from connecting to a server
+    or from testConnection(), as a title and a message"""
+    if isinstance(error, AuthenticationError):
+        return (_("Authentication failed"),
+                _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
+    if isinstance(error, TimeoutError):  # also an OSError
+        return _("The server '%s' is not responding") % host, _("Please verify your settings and try again.")
+    if isinstance(error, (OSError, SSHError)):
+        return (_("A connection to '%s' could not be established") % host,
+                _("Error: %s. Please verify your settings and try again.") % (str(error).rstrip('.') or type(error).__name__))
+    return _("Unexpected error"), ''.join(traceback.format_exception(error))

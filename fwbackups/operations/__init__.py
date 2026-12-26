@@ -21,10 +21,11 @@ __all__ = ['backup', 'restore']
 
 import os
 import shutil
+import traceback
 from enum import Enum
 
 import fwbackups
-from fwbackups import OperationCancelled, config
+from fwbackups import OperationCancelled, config, sftp
 from fwbackups.i18n import _
 
 
@@ -133,6 +134,21 @@ class Common:
             os.remove(path)
         except OSError as error:
             self.onError(os.remove, path, error)
+
+    def testServer(self, path):
+        """Connects to the server in the options. Returns whether path is a folder
+        there. If there is no connection, logs an error and returns None."""
+        host = self.options['RemoteHost']
+        self.logger.logmsg('DEBUG', _('Attempting to connect to SFTP server %s...') % host)
+        try:
+            isFolder = sftp.testConnection(host, self.options['RemoteUsername'], self.options['RemotePassword'],
+                                           self.options['RemotePort'], path)
+        except Exception as error:
+            self.logger.logmsg('ERROR', '\n'.join(sftp.describeError(error, host)))
+            self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())
+            return None
+        self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=host))
+        return isFolder
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""

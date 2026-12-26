@@ -66,6 +66,21 @@ class ThreadErrorTests(unittest.TestCase):
                 self.assertIn(str(error), thread.traceback)
 
 
+class MessageTests(unittest.TestCase):
+    def test_each_kind_of_error(self):
+        for error, title, reason in [
+                (sftp.AuthenticationError('denied'), 'Authentication failed', 'verify the username'),
+                (TimeoutError('timed out'), "The server 'nas' is not responding", 'verify your settings'),
+                (socket.gaierror(-2, 'Name or service not known'), "A connection to 'nas' could not be established", 'Name or service not known'),
+                (sftp.SSHError('Protocol error.'), "A connection to 'nas' could not be established", 'Error: Protocol error. Please'),
+                (OSError(), "A connection to 'nas' could not be established", 'Error: OSError. Please'),
+                (ValueError('odd'), 'Unexpected error', 'ValueError: odd')]:
+            with self.subTest(error=error):
+                found = sftp.describeError(error, 'nas')
+                self.assertEqual(found[0], title)
+                self.assertIn(reason, found[1])
+
+
 class UnreachableServerTests(unittest.TestCase):
     """Nothing listens on the port: neither the folder nor the settings of the
     set are to blame, so the message must be about the connection."""
@@ -81,7 +96,7 @@ class UnreachableServerTests(unittest.TestCase):
     def assertConnectionError(self, logger):
         errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn('A connection to the server could not be established', errors[0])
+        self.assertIn("A connection to '127.0.0.1' could not be established", errors[0])
 
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)
@@ -119,7 +134,7 @@ class TimeoutTests(unittest.TestCase):
     def assertTimeout(self, logger):
         errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn('has timed out', errors[0])
+        self.assertIn("The server 'nas' is not responding", errors[0])
 
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)

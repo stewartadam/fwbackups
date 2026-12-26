@@ -658,51 +658,11 @@ class BackupOperation(operations.Common):
             shutil.rmtree(self.listsPath.split('/./')[0], ignore_errors=True)
 
     def checkRemoteServer(self):
-        """Checks if a connection to the remote server can be established"""
-        if not self.destination.remote:
-            # back-compat, but this should be refactored
-            return True
-
-        self.logger.logmsg('DEBUG', _('Attempting to connect to SFTP server %s...') % self.options['RemoteHost'])
-        thread = fwbackups.runFuncAsThread(sftp.testConnection,
-                                           self.options['RemoteHost'], self.options['RemoteUsername'],
-                                           self.options['RemotePassword'], self.options['RemotePort'],
-                                           self.options['RemoteFolder'])
-        while thread.retval is None:
-            time.sleep(0.1)
-
-        # check for errors, if any
-        import socket
-
-        if thread.retval is True:
-            self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=self.options['RemoteHost']))
-            return True
-        else:
-            if thread.exception is None:
-                self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
-            if isinstance(thread.exception, sftp.AuthenticationError):
-                self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
-                                            'failed. Please verify the username and password ' +
-                                            'and try again.'))
-            elif isinstance(thread.exception, socket.timeout):
-                self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
-                                            'Please verify your settings and try again.'))
-            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                            'Error %(a)s: %(b)s' +
-                                            '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-            elif isinstance(thread.exception, sftp.SSHError):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                            'because an error occurred: %s' +
-                                            '\nPlease verify your settings and try again.') % str(thread.exception))
-            elif isinstance(thread.exception, IOError):
-                self.logger.logmsg('ERROR', _('The backup destination was either not ' +
-                                            'found or it cannot be written to due to insufficient permissions.'))
-            # push actual error to logs
-            tracebackText = ''.join(traceback.format_exception(thread.exception))
-            self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=self.options['RemoteHost']) + "\n" + tracebackText)
-
-            return False
+        """Checks if the server can be reached and has the destination folder"""
+        isFolder = self.testServer(self.options['RemoteFolder'])
+        if isFolder is False:
+            self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
+        return bool(isFolder)
 
     def pathsToArchive(self, paths):
         """Returns the paths to add to a tar archive. If subfolders are not
