@@ -23,6 +23,7 @@ import time
 from fwbackups import config, scheduling, sets, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
+from fwbackups.operations import backup
 
 from . import option_widgets
 from .page import Page
@@ -145,6 +146,9 @@ class SetConfigurationWindow(Page):
         that overwrites one. Otherwise tells the user what is wrong."""
         if not name:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
+        elif name.casefold() == backup.ONETIME_NAME.casefold():
+            self.app.displayInfo(self.ui.backupset, _("Invalid set name"),
+                                 _("'%s' is reserved for one-time backups. Please choose another name for the set.") % backup.ONETIME_NAME)
         elif name == constants.NEWSETLOC.stem:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
         elif os.path.exists(sets.getPath(name)):
