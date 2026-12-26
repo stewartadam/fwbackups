@@ -148,6 +148,9 @@
       keep a CPU core busy (#139)
     - The notification that a backup or restore has finished appears right
       away on GNOME, also when animations are off (#169)
+    - Opening fwbackups while it is running, or clicking one of its
+      notifications, no longer shows log messages twice or lets the window
+      close during a backup without asking (#179)
     - Refreshing the log scrolls to the newest messages (#167)
     - Title bars reach the edges of the window instead of showing as a box
       inside it (#164)
