@@ -61,11 +61,11 @@ class PackageListTests(unittest.TestCase):
         lists = {}
         with mock.patch.dict(os.environ, PATH=path):
             operation = backup.BackupOperation()
+            self.addCleanup(operation.deleteListFiles, [])
             with mock.patch.object(operation.logger, 'logmsg') as logmsg:
                 for file in operation.createPkgLists():
-                    self.addCleanup(os.remove, file)
                     with open(file, encoding='utf-8') as fh:
-                        lists[os.path.basename(file).split(' - ')[0]] = fh.read()
+                        lists[os.path.basename(file).removesuffix('.txt').split(' - ')[0]] = fh.read()
         return lists, [call.args for call in logmsg.call_args_list]
 
     def test_installed_package_managers(self):
@@ -107,7 +107,7 @@ class PackageListTests(unittest.TestCase):
         self.assertEqual(severity, 'INFO')
 
     def test_full_disk(self):
-        with mock.patch('tempfile.mkstemp', side_effect=OSError(28, 'No space left on device')):
+        with mock.patch('tempfile.mkdtemp', side_effect=OSError(28, 'No space left on device')):
             lists, [(severity, message)] = self.packageLists(self.host)
         self.assertEqual((lists, severity), ({}, 'WARNING'))
         self.assertIn('No space left on device', message)
@@ -149,6 +149,45 @@ class PackageListTests(unittest.TestCase):
         with tarfile.open(path) as tar:
             [member] = [member for member in tar.getmembers() if 'rpm - Package list' in member.name]
             self.assertIn(b'rpm is broken', tar.extractfile(member).read())
+
+    def test_place_in_the_backup(self):
+        """At the top and complete, even if the temporary folder is a hidden one, as in
+        the Flatpak, and hidden files are left out. An update replaces them."""
+        source = os.path.join(self.scratch, 'source')
+        temporary = os.path.join(self.scratch, ".it's", 'tmp')
+        os.makedirs(os.path.join(source, 'folder'))
+        os.makedirs(temporary)
+        for name in ['file', 'folder/file', '.hidden']:
+            open(os.path.join(source, name), 'w').close()
+        self.fake(self.host, 'rpm', 'echo a-package')
+        self.fake(self.host, 'lsblk', 'echo \'{"blockdevices": [{"kname": "sda"}]}\'')
+        setPath = os.path.join(constants.SETLOC, 'place.conf')
+        lists = ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt', 'rpm - Package list.txt']
+        for engine, incremental in [('tar', 0), ('tar.gz', 0), ('tar.bz2', 0), ('rsync', 0), ('rsync', 1)]:
+            for recursive in [1, 0]:
+                with self.subTest(engine=engine, incremental=incremental, recursive=recursive):
+                    destination = tempfile.mkdtemp(dir=self.scratch)
+                    conf = config.BackupSetConf(setPath, create=True)
+                    conf.save([source], {**conf.getOptions(), 'Destination': destination, 'Engine': engine, 'Recursive': recursive,
+                                         'Incremental': incremental, 'BackupHidden': 0, 'PkgListsToFile': 1, 'DiskInfoToFile': 1},
+                              {'Custom': False, 'Entry': '0 0 * * *'})
+                    for _attempt in range(1 + incremental):
+                        with mock.patch.dict(os.environ, PATH=self.host + os.pathsep + os.environ['PATH']), \
+                                mock.patch.object(tempfile, 'tempdir', temporary):
+                            self.assertTrue(backup.SetBackupOperation(setPath).start())
+                    os.remove(setPath)
+                    [path] = glob.glob(destination + '/Backup-place-*')
+                    if engine != 'rsync':
+                        with tarfile.open(path) as tar:
+                            tar.extractall(destination, filter='data')
+                        path = destination
+                    folder = os.path.join(path, backup.LISTS_FOLDER)
+                    self.assertEqual([name for name in sorted(os.listdir(folder)) if not name.startswith(('dpkg', 'Disk Information (fdisk'))], lists)
+                    with open(os.path.join(folder, lists[-1])) as fh:
+                        self.assertEqual(fh.read(), 'a-package\n')
+                    self.assertEqual(sorted(os.listdir(path + source)), ['file', 'folder'] if recursive else ['file'])
+                    self.assertFalse(os.path.exists(path + temporary))
+                    self.assertEqual(os.listdir(temporary), [])
 
 
 if __name__ == '__main__':

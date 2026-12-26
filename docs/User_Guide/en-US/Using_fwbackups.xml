@@ -365,7 +365,7 @@
 					<term>Print disk geometry information to a file</term>
 					<listitem>
 						<para>
-							If selected, the disk layout (such as partitions, filesystems and mount points) will be added to the backup as <filename>Disk Information (lsblk).txt</filename>, which is easy to read, and <filename>Disk Information (lsblk).json</filename>, which has more details. If fwbackups runs as root, the output of <command>fdisk -l</command> is also added, as <filename>Disk Information (fdisk).txt</filename>. The files are in a folder whose name starts with <filename>Disk Information</filename>, in the folder for temporary files. If a tool is missing or fails, its files contain the error instead, and the backup continues.
+							If selected, the disk layout (such as partitions, filesystems and mount points) will be added to the backup as <filename>Disk Information (lsblk).txt</filename>, which is easy to read, and <filename>Disk Information (lsblk).json</filename>, which has more details. If fwbackups runs as root, the output of <command>fdisk -l</command> is also added, as <filename>Disk Information (fdisk).txt</filename>. The files are in the folder <filename>Disk and Package Information (fwbackups)</filename> at the top of the backup. Restoring the backup to <filename>/</filename> leaves out that folder. If a tool is missing or fails, its files contain the error instead, and the backup continues.
 						</para>
 
 					</listitem>
@@ -375,7 +375,7 @@
 					<term>Print installed packages to a text file</term>
 					<listitem>
 						<para>
-							If selected, a list of installed package names and versions will be saved to a text file that will be added to the backup. This option can be used to ease system re-installation in the unfortunate event of a crash or data loss.
+							If selected, a list of installed package names and versions will be saved to a text file that will be added to the backup, in the folder <filename>Disk and Package Information (fwbackups)</filename> at the top of it. Restoring the backup to <filename>/</filename> leaves out that folder. This option can be used to ease system re-installation in the unfortunate event of a crash or data loss.
 						</para>
 						<para>
 							Currently, the RPM, dpkg and pacman package managers are supported. If the list cannot be made, the file contains the reason instead.

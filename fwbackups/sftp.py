@@ -156,7 +156,7 @@ def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=No
     checkCancel, if any, is called again and again. It can raise SystemExit to
     stop, and then the file that was being downloaded is removed. checkPath, if
     any, is called with the local path of everything in a folder. It can raise an
-    OSError to leave that out."""
+    OSError to leave that out, or return False if that is not an error."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
@@ -229,8 +229,8 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
         src_abs = os.path.join(src, name)
         dst_abs = os.path.join(dst, name)
         try:
-            if checkPath is not None:
-                checkPath(dst_abs)
+            if checkPath is not None and checkPath(dst_abs) is False:
+                continue
             mode = sftp.lstat(src_abs).st_mode
             if stat.S_ISLNK(mode):
                 filecopy.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)

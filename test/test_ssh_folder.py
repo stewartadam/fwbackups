@@ -211,6 +211,17 @@ class SSHFolderTests(unittest.TestCase):
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
 
+    def test_lists_are_at_the_top(self):
+        lists = backup.LISTS_FOLDER
+        for recursive in [1, 0]:
+            with self.subTest(recursive=recursive):
+                folder = self.backup(PkgListsToFile=1, DiskInfoToFile=1, BackupHidden=0, Recursive=recursive)
+                self.assertCountEqual(os.listdir(folder), [lists, self.source.split(os.sep)[1]])
+                self.assertIn('Disk Information (lsblk).txt', os.listdir(os.path.join(folder, lists)))
+                self.assertTrue([name for name in os.listdir(os.path.join(folder, lists)) if name.endswith('Package list.txt')])
+                self.assertEqual(stat.S_IMODE(os.stat(os.path.join(folder, lists)).st_mode), 0o700)
+                shutil.rmtree(folder)
+
     def test_flatpak_backup_fails_if_the_host_lacks_the_temporary_folder(self):
         # A stand-in for the host, which has none of the files
         with mock.patch.object(constants, 'IS_FLATPAK', True), \

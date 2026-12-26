@@ -148,7 +148,8 @@ def copytree(src, dst, symlinks=False, attributeErrors=None, checkCancel=None, c
 
     checkCancel, if any, is called before each file or folder. It can raise
     SystemExit to stop there. checkPath, if any, is called with the path that
-    each of them is copied to. It can raise an OSError to leave it out.
+    each of them is copied to. It can raise an OSError to leave it out, or
+    return False if leaving it out is not an error.
 
     If the optional symlinks flag is true, symbolic links in the
     source tree result in symbolic links in the destination tree; if
@@ -168,8 +169,8 @@ def copytree(src, dst, symlinks=False, attributeErrors=None, checkCancel=None, c
         # dstname = os.path.join(dst, name)
         dstname = os.path.join(dst, os.path.split(name)[1])
         try:
-            if checkPath is not None:
-                checkPath(dstname)
+            if checkPath is not None and checkPath(dstname) is False:
+                continue
             if symlinks and os.path.islink(srcname):
                 symlink(os.readlink(srcname), dstname)
             elif not os.path.isdir(srcname) and not os.path.isfile(srcname):

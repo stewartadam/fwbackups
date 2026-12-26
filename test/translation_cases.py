@@ -122,8 +122,8 @@ class FixedNamesTestCase(unittest.TestCase):
         self.assertRegex(os.path.basename(operation.dest), r'^Backup-OneTime-\d{4}-')
         with mock.patch('fwbackups.diskinfo.save', return_value=([], [], True)):
             operation.createDiskInfo()
-        self.addCleanup(os.rmdir, operation.diskInfoFolder)
-        self.assertRegex(os.path.basename(operation.diskInfoFolder), '^Disk Information - tmp')
+        self.addCleanup(operation.deleteListFiles, [])
+        self.assertEqual(os.path.basename(operation.listsPath), 'Disk and Package Information (fwbackups)')
 
     def test_log_severity(self):
         logger = fwlogger.getLogger()
