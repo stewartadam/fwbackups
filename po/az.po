@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:51+0000\n"
+"PO-Revision-Date: 2026-12-27 00:15+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Azerbaijani <https://hosted.weblate.org/projects/fwbackups/"
 "translations/az/>\n"
@@ -1877,7 +1877,7 @@ msgstr "Ehtiyat nüsxələmə gedişatı:"
 
 #: fwbackups/ui/gtk/main.ui:405 fwbackups/ui/gtk/main.ui:949
 msgid "Backup Sets"
-msgstr ""
+msgstr "Ehtiyat Nüsxə Dəstləri"
 
 #: fwbackups/ui/gtk/main.ui:560
 msgid "<b>Advanced Options</b>"
@@ -2057,7 +2057,7 @@ msgstr "İstifadəçi adı:"
 
 #: fwbackups/ui/gtk/server_form.ui:69
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "~/.ssh/config faylında ayarlanıbsa, ixtiyari"
 
 #: fwbackups/ui/gtk/server_form.ui:82
 msgid "Password:"
@@ -2065,7 +2065,7 @@ msgstr "Parol:"
 
 #: fwbackups/ui/gtk/server_form.ui:92
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Şifrə, ya da SSH açarınızın parol ifadəsi"
 
 #: fwbackups/ui/gtk/server_form.ui:107
 msgid "Hide password"
@@ -2229,7 +2229,7 @@ msgstr "[%(a)i/%(b)i] Fayllar ehtiyat nüsxələnir... Zəhmət olmasa gözləyi
 
 #: fwbackups/ui/operations.py:257
 msgid "There was an error while performing the restore!"
-msgstr ""
+msgstr "Bərpa əməliyyatını yerinə yetirərkən xəta baş verdi!"
 
 #: fwbackups/ui/operations.py:261
 #, python-format
@@ -2662,10 +2662,12 @@ msgstr "Dəst"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Avtomatik"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Bu host üçün portu ~/.ssh/config faylındakı kimi istifadə etmək üçün boş "
+"buraxın, əgər orada yoxdursa 22 yazın"
