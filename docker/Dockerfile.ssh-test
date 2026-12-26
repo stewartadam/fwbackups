@@ -14,7 +14,7 @@ RUN apt-get update \
         tar \
     && rm -rf /var/lib/apt/lists/*
 
-RUN python -m pip install --no-cache-dir "paramiko>=5.0.0,<6"
+RUN python -m pip install --no-cache-dir "asyncssh[bcrypt,ifaddr]>=2.25.0,<3"
 
 # Keep this in step with the coverage version in uv.lock: CI combines the
 # coverage recorded here with that of the other tests.

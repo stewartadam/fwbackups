@@ -21,10 +21,11 @@ import os
 import re
 import stat
 
-import paramiko
-
-from fwbackups import filecopy, sshconfig
+from fwbackups import filecopy, sshclient
 from fwbackups.i18n import _
+
+# For the callers of the functions here
+from fwbackups.sshclient import AuthenticationError, SSHError  # noqa: F401
 
 
 class UploadError(IOError):
@@ -44,10 +45,10 @@ class DownloadError(IOError):
 
 
 def _upload(sftp, src, dst, stats=None):
-    """Uploads the local file src to the remote path dst. paramiko compares the
-    size of the remote file to the local one afterwards and raises an IOError
-    if they differ. If stats is a dictionary, the file is counted in its
-    'files', 'localBytes' and 'remoteBytes' entries."""
+    """Uploads the local file src to the remote path dst. Raises an IOError if the
+    remote file is smaller than the local one afterwards. If stats is a
+    dictionary, the file is counted in its 'files', 'localBytes' and
+    'remoteBytes' entries."""
     attributes = sftp.put(src, dst)
     if stats is not None:
         stats['files'] = stats.get('files', 0) + 1
@@ -57,20 +58,10 @@ def _upload(sftp, src, dst, stats=None):
 
 
 def connect(host, username, password, port=None, timeout=120):
-    """Opens a SSH connection and returns the SFTP client object. The user's
-    ~/.ssh/config applies, see sshconfig.resolve()."""
-    host, username, port, keys = sshconfig.resolve(host, username, password, port)
-    client = paramiko.SSHClient()
-    client.load_system_host_keys()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(host, port, username, password, key_filename=keys, timeout=timeout)
-    try:
-        transport = client.get_transport()
-        transport.use_compression(True)
-    except BaseException:  # < v1.7.2 - no compression support
-        pass
-    sftp = client.open_sftp()
-    return client, sftp
+    """Opens a SSH connection and returns the client and the SFTP client. The
+    user's ~/.ssh/config applies. Raises an AuthenticationError if the server
+    doesn't let us in, an OSError if it can't be reached, or a SSHError."""
+    return sshclient.connect(host, username, password, port, timeout)
 
 
 def exists(sftp, path):
@@ -106,8 +97,7 @@ def mkdir_p(sftp, folder):
 def createPrivateFile(sftp, path):
     """Creates an empty file on the server that only its owner can access.
     Uploading to it afterwards doesn't change its permissions."""
-    with sftp.open(path, 'w'):
-        pass
+    sftp.create(path)
     sftp.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
 
 
@@ -199,7 +189,7 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None, checkCancel=Non
     else:
         os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     try:
-        sftp.get(src, dst, callback=None if checkCancel is None else lambda received, total: checkCancel())
+        sftp.get(src, dst, checkCancel)
     except SystemExit:
         os.remove(dst)  # it is cut off
         raise
@@ -253,7 +243,7 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
                 _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
             else:
                 receiveFile(sftp, src_abs, dst_abs, attributeErrors, mode, checkCancel)
-        except (OSError, paramiko.SFTPError) as reason:
+        except OSError as reason:
             # carry on with the rest
             errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
     if errors:

@@ -47,7 +47,7 @@
 		<section id="sect-fwbackups-User_Guide-Technical_Information-Preservation_of_file_ownership_and_other_attributes">
 		<title>Preservation of file ownership and other attributes</title>
 			<para>
-			fwbackups uses the internal Python <ulink url="https://docs.python.org/3/library/tarfile.html">tarfile</ulink> module to restore archives (and <ulink url="https://www.paramiko.org/">paramiko</ulink> for interfacing with remote hosts via SFTP). File permissions and modification times are preserved, as are symbolic links.
+			fwbackups uses the internal Python <ulink url="https://docs.python.org/3/library/tarfile.html">tarfile</ulink> module to restore archives (and <ulink url="https://asyncssh.readthedocs.io/">asyncssh</ulink> for interfacing with remote hosts via SFTP). File permissions and modification times are preserved, as are symbolic links.
 		</para>
 		<para>
 			Local backups should preserve ownership on Unix-like operating systems, however OSs commonly do not allow regular users to change the ownership of files and thus the backup would need to be extracted manually as root in order to preserve ownership. Remote backups will not preserve ownership, as any files uploaded over SFTP assume the owner of the user used to connect to the remote machine. Please note that in the case of an archive backup to a remote host, this only applies to the actual archive file. The archive itself may contain file ownership information and once it has been retrieved from the remote host, it can be extracted manually similarly to a local archive backup if the user wishes to preserve file ownership.

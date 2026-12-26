@@ -683,14 +683,13 @@ class BackupOperation(operations.Common):
         # check for errors, if any
         import socket
 
-        import paramiko
         if thread.retval is True:
             self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=self.options['RemoteHost']))
             return True
         else:
             if thread.exception is None:
                 self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
-            if isinstance(thread.exception, paramiko.AuthenticationException):
+            if isinstance(thread.exception, sftp.AuthenticationError):
                 self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
                                             'failed. Please verify the username and password ' +
                                             'and try again.'))
@@ -701,7 +700,7 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
                                             'Error %(a)s: %(b)s' +
                                             '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-            elif isinstance(thread.exception, paramiko.SSHException):
+            elif isinstance(thread.exception, sftp.SSHError):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
                                             'because an error occurred: %s' +
                                             '\nPlease verify your settings and try again.') % str(thread.exception))

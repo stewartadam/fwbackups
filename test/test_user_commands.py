@@ -24,12 +24,10 @@ import os
 import shutil
 import socket
 import tempfile
-import threading
 import unittest
 from unittest import mock
 
-import paramiko
-import test_ssh_folder
+import ssh_server
 
 from fwbackups import config, fwlogger, sftp
 from fwbackups import const as constants
@@ -38,32 +36,13 @@ from fwbackups.operations import backup, restore
 PASSWORD = 'Tr0ub4dor-&-3'
 
 
-class SSHServer(test_ssh_folder.SSHServer):
-    def check_auth_password(self, username, password):
-        return paramiko.AUTH_SUCCESSFUL if password == PASSWORD else paramiko.AUTH_FAILED
-
-
-def serve(listener, key):
-    while True:
-        try:
-            connection = listener.accept()[0]
-        except OSError:  # closed
-            return
-        transport = paramiko.Transport(connection)
-        transport.add_server_key(key)
-        transport.set_subsystem_handler('sftp', paramiko.SFTPServer, test_ssh_folder.FileServer)
-        # With an event, it neither waits for the client nor raises its errors here
-        transport.start_server(threading.Event(), SSHServer())
-
-
 def setUpModule():
-    global listener
-    listener = socket.create_server(('127.0.0.1', 0))
-    threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+    global server
+    server = ssh_server.Server(password=PASSWORD)
 
 
 def tearDownModule():
-    listener.close()
+    server.close()
 
 
 class SetTestCase(unittest.TestCase):
@@ -181,8 +160,8 @@ class TokenTests(SetTestCase):
 
 
 class PrivacyTests(SetTestCase):
-    def server(self, password=PASSWORD, port=None):
-        return {'RemoteHost': '127.0.0.1', 'RemotePort': port or listener.getsockname()[1],
+    def login(self, password=PASSWORD, port=None):
+        return {'RemoteHost': '127.0.0.1', 'RemotePort': port or server.port,
                 'RemoteUsername': 'user', 'RemotePassword': config.encodePassword(password)}
 
     def assertNotLogged(self, password):
@@ -199,7 +178,7 @@ class PrivacyTests(SetTestCase):
         for engine in ['rsync', 'tar']:
             with self.subTest(engine=engine):
                 operation = self.prepare(Engine=engine, DestinationType='remote (ssh)', RemoteFolder=self.destination,
-                                         CommandAfter=command, **self.server())
+                                         CommandAfter=command, **self.login())
                 self.assertTrue(operation.start(), self.messages)
                 self.assertEqual(self.read(), PASSWORD + '\n')
                 self.assertNotLogged(PASSWORD)
@@ -208,9 +187,9 @@ class PrivacyTests(SetTestCase):
         with socket.create_server(('127.0.0.1', 0)) as unused:
             port = unused.getsockname()[1]
         for name, options, password in [
-                ('wrong password', self.server('Wr0ng-Pa55word'), 'Wr0ng-Pa55word'),
-                ('no server', self.server(port=port), PASSWORD),
-                ('missing folder', {**self.server(), 'RemoteFolder': '/missing'}, PASSWORD)]:
+                ('wrong password', self.login('Wr0ng-Pa55word'), 'Wr0ng-Pa55word'),
+                ('no server', self.login(port=port), PASSWORD),
+                ('missing folder', {**self.login(), 'RemoteFolder': '/missing'}, PASSWORD)]:
             with self.subTest(name):
                 self.messages.clear()
                 operation = self.prepare(**{'DestinationType': 'remote (ssh)', 'RemoteFolder': self.destination, **options})
@@ -220,7 +199,7 @@ class PrivacyTests(SetTestCase):
 
     def test_unexpected_error(self):
         # This one is logged with a traceback
-        operation = self.prepare(DestinationType='remote (ssh)', RemoteFolder=self.destination, Engine='rsync', **self.server())
+        operation = self.prepare(DestinationType='remote (ssh)', RemoteFolder=self.destination, Engine='rsync', **self.login())
         with mock.patch.object(sftp, 'put', side_effect=TypeError('unexpected')):
             self.assertFalse(operation.start())
         self.assertIn('Traceback', ''.join(message for severity, message in self.messages))
@@ -228,8 +207,8 @@ class PrivacyTests(SetTestCase):
 
     def test_restore(self):
         for name, options, password in [
-                ('wrong password', self.server('Wr0ng-Pa55word'), 'Wr0ng-Pa55word'),
-                ('missing source', self.server(), PASSWORD)]:
+                ('wrong password', self.login('Wr0ng-Pa55word'), 'Wr0ng-Pa55word'),
+                ('missing source', self.login(), PASSWORD)]:
             with self.subTest(name):
                 self.messages.clear()
                 path = os.path.join(self.work, 'restore.conf')

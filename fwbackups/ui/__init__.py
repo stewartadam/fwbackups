@@ -21,10 +21,19 @@ import sys
 import time
 
 import gi
-import paramiko
 
 import fwbackups
-from fwbackups import config, cron, diagnostics, filecopy, fwlogger, sshconfig, widgets
+from fwbackups import (
+    config,
+    cron,
+    diagnostics,
+    filecopy,
+    fwlogger,
+    sftp,
+    sshclient,
+    sshconfig,
+    widgets,
+)
 from fwbackups.i18n import _
 
 from .. import const as constants
@@ -603,19 +612,14 @@ class fwbackupsApp(Adw.Application):
                         pass
             else:
                 return
-        # This will attempt to kill any dead Paramiko threads
+        sshclient.shutdown()
         import threading
         if len(threading.enumerate()) > 1:
             self.logger.logmsg('INFO', _('fwbackups detected more than one alive threads!'))
         for thread in threading.enumerate()[1:]:
-            if isinstance(thread, paramiko.Transport):
-                # Thread is a Paramiko transport -- close it down.
-                thread.close()
-                self.logger.logmsg('INFO', _('Closed dead Paramiko thread: %s') % str(thread))
-            else:
-                # FIXME: Figure out how to kill other thread types. For now, just log.
-                self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
-                self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
+            # FIXME: Figure out how to kill other thread types. For now, just log.
+            self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
+            self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
         # Save set configurations schedule
         self.regenerateCrontab()
         # Shutdown logging & quit the GTK mainloop
@@ -627,7 +631,6 @@ class fwbackupsApp(Adw.Application):
 
     def testConnection(self, parent, progress, host, username, password, port, path):
         """Test connection settings"""
-        from fwbackups import sftp
         progress.set_pulse_step(0.02)
         progress.startPulse()
         progress.set_text(_('Creating thread'))
@@ -644,13 +647,13 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
         elif thread.retval is False:
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
-        elif isinstance(thread.exception, paramiko.AuthenticationException):
+        elif isinstance(thread.exception, sftp.AuthenticationError):
             self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
         elif isinstance(thread.exception, socket.timeout):
             self.displayInfo(parent, _("The server '%s' is not responding") % host, _("Please verify your settings and try again."))
         elif isinstance(thread.exception, (socket.gaierror, socket.error)):
             self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
-        elif isinstance(thread.exception, paramiko.SSHException):
+        elif isinstance(thread.exception, sftp.SSHError):
             self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error: %s. Please verify your settings and try again.") % str(thread.exception))
         else:
             self.displayInfo(parent, _("Unexpected error"), thread.traceback or _("An unknown error occurred while testing for connectivity."))
@@ -1472,7 +1475,6 @@ class fwbackupsApp(Adw.Application):
 
     def getRemoteBackupDates(self, setConfig):
         """Retrieves a list of backups for backup set 'setName'"""
-        from fwbackups import sftp
         host = setConfig.get('Options', 'RemoteHost')
         username = setConfig.get('Options', 'RemoteUsername')
         password = config.decodePassword(setConfig.get('Options', 'RemotePassword'))
@@ -1509,7 +1511,7 @@ class fwbackupsApp(Adw.Application):
             elif type(thread.exception) in [IOError, OSError]:
                 self.displayInfo(self.ui.restore, _("Previous backups could not be found"),
                                  _("The destination folder for set '%s' was not found.") % setName)
-            elif isinstance(thread.exception, paramiko.AuthenticationException):
+            elif isinstance(thread.exception, sftp.AuthenticationError):
                 self.displayInfo(self.ui.restore, _("Authentication failed"),
                                  _("fwbackups was unable to authenticate on the remote server. Please verify the username and password for set '%s' and try again.") % setName)
             elif isinstance(thread.exception, socket.timeout):
@@ -1518,7 +1520,7 @@ class fwbackupsApp(Adw.Application):
             elif isinstance(thread.exception, (socket.gaierror, socket.error)):
                 self.displayInfo(self.ui.restore, _("Connection failed"),
                                  _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
-            elif isinstance(thread.exception, paramiko.SSHException):
+            elif isinstance(thread.exception, sftp.SSHError):
                 self.displayInfo(self.ui.restore, _("Connection failed"),
                                  _("A connection to the server could not be established because an error occurred: %s\nPlease verify your settings and try again.") % str(thread.exception))
             else:

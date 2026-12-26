@@ -35,9 +35,9 @@ class FakeAttributes:
 
 
 class FakeServer:
-    """Stands in for paramiko's SFTPClient, keeping "remote" files in a
+    """Stands in for sshclient.SFTPClient, keeping "remote" files in a
     dictionary. Uploading a file whose name is in `failing` raises the error
-    paramiko raises when the remote size does not match; one in `truncating`
+    for a remote size that does not match; one in `truncating`
     is stored short, without an error."""
 
     def __init__(self, failing=(), truncating=()):

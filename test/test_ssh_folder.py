@@ -24,10 +24,8 @@ inside the test, on a free local port. Everything is written to a temporary
 folder.
 """
 import base64
-import logging
 import os
 import shutil
-import socket
 import stat
 import tarfile
 import tempfile
@@ -35,7 +33,8 @@ import threading
 import unittest
 from unittest import mock
 
-import paramiko
+import asyncssh
+import ssh_server
 
 import fwbackups
 from fwbackups import config, sftp
@@ -45,111 +44,14 @@ from fwbackups.operations import backup
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 OLD = 1000000000  # 2001-09-09
 
-# The server logs each connection that fwbackups closes as an error
-logging.getLogger('paramiko').addHandler(logging.NullHandler())
-
-
-class SSHServer(paramiko.ServerInterface):
-    """Lets anyone in"""
-
-    def check_auth_password(self, username, password):
-        return paramiko.AUTH_SUCCESSFUL
-
-    def get_allowed_auths(self, username):
-        return 'password'
-
-    def check_channel_request(self, kind, chanid):
-        return paramiko.OPEN_SUCCEEDED
-
-
-def reply(function, *args):
-    """Runs function and returns the SFTP status for its result"""
-    try:
-        function(*args)
-        return paramiko.SFTP_OK
-    except OSError as error:
-        return paramiko.SFTPServer.convert_errno(error.errno)
-
-
-class FileServer(paramiko.SFTPServerInterface):
-    """Serves the real filesystem"""
-    refused = ()  # names of attributes that can't be set
-
-    def list_folder(self, path):
-        try:
-            return [paramiko.SFTPAttributes.from_stat(os.lstat(os.path.join(path, name)), name)
-                    for name in os.listdir(path)]
-        except OSError as error:
-            return paramiko.SFTPServer.convert_errno(error.errno)
-
-    def _stat(self, function, path):
-        try:
-            return paramiko.SFTPAttributes.from_stat(function(path))
-        except OSError as error:
-            return paramiko.SFTPServer.convert_errno(error.errno)
-
-    def stat(self, path):
-        return self._stat(os.stat, path)
-
-    def lstat(self, path):
-        return self._stat(os.lstat, path)
-
-    def open(self, path, flags, attr):
-        # root may write to read-only files, but most servers aren't used as root
-        if os.path.exists(path) and not os.stat(path).st_mode & stat.S_IWUSR:
-            return paramiko.SFTP_PERMISSION_DENIED
-        try:
-            handle = paramiko.SFTPHandle(flags)
-            handle.writefile = handle.readfile = os.fdopen(os.open(path, flags, 0o666), 'wb')
-        except OSError as error:
-            return paramiko.SFTPServer.convert_errno(error.errno)
-        handle.stat = lambda: self.stat(path)
-        return handle
-
-    def mkdir(self, path, attr):
-        return reply(os.mkdir, path)
-
-    def rmdir(self, path):
-        return reply(os.rmdir, path)
-
-    def remove(self, path):
-        if not os.stat(os.path.dirname(path)).st_mode & stat.S_IWUSR:
-            return paramiko.SFTP_PERMISSION_DENIED
-        return reply(os.remove, path)
-
-    def rename(self, old, new):
-        return reply(os.rename, old, new)
-
-    def symlink(self, target, path):
-        return reply(os.symlink, target, path)
-
-    def chattr(self, path, attr):
-        if any(getattr(attr, name) is not None for name in self.refused):
-            return paramiko.SFTP_OP_UNSUPPORTED
-        return reply(paramiko.SFTPServer.set_file_attr, path, attr)
-
-
-def serve(listener, key):
-    while True:
-        try:
-            connection = listener.accept()[0]
-        except OSError:  # closed
-            return
-        transport = paramiko.Transport(connection)
-        transport.add_server_key(key)
-        transport.set_subsystem_handler('sftp', paramiko.SFTPServer, FileServer)
-        # With an event, it neither waits for the client nor raises its errors here
-        transport.start_server(threading.Event(), SSHServer())
-
 
 def setUpModule():
-    global listener
-    listener = socket.create_server(('127.0.0.1', 0))
-    threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+    global server
+    server = ssh_server.Server()
 
 
 def tearDownModule():
-    listener.close()
+    server.close()
     # The read-only folders in it can't be emptied
     for folder, _folders, _files in os.walk(SCRATCH):
         os.chmod(folder, 0o700)
@@ -194,7 +96,7 @@ class SSHFolderTests(unittest.TestCase):
             'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
             'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
             'RemotePassword': base64.b64encode(b'secret').decode('ascii'),
-            'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user', 'Sparse': 0,
+            'RemotePort': server.port, 'RemoteUsername': 'user', 'Sparse': 0,
             'SingleFilesystem': 0}
         options.update(changes)
         path = os.path.join(constants.SETLOC, 'docs.conf')
@@ -375,7 +277,7 @@ class SSHFolderTests(unittest.TestCase):
         path = os.path.join(self.work, 'other-file')
         write(path)
         options = {'Engine': 'tar.gz', 'DestinationType': 'remote (ssh)', 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
-                   'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemotePort': listener.getsockname()[1],
+                   'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemotePort': server.port,
                    'RemoteUsername': 'user', 'PkgListsToFile': 0, 'DiskInfoToFile': 1, 'SingleFilesystem': 0}
         if kind == 'one-time':
             conf = config.OneTimeConf(constants.ONETIMELOC, True)
@@ -497,13 +399,51 @@ class SSHFolderTests(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), 0o700)
 
     def test_archive_on_a_server_without_permissions_is_only_a_warning(self):
-        self.addCleanup(setattr, FileServer, 'refused', ())
-        FileServer.refused = ('st_mode',)
+        self.addCleanup(setattr, ssh_server.FileServer, 'refused', ())
+        ssh_server.FileServer.refused = ('permissions',)
         archive = self.backup(Engine='tar')
         self.assertGreater(os.path.getsize(archive), 0)
         warnings = [message for level, message in self.messages if level == 'WARNING']
         self.assertEqual(len(warnings), 1)
         self.assertIn('Could not restrict the permissions', warnings[0])
+
+    def test_file_does_not_replace_a_folder(self):
+        # In an interrupted backup or an earlier upload, c.txt was a folder
+        client, connection = sftp.connect('127.0.0.1', 'user', 'secret', server.port)
+        self.addCleanup(client.close)
+        folder = os.path.join(self.remote, 'docs', 'c.txt')
+        os.makedirs(folder, 0o755)
+        with self.assertRaisesRegex(sftp.UploadError, 'c.txt.*Is a directory'):
+            sftp.put(connection, self.source, self.remote, attributes=sftp.AttributeCopier(connection))
+        self.assertEqual(os.listdir(folder), [])
+        self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), 0o755)
+        # Likewise for a download
+        local = os.path.join(self.work, 'local')
+        os.mkdir(local)
+        with self.assertRaises(IsADirectoryError):
+            connection.get(os.path.join(self.source, 'a.png'), local)
+        self.assertEqual(os.listdir(local), [])
+
+    def test_changed_key_of_the_server_fails_the_backup(self):
+        folder = os.path.expanduser('~/.ssh')
+        os.mkdir(folder)
+        self.addCleanup(shutil.rmtree, folder)
+        known = os.path.join(folder, 'known_hosts')
+        for engine in ['rsync', 'tar']:
+            with self.subTest(engine=engine):
+                with open(known, 'w') as fh:
+                    fh.write(server.knownHost(asyncssh.generate_private_key('ssh-ed25519')) + '\n')
+                self.backup(expected=False, Engine=engine)
+                self.assertEqual(os.listdir(self.remote), [])
+                errors = [message for level, message in self.messages if level == 'ERROR']
+                self.assertTrue(any('known_hosts' in message for message in errors), errors)
+                # The right key
+                with open(known, 'w') as fh:
+                    fh.write(server.knownHost() + '\n')
+                self.backup(Engine=engine)
+                self.assertEqual(len(os.listdir(self.remote)), 1)
+                shutil.rmtree(self.remote)
+                os.mkdir(self.remote)
 
     def test_hidden_files_are_left_out(self):
         self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [
@@ -527,7 +467,7 @@ class SSHFolderTests(unittest.TestCase):
         write(os.path.join(self.source, 'we[ird]'))
         write(os.path.join(self.source, 'back\\slash'))
         home = os.path.dirname(self.source)
-        client, sftpClient = sftp.connect('127.0.0.1', 'user', 'secret', listener.getsockname()[1])
+        client, sftpClient = sftp.connect('127.0.0.1', 'user', 'secret', server.port)
         self.addCleanup(client.close)
         for number, pattern in enumerate([
                 '*.png', '*', '**', 'sub', 'sub/', 'link', 'link/', 'a.png/', '.*', 'app', 'docs', 'home',
@@ -603,15 +543,15 @@ class SSHFolderTests(unittest.TestCase):
     def test_server_without_permissions_is_only_a_warning(self):
         script = os.path.join(self.source, 'script')
         write(script, 0o750)
-        self.addCleanup(setattr, FileServer, 'refused', ())
-        for refused in [('st_mode',), ('st_mtime',), ('st_mode', 'st_mtime')]:
+        self.addCleanup(setattr, ssh_server.FileServer, 'refused', ())
+        for refused in [('permissions',), ('mtime',), ('permissions', 'mtime')]:
             with self.subTest(refused=refused):
-                FileServer.refused = refused
+                ssh_server.FileServer.refused = refused
                 folder = self.backup()
                 self.assertEqual(self.uploaded(folder), tree(self.source))
                 warnings = [message for level, message in self.messages if 'Could not keep the permissions or date' in message]
                 self.assertEqual(len(warnings), 1)
                 # What the server does support is still kept
                 info = os.stat(folder + script)
-                self.assertEqual(stat.S_IMODE(info.st_mode) == 0o750, 'st_mode' not in refused)
-                self.assertEqual(info.st_mtime == OLD, 'st_mtime' not in refused)
+                self.assertEqual(stat.S_IMODE(info.st_mode) == 0o750, 'permissions' not in refused)
+                self.assertEqual(info.st_mtime == OLD, 'mtime' not in refused)

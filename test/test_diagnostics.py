@@ -161,7 +161,7 @@ class ProbeTests(unittest.TestCase):
             line = diagnostics.tool_versions(engine)
             for tool in tools:
                 self.assertIn(tool, line)
-        self.assertIn('paramiko', diagnostics.tool_versions('no such engine', remote=True))
+        self.assertIn('asyncssh', diagnostics.tool_versions('no such engine', remote=True))
 
 
 @unittest.skipIf(not shutil.which('tar'), 'needs tar')
