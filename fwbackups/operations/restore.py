@@ -202,7 +202,7 @@ class RestoreOperation(operations.Common):
         # Receive files from remote server
         if self.options['RemoteSource']:
             self.logger.logmsg('INFO', _('Receiving files from server'))
-            self._status = RestoreStatus.RECEIVING_FROM_REMOTE  # receiving files
+            self.setProgress(RestoreStatus.RECEIVING_FROM_REMOTE)
             try:
                 # download file to location where we expect source to be
                 client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
@@ -224,7 +224,7 @@ class RestoreOperation(operations.Common):
                 # Either that or an error was encountered above
                 self.logger.logmsg('INFO', _('Finished restore operation'))
                 return Result.FAILED if wasErrors else Result.SUCCESS
-        self._status = RestoreStatus.RESTORING  # restoring
+        self.setProgress(RestoreStatus.RESTORING)
         try:
             if self.options['SourceType'] == 'set':  # we don't know the type
                 if os.path.isfile(self.options['Source']):

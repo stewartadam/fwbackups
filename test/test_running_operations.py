@@ -26,7 +26,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
-from fwbackups.operations import Result, restore
+from fwbackups.operations import Progress, Result, restore
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
 from fwbackups.ui.onetime import OneTimePage
@@ -51,14 +51,12 @@ class FakeOperation:
         self.cancelOperation = mock.Mock(side_effect=self.mayEnd.set)
 
     def start(self):
+        self.onProgress(self.progress)
         if not self.mayEnd.wait(30):
             raise AssertionError('the operation was not told to end')
         if isinstance(self.result, BaseException):
             raise self.result
         return self.result
-
-    def getProgress(self):
-        return self.progress
 
 
 class OperationTestCase:
@@ -90,7 +88,7 @@ class OperationTestCase:
             operation.mayEnd.set()
 
         with mock.patch.object(self.MODULE, self.OPERATION, return_value=operation, side_effect=createError), \
-                mock.patch.object(ui.GLib, 'timeout_add') as self.timer, \
+                mock.patch.object(ui.GLib, 'idle_add') as self.idle, \
                 mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=whileRunning):
             self.call(self.START)
         self.assertIs(self.app.operationInProgress, False)
@@ -114,11 +112,17 @@ class OperationTestCase:
         self.bar.set_fraction.assert_called_with(1.0)
         self.assertFinished()
 
-    def test_progress_timer_stops_at_the_end(self):
+    def test_progress_is_shown_when_it_changes(self):
+        """By the main thread, and only while the operation runs"""
         self.runOperation()
-        interval, update, *args = self.timer.call_args.args
-        self.assertEqual(interval, 1000)
-        self.assertFalse(update(*args))
+        [show] = self.idle.call_args.args
+        self.bar.set_text.reset_mock()
+        self.assertFalse(show())  # or it would be called again and again
+        self.bar.set_text.assert_not_called()
+
+        self.app.runner.followProgress = True
+        self.assertFalse(show())
+        self.bar.set_text.assert_called_once_with(self.PROGRESS_TEXT)
 
     def test_failed(self):
         operation = self.runOperation(result=Result.FAILED)
@@ -176,8 +180,8 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
     MODULE, OPERATION = ui.backup, 'SetBackupOperation'
     START, CANCEL = 'startSetBackup', 'cancelSetBackup'
     BAR = 'main2BackupProgress'
-    PROGRESS = (BackupStatus.BACKING_UP, 2, 4, '/home/me/letter.txt\n')
-    PROGRESS_TEXT = '[2/4] Backing up: letter.txt'
+    PROGRESS = Progress(BackupStatus.BACKING_UP, 2, 4)
+    PROGRESS_TEXT = '[2/4] Backing up files... Please wait'
     STARTED, FINISHED = 'Backup started', 'Backup complete'
     FAILED, WAS_CANCELLED = 'Error during backup', 'Backup cancelled'
     CANCELLED_AFTER_FAILURE = False
@@ -194,12 +198,12 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
 
     def test_progress(self):
         for progress, fraction, text in (
-                ([BackupStatus.INITIALIZING, 0, 0, ''], None, None),
-                ([BackupStatus.BACKING_UP, 1, 0, None], 0, '[1/0] Backing up files... Please wait'),
-                ([BackupStatus.BACKING_UP, 3, 4, ''], 0.5, '[3/4] Backing up files... Please wait'),
-                ([BackupStatus.CLEANING_OLD, 4, 4, ''], None, 'Cleaning old backups'),
-                ([BackupStatus.SENDING_TO_REMOTE, 1, 4, ''], 0, 'Sending files to remote server'),
-                ([BackupStatus.EXECING_USER_COMMAND, 1, 4, ''], None, 'Executing user command')):
+                (Progress(BackupStatus.INITIALIZING, 0, 0), None, None),
+                (Progress(BackupStatus.BACKING_UP, 1, 4), 0, '[1/4] Backing up files... Please wait'),
+                (Progress(BackupStatus.BACKING_UP, 3, 4), 0.5, '[3/4] Backing up files... Please wait'),
+                (Progress(BackupStatus.CLEANING_OLD, 4, 4), None, 'Cleaning old backups'),
+                (Progress(BackupStatus.SENDING_TO_REMOTE, 1, 4), 0, 'Sending files to remote server'),
+                (Progress(BackupStatus.EXECING_USER_COMMAND, 1, 4), None, 'Executing user command')):
             with self.subTest(progress=progress):
                 self.setUp()
                 self.PROGRESS = progress
@@ -237,8 +241,8 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
     MODULE, OPERATION = restore, 'RestoreOperation'
     START, CANCEL = 'startRestore', 'cancelRestore'
     BAR = 'progress'
-    PROGRESS = (RestoreStatus.RESTORING, 1, 1, '/home/me/letter.txt')
-    PROGRESS_TEXT = 'Restoring: letter.txt'
+    PROGRESS = Progress(RestoreStatus.RESTORING)
+    PROGRESS_TEXT = 'Restoring files... Please wait'
     STARTED, FINISHED = 'Restore started', 'Restore finished'
     FAILED, WAS_CANCELLED = 'Error during restore', 'Restore cancelled'
     CANCELLED_AFTER_FAILURE = True

@@ -18,7 +18,6 @@
 Runs a backup or restore operation from the window: starts it in a thread, shows its
 progress and its result.
 """
-import os
 import traceback
 from dataclasses import dataclass
 
@@ -73,8 +72,8 @@ class OperationRunner:
         """Called when the operation was started"""
         raise NotImplementedError
 
-    def showProgress(self, status, current, total, currentName):
-        """Shows what the operation's getProgress() returned"""
+    def showProgress(self, progress):
+        """Shows a fwbackups.operations.Progress"""
         raise NotImplementedError
 
     def onEnded(self):
@@ -108,6 +107,8 @@ class OperationRunner:
         self.progressBar.set_text(_('Please wait...'))
         try:
             self.operation = self.createOperation()
+            # In the main thread, because only that one may use the window
+            self.operation.onProgress = lambda _progress: GLib.idle_add(self._updateProgress)
             thread = fwbackups.runFuncAsThread(self.operation.start)
             if onStarted is not None:
                 onStarted()
@@ -115,7 +116,6 @@ class OperationRunner:
             self.followProgress = True
             self.onRunning()
             self._updateProgress()
-            GLib.timeout_add(1000, self._updateProgress)
             while thread.retval is None:
                 widgets.doGtkEvents()
                 thread.join(0.01)  # without this, the loop keeps a CPU core busy
@@ -168,10 +168,10 @@ class OperationRunner:
                                   category=notification.category)
 
     def _updateProgress(self):
-        """Shows the progress. Returns whether to call it again."""
+        """Shows the latest progress"""
         if self.followProgress:
-            self.showProgress(*self.operation.getProgress())
-        return self.followProgress
+            self.showProgress(self.operation.progress)
+        return GLib.SOURCE_REMOVE
 
 
 class BackupRunner(OperationRunner):
@@ -180,15 +180,12 @@ class BackupRunner(OperationRunner):
     def onRunning(self):
         self.progressBar.stopPulse()
 
-    def showProgress(self, status, current, total, currentName):
-        if status not in [BackupStatus.INITIALIZING, BackupStatus.EXECING_USER_COMMAND, BackupStatus.CLEANING_OLD]:
-            self.progressBar.set_fraction(0 if not total else float(current - 1) / float(total))
-        # There is a current filename
-        if status == BackupStatus.BACKING_UP and currentName not in [None, '', '\n']:
-            self.progressBar.set_text(_('[%(a)i/%(b)i] Backing up: %(c)s') % {'a': current, 'b': total, 'c': os.path.basename(currentName).strip('\n')})
-        # There is no current filename
-        elif status == BackupStatus.BACKING_UP and not currentName:
-            self.progressBar.set_text(_('[%(a)i/%(b)i] Backing up files... Please wait') % {'a': current, 'b': total})
+    def showProgress(self, progress):
+        status = progress.status
+        if status in [BackupStatus.BACKING_UP, BackupStatus.SENDING_TO_REMOTE]:
+            self.progressBar.set_fraction((progress.current - 1) / progress.total)
+        if status == BackupStatus.BACKING_UP:
+            self.progressBar.set_text(_('[%(a)i/%(b)i] Backing up files... Please wait') % {'a': progress.current, 'b': progress.total})
         elif status == BackupStatus.CLEANING_OLD:
             self.progressBar.set_text(_('Cleaning old backups'))
         elif status == BackupStatus.SENDING_TO_REMOTE:
@@ -216,11 +213,11 @@ class RestoreRunner(OperationRunner):
     def onRunning(self):
         self.progressBar.startPulse()
 
-    def showProgress(self, status, current, total, currentName):
-        if status == RestoreStatus.RECEIVING_FROM_REMOTE:  # no "current file" yet
+    def showProgress(self, progress):
+        if progress.status == RestoreStatus.RECEIVING_FROM_REMOTE:
             self.progressBar.set_text(_('Receiving files from remote server'))
-        elif status == RestoreStatus.RESTORING:  # we have a 'current file'
-            self.progressBar.set_text(_('Restoring: %s') % os.path.basename(currentName))
+        elif progress.status == RestoreStatus.RESTORING:
+            self.progressBar.set_text(_('Restoring files... Please wait'))
 
     def onEnded(self):
         self.progressBar.set_text('')
