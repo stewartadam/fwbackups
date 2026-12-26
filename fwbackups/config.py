@@ -395,7 +395,7 @@ class BackupOptions(Settings):
 @dataclasses.dataclass(frozen=True, kw_only=True)
 class SetOptions(BackupOptions):
     """The options of a set"""
-    enabled: bool = True
+    enabled: bool = dataclasses.field(default=True, metadata={'required': True})
     commandBefore: str = ''
     commandAfter: str = ''
     oldToKeep: int = dataclasses.field(default=1, metadata={'required': True})
@@ -596,7 +596,7 @@ class BackupSetConf(_SettingsFile):
     def _addNiceAndExcludes(self):
         """The cron format changed in 1.43.0beta2 or beta3. The sparse, excludes
            and niceness options were added in 1.43.0rc3, followlinks in 1.43.1."""
-        entry = self._config.get('Times', 'entry').split(' ')[:5] + ['fwbackups-run']
+        entry = self._config.get('Times', 'entry').split()[:5] + ['fwbackups-run']
         self._config.set('Times', 'entry', ' '.join(entry))
         self._config.set('Options', 'excludes', '')
         self._config.set('Options', 'nice', 0)

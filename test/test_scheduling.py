@@ -45,6 +45,12 @@ class ScheduleTests(unittest.TestCase):
 
 
 class CronLineTests(unittest.TestCase):
+    def test_whitespace_in_saved_entry(self):
+        entry = '0  12\t* * * fwbackups-run'
+        line = scheduling._cron_line('docs', entry)
+        self.assertEqual(str(Schedule.parse(entry)), '0 12 * * *')
+        self.assertEqual(line.generate_entry_text().split()[:5], ['0', '12', '*', '*', '*'])
+
     def test_quotes_in_the_name(self):
         name = """it's a "quoted" name"""
         line = scheduling._cron_line(name, '0 2 * * *')
