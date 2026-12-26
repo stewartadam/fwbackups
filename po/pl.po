@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/pl/>\n"
@@ -69,7 +69,7 @@ msgstr ""
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Skonfiguruj wiele kopii zapasowych, każdą z własnym harmonogramem"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -101,7 +101,7 @@ msgstr "Błąd: %s"
 
 #: fwbackups/cli.py:38
 msgid "Run with --help for usage information."
-msgstr ""
+msgstr "Uruchom z opcją --help, aby uzyskać informacje o użyciu."
 
 #: fwbackups/cli.py:60
 #, python-format
@@ -292,7 +292,7 @@ msgstr "Nieznany typ miejsca docelowego „%s”"
 
 #: fwbackups/cli.py:268
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "Wartość nice musi być liczbą całkowitą z zakresu od -20 do 19"
 
 #: fwbackups/cli.py:270
 msgid "You must be root to set a niceness below 0"
@@ -320,10 +320,12 @@ msgstr "Nieprawidłowa nazwa zestawu"
 #: fwbackups/cli.py:292
 msgid "Requires at least one path to backup and a destination"
 msgstr ""
+"Wymagana jest co najmniej jedna ścieżka do kopii zapasowej oraz miejsce "
+"docelowe"
 
 #: fwbackups/cli.py:295
 msgid "Destination type was not specified"
-msgstr ""
+msgstr "Nie określono typu miejsca docelowego"
 
 #: fwbackups/cli.py:297
 msgid "An engine was not specified"
@@ -491,7 +493,7 @@ msgstr "System plików %(type)s, wolne: %(free)s z %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Wersja serwera SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -1098,6 +1100,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Folder „%s” nie zostanie przywrócony, ponieważ służy jedynie informacyjnie. "
+"Nadal można go otworzyć w kopii zapasowej."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1284,13 +1288,15 @@ msgstr "fwbackups działa"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Na serwer dotarło tylko %(a)s z %(b)s bajtów"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Klucz serwera nie jest zgodny z tym zapisanym w pliku known_hosts. Ktoś może "
+"podszywać się pod serwer albo serwer został zainstalowany ponownie."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
