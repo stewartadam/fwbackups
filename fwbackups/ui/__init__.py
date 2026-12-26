@@ -443,7 +443,10 @@ class fwbackupsApp(Adw.Application):
         notification.set_title(title)
         notification.set_body(body)
         notification.set_category(category)
-        self.send_notification(None, notification)
+        # The shared ID makes each notification replace the last one. Without it,
+        # GNOME queues them, and when animations are off (such as in a virtual
+        # machine) it only shows a queued one once another notification arrives.
+        self.send_notification('operation', notification)
 
     def _toggleLocked(self, bool, keepSensitive=()):
         """Toggle locking in the UI"""
