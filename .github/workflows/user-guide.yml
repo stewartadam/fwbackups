@@ -56,6 +56,15 @@ jobs:
       - name: Build
         run: docs/User_Guide/build.sh
 
+      # Guides built from 1.44.1 and older would lose images and styles online, and
+      # replace good ones that were corrected by hand.
+      - name: Check that the pages work online
+        run: |
+          if grep -rqF --include='*.html' 'Common_Content/images//' docs/html || [[ ! -f docs/html/Common_Content/css/lang.css ]]; then
+            echo "::error::Images or styles of this guide would be missing online, so it is not uploaded. Its release needs the fixes to docs/publican-diffingo from pull request 181."
+            exit 1
+          fi
+
       - name: Upload the pages for the next job
         uses: actions/upload-artifact@v7.0.2
         with:
