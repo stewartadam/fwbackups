@@ -11,6 +11,7 @@ fwbackups/ui/gtk/menus.ui
 fwbackups/ui/gtk/restore.ui
 fwbackups/ui/__init__.py
 fwbackups/ui/loader.py
+fwbackups/ui/operations.py
 fwbackups/config.py
 fwbackups/cron.py
 fwbackups/__init__.py
