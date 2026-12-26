@@ -234,6 +234,13 @@ class TypesTest(ConfigTestCase):
         with self.assertRaises(TypeError):
             config.PrefsConf(create=True).update(alwaysShowDebugs=True)
 
+    def test_missing_enabled_cannot_start_a_disabled_set(self):
+        self.makeSet(enabled=False)
+        path = setPath('docs')
+        write(path, read(path).replace('Enabled = 0\n', ''))
+        with self.assertRaises(config.ValidationError):
+            backup.SetBackupOperation(path, logger=mock.Mock())
+
     def test_forced_run(self):
         self.makeSet(enabled=False)
         for forced in (False, True):
@@ -389,7 +396,7 @@ class SchemaVersionTest(ConfigTestCase):
 
 
 class MissingOptionsTest(ConfigTestCase):
-    REQUIRED: ClassVar = {'DestinationType', 'Destination', 'RemoteFolder', 'OldToKeep', 'Entry'}
+    REQUIRED: ClassVar = {'DestinationType', 'Destination', 'RemoteFolder', 'OldToKeep', 'Entry', 'Enabled'}
 
     def withoutEach(self, path, kind):
         """Yields the name of each option of kind, while the file at path is without it"""

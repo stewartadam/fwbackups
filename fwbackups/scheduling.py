@@ -32,6 +32,11 @@ FIELDS = (('minute', 0, 59), ('hour', 0, 23), ('day of month', 1, 31),
           ('month', 1, 12), ('day of week', 0, 7))
 
 
+def time_fields(entry):
+    """Read the five cron fields, ignoring the command in older sets."""
+    return entry.split()[:len(FIELDS)]
+
+
 class ScheduleError(ValueError):
     """The schedule is not valid."""
 
@@ -109,7 +114,7 @@ class Schedule:
     def parse(cls, entry):
         """Reads the schedule from the text of a cron entry. Anything after the time
         fields is ignored, as sets from before 1.43.1 have the command there."""
-        fields = entry.split()[:len(FIELDS)]
+        fields = time_fields(entry)
         if len(fields) != len(FIELDS):
             raise ScheduleError(_("'{entry}' is not a valid schedule").format(entry=entry))
         return cls(*fields)
@@ -162,7 +167,7 @@ def _cron_line(setName, entry):
         command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
     # Not a Schedule: some versions of cron accept more than it does
     line = None
-    fields = entry.split(' ')[:len(FIELDS)]
+    fields = time_fields(entry)
     if len(fields) == len(FIELDS):
         line = cron.crontabLine(*fields, command, constants.CRON_SIGNATURE)
     if line is None or not line.is_parsable():

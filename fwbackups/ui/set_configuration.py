@@ -197,7 +197,7 @@ class SetConfigurationWindow(Page):
         self.ui.backupset3ManualConfigTable.set_sensitive(custom)
         if custom:
             # Not a Schedule: show what was entered, even if it isn't valid
-            fields = entry.split(' ')
+            fields = scheduling.time_fields(entry)
             if len(fields) < 5:
                 raise scheduling.ScheduleError(entry)
             self.ui.ManualMinuteEntry.set_text(fields[0])
