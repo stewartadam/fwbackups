@@ -262,7 +262,7 @@ def rmtree(sftp, folder):
     tasks.finish()
 
 
-def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=None):
+def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=None, skipped=None):
     """Calls recieveFile or recieveFolder depending on 'src' (remote).
 
     A single file is an archive with a whole backup, so only the user can access
@@ -275,11 +275,12 @@ def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=No
     OperationCancelled to stop, and then the file that was being downloaded is
     removed. checkPath, if any, is called with the local path of everything in a
     folder. It can raise an OSError to leave that out, or return False if that is
-    not an error."""
+    not an error. Sockets, pipes and devices in a folder are left out, and their
+    paths are added to the list skipped, if there is one."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
-        return receiveFolder(sftp, src, dst, attributeErrors, checkCancel, checkPath)
+        return receiveFolder(sftp, src, dst, attributeErrors, checkCancel, checkPath, skipped)
     else:
         return receiveFile(sftp, src, dst, attributeErrors, checkCancel=checkCancel)
 
@@ -327,12 +328,12 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None, checkCancel=Non
     return True
 
 
-def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=None):
+def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=None, skipped=None):
     """Gets the contents of src (remote) to dst (local). Symbolic links stay
        links. Everything is attempted; if anything failed, a DownloadError
        listing it is raised at the end. dst keeps its own permissions, because
        it can be any folder that the user chose. See receive() for
-       attributeErrors, checkCancel and checkPath."""
+       attributeErrors, checkCancel, checkPath and skipped."""
     errors = []
     tasks = _Tasks()
     if checkCancel is not None:
@@ -365,6 +366,11 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
         mode = sftp.lstat(src).st_mode
         if stat.S_ISLNK(mode):
             filecopy.symlink(os.fsdecode(sftp.readlink(src)), dst)
+            return
+        if not stat.S_ISDIR(mode) and not stat.S_ISREG(mode):
+            # Downloading a pipe would wait forever
+            if skipped is not None:
+                skipped.append(src)
             return
         if os.path.islink(dst):
             # Such as from restoring an older backup. Replace the link: what
@@ -509,7 +515,7 @@ def _isExcluded(path, symlinks, excludes):
     return any(exclude.matches(path, isFolder) for exclude in excludes)
 
 
-def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, localRoot='', checkPath=None):
+def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, localRoot='', checkPath=None, skipped=None):
     """Transfers the local file or folder src to folder dst on the remote host.
     Returns False if src or dst cannot be used at all. Raises an UploadError
     (or the IOError from the transfer of a single file) if anything could not
@@ -524,13 +530,15 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
     and dates are kept; call its finish() after the last upload. localRoot is a
     folder that stands for / in the excludes, if src is in there. checkPath, if
     any, is called with each path inside src. It can raise an OSError to leave it
-    out, which counts as an error, or return False if that is not an error."""
+    out, which counts as an error, or return False if that is not an error.
+    Sockets, pipes, devices and broken links to follow are left out, and their
+    paths are added to the list skipped, if there is one."""
     mkdir_p(sftp, dst)
     if not isFolder(sftp, dst):
         return False
     excludes = [Exclude(pattern, localRoot) for pattern in excludes]
     if os.path.isdir(src):
-        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, singleFilesystem, checkPath)
+        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, singleFilesystem, checkPath, skipped)
     elif os.path.isfile(src):
         putFile(sftp, src, dst, symlinks, excludes, stats, attributes)
     else:
@@ -566,7 +574,7 @@ def putFile(sftp, src, dst, symlinks=False, excludes=(), stats=None, attributes=
         _uploadWithAttributes(sftp, src, os.path.join(dst, os.path.basename(src)), stats, attributes)
 
 
-def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, checkPath=None):
+def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, checkPath=None, skipped=None):
     """Copies src (local) to dst/[src] (remote). Folder dst must exist. Every
     file is attempted; if any failed, an UploadError listing them is raised at
     the end. See put(), but excludes are Exclude objects."""
@@ -602,8 +610,8 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
                 putContents(src, dst)
         elif os.path.isfile(src):
             _uploadWithAttributes(sftp, src, dst, stats, attributes)
-        else:
-            print(_('`%s\' is not a file, folder or link! Skipping.') % src)
+        elif os.path.lexists(src) and skipped is not None:
+            skipped.append(src)
 
     def attempt(src, dst, function):
         try:

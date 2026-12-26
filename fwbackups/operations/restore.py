@@ -161,11 +161,13 @@ class RestoreOperation(operations.Common):
     def restoreFolder(self):
         """Restores the local folder Source to Destination"""
         attributeErrors = []
+        skipped = []
         try:
             filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors,
-                              checkCancel=self.ifCancel, checkPath=self.checkPath)
+                              checkCancel=self.ifCancel, checkPath=self.checkPath, skipped=skipped)
         finally:
             self.logAttributeErrors(attributeErrors)
+            self.logSkipped(skipped)
 
     def hostHasDestination(self):
         """Returns False if nothing that is restored to Destination would reach
@@ -218,9 +220,11 @@ class RestoreOperation(operations.Common):
                 # download file to location where we expect source to be
                 with source.connect() as remote:
                     attributeErrors = []
+                    skipped = []
                     sftp.receive(remote.sftpClient, remote.folder, self.options['Destination'], attributeErrors,
-                                 checkCancel=self.ifCancel, checkPath=self.checkPath)
+                                 checkCancel=self.ifCancel, checkPath=self.checkPath, skipped=skipped)
                     self.logAttributeErrors(attributeErrors)
+                    self.logSkipped(skipped)
                     # This is used later to terminate the restore operation early
                     remoteSourceIsFolder = remote.isFolder()
                 source.close()  # restoring an archive can take long

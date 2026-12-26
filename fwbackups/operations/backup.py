@@ -786,6 +786,7 @@ class BackupOperation(operations.Common):
             sftpClient = folder.sftpClient
             self.logger.debug(_('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
             uploaded = {}
+            skipped = []
             remoteDest = folder.path(os.path.basename(self.workDest))
             excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
             attributes = sftp.AttributeCopier(sftpClient)
@@ -818,7 +819,7 @@ class BackupOperation(operations.Common):
                                     symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
                                     hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
                                     singleFilesystem=self.options['SingleFilesystem'],
-                                    localRoot=localRoot, checkPath=self.checkUpload)
+                                    localRoot=localRoot, checkPath=self.checkUpload, skipped=skipped)
                     if not sent and os.path.exists(place):
                         raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                 except OSError as error:
@@ -839,6 +840,8 @@ class BackupOperation(operations.Common):
                 # Not an error: some servers don't support it, and no data is missing
                 self.logger.warning(_('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
                     'count': len(attributes.errors), 'error': attributes.errors[0]})
+            # Without the folder where the Flatpak sees files of the host
+            self.logSkipped([path.removeprefix(hostfiles.HOST_FOLDER) for path in skipped])
             self.logger.info(_('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
                 'files': uploaded.get('files', 0),
                 'local': diagnostics.format_size(uploaded.get('localBytes', 0)),

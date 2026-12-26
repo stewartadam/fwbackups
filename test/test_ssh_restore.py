@@ -140,6 +140,18 @@ class SSHRestoreTests(unittest.TestCase):
         # Several files are downloaded at once, so the order varies
         self.assertEqual(sorted(paths[1:]), sorted(os.path.join(self.destination, name) for name in self.MODES))
 
+    def test_pipes_are_left_out(self):
+        """Downloading one would never end"""
+        pipe = os.path.join(self.remote, 'home', 'pipe')
+        os.mkfifo(pipe)
+        os.utime(os.path.dirname(pipe), (OLD, OLD))
+        operation = self.prepare()
+        with mock.patch.object(operation.logger, 'info') as info:
+            self.assertTrue(operation.start())
+        self.assertRestored()
+        self.assertFalse(os.path.lexists(os.path.join(self.destination, 'home', 'pipe')))
+        info.assert_any_call('Left out 1 sockets, pipes, devices or broken links. The first one: %s' % pipe)
+
     def test_unsupported_attributes_are_only_a_warning(self):
         # What the destination does support is still restored
         for function, supported in [('os.chmod', {'permissions': False}), ('os.utime', {'dates': False})]:
