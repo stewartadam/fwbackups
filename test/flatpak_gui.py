@@ -171,6 +171,28 @@ def nearby_restore(main):
     raise AssertionError('Could not find restore button near Backup now')
 
 
+def select_test_set(main, work, setname):
+    """Select the single test set through the UI, including legacy IconView.
+
+    GTK 4 no longer exposes IconView's items through AT-SPI. Focus the
+    container and use keyboard navigation instead of hard-coded item bounds.
+    The disposable profile must contain exactly the expected named set.
+    """
+    saved = work / 'gui-home/.fwbackups/Sets'
+    wait_for('saved configuration', lambda: True if (saved / f'{setname}.conf').is_file() else None)
+    assert [path.name for path in saved.glob('*.conf')] == [f'{setname}.conf']
+    named = find(main, setname, interactive=True)
+    if named is not None:
+        click_node(named)
+        return
+    scroll = wait_for('backup set grid', lambda: find(main, roles=('scroll pane',)))
+    grid = next(child for child in scroll.children if child.roleName == 'panel')
+    if not grid.queryComponent().grabFocus():
+        click_node(grid)
+    rawinput.pressKey('Home')
+    rawinput.pressKey('space')
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -200,15 +222,13 @@ def run_test(work, setname):
     wait_for('chosen destination', lambda: next(
         (n for n in nodes(editor) if visible(n) and n.roleName in ('text', 'entry') and n.text == str(backups)), None))
     click(editor, 'Apply')
-    wait_for('saved set', lambda: find(main, setname))
-
-    click_node(wait_for('set icon', lambda: find(main, setname, interactive=True)))
+    select_test_set(main, work, setname)
     click(main, 'Backup now')
     wait_complete(main)
     assert len(list(backups.glob(f'Backup-{setname}-*.tar'))) == 1, list(backups.iterdir())
     click(main, 'Finish')
 
-    click_node(wait_for('saved set', lambda: find(main, setname, interactive=True)))
+    select_test_set(main, work, setname)
     nearby_restore(main)
     restore = window('Restore Files')
     click(restore, 'Browse...')
@@ -236,7 +256,7 @@ def run_test(work, setname):
     wait_for('reserved OneTime name error', lambda: find(root, contains='reserved for one-time backups'))
     click(root, 'OK')
     click(editor, 'Cancel')
-    assert find(main, 'oNeTiMe') is None
+    assert not (work / 'gui-home/.fwbackups/Sets/oNeTiMe.conf').exists()
     assert 'oNeTiMe' not in subprocess.check_output(['crontab', '-l'], text=True)
     print('PASS: mixed-case OneTime name rejected by GUI', flush=True)
 
