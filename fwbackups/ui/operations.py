@@ -116,7 +116,7 @@ class OperationRunner:
         self.progressBar.set_text(_('Please wait...'))
         try:
             self.operation = self.createOperation()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - logged in full, and the window stays usable
             tracebackText = traceback.format_exc()
             app.operationInProgress = False
             app.setStatus(_('<span color="Red">Error</span>'))

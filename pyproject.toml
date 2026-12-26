@@ -72,9 +72,10 @@ ignore = [
     # existing translations.
     "UP031",
     # Not clean yet: remove a rule from this list once its findings are fixed.
-    "BLE001",
-    "S110",
-    "S112",
     "SIM115",
     "TRY004",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Diagnostics are extra: whatever goes wrong here must not fail the backup.
+"fwbackups/diagnostics.py" = ["BLE001", "S110"]

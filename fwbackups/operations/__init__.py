@@ -99,7 +99,7 @@ class Common:
                 try:
                     self.logger.debug(_('Stopping process with ID %s') % process)
                     fwbackups.kill(process, 9)
-                except Exception as error:
+                except OSError as error:
                     self.logger.warning(_('Could not stop process %s: %s') % (process, error))
                     continue
         self.toCancel = True
@@ -154,7 +154,7 @@ class Common:
         try:
             with destination.connect(timeout=10) as folder:
                 isFolder = folder.isFolder()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - logged with an explanation
             self.logger.error('\n'.join(sftp.describeError(error, host)))
             self.logger.debug(_('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())
             return None

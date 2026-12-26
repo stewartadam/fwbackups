@@ -150,7 +150,7 @@ def load_sets():
             try:
                 setConf = config.BackupSetConf(os.path.join(constants.SETLOC, file))
                 sets[setConf.getSetName()] = setConf
-            except Exception as error:  # whatever is wrong with it, still schedule the others
+            except Exception as error:  # noqa: BLE001 - still schedule the other sets
                 errors[os.path.splitext(file)[0]] = error
     return sets, errors
 

@@ -148,7 +148,7 @@ class FuncAsThread(Thread):
         try:
             retval = self.__functorun(*self.__args)
             self.retval = retval
-        except BaseException:
+        except BaseException:  # noqa: BLE001 - kept for the thread that waits for this one
             # NOTE: Thread dies as soon as it gets the exception, so retval will be
             # None. Solution is to use "while thread.retval == None" rather than
             # "isAlive()" while checking for a return value.
