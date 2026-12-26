@@ -23,7 +23,7 @@ import re
 from dataclasses import astuple, dataclass
 
 import fwbackups
-from fwbackups import cron
+from fwbackups import config, cron, fwlogger
 from fwbackups.i18n import _
 
 from . import const as constants
@@ -142,7 +142,6 @@ class Schedule:
 def load_sets():
     """Reads the configuration of every set. Returns a dictionary of the set names and
     their configuration, and one of the errors for sets that cannot be read."""
-    from fwbackups import config  # uses this module too
     sets = {}
     errors = {}
     for file in sorted(os.listdir(constants.SETLOC)):
@@ -198,3 +197,28 @@ def apply(sets, isOurs=cron.is_fwbackups_entry):
         # cron keeps the old crontab when it rejects a new one
         raise SchedulingError(error.value, error.crontab) from error
     return errors
+
+
+def upgrade_crontab():
+    """Marks the crontab entries of versions before 1.43.3rc5 as ours, by writing them
+    again. Every start of the program calls this before it opens the preferences,
+    because their version tells if it is needed, and opening them upgrades them.
+
+    It replaces every entry with fwbackups-run. Later only marked ones are replaced, so
+    that people can add their own."""
+    version = config.preferencesVersion()
+    if version is None or not re.fullmatch(r'1\.43\.[012].*|1\.43\.3rc[1-5]', version):
+        return
+    # Without cron there are no entries to replace, and none can be added
+    if not cron.is_available():
+        return
+    sets, unreadable = load_sets()
+    try:
+        unscheduled = apply(sets, lambda line: not line.is_comment_or_whitespace()
+                            and b'fwbackups-run' in line.get_raw_entry_text())
+    except SchedulingError as error:
+        # The old entries still run
+        fwlogger.getLogger().warning(_("Could not update the backup schedule: {error}").format(error=error))
+        return
+    for setName in [*unreadable, *unscheduled]:
+        fwlogger.getLogger().warning(_("Could not schedule automated backups for set '%s'") % setName)
