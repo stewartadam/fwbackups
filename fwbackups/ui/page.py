@@ -18,6 +18,20 @@
 What the pages of the main window and the other windows have in common
 """
 
+from fwbackups import const as constants
+
+
+def limitNiceScale(scale):
+    """Leaves out the priorities that only root may use"""
+    if constants.USER != 'root':
+        adjustment = scale.get_adjustment()
+        adjustment.set_value(0)
+        adjustment.set_lower(0)
+        adjustment.set_upper(19)
+        adjustment.set_step_increment(1)
+        adjustment.set_page_increment(5)
+        adjustment.set_page_size(0)
+
 
 class Page:
     """

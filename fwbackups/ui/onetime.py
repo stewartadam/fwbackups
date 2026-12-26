@@ -25,7 +25,7 @@ from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
-from .page import Page
+from .page import Page, limitNiceScale
 
 
 class OneTimePage(Page):
@@ -36,7 +36,14 @@ class OneTimePage(Page):
         self.testSettingsProgress = widgets.ProgressBar(self.ui.main3TestSettingsProgress)
         self.port = widgets.PortSpin(self.ui.main3PortSpin)
         self.backupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
+        self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)
+        limitNiceScale(self.ui.main3NiceScale)
+        self.ui.main3ControlNotebook.set_current_page(0)
+        self.ui.main3ControlNotebook.set_show_tabs(False)
+        self.ui.main3DestinationTypeNotebook.set_current_page(0)
+        self.ui.main3DestinationTypeNotebook.set_show_tabs(False)
+        self.ui.main3HidePasswordCheck.set_active(True)
         # Keep things clean...
         self.refresh()
 
