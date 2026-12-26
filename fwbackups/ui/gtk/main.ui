@@ -326,7 +326,7 @@
                             <property name="spacing">6</property>
                             <child>
                               <object class="GtkProgressBar" id="main2BackupProgress">
-                                <property name="ellipsize">end</property>
+                                <property name="ellipsize">middle</property>
                                 <property name="hexpand">True</property>
                                 <property name="pulse-step">0.00999999977648</property>
                                 <property name="text" translatable="yes"/>
@@ -1160,6 +1160,7 @@
                                         <property name="spacing">6</property>
                                         <child>
                                           <object class="GtkProgressBar" id="main3BackupProgress">
+                                            <property name="ellipsize">middle</property>
                                             <property name="hexpand">1</property>
                                             <property name="pulse-step">0.00999999977648</property>
                                             <property name="text" translatable="yes"/>

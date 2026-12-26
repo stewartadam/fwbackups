@@ -101,6 +101,8 @@ class HostFilesTests(unittest.TestCase):
                           'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': remote, **changes},
                   {'Custom': False, 'Entry': '0 0 * * *'})
         operation = backup.SetBackupOperation(path)
+        self.shown = []
+        operation.onProgress = lambda progress: self.shown.append(progress.path)
         result, errors = self.run_(operation)
         self.assertIs(result, Result.PARTIAL if errors else Result.SUCCESS)
         return errors, os.path.join(remote, os.path.basename(operation.dest))
@@ -183,6 +185,9 @@ class HostFilesTests(unittest.TestCase):
         self.assertEqual(errors, '')
         self.assertEqual(tree(folder + self.etc), ['fstab', 'sub', 'sub/real'])
         self.assertEqual(os.stat(folder + self.etc + '/sub/real').st_mode & 0o777, 0o600)
+        # The window shows where they are on the host
+        self.assertEqual({path for path in self.shown if path},
+                         {self.etc, *(self.etc + '/' + name for name in ('fstab', 'sub', 'sub/real'))})
         # The patterns are for the paths on the host
         folder = self.backUp(self.etc, Excludes=self.etc + '/sub')[1]
         self.assertEqual(tree(folder + self.etc), ['fstab'])

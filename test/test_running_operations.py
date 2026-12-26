@@ -225,6 +225,8 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
                 (Progress(BackupStatus.INITIALIZING, 0, 0), None, None),
                 (Progress(BackupStatus.BACKING_UP, 1, 4), 0, '[1/4] Backing up files... Please wait'),
                 (Progress(BackupStatus.BACKING_UP, 3, 4), 0.5, '[3/4] Backing up files... Please wait'),
+                (Progress(BackupStatus.BACKING_UP, 3, 4, '/home/me/a.txt'), 0.5, '[3/4] Backing up: /home/me/a.txt'),
+                (Progress(BackupStatus.BACKING_UP, 3, 4, os.fsdecode(b'/\xff')), 0.5, '[3/4] Backing up: /\ufffd'),
                 (Progress(BackupStatus.CLEANING_OLD, 4, 4), None, 'Cleaning old backups'),
                 (Progress(BackupStatus.SENDING_TO_REMOTE, 1, 4), 0, 'Sending files to remote server'),
                 (Progress(BackupStatus.EXECING_USER_COMMAND, 1, 4), None, 'Executing user command')):

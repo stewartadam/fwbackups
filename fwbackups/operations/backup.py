@@ -510,6 +510,8 @@ class BackupOperation(operations.Common):
                 raise
             self.logger.logmsg('INFO', _("Left out `%s', because it only has installed Flatpak apps and the Flatpak has no access to it.") % path)
             return False
+        # Without the folder where the Flatpak sees files of the host
+        self.setProgress(BackupStatus.BACKING_UP, path=path.removeprefix(hostfiles.HOST_FOLDER))
         return True
 
     def runListCommand(self, command, stdoutfd):
@@ -767,9 +769,10 @@ class BackupOperation(operations.Common):
         tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
         self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
 
-    def startPath(self, number, total, path):
-        """Says which path is backed up now"""
-        self.setProgress(BackupStatus.BACKING_UP, current=number, total=total)
+    def startPath(self, number, total, path, shownPath=None):
+        """Says which path is backed up now. shownPath is for the window, if each file
+        in there is reported too."""
+        self.setProgress(BackupStatus.BACKING_UP, current=number, total=total, path=shownPath)
         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': number, 'b': total, 'c': path})
 
     def uploadPaths(self, paths):
@@ -790,7 +793,7 @@ class BackupOperation(operations.Common):
                     # If so, break and close the SFTP session
                     # Immediately after, self.ifCancel() is run.
                     break
-                self.startPath(number, len(paths), path)
+                self.startPath(number, len(paths), path, None if path == self.listsPath else path)
                 if path == self.listsPath:
                     try:
                         sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,

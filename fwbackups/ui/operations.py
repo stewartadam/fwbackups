@@ -36,6 +36,11 @@ from .background import runInBackground
 PROGRESS_INTERVAL = 100  # milliseconds between two updates of the progress
 
 
+def displayPath(path):
+    """Returns path as text that GTK can show. It may not be valid UTF-8."""
+    return os.fsencode(path).decode('utf-8', 'replace')
+
+
 @dataclass(frozen=True)
 class Notification:
     """The arguments for fwbackupsApp.sendNotification()"""
@@ -205,7 +210,10 @@ class BackupRunner(OperationRunner):
         status = progress.status
         if status in [BackupStatus.BACKING_UP, BackupStatus.SENDING_TO_REMOTE]:
             self.progressBar.set_fraction((progress.current - 1) / progress.total)
-        if status == BackupStatus.BACKING_UP:
+        if status == BackupStatus.BACKING_UP and progress.path is not None:
+            self.progressBar.set_text(_('[%(a)i/%(b)i] Backing up: %(c)s') % {
+                'a': progress.current, 'b': progress.total, 'c': displayPath(progress.path)})
+        elif status == BackupStatus.BACKING_UP:
             self.progressBar.set_text(_('[%(a)i/%(b)i] Backing up files... Please wait') % {'a': progress.current, 'b': progress.total})
         elif status == BackupStatus.CLEANING_OLD:
             self.progressBar.set_text(_('Cleaning old backups'))
@@ -236,9 +244,7 @@ class RestoreRunner(OperationRunner):
 
     def showProgress(self, progress):
         if progress.path is not None:
-            # The path may not be valid UTF-8, which GTK needs
-            path = os.fsencode(progress.path).decode('utf-8', 'replace')
-            self.progressBar.set_text(_('Restoring: %s') % path)
+            self.progressBar.set_text(_('Restoring: %s') % displayPath(progress.path))
         elif progress.status == RestoreStatus.RECEIVING_FROM_REMOTE:
             self.progressBar.set_text(_('Receiving files from remote server'))
         elif progress.status == RestoreStatus.RESTORING:
