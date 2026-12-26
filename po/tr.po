@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/tr/>\n"
@@ -639,6 +639,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"'%s' hedefi kullanılamaz, çünkü yalnızca Flatpak içinde görünür. Ana "
+"klasörünüzdeki bir klasör gibi başka bir hedef seçin."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -646,6 +648,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Sunucuda '%(a)s' izinleri kısıtlanamadı, bu nedenle oradaki diğer "
+"kullanıcılar yedeği okuyabilir: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -762,6 +766,7 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak, bilgisayarınızın '%s' yoluna erişemiyor. Yedekleme eksik olacak."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -776,32 +781,33 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Paket listesi kaydedilemedi, bu nedenle yedeklemede tamamı bulunmayabilir: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Desteklenen bir paket yöneticisi bulunamadı."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Hiçbir paket yazdırılmadı (çıkış durumu %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
-msgstr ""
+msgstr "Paket listesi alınamadı. Yedeklemedeki dosyada şu neden bulunuyor: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
-msgstr ""
+msgstr "Disk bilgisi alınamadı, bu nedenle yedeklemede bu bilgi yok: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Yedeklemede tüm disk bilgisi yok: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
