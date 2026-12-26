@@ -36,8 +36,10 @@
   "modules": [
     {
       "name": "fwbackups",
-      "builddir": true,
-      "buildsystem": "meson",
+      "buildsystem": "simple",
+      "build-commands": [
+        "pip3 install --no-deps --prefix=${FLATPAK_DEST} ."
+      ],
       "sources": [
         {
           "type": "dir",
@@ -50,8 +52,7 @@
       "buildsystem": "simple",
       "build-commands": [
         "pip3 install --prefix=${FLATPAK_DEST} uv",
-        "${FLATPAK_DEST}/bin/uv export --no-emit-project --output-file=requirements.txt",
-        "pip3 install --ignore-installed --prefix=${FLATPAK_DEST} -r requirements.txt"
+        "set -o pipefail; ${FLATPAK_DEST}/bin/uv export --locked --no-emit-project | ${FLATPAK_DEST}/bin/uv pip install --prefix=${FLATPAK_DEST} -r -"
       ],
       "sources": [
         {

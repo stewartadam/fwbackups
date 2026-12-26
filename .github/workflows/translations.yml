@@ -19,10 +19,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install meson and gettext
+      - name: Install gettext
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson gettext
+          sudo apt-get install -y gettext
 
       - name: Check po/POTFILES lists every translatable source
         run: |
@@ -36,8 +36,7 @@ jobs:
 
       - name: Generate the template
         run: |
-          meson setup _build
-          meson compile -C _build fwbackups-pot
+          xgettext --files-from=po/POTFILES --from-code=UTF-8 --add-comments --output=po/fwbackups.pot
 
   # GitHub merges Weblate's pull requests by itself once the required checks pass.
   # One that changes anything but translations is left for a person to merge.

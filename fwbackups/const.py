@@ -36,6 +36,7 @@ except ImportError:
 
 # Paths
 INSTALL_DIR = os.path.abspath(os.path.dirname(__file__))
+LOCALEDIR = os.path.join(INSTALL_DIR, 'locale')  # The compiled translations; missing when running from source
 USERHOME = pathlib.Path.home()
 
 LOC = USERHOME.joinpath('.fwbackups')  # The fwbackups configuration directory

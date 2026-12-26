@@ -43,6 +43,12 @@ def test_newest_release_in_the_metainfo():
     assert metainfo.find('releases/release').get('version') == fwbackups.__version__.replace('-', '~')
 
 
+def test_spec():
+    # The spec follows Python's way of writing pre-releases, as the source archive does: 1.0.0~rc1
+    version = re.sub(r'-(alpha|beta|rc)\.', lambda match: '~' + {'alpha': 'a', 'beta': 'b', 'rc': 'rc'}[match[1]], fwbackups.__version__)
+    assert re.search(r'^Version: +(.+)$', readText(os.path.join(ROOT, 'fwbackups.spec')), re.MULTILINE)[1] == version
+
+
 def test_settings_of_1_43_8_keep_their_values(tmp_path):
     # fwbackups 1.43.8 wrote 1.43.8-rc4 in its settings
     setPath = str(tmp_path / 'docs.conf')

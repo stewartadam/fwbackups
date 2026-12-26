@@ -1,27 +1,24 @@
-%global tar_version %%(echo %{version} | tr '~' '-')
+# Pre-releases are 1.2.3~b1 here and 1.2.3b1 in the name of the source archive
+%global tar_version %(echo %{version} | tr -d '~')
 
 Name:              fwbackups
-Version:           @RPM_VERSION@
+Version:           1.44.0
 Release:           1%{?dist}
 Summary:           A feature-rich user backup program
 Group:             Applications/Archiving
 License:           GPLv2+
 URL:               http://www.diffingo.com/oss/fwbackups/
-Source0:           http://downloads.diffingo.com/fwbackups/fwbackups-%{tar_version}.tar.xz
+Source0:           http://downloads.diffingo.com/fwbackups/fwbackups-%{tar_version}.tar.gz
 BuildRoot:         %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch:         noarch
 
 BuildRequires:     python3-devel
 BuildRequires:     desktop-file-utils
 BuildRequires:     gettext
-BuildRequires:     meson
-BuildRequires:     /usr/bin/gtk-update-icon-cache
 
 Requires:          /usr/bin/crontab
 Requires:          tar, rsync
 Requires:          gtk4, libadwaita, gobject-introspection
-Requires:          python3 >= 3.13
-Requires:          python3-gobject, python3-paramiko
 Requires:          hicolor-icon-theme
 
 %description
@@ -35,22 +32,25 @@ or from the contents of an external folder or archive.
 %prep
 %setup -q -n %{name}-%{tar_version}
 
+%generate_buildrequires
+%pyproject_buildrequires
+
 %build
-%meson -Dpython.install_env=auto
-%meson_build
+%pyproject_wheel
 
 %install
-%meson_install
-%py3_shebang_fix %{buildroot}%{_bindir}/%{name}*
-%find_lang %{name}
+%pyproject_install
+%pyproject_save_files -l %{name}
 
-%files -f %{name}.lang
-%doc AUTHORS ChangeLog COPYING README.md
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
+
+%files -f %{pyproject_files}
+%doc AUTHORS ChangeLog README.md
 %{_metainfodir}/*%{name}*.xml
 %{_bindir}/%{name}*
 %{_datadir}/icons/hicolor/*/apps/*%{name}*
 %{_datadir}/applications/*%{name}*.desktop
-%{python3_sitelib}/%{name}/
 
 %changelog
 * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com> - 1.44.0-1

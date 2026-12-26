@@ -21,10 +21,7 @@ fwbackups translation domain and makes _() available.
 import gettext
 import locale
 
-try:
-    from .localedir import LOCALEDIR
-except ImportError:  # running from source: use the system's default folder
-    LOCALEDIR = None
+from .const import LOCALEDIR
 
 DOMAIN = 'fwbackups'
 
@@ -39,6 +36,6 @@ _ = gettext.translation(DOMAIN, LOCALEDIR, fallback=True).gettext
 # GTK translates the .ui files itself, through the C library instead of Python.
 # Some Python builds (such as on macOS) can't set it up; the .ui files then stay
 # in English.
-if LOCALEDIR and hasattr(locale, 'bindtextdomain'):
+if hasattr(locale, 'bindtextdomain'):
     locale.bindtextdomain(DOMAIN, LOCALEDIR)
     locale.bind_textdomain_codeset(DOMAIN, 'UTF-8')
