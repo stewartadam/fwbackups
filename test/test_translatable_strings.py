@@ -26,6 +26,7 @@ Ruff's INT rules look for the same mistake, but miss it when text is added after
 """
 import ast
 import pathlib
+from xml.etree import ElementTree
 
 import pytest
 
@@ -66,3 +67,10 @@ def test_values_are_filled_in_after_translating():
     found = [f'{path.relative_to(ROOT)}:{line}' for path in files
              for line in untranslatable_calls(path.read_text(encoding='utf-8'))]
     assert not found, 'Move the values out of the brackets of _(): ' + ', '.join(found)
+
+
+def test_templates_name_the_catalog():
+    """UILoader does that for the other .ui files. GTK loads the templates by itself."""
+    files = [path for path in ROOT.glob('fwbackups/ui/gtk/*.ui') if ElementTree.parse(path).find('template') is not None]
+    assert files
+    assert [path.name for path in files if ElementTree.parse(path).getroot().get('domain') != 'fwbackups'] == []

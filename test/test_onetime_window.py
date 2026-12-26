@@ -78,6 +78,5 @@ class FinishTests(unittest.TestCase):
     def test_package_list_can_be_chosen_again(self):
         app = mock.MagicMock()
         page = OneTimePage(app)
-        page.port = mock.Mock()
         page.on_main3FinishButton_clicked(None)
         self.assertNotIn(mock.call(False), app.ui.main3PkgListsToFileCheck.set_sensitive.call_args_list)
