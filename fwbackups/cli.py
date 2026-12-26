@@ -106,7 +106,7 @@ class ArgumentParser(argparse.ArgumentParser):
         parsed.rest += after
         if parsed.help:
             self.print_help()
-            sys.exit(1)
+            sys.exit(constants.EXIT_STATUS_OK)
         return parsed
 
 

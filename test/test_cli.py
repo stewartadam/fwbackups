@@ -230,12 +230,12 @@ class CommandLineTests(unittest.TestCase):
 
     def test_help_changes_nothing(self):
         for tool in ['fwbackups-run', 'fwbackups-runonce']:
-            output = self.check(1, tool, '--help')
+            output = self.check(OK, tool, '--help')
             self.assertIn('Usage: %s ' % tool, output)
             self.assertIn('-v, --verbose ', output)
             self.assertIn('Exit status:', output)
-        self.assertIn('-f, --force ', self.check(1, 'fwbackups-run', '-h'))
-        output = self.check(1, 'fwbackups-runonce', '-h', '--engine=tar')
+        self.assertIn('-f, --force ', self.check(OK, 'fwbackups-run', '-h'))
+        output = self.check(OK, 'fwbackups-runonce', '-h', '--engine=tar')
         # Python 3.12 and older repeat the value: -e ENGINE, --engine ENGINE
         for option in ['--engine ENGINE', '--exclude PATTERN', '--remote-password-file FILE',
                        'FWBACKUPS_REMOTE_PASSWORD']:
