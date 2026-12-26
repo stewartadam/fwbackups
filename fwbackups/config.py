@@ -348,7 +348,7 @@ class BackupSetConf:
         # followlinks option added in 1.43.1
         if oldVersion == '1.43' or oldVersion.startswith('1.43.0') or fromHereUp:
             fromHereUp = True
-            cron = self.__config.get('Times', 'entry').split(' ')
+            cron = self.__config.get('Times', 'entry').split()
             tempCron = cron[:5]
             tempCron.append('fwbackups-run')
             self.__config.set('Times', 'entry', ' '.join(tempCron))
@@ -495,7 +495,7 @@ class BackupSetConf:
     def getCronLineText(self):
         """Returns the cron line in text form"""
         try:
-            entry = self.__config.get('Times', 'Entry').split(' ')[:5]
+            entry = self.__config.get('Times', 'Entry').split()[:5]
             command = 'fwbackups-run -l \'%s\'' % fwbackups.escapeQuotes(self.getSetName(), 1)
             if constants.IS_FLATPAK:
                 command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command

@@ -292,6 +292,14 @@ class WindowTest(ConfigTestCase):
         self.scheduled = [line.generate_entry_text() for line in lines]
         return True
 
+    def test_schedule_whitespace(self):
+        self.makeSet()
+        path = setPath('docs')
+        write(path, read(path).replace('Entry = 0 0 * * *', 'Entry = 0  12\t* * * fwbackups-run'))
+        self.assertEqual(config.BackupSetConf(path).getCronLineText()[:5], ['0', '12', '*', '*', '*'])
+        ui.fwbackupsApp.regenerateCrontab(self.app)
+        self.assertEqual(self.scheduled[0].split()[:5], ['0', '12', '*', '*', '*'])
+
     def test_damaged_sets_do_not_stop_the_others(self):
         self.makeSet('a-good')
         self.makeSet('z-good')
