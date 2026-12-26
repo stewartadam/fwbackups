@@ -51,12 +51,12 @@ def tearDownModule():
 
 
 class ExclusionTests(unittest.TestCase):
-    def backUp(self, engine, excludes):
+    def backUp(self, engine, excludes, recursive=True):
         """Runs a backup of SOURCE. Returns the names of the files in it"""
         destination = tempfile.mkdtemp(dir=SCRATCH)
         options = config.SetOptions(
             destination=destination, engine=engine, excludes=excludes.split('\n'), oldToKeep=0, pkgListsToFile=False,
-            singleFilesystem=False)
+            singleFilesystem=False, recursive=recursive)
         path = os.path.join(constants.SETLOC, 'docs.conf')
         config.BackupSetConf(path, create=True).save([SOURCE], options, config.SetTimes(entry='0 0 * 1 0'))
         self.assertTrue(backup.SetBackupOperation(path).start())
@@ -87,6 +87,35 @@ class ExclusionTests(unittest.TestCase):
         self.check('%s/**.log' % SOURCE, {'a.log', 'sub/b.log'})
         self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'})
         self.check('%s/sub?b.log' % SOURCE, set())
+
+    def test_mixed_wildcards(self):
+        self.check('%s/*/**.log' % SOURCE, {'sub/b.log'})
+        self.check('%s/**/s?b/*.log' % os.path.dirname(SOURCE), {'sub/b.log'})
+        self.check('%s/**/sub?b.log' % os.path.dirname(SOURCE), set())
+        self.check('%s/*/sub/**' % os.path.dirname(os.path.dirname(SOURCE)), set())
+        self.check('%s/*/**.log\ncache\nsub' % SOURCE, {'cache/d', 'sub/b.log', 'sub/c.txt'})
+
+    def test_mixed_without_subfolders(self):
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                found = self.backUp(engine, '%s/**/a.lo?' % os.path.dirname(SOURCE), recursive=False)
+                self.assertEqual(found, {name for name in FILES if '/' not in name and name != 'a.log'})
+
+    def test_failed_listing_is_not_a_success(self):
+        operation = backup.BackupOperation(logger=mock.Mock())
+        operation.options = config.SetOptions()
+        operation.commandStatuses = []
+
+        def run(command, **kwargs):
+            if command[0] == 'find':
+                kwargs['stdoutfd'].write(b'/readable\0')
+                return 1, 'Permission denied'
+            self.assertEqual(kwargs['stdinfd'].read(), b'/readable\0')
+            return 0, ''
+
+        with mock.patch.object(operation, 'runCommand', side_effect=run):
+            self.assertFalse(operation.runBackupCommand(['tar'], SOURCE, ['find']))
+        self.assertEqual(operation.commandStatuses, [0])
 
     def test_tar_of_macos(self):
         """It doesn't know the options about slashes"""

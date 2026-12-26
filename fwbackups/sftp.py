@@ -467,7 +467,7 @@ class AttributeCopier:
         self.folders = {}
 
 
-def _translateExclude(pattern):
+def _translateExclude(pattern, posix):
     """Returns the regular expression for the rsync pattern, without the
     slashes at its start and end"""
     if not re.search(r'[*?\[]', pattern):
@@ -487,12 +487,25 @@ def _translateExclude(pattern):
         elif token.startswith('[') and len(token) > 1:
             negate = token[1] in '!^'
             characters = re.sub(r'[\\\[\]^&~|]', r'\\\g<0>', token[2 if negate else 1:-1])
-            result += '(?!/)[%s%s]' % ('^' if negate else '', characters)
+            if posix:
+                result += '[%s%s]' % ('^/' if negate else '', characters)
+            else:
+                result += '(?!/)[%s%s]' % ('^' if negate else '', characters)
         elif token.startswith('\\') and len(token) > 1:
             result += re.escape(token[1])
         else:
             result += re.escape(token)
     return result
+
+
+def excludeExpression(pattern, posix=False):
+    """Expression for a full path, for Python or find -regex."""
+    withContents = pattern.endswith('/***')
+    if withContents:
+        pattern = pattern[:-len('/***')]
+    prefix = '/' if pattern.startswith('/') else '(.*/)?'
+    suffix = '(/.*)?' if withContents else ''
+    return prefix + _translateExclude(pattern.removesuffix('/').removeprefix('/'), posix) + suffix
 
 
 class Exclude:
@@ -505,18 +518,9 @@ class Exclude:
 
     def __init__(self, pattern, localRoot=''):
         self.localRoot = localRoot
-        # `folder/***' is the folder and everything in it
-        withContents = pattern.endswith('/***')
-        if withContents:
-            pattern = pattern[:-len('/***')]
         self.foldersOnly = pattern.endswith('/')
-        pattern = pattern.removesuffix('/')
-        anchored = pattern.startswith('/')
         try:
-            self.regex = re.compile('%s%s%s' % (
-                '/' if anchored else '(?:.*/)?',
-                _translateExclude(pattern.removeprefix('/')),
-                '(?:/.*)?' if withContents else ''), re.DOTALL)
+            self.regex = re.compile(excludeExpression(pattern), re.DOTALL)
         except re.error:  # such as [z-a]
             self.regex = re.compile('(?!)')  # matches nothing
 

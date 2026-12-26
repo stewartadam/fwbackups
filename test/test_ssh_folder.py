@@ -763,6 +763,7 @@ class SSHFolderTests(unittest.TestCase):
                 home, home + '/', self.source, self.source + '/', self.source + '/*', self.source + '/**',
                 self.source + '/***', self.source + '/*/', home + '/*/sub', home + '/*/*.png', home + '/**/*.txt',
                 'docs/*.png', 'sub/a.png', 'ub/a.png', '*/a.png', 'sub/**', 'sub/***', 'docs/**/e.txt', '**/deep',
+                home + '/*/sub/**', home + '/**/sub?d.txt', home + '/**/s?b/*.txt',
                 's**.txt', '?.txt', '??txt', '[ac].*', '[!a]*.txt', '[^a]*.txt', '[a-c].txt', '[]c].txt',
                 'docs[/]sub', 'docs?sub', 'we[ird]', 'we\\[ird\\]', 'we[[]*', 'back\\slash', 'back\\\\*', '*.PNG',
                 ' ', '/', 'c.txt ', '{a,c}.*', 'a+.png']):

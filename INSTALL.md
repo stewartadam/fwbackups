@@ -24,19 +24,19 @@ If you do want to build from source, fwbackups is built with [uv](https://docs.a
 - libadwaita 1.x
 - gettext
 - cronie (or any other cron service that provides `crontab`)
-- `tar` (archive engine) or `rsync` (direct copy engine) binaries on system `$PATH`
+- `tar` and `find` (archive engine) or `rsync` (direct copy engine) binaries on system `$PATH`
 
 These packages can be installed on Fedora-based systems:
 
 ```sh
-dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
+dnf install findutils uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
 python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
 On Ubuntu/Debian-based systems:
 
 ```sh
-apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
+apt-get install findutils python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
 python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
