@@ -280,8 +280,16 @@ class _SettingsFile:
     # after it. New steps have None instead of a pattern: every file that does not
     # record a number needs them.
     UPGRADES = ()
-    # The option with that number. It is in OPTIONS_SECTION because 1.44.0 and
-    # older refuse files with anything unknown elsewhere.
+    # The option with that number. It would fit better in the General section, or in
+    # a section of its own, but 1.44.0 and older refuse files with an unknown
+    # section or with anything besides Type and Version in General: after going back
+    # to one of them, every set would fail to open and no scheduled backup would run.
+    # They ignore unknown options in OPTIONS_SECTION, so it is there, and
+    # getOptions() leaves it out because it is not a setting.
+    #
+    # The Version in General can't replace it. Files from development builds, or
+    # from before and after a change without a new version, have the same Version
+    # but not the same options.
     SCHEMA_OPTION = 'SchemaVersion'
 
     def __init__(self, path, create=False):
