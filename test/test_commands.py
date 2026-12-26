@@ -21,13 +21,14 @@ Needs tar and rsync, but no network and no SSH server.
 """
 import os
 import shutil
+import tarfile
 import tempfile
 import threading
 import time
 import unittest
 from unittest import mock
 
-from fwbackups import config
+from fwbackups import capabilities, config
 from fwbackups import const as constants
 from fwbackups.operations import OperationCancelled, Result, backup
 
@@ -122,6 +123,50 @@ class BackupTests(unittest.TestCase):
                 with open(log) as fh:
                     self.assertIn('nice', fh.read().split())
                 os.remove(log)
+
+    def backUpWithPigz(self, script, cores=4):
+        """Makes a .tar.gz backup with a stand-in for pigz. Returns the arguments of
+        each time that it ran, and checks that the backup can be read."""
+        tools = tempfile.mkdtemp(dir=SCRATCH)
+        log = os.path.join(tools, 'log')
+        with open(os.path.join(tools, 'pigz'), 'w') as fh:
+            fh.write('#!/bin/sh\necho "$*" >> "%s"\n%s\n' % (log, script))
+        os.chmod(fh.name, 0o755)
+        with mock.patch.dict(os.environ, {'PATH': tools + os.pathsep + os.environ['PATH']}), \
+                mock.patch.object(os, 'process_cpu_count', return_value=cores):
+            self.assertTrue(self.operation('tar.gz').start())
+        [name] = os.listdir(self.destination)
+        with tarfile.open(os.path.join(self.destination, name), 'r:gz') as archive:
+            self.assertEqual(archive.extractfile(os.path.join(SOURCE, 'file').lstrip('/')).read(), b'data')
+        if not os.path.exists(log):
+            return []
+        with open(log) as fh:
+            return fh.read().splitlines()
+
+    def test_pigz(self):
+        """It compresses .tar.gz backups, and leaves a CPU core free"""
+        self.assertEqual(self.backUpWithPigz('exec gzip'), ['-p3'])
+
+    def test_pigz_with_few_cores(self):
+        self.assertEqual(self.backUpWithPigz('exit 1', cores=2), [])
+
+    def test_without_pigz(self):
+        for found in [mock.Mock(return_value=set()), mock.Mock(side_effect=capabilities.DetectionError('no access'))]:
+            with self.subTest(found), mock.patch.object(capabilities, 'detect', found):
+                self.assertEqual(self.backUpWithPigz('exit 1'), [])
+                found.assert_called()
+                shutil.rmtree(self.destination)
+                os.mkdir(self.destination)
+
+    @unittest.skipUnless(shutil.which('pigz'), 'needs pigz')
+    def test_real_pigz(self):
+        self.assertEqual(self.backUpWithPigz('PATH=${PATH#*:} exec pigz "$@"'), ['-p3'])
+
+    def test_pigz_fails(self):
+        """An archive that was not compressed completely is not a good backup"""
+        with self.assertRaises(AssertionError):
+            self.backUpWithPigz('head -c 100 | gzip; exit 1')
+        self.assertFalse([name for name in os.listdir(self.destination) if name.startswith('Backup-')])
 
     def test_user_command_prints_invalid_text(self):
         """That doesn't cost the backup"""
