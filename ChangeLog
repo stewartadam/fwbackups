@@ -4,6 +4,19 @@
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     - Saved schedules with extra spaces or tabs now keep their intended
       backup times when editing a set or updating the crontab (#252)
+    - A disk write error while saving a local archive no longer replaces
+      a good backup (#258)
+    - Direct copies over SSH report sources that disappear during backup.
+      Archives made without subfolders report errors listing files (#258)
+    - Backing up / over SSH keeps the backup folder private throughout
+      the transfer (#258)
+    - Failed and cancelled backups clean up temporary disk and package
+      lists (#258)
+    - A set with an invalid numeric schedule no longer prevents valid
+      schedules from being saved (#260)
+    - A set named OneTime no longer removes or updates one-time backups.
+      Its new filenames include seconds. Older backups with ambiguous
+      names remain available for restore and are no longer pruned (#262)
 
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
