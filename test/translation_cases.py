@@ -126,7 +126,7 @@ class FixedNamesTestCase(unittest.TestCase):
 
     def test_log_severity(self):
         logger = fwlogger.getLogger()
-        logger.logmsg('ERROR', 'message')
+        logger.error('message')
         with open(constants.LOGLOC, encoding='UTF-8') as fh:
             line = fh.read().splitlines()[-1]
         self.assertRegex(line, ' :: ERROR : message$')

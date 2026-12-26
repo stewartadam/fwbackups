@@ -83,12 +83,13 @@ class SSHRestoreTests(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.messages = []
         logger = fwlogger.getLogger()
-        logger.connect(self.onLog)
-        self.addCleanup(logger.unconnect, self.onLog)
+        handler = fwlogger.CallbackHandler(self.onLog)
+        logger.addHandler(handler)
+        self.addCleanup(logger.removeHandler, handler)
 
-    def onLog(self, severity, message):
-        if severity in ('WARNING', 'ERROR'):
-            self.messages.append((severity, message))
+    def onLog(self, record):
+        if record.levelname in ('WARNING', 'ERROR'):
+            self.messages.append((record.levelname, record.getMessage()))
 
     def prepare(self, **changes):
         """Returns the operation for a restore"""

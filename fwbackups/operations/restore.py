@@ -96,7 +96,7 @@ class RestoreOperation(operations.Common):
         """Initializes a restore operation with a config.RestoreSettings. If no logger is specified, a new one
         will be created."""
         operations.Common.__init__(self, logger)
-        self.logger.logmsg('INFO', _('Starting restore operation'))
+        self.logger.info(_('Starting restore operation'))
         self.options = self.getOptions(settings)
         self.hostFiles = hostfiles.HostFiles()
         self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
@@ -111,7 +111,7 @@ class RestoreOperation(operations.Common):
         """Called for each path before it is restored. Returns False to leave it
         out, and raises a HidingError if it can't be restored."""
         if self.isListsFolder(path):
-            self.logger.logmsg('INFO', _("Not restoring the folder `%s', because it is only for information. You can still open it in the backup.") % LISTS_FOLDER)
+            self.logger.info(_("Not restoring the folder `%s', because it is only for information. You can still open it in the backup.") % LISTS_FOLDER)
             return False
         self.hostFiles.checkWrite(path)
         self.setProgress(self.progress.status, path=path)
@@ -153,7 +153,7 @@ class RestoreOperation(operations.Common):
         is a list with one message for each file or folder."""
         if errors:
             # Not an error: some filesystems don't support it, and no data is missing
-            self.logger.logmsg('WARNING', _('Could not restore the permissions or date of %(count)i files or folders. The first one: %(error)s') % {
+            self.logger.warning(_('Could not restore the permissions or date of %(count)i files or folders. The first one: %(error)s') % {
                 'count': len(errors), 'error': errors[0]})
 
     def restoreFolder(self):
@@ -174,16 +174,16 @@ class RestoreOperation(operations.Common):
             if self.hostFiles.state(destination, followLinks=True) or self.hostFiles.hasSharedFolders(destination):
                 return True
         except OSError as error:
-            self.logger.logmsg('ERROR', str(error))
+            self.logger.error(str(error))
             return False
-        self.logger.logmsg('ERROR', _("Can't restore to `%s', because the Flatpak has no access to that folder of your computer. Choose another one, such as a folder in your home folder.") % destination)
+        self.logger.error(_("Can't restore to `%s', because the Flatpak has no access to that folder of your computer. Choose another one, such as a folder in your home folder.") % destination)
         return False
 
     def run(self):
         """Restores a backup. If it is cancelled, what was restored until then
         stays."""
         wasErrors = False
-        self.logger.logmsg('INFO', diagnostics.runtime_summary())
+        self.logger.info(diagnostics.runtime_summary())
         # It may be a file or a folder
         if self.options['RemoteSource'] and self.testServer(self.options['RemoteSource']) is None:
             return Result.FAILED
@@ -198,10 +198,10 @@ class RestoreOperation(operations.Common):
         # don't need source type logic, /destination/ is always a folder
         if not self.prepareDestinationFolder(self.options['Destination']):
             return Result.FAILED
-        self.logger.logmsg('INFO', _('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
+        self.logger.info(_('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
         # Receive files from remote server
         if self.options['RemoteSource']:
-            self.logger.logmsg('INFO', _('Receiving files from server'))
+            self.logger.info(_('Receiving files from server'))
             self.setProgress(RestoreStatus.RECEIVING_FROM_REMOTE)
             try:
                 # download file to location where we expect source to be
@@ -217,12 +217,12 @@ class RestoreOperation(operations.Common):
                     sftpClient.close()
                     client.close()
             except Exception as error:
-                self.logger.logmsg('ERROR', _('Could not receive file from server: %s') % error)
+                self.logger.error(_('Could not receive file from server: %s') % error)
                 wasErrors = True
             if wasErrors or remoteSourceIsFolder:
                 # We are dealing with a remote folder - our job here is done
                 # Either that or an error was encountered above
-                self.logger.logmsg('INFO', _('Finished restore operation'))
+                self.logger.info(_('Finished restore operation'))
                 return Result.FAILED if wasErrors else Result.SUCCESS
         self.setProgress(RestoreStatus.RESTORING)
         try:
@@ -232,18 +232,18 @@ class RestoreOperation(operations.Common):
                 elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
                     self.restoreFolder()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!') % self.options['Source'])
+                    self.logger.error(_('Source `%s\' is not a file or folder!') % self.options['Source'])
                     return Result.FAILED
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
                     self.restoreArchive()
                 else:  # oops, something is up
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!') % self.options['Source'])
+                    self.logger.error(_('Source `%s\' is not an archive!') % self.options['Source'])
                     return Result.FAILED
             else:  # folders
                 if not os.path.isdir(self.options['Source']):
-                    self.logger.logmsg('ERROR', _('Source `%s\' is not a folder') % self.options['Source'])
+                    self.logger.error(_('Source `%s\' is not a folder') % self.options['Source'])
                     return Result.FAILED
                 if not self.prepareDestinationFolder(self.options['Destination']):
                     return Result.FAILED
@@ -256,7 +256,7 @@ class RestoreOperation(operations.Common):
         except filecopy.CopyTreeError as error:
             # Names that aren't valid UTF-8 can't be written to the log as they are
             reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
-            self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
+            self.logger.error(_('Some files or folders could not be restored:\n%s') % reasons)
             wasErrors = True
         except OperationCancelled:
             if self.options['RemoteSource']:
@@ -264,17 +264,17 @@ class RestoreOperation(operations.Common):
                 try:
                     os.remove(self.options['Source'])
                 except OSError as error:
-                    self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options['Source'], 'b': error})
+                    self.logger.warning(_('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options['Source'], 'b': error})
             raise
         except BaseException:
-            self.logger.logmsg('ERROR', 'Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
+            self.logger.error('Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
             import sys
             import traceback
             (etype, value, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, value, tb))
-            self.logger.logmsg('ERROR', _('Traceback: %s') % tracebackText)
+            self.logger.error(_('Traceback: %s') % tracebackText)
             wasErrors = True
 
         # All done!
-        self.logger.logmsg('INFO', _('Finished restore operation'))
+        self.logger.info(_('Finished restore operation'))
         return Result.FAILED if wasErrors else Result.SUCCESS

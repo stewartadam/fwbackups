@@ -29,7 +29,7 @@ sys.path.append(os.path.join(os.getcwd(), '..'))
 
 from fwbackups.i18n import _
 from fwbackups.const import USER
-from fwbackups import config
+from fwbackups import config, fwlogger
 from fwbackups.operations import Result, backup, restore
 from fwbackups import sftp
 
@@ -161,7 +161,7 @@ for destType in ["remote (ssh)", "local"]:
     setConf = config.BackupSetConf(SETPATH, create=True)
     setConf.save(paths, options, times)
     operation = backup.SetBackupOperation(SETPATH)
-    operation.logger.setPrintToo(True)
+    fwlogger.setPrintToo(True)
     if not operation.start():
       raise RuntimeError(_("Backup failed!"))
     print('\n')
@@ -198,7 +198,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
       options["Source"] = os.path.join(restoreDestination, backupName)
       break
   operation = restore.RestoreOperation(config.RestoreSettings(options))
-  operation.logger.setPrintToo(True)
+  fwlogger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
   print('\n')
@@ -224,7 +224,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
       options["Source"] = os.path.join(DESTDIR_BACKUP, backupName)
       break
   operation = restore.RestoreOperation(config.RestoreSettings(options))
-  operation.logger.setPrintToo(True)
+  fwlogger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
   print('\n')
@@ -246,7 +246,7 @@ for item in os.listdir(DESTDIR_BACKUP):
     options["SourceType"] = "local archive"
     break
 operation = restore.RestoreOperation(config.RestoreSettings(options))
-operation.logger.setPrintToo(True)
+fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
 print('\n')
@@ -268,7 +268,7 @@ for item in os.listdir(DESTDIR_BACKUP):
     options["SourceType"] = "local folder"
     break
 operation = restore.RestoreOperation(config.RestoreSettings(options))
-operation.logger.setPrintToo(True)
+fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
 print('\n')
@@ -296,7 +296,7 @@ for item in listing:
     options["SourceType"] = "remote archive (SSH)"
     break
 operation = restore.RestoreOperation(config.RestoreSettings(options))
-operation.logger.setPrintToo(True)
+fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
 print('\n')
@@ -324,7 +324,7 @@ finally:
   sftpClient.close()
   client.close()
 operation = restore.RestoreOperation(config.RestoreSettings(options))
-operation.logger.setPrintToo(True)
+fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
 print('\n')
@@ -339,7 +339,7 @@ for destType in ["local", "remote (ssh)"]:
     setConf = config.BackupSetConf(SETPATH, create=True)
     setConf.save(paths + [os.path.join(TESTDIR, "missing")], backupOptions, times)
     operation = backup.SetBackupOperation(SETPATH)
-    operation.logger.setPrintToo(True)
+    fwlogger.setPrintToo(True)
     if operation.start():
       raise RuntimeError(_("Backup with errors was reported as successful!"))
     print('\n')
@@ -397,7 +397,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   for put, expected in [(cut_off_put, Result.FAILED), (cancelled_put, Result.CANCELLED)]:
     sftp.put = put
     operation = backup.SetBackupOperation(SETPATH)
-    operation.logger.setPrintToo(True)
+    fwlogger.setPrintToo(True)
     retval = operation.start()
     sftp.put = real_put
     if retval != expected:
@@ -446,7 +446,7 @@ for engine in ["rsync", "tar"]:
     setConf = config.BackupSetConf(SETPATH, create=True)
     setConf.save(paths + missing, backupOptions, times)
     operation = backup.SetBackupOperation(SETPATH)
-    operation.logger.setPrintToo(True)
+    fwlogger.setPrintToo(True)
     retval = operation.start()
     sftp._upload = real_upload
     if bool(retval) == errors:

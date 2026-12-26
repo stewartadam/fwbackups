@@ -64,7 +64,7 @@ class SetsPage(Page):
     def _loadSets(self):
         """Load all set .conf files"""
         loaded_count = 0
-        self.app.logger.logmsg('DEBUG', _('Parsing configuration files'))
+        self.app.logger.debug(_('Parsing configuration files'))
         for root, dirs, files in os.walk(constants.SETLOC):
             files.sort()
             for name in files:
@@ -79,7 +79,7 @@ class SetsPage(Page):
                     self.ui.restore1SetNameCombobox.append_text(name.split('.conf')[0])
                     loaded_count += 1
                 else:
-                    self.app.logger.logmsg('WARNING', _('Refusing to parse file `%s\': configuration files must end in `.conf\'') % name)
+                    self.app.logger.warning(_('Refusing to parse file `%s\': configuration files must end in `.conf\'') % name)
         self.ui.TotalSetsLabel.set_text(str(loaded_count))
         self.ui.TotalSetsLabel.set_use_markup(True)
 
@@ -125,7 +125,7 @@ class SetsPage(Page):
         except OSError as error:
             message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
             self.app.displayError(self.ui.main, _("Could not remove backup set '%s'") % setName, message)
-            self.app.logger.logmsg('ERROR', message)
+            self.app.logger.error(message)
             self.refresh()
             return
         try:
@@ -133,12 +133,12 @@ class SetsPage(Page):
         except Exception as error:
             message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
             self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'") % setName, message)
-            self.app.logger.logmsg('ERROR', message)
+            self.app.logger.error(message)
             self.refresh()
             return
         message = _('Removing set `%s\'') % setName
         self.app.statusbar.newmessage(message, 3)
-        self.app.logger.logmsg('DEBUG', message)
+        self.app.logger.debug(message)
         self.refresh()
 
     def on_main2Iconview_selection_changed(self, widget):
@@ -289,7 +289,7 @@ class SetsPage(Page):
     def _exportSet(self, setName, folder):
         """Copies the set's configuration file to the folder"""
         filecopy.copy(os.path.join(constants.SETLOC, "%s.conf" % setName), folder)
-        self.app.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': folder})
+        self.app.logger.info(_('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': folder})
 
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""

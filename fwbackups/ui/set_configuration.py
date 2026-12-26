@@ -503,7 +503,7 @@ class SetConfigurationWindow(Page):
             # Don't leave a set behind that has only default settings
             if isNewFile and os.path.exists(newPath):
                 os.remove(newPath)
-            self.app.logger.logmsg('ERROR', _("Could not save set '%(a)s': %(b)s") % {'a': newName, 'b': error})
+            self.app.logger.error(_("Could not save set '%(a)s': %(b)s") % {'a': newName, 'b': error})
             self.app.displayError(self.ui.backupset, _("Could not save set '%s'") % newName,
                                   _("Your changes were not saved and the previous settings were kept. The following error occurred:\n%s") % error)
             return
@@ -517,9 +517,9 @@ class SetConfigurationWindow(Page):
                 if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
                     try:
                         os.remove(namepath)
-                        self.app.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
+                        self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
                     except OSError as error:
-                        self.app.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
+                        self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
                         self.app.displayInfo(self.ui.main, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
@@ -531,11 +531,11 @@ class SetConfigurationWindow(Page):
         if self.action is None:  # creating a set
             message = _('Creating set `%s\'') % newName
             self.app.statusbar.newmessage(message, 3)
-            self.app.logger.logmsg('DEBUG', message)
+            self.app.logger.debug(message)
         else:  # editing a set
             message = _('Saving changes to set `%s\'') % newName
             self.app.statusbar.newmessage(message, 3)
-            self.app.logger.logmsg('DEBUG', message)
+            self.app.logger.debug(message)
         self.action = None
         self.ui.backupset.hide()
         self.app._toggleLocked(False)

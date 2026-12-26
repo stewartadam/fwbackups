@@ -113,7 +113,7 @@ class TextViewConsole:
             self.monitor = Gio.File.new_for_path(str(constants.LOGLOC)).monitor_file(Gio.FileMonitorFlags.NONE, None)
             self.monitor.connect('changed', lambda *args: self.loadNewMessages())
         except GLib.Error as error:
-            fwlogger.getLogger().logmsg('WARNING', _('Could not watch the log file for changes: %s') % error.message)
+            fwlogger.getLogger().warning(_('Could not watch the log file for changes: %s') % error.message)
 
     def on_resized(self, adjustment):
         """The text or the view changed size. GTK measures long text in steps, so this
@@ -441,13 +441,13 @@ class ExportView(View):
 
     def _load(self):
         """Load all set .conf files into the view"""
-        self.logger.logmsg('DEBUG', _('Parsing configuration files'))
+        self.logger.debug(_('Parsing configuration files'))
         files = os.listdir(constants.SETLOC)
         for file in files:
             if file.endswith('.conf'):
                 self.liststore.append([True, file.split('.conf')[0]])
             else:
-                self.logger.logmsg('WARNING', _('Refusing to parse file `%s\': configuration files must end in `.conf\'') % file)
+                self.logger.warning(_('Refusing to parse file `%s\': configuration files must end in `.conf\'') % file)
 
     def refresh(self):
         """Clears & reloads the view contents"""

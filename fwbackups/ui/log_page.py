@@ -21,7 +21,7 @@ import os
 
 from gi.repository import GLib, Gtk
 
-from fwbackups import config, widgets
+from fwbackups import config, fwlogger, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
 
@@ -33,7 +33,7 @@ class LogPage(Page):
 
     def setup(self):
         """Shows the log so far, and new messages from now on"""
-        self.app.logger.connect(self.onLogMessage)
+        self.app.logger.addHandler(fwlogger.CallbackHandler(self.onLogMessage))
         self.logconsole = widgets.TextViewConsole(self.ui.LogViewerTextview)
 
     def checkSize(self):
@@ -51,9 +51,9 @@ class LogPage(Page):
         with open(constants.LOGLOC, 'w'):
             pass
         self.logconsole.clear()
-        self.app.logger.logmsg('INFO', _('Log cleared'))
+        self.app.logger.info(_('Log cleared'))
 
-    def onLogMessage(self, severity, message):
+    def onLogMessage(self, record):
         """Show a message that was just written to the log file"""
         # idle_add because this is called from logger, in ANOTHER THREAD.
         GLib.idle_add(self.logconsole.loadNewMessages)
@@ -91,4 +91,4 @@ class LogPage(Page):
         saveto.write(readfrom.read())
         readfrom.close()
         saveto.close()
-        self.app.logger.logmsg('DEBUG', _("Log saved to file `%s'") % saveFilename)
+        self.app.logger.debug(_("Log saved to file `%s'") % saveFilename)

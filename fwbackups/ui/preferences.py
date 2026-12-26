@@ -17,9 +17,11 @@
 """
 The preferences window
 """
+import logging
+
 from gi.repository import Gtk
 
-from fwbackups import config, fwlogger, widgets
+from fwbackups import config, widgets
 from fwbackups.i18n import _
 
 from .page import Page
@@ -59,10 +61,10 @@ class PreferencesWindow(Page):
         # Notifications
         if self.ui.preferencesAlwaysShowDebugCheck.get_active():
             prefs.set('Preferences', 'AlwaysShowDebug', 1)
-            self.app.logger.setLevel(fwlogger.L_DEBUG)
+            self.app.logger.setLevel(logging.DEBUG)
         else:
             prefs.set('Preferences', 'AlwaysShowDebug', 0)
-            self.app.logger.setLevel(fwlogger.L_INFO)
+            self.app.logger.setLevel(logging.INFO)
 
     def on_preferencesResetDontShowMeButton_clicked(self, widget, event=None):
         """Resets all "Don't show me again" messages"""
@@ -70,7 +72,7 @@ class PreferencesWindow(Page):
         for option in list(prefs.getPreferences().keys()):
             if option.lower().startswith('dontshowme_'):
                 prefs.set('Preferences', option, 0)
-                self.app.logger.logmsg('DEBUG', _('Resetting preference \'%(a)s\' to 0') % {'a': option})
+                self.app.logger.debug(_('Resetting preference \'%(a)s\' to 0') % {'a': option})
 
     def on_preferencesCustomizeTempDirCheck_toggled(self, widget):
         active = self.ui.preferencesCustomizeTempDirCheck.get_active()

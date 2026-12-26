@@ -28,7 +28,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from fwbackups import config
+from fwbackups import config, fwlogger
 from fwbackups import const as constants
 from fwbackups.operations import backup
 
@@ -62,11 +62,14 @@ class PackageListTests(unittest.TestCase):
         with mock.patch.dict(os.environ, PATH=path):
             operation = backup.BackupOperation()
             self.addCleanup(operation.deleteListFiles, [])
-            with mock.patch.object(operation.logger, 'logmsg') as logmsg:
-                for file in operation.createPkgLists():
-                    with open(file, encoding='utf-8') as fh:
-                        lists[os.path.basename(file).removesuffix('.txt').split(' - ')[0]] = fh.read()
-        return lists, [call.args for call in logmsg.call_args_list]
+            messages = []
+            handler = fwlogger.CallbackHandler(lambda record: messages.append((record.levelname, record.getMessage())))
+            operation.logger.addHandler(handler)
+            self.addCleanup(operation.logger.removeHandler, handler)
+            for file in operation.createPkgLists():
+                with open(file, encoding='utf-8') as fh:
+                    lists[os.path.basename(file).removesuffix('.txt').split(' - ')[0]] = fh.read()
+        return lists, messages
 
     def test_installed_package_managers(self):
         self.fake(self.host, 'rpm', 'echo "rpm $*"')

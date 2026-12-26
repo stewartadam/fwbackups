@@ -115,8 +115,8 @@ class HostFilesTests(unittest.TestCase):
     def run_(self, operation):
         operation.logger = mock.Mock(wraps=fwlogger.getLogger())
         result = operation.start()
-        self.messages = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'INFO']
-        errors = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'ERROR']
+        self.messages = [call.args[0] for call in operation.logger.info.call_args_list]
+        errors = [call.args[0] for call in operation.logger.error.call_args_list]
         self.assertEqual(bool(result), not errors, errors)
         return result, '\n'.join(errors)
 

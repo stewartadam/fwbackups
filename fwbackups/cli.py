@@ -16,6 +16,7 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """What the command-line tools, fwbackups-run and fwbackups-runonce, share"""
 import argparse
+import logging
 import os
 import signal
 import sys
@@ -47,14 +48,14 @@ def setupLogger(verbose=False, printToo=True):
         sys.exit(constants.EXIT_STATUS_FAILED)
     prefs, error = config.readPreferences()
     if verbose or str(prefs['AlwaysShowDebug']) == '1':
-        level = fwlogger.L_DEBUG
+        level = logging.DEBUG
     else:
-        level = fwlogger.L_INFO
+        level = logging.INFO
     logger = fwlogger.getLogger()
     logger.setLevel(level)
-    logger.setPrintToo(printToo)
+    fwlogger.setPrintToo(printToo)
     if error:
-        logger.logmsg('WARNING', _('The preferences could not be read, so the default preferences are used: %s') % error)
+        logger.warning(_('The preferences could not be read, so the default preferences are used: %s') % error)
     return logger
 
 
@@ -134,19 +135,18 @@ class BackupRunner:
             self.operation = operationClass(*args, logger=self.logger, **kwargs)
         except Exception:
             # Print this even if the messages are only for the log file
-            printToo = self.logger.getPrintToo()
-            self.logger.setPrintToo(True)
-            self.logger.logmsg('WARNING', _("An error occurred while initializing the backup operation!"))
-            self.logger.logmsg('ERROR', traceback.format_exc())
-            self.logger.setPrintToo(printToo)
+            printToo = fwlogger.setPrintToo(True)
+            self.logger.warning(_("An error occurred while initializing the backup operation!"))
+            self.logger.error(traceback.format_exc())
+            fwlogger.setPrintToo(printToo)
             return constants.EXIT_STATUS_FAILED
         thread = fwbackups.runFuncAsThread(self.operation.start)
         while thread.is_alive():
             time.sleep(0.1)
-        self.logger.logmsg('DEBUG', _('Thread returned with retval %s') % thread.retval)
+        self.logger.debug(_('Thread returned with retval %s') % thread.retval)
         if thread.retval == -1:
-            self.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-            self.logger.logmsg('ERROR', thread.traceback)
+            self.logger.warning(_('There was an error while performing the backup!'))
+            self.logger.error(thread.traceback)
         return self._exitStatus(thread.retval)
 
     def _exitStatus(self, retval):
@@ -190,7 +190,7 @@ def run(arguments=None):
             break
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setPath)
         if not os.path.exists(setPath):
-            runner.logger.logmsg("ERROR", _("The set configuration for '%s' was not found - skipping.") % setPath)
+            runner.logger.error(_("The set configuration for '%s' was not found - skipping.") % setPath)
             failed = True
             continue
         status = runner.run(backup.SetBackupOperation, setPath, forceRun=forceRun, trigger=trigger)

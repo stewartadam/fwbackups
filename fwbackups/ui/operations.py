@@ -122,8 +122,8 @@ class OperationRunner:
             app.operationInProgress = False
             app.setStatus(_('<span color="Red">Error</span>'))
             self.progressBar.stopPulse()
-            app.logger.logmsg('ERROR', self.showInitError(error))
-            app.logger.logmsg('ERROR', tracebackText)
+            app.logger.error(self.showInitError(error))
+            app.logger.error(tracebackText)
             onFinished()
             return
         # In the main thread, because only that one may use the window
@@ -141,7 +141,7 @@ class OperationRunner:
         """Shows the result of the operation, which ran in this thread"""
         app = self.app
         try:
-            app.logger.logmsg('DEBUG', _('Thread returned with retval %s') % thread.retval)
+            app.logger.debug(_('Thread returned with retval %s') % thread.retval)
             if thread.retval == -1:
                 self.logCrash(thread.traceback)
             self._updateProgress()
@@ -226,8 +226,8 @@ class BackupRunner(OperationRunner):
         pass  # keep the last progress text
 
     def logCrash(self, threadTraceback):
-        self.app.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-        self.app.logger.logmsg('ERROR', threadTraceback)
+        self.app.logger.warning(_('There was an error while performing the backup!'))
+        self.app.logger.error(threadTraceback)
 
     def showInitError(self, error):
         message = _("An error occurred while initializing the backup operation: %s") % error
@@ -255,8 +255,8 @@ class RestoreRunner(OperationRunner):
         self.progressBar.stopPulse()
 
     def logCrash(self, threadTraceback):
-        self.app.logger.logmsg('WARNING', _('There was an error while performing the restore!'))
-        self.app.logger.logmsg('ERROR', threadTraceback)
+        self.app.logger.warning(_('There was an error while performing the restore!'))
+        self.app.logger.error(threadTraceback)
 
     def showInitError(self, error):
         message = _("An error occurred while initializing the restore operation: %s") % error

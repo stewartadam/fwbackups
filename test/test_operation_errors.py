@@ -44,7 +44,7 @@ class LoggedErrorTests(unittest.TestCase):
         with mock.patch.object(module, operation, **behaviour):
             start(app)
             main_loop.runUntil(lambda: app.operationInProgress is False)
-        return '\n'.join(call.args[1] for call in app.logger.logmsg.call_args_list if call.args[0] == 'ERROR')
+        return '\n'.join(call.args[0] for call in app.logger.error.call_args_list)
 
     @staticmethod
     def startSetBackup(app):

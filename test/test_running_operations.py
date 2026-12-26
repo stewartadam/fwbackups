@@ -109,7 +109,7 @@ class OperationTestCase:
         return [call.args[1] for call in self.app.sendNotification.call_args_list]
 
     def logged(self, severity):
-        return [call.args[1] for call in self.app.logger.logmsg.call_args_list if call.args[0] == severity]
+        return [call.args[0] for call in getattr(self.app.logger, severity.lower()).call_args_list]
 
     def test_complete(self):
         self.runOperation()

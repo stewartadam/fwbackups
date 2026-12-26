@@ -6,6 +6,7 @@ throwaway home folder and an X server.
 Usage: window_smoke.py SOURCE_FOLDER DESTINATION_FOLDER RESTORE_FOLDER
 """
 import contextlib
+import logging
 import os
 import socket
 import sys
@@ -19,7 +20,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import GLib, Gtk
 
-from fwbackups import config, fwlogger, sftp, ui, widgets
+from fwbackups import config, sftp, ui, widgets
 from fwbackups import const as constants
 from fwbackups.operations import Progress, Result, backup, restore
 
@@ -495,7 +496,7 @@ def preferences():
     expect(app.ui.preferencesShowNotificationsCheck.get_active(), True)
     app.ui.preferencesShowNotificationsCheck.set_active(False)
     app.ui.preferencesAlwaysShowDebugCheck.set_active(True)
-    expect(app.logger.getEffectiveLevel(), fwlogger.L_DEBUG)
+    expect(app.logger.getEffectiveLevel(), logging.DEBUG)
     app.ui.preferencesCustomizeTempDirCheck.set_active(True)
     app.ui.preferencesCustomizeTempDirEntry.set_text(restored)
     config.PrefsConf().set('Preferences', 'DontShowMe_ClearLog', 1)
@@ -516,7 +517,7 @@ def preferences():
 
     activate('preferences1')
     app.ui.preferencesAlwaysShowDebugCheck.set_active(False)
-    expect(app.logger.getEffectiveLevel(), fwlogger.L_INFO)
+    expect(app.logger.getEffectiveLevel(), logging.INFO)
     app.ui.preferencesCustomizeTempDirCheck.set_active(False)
     expect(app.ui.preferencesCustomizeTempDirEntry.is_sensitive(), False)
     click('preferencesCloseButton')
@@ -531,7 +532,7 @@ def logText():
 
 def log():
     activate('log1')
-    app.logger.logmsg('INFO', 'a new message')
+    app.logger.info('a new message')
     assert 'a new message' in logText(), logText()
     click('LogViewerRefreshButton')
     assert 'a new message' in logText(), logText()

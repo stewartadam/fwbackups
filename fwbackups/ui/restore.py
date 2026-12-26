@@ -127,7 +127,7 @@ class RestoreWindow(Page):
             destination = setConfig.get('Options', 'Destination')
             listing = os.listdir(destination)
         except OSError as error:
-            self.app.logger.logmsg("WARNING", _("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
+            self.app.logger.warning(_("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
             self.app.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
             return
         self._showDates(setName, listing)
