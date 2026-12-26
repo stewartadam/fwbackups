@@ -5,6 +5,7 @@
   <requires lib="gtk" version="4.0"/>
   <requires lib="libadwaita" version="1.1"/>
   <object class="GtkWindow" id="restore">
+    <property name="default-width">650</property>
     <property name="child">
       <object class="GtkBox" id="vbox24">
         <property name="orientation">vertical</property>
