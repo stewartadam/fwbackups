@@ -1768,6 +1768,10 @@ class fwbackupsApp(Adw.Application):
         if name is None or name == '':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
             return False
+        if name.casefold() == backup.ONETIME_NAME.casefold():
+            self.displayInfo(self.ui.backupset, _("Invalid set name"),
+                             _("'%s' is reserved for one-time backups. Please choose another name for the set.") % backup.ONETIME_NAME)
+            return False
         if name == 'temporary_config':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
             return False
