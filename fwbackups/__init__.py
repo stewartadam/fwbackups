@@ -36,17 +36,9 @@ class fwbackupsError(Exception):
     """A generic Exception for the program."""
 
 
-def escapeQuotes(string, noQuotes):
-    """Escapes quotes in string. noQuotes (1 or 2) defines which type of quote to
-    escape. If 3 is passed, then both double and single quotes will be escaped
-    (use with caution)."""
-    if noQuotes not in [1, 2, 3]:
-        raise ValueError('noQuotes must be and integer of 1 or 2')
-    if noQuotes in [1, 3]:
-        string = string.replace("'", "'\\''")
-    if noQuotes in [2, 3]:
-        string = string.replace('"', '\\"')
-    return string
+def escapeQuotes(string):
+    """Escapes the single quotes in string, for between single quotes in a shell"""
+    return string.replace("'", "'\\''")
 
 
 def execute(*args, **kwargs):

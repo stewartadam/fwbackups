@@ -17,6 +17,8 @@
 """
 The one-time backup page of the main window
 """
+from enum import IntEnum
+
 from gi.repository import Gtk
 
 from fwbackups import config, sshconfig, widgets
@@ -27,6 +29,14 @@ from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
 from .page import COMPRESSED_ENGINES, DESTINATION_TYPES, Page, limitNiceScale
+
+
+class Step(IntEnum):
+    """The pages of the assistant, in the order of its notebook"""
+    PATHS = 0
+    DESTINATION = 1
+    OPTIONS = 2
+    PROGRESS = 3
 
 
 class OneTimePage(Page):
@@ -40,7 +50,7 @@ class OneTimePage(Page):
         self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)
         limitNiceScale(self.ui.main3NiceScale)
-        self.ui.main3ControlNotebook.set_current_page(0)
+        self.ui.main3ControlNotebook.set_current_page(Step.PATHS)
         self.ui.main3ControlNotebook.set_show_tabs(False)
         self.ui.main3DestinationTypeNotebook.set_current_page(0)
         self.ui.main3DestinationTypeNotebook.set_show_tabs(False)
@@ -95,7 +105,7 @@ class OneTimePage(Page):
     def on_main3NextButton_clicked(self, widget):
         """Next button on One Time backup"""
         currentPage = self.ui.main3ControlNotebook.get_current_page()
-        if currentPage == 1:  # switching 3rd > 4th (last configurable page)
+        if currentPage == Step.DESTINATION:  # the options are the last step to fill in
             if DESTINATION_TYPES[self.ui.main3DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
                 if not self.ui.main3LocalFolderEntry.get_text():
                     self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
@@ -116,10 +126,10 @@ class OneTimePage(Page):
         """Back button on One Time backup"""
         currentPage = self.ui.main3ControlNotebook.get_current_page()
         self.ui.main3ControlNotebook.set_current_page(currentPage - 1)
-        if currentPage == 2:  # switching last > 3rd
+        if currentPage == Step.OPTIONS:
             self.ui.main3StartBackupButton.hide()
             self.ui.main3NextButton.show()
-        elif currentPage == 1:  # switching 2nd > 1st
+        elif currentPage == Step.DESTINATION:
             self.ui.main3BackButton.set_sensitive(False)
         self.ui.main3NextButton.show()
         self.ui.main3StartBackupButton.hide()
@@ -128,7 +138,7 @@ class OneTimePage(Page):
         """Finish the one time backup"""
         self.app.operationInProgress = False
         self.refresh()
-        self.ui.main3ControlNotebook.set_current_page(0)
+        self.ui.main3ControlNotebook.set_current_page(Step.PATHS)
         self.ui.main3BackButton.set_sensitive(False)
         self.ui.main3FinishButton.hide()
         self.ui.main3StartBackupButton.hide()
@@ -143,7 +153,7 @@ class OneTimePage(Page):
 
     def on_main3StartBackupButton_clicked(self, widget):
         """Start one-time backup on Main"""
-        self.ui.main3ControlNotebook.set_current_page(3)
+        self.ui.main3ControlNotebook.set_current_page(Step.PROGRESS)
         self.ui.main3StartBackupButton.hide()
         self.ui.main3BackButton.hide()
         self.ui.main3FinishButton.show()
@@ -236,7 +246,7 @@ class OneTimePage(Page):
     def startBackup(self):
         """Start a one-time backup"""
         settings = self.makeSettings()
-        self.ui.main3ControlNotebook.set_current_page(3)
+        self.ui.main3ControlNotebook.set_current_page(Step.PROGRESS)
         self.ui.OneTimeRadioTool.set_active(True)
 
         def lock():

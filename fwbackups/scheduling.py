@@ -157,7 +157,7 @@ def load_sets():
 def _cron_line(setName, entry):
     """Returns the crontab line that runs a set. Raises ScheduleError if it could make
     cron reject the crontab."""
-    command = "fwbackups-run -l '%s'" % fwbackups.escapeQuotes(setName, 1)
+    command = "fwbackups-run -l '%s'" % fwbackups.escapeQuotes(setName)
     if constants.IS_FLATPAK:
         command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
     # Not a Schedule: some versions of cron accept more than it does

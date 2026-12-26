@@ -65,11 +65,12 @@ class HostFiles:
     on it. So it is enough to compare the mount points."""
 
     def __init__(self):
-        self.mounts = {}  # mount point: True, False or None, see _state()
+        self.mounts = set()
         if constants.IS_FLATPAK:
             with open(MOUNTINFO, encoding='utf-8', errors='surrogateescape') as fh:
-                self.mounts = dict.fromkeys(diagnostics.mount_points(fh.read()), 'unknown')
+                self.mounts = set(diagnostics.mount_points(fh.read()))
         # Backups and restores ask for each file
+        self._mountState = functools.cache(self._compare)
         self._realFolder = functools.lru_cache(maxsize=1024)(os.path.realpath)
         self._folderState = functools.lru_cache(maxsize=1024)(self._state)
 
@@ -89,9 +90,7 @@ class HostFiles:
     def _state(self, path):
         """Returns what _compare() says about the mount that path is in"""
         if path in self.mounts:
-            if self.mounts[path] == 'unknown':
-                self.mounts[path] = self._compare(path)
-            return self.mounts[path]
+            return self._mountState(path)
         parent = os.path.dirname(path)
         return False if parent == path else self._folderState(parent)
 

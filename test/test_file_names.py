@@ -56,7 +56,7 @@ class FileNameTests(unittest.TestCase):
 
     def test_commands(self):
         for name in NAMES:
-            quoted = "'%s'" % fwbackups.escapeQuotes(name, 1)
+            quoted = "'%s'" % fwbackups.escapeQuotes(name)
             for command, shell in [(['printf', '%s', name], False), ("printf %s " + quoted, True)]:
                 with self.subTest(name=ascii(name), shell=shell):
                     sub = fwbackups.executeSub(command, shell=shell, stdoutfd=subprocess.PIPE, text=False)
