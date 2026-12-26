@@ -25,7 +25,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
-from fwbackups.operations import restore
+from fwbackups.operations import Progress, restore
 from fwbackups.ui.one_time_page import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
 from fwbackups.ui.sets_page import SetsPage
@@ -40,7 +40,6 @@ class LoggedErrorTests(unittest.TestCase):
         """Returns the text of the errors logged when the operation behaves like that"""
         app = mock.MagicMock()
         with mock.patch.object(module, operation, **behaviour), \
-                mock.patch.object(ui.GLib, 'timeout_add'), \
                 mock.patch.object(ui.widgets, 'doGtkEvents'):
             start(app)
         return '\n'.join(call.args[1] for call in app.logger.logmsg.call_args_list if call.args[0] == 'ERROR')
@@ -67,7 +66,7 @@ class LoggedErrorTests(unittest.TestCase):
     def test_errors(self):
         crashing = mock.MagicMock()
         crashing.start.side_effect = ValueError('broken')
-        crashing.getProgress.return_value = [0, 0, 0, '']
+        crashing.progress = Progress()
         for operation in ((ui.backup, 'SetBackupOperation', self.startSetBackup),
                           (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
                           (restore, 'RestoreOperation', self.startRestore)):

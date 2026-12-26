@@ -19,7 +19,7 @@ from gi.repository import GLib, Gtk
 
 from fwbackups import config, fwlogger, sftp, ui, widgets
 from fwbackups import const as constants
-from fwbackups.operations import Result, restore
+from fwbackups.operations import Progress, Result, restore
 
 source, destination, restored = sys.argv[1:]
 
@@ -351,7 +351,7 @@ def savedRestore():
     """Starts a restore that does nothing, and returns the settings it was started with"""
     with mock.patch.object(restore, 'RestoreOperation') as operation:
         operation.return_value.start.return_value = Result.SUCCESS
-        operation.return_value.getProgress.return_value = [0, 0, 0, '']
+        operation.return_value.progress = Progress()
         click('restoreStartButton')
     expect(status(), 'Operation complete')
     click('restoreFinishButton')

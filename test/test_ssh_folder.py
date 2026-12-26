@@ -40,6 +40,7 @@ import fwbackups
 from fwbackups import config, sftp
 from fwbackups import const as constants
 from fwbackups.operations import Result, backup
+from fwbackups.operations.backup import BackupStatus
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 OLD = 1000000000  # 2001-09-09
@@ -475,6 +476,22 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertCountEqual(os.listdir(self.remote), [os.path.basename(new), *full])
                 shutil.rmtree(self.remote)
                 os.mkdir(self.remote)
+
+    def test_progress(self):
+        paths = [self.source, os.path.join(self.source, 'sub')]
+        first, second = (BackupStatus.BACKING_UP, 1, 2), (BackupStatus.BACKING_UP, 2, 2)
+        for changes, steps in [
+                ({'Engine': 'rsync'}, [first, second]),
+                ({'Engine': 'tar'}, [first, second, (BackupStatus.SENDING_TO_REMOTE, 2, 2)]),
+                ({'Engine': 'tar.gz'}, [(BackupStatus.BACKING_UP, 1, 1), (BackupStatus.SENDING_TO_REMOTE, 1, 1)]),
+                ({'Engine': 'rsync', 'DestinationType': 'local', 'Destination': self.remote, 'CommandBefore': 'true'}, [first, second])]:
+            with self.subTest(changes=changes):
+                operation = self.prepare(paths, **changes)
+                events = []
+                operation.onProgress = lambda progress, events=events: events.append((progress.status, progress.current, progress.total))
+                self.assertTrue(operation.start())
+                before = [(BackupStatus.EXECING_USER_COMMAND, 0, 0)] if 'CommandBefore' in changes else []
+                self.assertEqual(events, [*before, (BackupStatus.CLEANING_OLD, 0, 0), (BackupStatus.INITIALIZING, 0, 0), *steps])
 
     def test_cancelled_upload_is_removed(self):
         upload = sftp._upload
