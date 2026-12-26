@@ -388,6 +388,54 @@ class SchemaVersionTest(ConfigTestCase):
         self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions().nice, 5)
 
 
+class MissingOptionsTest(ConfigTestCase):
+    REQUIRED: ClassVar = {'DestinationType', 'Destination', 'RemoteFolder', 'OldToKeep', 'Entry'}
+
+    def withoutEach(self, path, kind):
+        """Yields the name of each option of kind, while the file at path is without it"""
+        good = read(path)
+        for name in kind().toFile():
+            text = re.sub(f'(?m)^{name} = .*\n', '', good)
+            self.assertNotEqual(text, good)
+            write(path, text)
+            with self.subTest(name):
+                yield name
+        write(path, good)
+
+    def test_set(self):
+        changes = {'nice': 5, 'sparse': True, 'engine': config.Engine.TAR_GZ, 'singleFilesystem': False}
+        conf = self.makeSet(**changes)
+        for kind, get in ((config.SetOptions, 'getOptions'), (config.SetTimes, 'getTimes')):
+            for name in self.withoutEach(setPath('docs'), kind):
+                if name in self.REQUIRED:
+                    with self.assertRaises(config.ValidationError):
+                        config.BackupSetConf(setPath('docs'))
+                else:
+                    field = name[0].lower() + name[1:]
+                    expected = dataclasses.replace(getattr(conf, get)(), **{field: getattr(kind(), field)})
+                    self.assertEqual(getattr(config.BackupSetConf(setPath('docs')), get)(), expected)
+
+    def test_error_names_the_option(self):
+        self.makeSet()
+        write(setPath('docs'), read(setPath('docs')).replace('OldToKeep = 1\n', ''))
+        with self.assertRaises(config.ValidationError) as caught:
+            config.BackupSetConf(setPath('docs'))
+        self.assertIn("Missing options 'OldToKeep'", str(caught.exception))
+
+    def test_preferences(self):
+        config.PrefsConf(create=True).update(showNotifications=False)
+        for name in self.withoutEach(constants.PREFSLOC, config.Preferences):
+            self.assertEqual(config.PrefsConf().getOptions().showNotifications, name == 'ShowNotifications')
+
+    def test_file_that_was_cut_off(self):
+        """fwbackups before 1.44.0 could leave one behind if the disk was full"""
+        for name in ('1.43.7', '1.43.8-rc1'):
+            text = read(os.path.join(HERE, 'configs', f'{name}.conf'))
+            write(setPath('docs'), text[:text.index('RemoteFolder = ')])
+            with self.subTest(name), self.assertRaises(config.ValidationError):
+                config.BackupSetConf(setPath('docs'))
+
+
 class WrongTypeTest(ConfigTestCase):
     def test_error_names_the_file(self):
         path = setPath('docs')
@@ -406,7 +454,6 @@ class DamagedPreferencesTest(ConfigTestCase):
         'no version': GOOD.replace('Version = 1.44.0\n', '').encode(),
         'no type': GOOD.replace('Type = Preferences\n', '').encode(),
         'an option twice': (GOOD + 'ShowNotifications = 1\n').encode(),
-        'missing options': GOOD.encode(),
         'binary': b'\xff\xfe\x00',
     }
 
@@ -475,7 +522,7 @@ class FailedSaveTest(ConfigTestCase):
 
     def test_failed_upgrade_keeps_the_old_file(self):
         # The upgrade itself works, but the missing option makes the result invalid
-        text = read(os.path.join(HERE, 'configs', '1.43.3rc2.conf')).replace('Engine = tar\n', '')
+        text = read(os.path.join(HERE, 'configs', '1.43.3rc2.conf')).replace('OldToKeep = 1.0\n', '')
         write(setPath('docs'), text)
         with self.assertRaises(config.ValidationError):
             config.BackupSetConf(setPath('docs'))

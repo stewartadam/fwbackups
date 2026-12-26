@@ -315,8 +315,12 @@ def _fileName(field):
 class Settings:
     """A group of settings, such as a section of a configuration file. Subclasses
        declare each setting as a field, with its type and its default value;
-       nothing else lists them. To add one to the files that people already have,
-       also add a step to UPGRADES. To change some, use dataclasses.replace()."""
+       nothing else lists them. An option that is missing from a file gets the
+       default, so only add a step to UPGRADES if older files need another value.
+       To change some settings, use dataclasses.replace().
+
+       A field is `required' if a file without it is refused, because a wrong guess
+       could put backups in the wrong place, delete old ones or run at another time."""
 
     def __post_init__(self):
         """Removes the spaces around each line of text, as reading a file does:
@@ -334,7 +338,8 @@ class Settings:
     @classmethod
     def fromFile(cls, section):
         """Returns the settings in section, a dictionary with the text of each
-           option of a file. Options that this version doesn't know are ignored."""
+           option of a file. Options that are missing get their default, and those
+           that this version doesn't know are ignored."""
         values = {}
         for field in dataclasses.fields(cls):
             name = _fileName(field)
@@ -357,14 +362,14 @@ class Settings:
     @classmethod
     def requiredOptions(cls):
         """Returns the names of the options that a file must have"""
-        return {_fileName(field) for field in dataclasses.fields(cls) if field.metadata.get('required', True)}
+        return {_fileName(field) for field in dataclasses.fields(cls) if field.metadata.get('required')}
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
 class BackupOptions(Settings):
     """Where a backup goes and how it is made"""
-    destinationType: DestinationType = DestinationType.LOCAL
-    destination: str = str(constants.USERHOME)
+    destinationType: DestinationType = dataclasses.field(default=DestinationType.LOCAL, metadata={'required': True})
+    destination: str = dataclasses.field(default=str(constants.USERHOME), metadata={'required': True})
     recursive: bool = True
     pkgListsToFile: bool = True
     diskInfoToFile: bool = False
@@ -379,8 +384,8 @@ class BackupOptions(Settings):
     remotePort: int | None = None  # None: it comes from the SSH configuration
     remoteUsername: str = ''
     remotePassword: Password = Password('')
-    remoteFolder: str = ''
-    singleFilesystem: bool = dataclasses.field(default=True, metadata={'required': False})
+    remoteFolder: str = dataclasses.field(default='', metadata={'required': True})
+    singleFilesystem: bool = True
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
@@ -389,7 +394,7 @@ class SetOptions(BackupOptions):
     enabled: bool = True
     commandBefore: str = ''
     commandAfter: str = ''
-    oldToKeep: int = 1
+    oldToKeep: int = dataclasses.field(default=1, metadata={'required': True})
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
@@ -399,7 +404,7 @@ class SetTimes(Settings):
     # versions look for the word False.
     custom: bool = dataclasses.field(default=False, metadata={'toText': str})
     # As in a crontab: 12AM daily
-    entry: str = '0 0 * * *'
+    entry: str = dataclasses.field(default='0 0 * * *', metadata={'required': True})
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
@@ -409,7 +414,7 @@ class Preferences(Settings):
     dontShowMe_OldVerWarn: bool = False
     dontShowMe_ClearLog: bool = False
     dontShowMe_CronMissing: bool = False
-    tempDir: str = dataclasses.field(default='', metadata={'required': False})
+    tempDir: str = ''
     alwaysShowDebug: bool = False
 
 
@@ -536,7 +541,7 @@ class _SettingsFile:
         """Returns the message for a problem found by _validate(). This is
            `sections' if there are missing sections, `type' if it is
            another kind of file, or else the name of the section with a problem.
-           names lists the options that are missing from OPTIONS_SECTION."""
+           names lists the required options that are missing from it."""
         raise NotImplementedError
 
     def _validate(self):
@@ -544,7 +549,7 @@ class _SettingsFile:
            options are present, but does not validate their values."""
         config = self._config.generateDict()
         # Ensure the configuration sections are present. Anything unknown is accepted
-        # here and in the General section, so that later versions can add to them.
+        # everywhere, so that later versions can add to them.
         if not {'General', *self.SECTIONS} <= set(config):
             raise ValidationError(self._errorMessage('sections'))
         # Ensure this is really the right kind of configuration file
@@ -553,13 +558,9 @@ class _SettingsFile:
         if not {'Type', 'Version'} <= set(config['General']):
             raise ValidationError(self._errorMessage('General'))
         for section, kind in self.SECTIONS.items():
-            if section == self.OPTIONS_SECTION:
-                # Unknown options are accepted
-                missing = sorted(kind.requiredOptions() - set(config[section]))
-                if missing:
-                    raise ValidationError(self._errorMessage(section, ', '.join(missing)))
-            elif kind and set(config[section]) != kind.requiredOptions():
-                raise ValidationError(self._errorMessage(section))
+            missing = sorted(kind.requiredOptions() - set(config[section])) if kind else []
+            if missing:
+                raise ValidationError(self._errorMessage(section, ', '.join(missing)))
 
     def _read(self, section):
         """Returns the Settings that section holds"""
@@ -696,7 +697,6 @@ class PrefsConf(_SettingsFile):
             'sections': _("Preferences failed to pass section validation"),
             'type': _("'{path}' is not a fwbackups preferences file.").format(path=self.path),
             'General': _("Configuration section 'General' in the preferences file failed to validate"),
-            'Preferences': _("Configuration section 'Options' in the preferences file failed to validate: Missing options '%s'") % names,
         }[problem]
 
     def _addLogOptions(self):
