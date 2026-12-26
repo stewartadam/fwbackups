@@ -25,7 +25,7 @@ import unittest
 import warnings
 from unittest import mock
 
-from gi.repository import GLib
+from gi.repository import GLib, GObject
 
 from fwbackups import widgets
 
@@ -36,7 +36,7 @@ class TimerTest(unittest.TestCase):
         catcher = warnings.catch_warnings()
         catcher.__enter__()
         self.addCleanup(catcher.__exit__, None, None, None)
-        warnings.simplefilter('error')  # GLib's warnings arrive as Python warnings
+        warnings.simplefilter('error', GObject.Warning)  # GLib's warnings arrive as these
 
     def runUntil(self, condition):
         deadline = time.monotonic() + 10
