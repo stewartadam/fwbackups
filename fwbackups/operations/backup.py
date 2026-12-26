@@ -328,7 +328,11 @@ class BackupOperation(operations.Common):
             found = os.path.exists(self.workDest)
             if found:
                 if os.path.isfile(self.workDest):
-                    self.syncFile(self.workDest)
+                    try:
+                        self.syncFile(self.workDest)
+                    except OSError as error:
+                        self.logger.logmsg('ERROR', _('Could not sync `%(a)s\' to disk: %(b)s') % {'a': self.workDest, 'b': error})
+                        return False
                 if os.path.exists(dest):
                     self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % dest)
                     if os.path.isdir(dest):
@@ -345,11 +349,14 @@ class BackupOperation(operations.Common):
     def syncFile(self, path):
         """Writes a file's data to disk, so that a power loss can't leave an
         empty file under the name of a finished backup"""
-        try:
-            with open(path, 'rb+') as fh:
+        with open(path, 'rb+') as fh:
+            try:
                 os.fsync(fh.fileno())
-        except OSError as error:  # not supported by every filesystem
-            self.logger.logmsg('DEBUG', _('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
+            except OSError as error:
+                # Some filesystems lack fsync. Other errors can be delayed writes.
+                if error.errno not in (errno.EINVAL, errno.ENOTSUP, errno.ENOSYS):
+                    raise
+                self.logger.logmsg('DEBUG', _('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
 
     def discardIncomplete(self):
         """Deletes what a cancelled or interrupted backup has written so far.
@@ -537,8 +544,8 @@ class BackupOperation(operations.Common):
         unless it exists. Returns its path."""
         if self.listsPath is None:
             path = os.path.join(tempfile.mkdtemp(prefix='lists-', dir=createOwnTempFolder(tempfile.gettempdir())), os.curdir, LISTS_FOLDER)
+            self.listsPath = path  # also remove the parent if mkdir fails
             os.mkdir(path, 0o700)
-            self.listsPath = path
         return self.listsPath
 
     def createPkgLists(self):
@@ -663,12 +670,24 @@ class BackupOperation(operations.Common):
     def addListFilesToBackup(self, pkgListfiles, command, engine, paths):
         """Adds the pkglist and diskinfo to the backup"""
         self.ifCancel()
-        if pkgListfiles:
+        if pkgListfiles and os.listdir(self.listsPath):
             paths.append(self.listsPath)
 
+    def backupWithLists(self, paths, command):
+        """Keep temporary inventories only for the duration of the copy."""
+        pkgListfiles = []
+        try:
+            if self.options['PkgListsToFile']:
+                pkgListfiles += self.createPkgLists()
+            if self.options['DiskInfoToFile']:
+                pkgListfiles += self.createDiskInfo()
+            self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
+            return self.backupPaths(paths, command)
+        finally:
+            self.deleteListFiles(pkgListfiles)
+
     def deleteListFiles(self, pkgListfiles):
-        """Delete the list files in the tempdir"""
-        self.ifCancel()
+        """Delete the list files even when the backup was cancelled."""
         for file in pkgListfiles:
             try:
                 os.remove(file)
@@ -727,27 +746,32 @@ class BackupOperation(operations.Common):
             return False
 
     def pathsToArchive(self, paths):
-        """Returns the paths to add to a tar archive. If subfolders are not
+        """Returns the paths to archive and whether all folders could be read. If subfolders are not
         included, tar doesn't look inside folders at all. So each folder is
         followed by what is directly in it, other than its subfolders."""
         if self.options['Recursive']:
-            return paths
+            return paths, True
+        readable = True
         followLinks = bool(self.options['FollowLinks'])
         result = []
         for path in paths:
             result.append(path)
             place = self.hostFiles.find(path)
-            if place and os.path.isdir(place) and (followLinks or not os.path.islink(place)):
+            if place is None:
+                readable = False
+                self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
+            elif os.path.isdir(place) and (followLinks or not os.path.islink(place)):
                 try:
                     with os.scandir(place) as entries:
                         result += sorted(os.path.join(path, entry.name) for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
-                except PermissionError:
-                    pass  # already reported by checkPaths()
-        return result
+                except OSError as error:
+                    readable = False
+                    self.logger.logmsg('ERROR', _("Could not list `%(path)s': %(error)s") % {'path': path, 'error': error})
+        return result, readable
 
     def tarArguments(self, paths):
         """Returns what to put after the tar command to add the paths, and the
-        text to send to its stdin (or None)"""
+        text to send to its stdin (or None), and whether all folders could be read"""
         def quote(paths):
             # This is a fancy way for getting "'one' 'two' 'three'"
             return "'%s'" % "' '".join(fwbackups.escapeQuotes(path, 1) for path in paths)
@@ -760,11 +784,12 @@ class BackupOperation(operations.Common):
             lists = "-C %s %s" % (quote([self.listsPath.split('/./')[0]]),
                                   quote(os.path.join(LISTS_FOLDER, name) for name in sorted(os.listdir(self.listsPath))))
             if not paths:
-                return lists, None
+                return lists, None, True
         if self.options['Recursive']:
-            return (quote(paths) + ' ' + lists).strip(), None
+            return (quote(paths) + ' ' + lists).strip(), None, True
+        files, readable = self.pathsToArchive(paths)
         # The files in a folder may not all fit on a command line
-        return ('--null -T - ' + lists).strip(), '\0'.join(self.pathsToArchive(paths))
+        return ('--null -T - ' + lists).strip(), '\0'.join(files), readable
 
     def runBackupCommand(self, command, path, stdin=None):
         """Runs a backup command in a shell and waits for it to finish, while
@@ -850,7 +875,9 @@ class BackupOperation(operations.Common):
             for path in paths:
                 self.ifCancel()
                 self._current += 1
-                arguments, stdin = self.tarArguments([path])
+                arguments, stdin, readable = self.tarArguments([path])
+                if not readable:
+                    wasAnError = True
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                 self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
                 if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
@@ -860,7 +887,9 @@ class BackupOperation(operations.Common):
             self._total = 1
             self._current = 1
             path = ' '.join(paths)
-            arguments, stdin = self.tarArguments(paths)
+            arguments, stdin, readable = self.tarArguments(paths)
+            if not readable:
+                wasAnError = True
             self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
             self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
             self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
@@ -895,8 +924,10 @@ class BackupOperation(operations.Common):
                                 self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
                             continue
                         place = self.hostFiles.find(path)
-                        if place is None:  # already reported by checkPaths()
+                        if place is None:
                             if not self.hostFiles.hasSharedFolders(path):
+                                wasAnError = True
+                                self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
                                 continue
                             place = path  # such as /, where some folders can be accessed
                         localRoot = '' if place == path else hostfiles.HOST_FOLDER
@@ -908,7 +939,7 @@ class BackupOperation(operations.Common):
                                             hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
                                             singleFilesystem=self.options['SingleFilesystem'],
                                             localRoot=localRoot, checkPath=self.checkUpload)
-                            if not sent and os.path.exists(place):
+                            if not sent:
                                 raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except OSError as error:
                             # Carry on with the other paths, but the backup is incomplete
@@ -917,10 +948,7 @@ class BackupOperation(operations.Common):
                         if os.path.exists(place):
                             attributes.addParents(path, remoteDest, localRoot)
                 if not self.toCancel:
-                    attributes.finish()
-                    if '/' in paths:
-                        # Then remoteDest just got the permissions of /
-                        self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
+                    attributes.finish(remoteDest)
                     # Raises an error if files are missing because the connection
                     # was lost: then the backup was cut off, not finished with errors
                     sftpClient.stat(self.options['RemoteFolder'])
@@ -1068,13 +1096,6 @@ class OneTimeBackupOperation(BackupOperation):
         if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
             return False
 
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
-
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
                 not self.prepareDestinationFolder(self.options['Destination']):
@@ -1087,13 +1108,10 @@ class OneTimeBackupOperation(BackupOperation):
         if self.incompleteInUse():
             self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
             return False
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
         try:
-            retval = self.backupPaths(paths, command) and pathsReadable
-
-            self.deleteListFiles(pkgListfiles)
+            retval = self.backupWithLists(paths, command) and pathsReadable
             self.ifCancel()
         except BaseException:  # including SystemExit, when cancelled
             self.discardIncomplete()
@@ -1410,18 +1428,10 @@ class SetBackupOperation(BackupOperation):
         self.ifCancel()
 
         self._status = BackupStatus.INITIALIZING
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
         self.ifCancel()
         command = self.parseCommand()
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
-        # Now that the paths & commands are set up...
-        retval = self.backupPaths(paths, command) and pathsReadable
-        self.deleteListFiles(pkgListfiles)
+        retval = self.backupWithLists(paths, command) and pathsReadable
+        self.ifCancel()
         retval = self.finishBackup(retval)
 
         if self.options['DestinationType'] == 'local':

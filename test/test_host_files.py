@@ -199,7 +199,7 @@ class HostFilesTests(unittest.TestCase):
         # fwbackups lists the files, tar only gets their names
         operation = backup.BackupOperation()
         operation.options = {'Recursive': False, 'FollowLinks': False}
-        self.assertEqual(operation.pathsToArchive([self.etc]), [self.etc, self.etc + '/fstab'])
+        self.assertEqual(operation.pathsToArchive([self.etc]), ([self.etc, self.etc + '/fstab'], True))
         operation.options.update(Engine='tar')
         operation.logger = mock.Mock()
         self.assertFalse(operation.checkPaths([self.hidden]))
