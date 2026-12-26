@@ -50,7 +50,7 @@ def escapeQuotes(string, noQuotes):
         raise ValueError('noQuotes must be and integer of 1 or 2')
     if noQuotes in [1, 3]:
         string = string.replace("'", "'\\''")
-    if noQuotes == [2, 3]:
+    if noQuotes in [2, 3]:
         string = string.replace('"', '\\"')
     return string
 
