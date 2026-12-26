@@ -81,28 +81,23 @@ def parseExcludes(text):
     return [line for line in (text or '').split('\n') if line.strip()]
 
 
-def parseBackupName(name, setName, prefix='', *, forRestore=False):
+def parseBackupName(name, setName, prefix=''):
     """Returns (date, engine) if name is a backup of the set setName with the
     given prefix, or None if it isn't"""
     # Match the date as well. Otherwise the set 'docs' would also claim the
     # backups of a set named 'docs-old'.
-    # Only a set called OneTime includes seconds. Its older backups cannot
-    # be distinguished from one-time backups, so only offer them for restore.
-    date = r'\d{4}-\d{2}-\d{2}_\d{2}-\d{2}'
-    if setName == ONETIME_NAME:
-        date += r'(?:-\d{2})?' if forRestore else r'-\d{2}'
-    match = re.fullmatch(r'%s%s-%s-(%s)(?:\.(tar|tar\.gz|tar\.bz2))?' % (
-        re.escape(prefix), BACKUP_NAME, re.escape(setName), date), name)
+    match = re.fullmatch(r'%s%s-%s-(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})(?:\.(tar|tar\.gz|tar\.bz2))?' % (
+        re.escape(prefix), BACKUP_NAME, re.escape(setName)), name)
     return (match.group(1), match.group(2) or 'rsync') if match else None
 
 
-def listBackups(names, setName, *, forRestore=False):
+def listBackups(names, setName):
     """Returns the names that are finished backups of the set, newest first,
     as a list of (name, date, engine, partial)"""
     backups = []
     for name in names:
         for prefix in ['', PARTIAL_PREFIX]:
-            parsed = parseBackupName(name, setName, prefix, forRestore=forRestore)
+            parsed = parseBackupName(name, setName, prefix)
             if parsed:
                 backups.append((name, *parsed, prefix == PARTIAL_PREFIX))
     return sorted(backups, key=lambda backup: (backup[1], not backup[3]), reverse=True)
@@ -167,10 +162,8 @@ def removeLeftoverArchives(logger):
 def _removeLeftovers(logger, folder, names):
     """Does the work of removeLeftoverArchives() for one folder"""
     for name in sorted(names):
-        match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d{2})?\.tar(\.gz|\.bz2)?' % (INCOMPLETE_PREFIX, BACKUP_NAME), name)
+        match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.tar(\.gz|\.bz2)?' % (INCOMPLETE_PREFIX, BACKUP_NAME), name)
         if not match:
-            continue
-        if match.group(2) and match.group(1) != ONETIME_NAME:
             continue
         lockPaths = [constants.LOC / ('.%s.lock' % match.group(1))]
         if match.group(1) == ONETIME_NAME:  # may also be the name of a set
@@ -1139,12 +1132,8 @@ class SetBackupOperation(BackupOperation):
         self.options = self.getOptions(self.config, forceEnabled=forceRun)
         # Parse backup folder format
         # date stored as class variable due to re-use in user commands later
-        started = time.localtime()
-        self.date = time.strftime('%Y-%m-%d_%H-%M', started)
-        stamp = self.date
-        if self.config.getSetName() == ONETIME_NAME:
-            stamp += time.strftime('-%S', started)  # distinguish set backups without changing [date]
-        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, self.config.getSetName(), stamp))
+        self.date = time.strftime('%Y-%m-%d_%H-%M')
+        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, self.config.getSetName(), self.date))
         # set-specific options
         # IF tar || tar.gz, add .tar || tar.gz respectively to the dest since
         # the dest is to be a file, not a folder...

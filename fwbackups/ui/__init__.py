@@ -1555,7 +1555,7 @@ class fwbackupsApp(Adw.Application):
                 return
         # In the order of the combobox, newest first. The engine can change while we
         # still have the old engine's backups, so it comes from each backup's name.
-        backups = backup.listBackups(listing, setName, forRestore=True)
+        backups = backup.listBackups(listing, setName)
         self.restoreBackupNames = [name for (name, date, engine, partial) in backups]
         if not backups:
             self.ui.restore1SetDateCombobox.append_text(_('No backups found'))
@@ -1773,6 +1773,10 @@ class fwbackupsApp(Adw.Application):
         """Check if a filename exists, or if none is set."""
         if name is None or name == '':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
+            return False
+        if name.casefold() == backup.ONETIME_NAME.casefold():
+            self.displayInfo(self.ui.backupset, _("Invalid set name"),
+                             _("'%s' is reserved for one-time backups. Please choose another name for the set.") % backup.ONETIME_NAME)
             return False
         if name == 'temporary_config':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
