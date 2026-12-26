@@ -24,7 +24,6 @@ from enum import Enum
 
 from fwbackups import (
     OperationCancelled,
-    config,
     diagnostics,
     filecopy,
     hostfiles,
@@ -93,13 +92,12 @@ class ArchiveFile(tarfile.TarFile):
 
 
 class RestoreOperation(operations.Common):
-    def __init__(self, restorePath, logger=None):
-        """Initializes a restore operation. If no logger is specified, a new one
+    def __init__(self, settings, logger=None):
+        """Initializes a restore operation with a config.RestoreSettings. If no logger is specified, a new one
         will be created."""
         operations.Common.__init__(self, logger)
         self.logger.logmsg('INFO', _('Starting restore operation'))
-        self.config = config.RestoreConf(restorePath)
-        self.options = self.getOptions(self.config)
+        self.options = self.getOptions(settings)
         self.hostFiles = hostfiles.HostFiles()
         self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
 

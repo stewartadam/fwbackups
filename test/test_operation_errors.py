@@ -61,7 +61,7 @@ class LoggedErrorTests(unittest.TestCase):
     def startRestore(app):
         window = RestoreWindow(app)
         window.progress = mock.Mock()
-        window.startRestore()
+        window.startRestore(mock.Mock())
 
     def test_errors(self):
         crashing = mock.MagicMock()

@@ -106,11 +106,9 @@ class HostFilesTests(unittest.TestCase):
         return errors, os.path.join(remote, os.path.basename(operation.dest))
 
     def restore(self, source, destination):
-        path = os.path.join(constants.LOC, 'restore.conf')
-        conf = config.RestoreConf(path, True)
-        conf.save({**conf.getOptions(), 'Source': source, 'Destination': destination,
-                   'SourceType': 'local archive' if os.path.isfile(source) else 'local folder'})
-        return self.run_(restore.RestoreOperation(path))
+        settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), 'Source': source, 'Destination': destination,
+                                           'SourceType': 'local archive' if os.path.isfile(source) else 'local folder'})
+        return self.run_(restore.RestoreOperation(settings))
 
     def run_(self, operation):
         operation.logger = mock.Mock(wraps=fwlogger.getLogger())

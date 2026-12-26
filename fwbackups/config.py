@@ -66,6 +66,10 @@ def _setupConf():
         if not fwbackups.CheckPerms(directory):
             raise ConfigError(_("You do not have read and write permissions on folder `%s'.") % directory)
             sys.exit(1)
+    # Can have a password in it. Versions before 1.45.0 left it behind after a restore.
+    # The folder is writable, so if this fails it isn't worth refusing to start.
+    with contextlib.suppress(OSError):
+        os.remove(constants.RESTORELOC)
 
 
 class _PercentInterpolation(configparser.BasicInterpolation):
@@ -595,34 +599,24 @@ class OneTimeConf(_PathsMixin, _TemporarySettingsFile):
         self._save({'Paths': self._pathOptions(paths), 'Options': options}, mergeDefaults)
 
 
-class RestoreConf(_TemporarySettingsFile):
-    """Easy way to read and write a restore configuration file"""
-    TYPE = 'Restore'
-    SECTIONS: ClassVar = {
-        'Options': {
-            'SourceType': 'local',
-            'Source': constants.USERHOME,
-            'Destination': constants.USERHOME,
-            'RemoteHost': '',
-            'RemotePort': '',
-            'RemoteUsername': '',
-            'RemotePassword': '',
-            'RemoteSource': '',
-        },
-    }
+class RestoreSettings:
+    """What to restore, from where and to which folder. This is only kept in
+       memory, so that the password of a server isn't left on the disk."""
+    OPTIONS = ('SourceType', 'Source', 'Destination', 'RemoteHost', 'RemotePort',
+               'RemoteUsername', 'RemotePassword', 'RemoteSource')
 
-    def _errorMessage(self, problem, names=None):
-        return {
-            'sections': _("Restore configuration failed to pass section validation"),
-            'type': _("'%(a)s' is not a restore configuration file.") % {'a': self.path},
-            'General': _("Configuration section 'General' in the restore configuration file failed to validate"),
-            'Options': _("Configuration section 'Options' in the restore configuration file failed to validate: Missing options '%s'") % names,
-        }[problem]
+    def __init__(self, options):
+        """options is a dictionary with a value for each of the OPTIONS. As in a
+           set, RemotePassword is what encodePassword() returned, and spaces around
+           a value don't count: they are easily copied along with a server's name."""
+        missing = [option for option in self.OPTIONS if option not in options]
+        if missing:
+            raise ValidationError(_("These settings are missing: %s") % ', '.join(missing))
+        self._options = {option: value.strip() if isinstance(value, str) else value for option, value in options.items()}
 
-    def save(self, options, mergeDefaults=False):
-        """Saves a restore configuration file from the dictionary options. See
-           _save() for what happens to missing options and errors."""
-        self._save({'Options': options}, mergeDefaults)
+    def getOptions(self):
+        """Returns a dictionary of all options and their values"""
+        return dict(self._options)
 
 
 class PrefsConf(_SettingsFile):

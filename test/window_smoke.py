@@ -393,7 +393,8 @@ def savedRestore():
         click('restoreStartButton')
     expect(status(), 'Operation complete')
     click('restoreFinishButton')
-    options = config.RestoreConf(constants.RESTORELOC).getOptions()
+    options = operation.call_args.args[0].getOptions()
+    expect(os.path.exists(constants.RESTORELOC), False)
     options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
     return {name: str(value) for name, value in options.items()}
 

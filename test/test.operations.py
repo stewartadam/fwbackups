@@ -181,10 +181,8 @@ options["SourceType"] = "set"
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-remote (ssh)-%s" % engine
   print(_("*** Running restore of remote test backup %s") % setName)
-  RESTOREPATH = os.path.join(TESTDIR, "restore-remote (ssh)-%s.conf" % engine)
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
   setConfig = config.BackupSetConf(SETPATH)
-  restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
   remoteFolder = setConfig.get("Options", "RemoteFolder")
   client, sftpClient = sftp.connect(hostname, username, raw_password, port)
   listing = sftpClient.listdir(remoteFolder)
@@ -199,8 +197,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
       options["Destination"] = restoreDestination
       options["Source"] = os.path.join(restoreDestination, backupName)
       break
-  restoreConfig.save(options)
-  operation = restore.RestoreOperation(RESTOREPATH)
+  operation = restore.RestoreOperation(config.RestoreSettings(options))
   operation.logger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
@@ -217,8 +214,6 @@ options["SourceType"] = "set"
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-local-%s" % engine
   print(_("*** Running restore of local test backup %s") % setName)
-  RESTOREPATH = os.path.join(TESTDIR, "restore-local-%s.conf" % engine)
-  restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
   listing = os.listdir(DESTDIR_BACKUP)
   for backupName in listing:
     if backupName.startswith("%s-%s" % ('Backup', setName)):
@@ -228,8 +223,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
       options["Destination"] = restoreDestination
       options["Source"] = os.path.join(DESTDIR_BACKUP, backupName)
       break
-  restoreConfig.save(options)
-  operation = restore.RestoreOperation(RESTOREPATH)
+  operation = restore.RestoreOperation(config.RestoreSettings(options))
   operation.logger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
@@ -251,10 +245,7 @@ for item in os.listdir(DESTDIR_BACKUP):
     options["Source"] = os.path.join(DESTDIR_BACKUP, item)
     options["SourceType"] = "local archive"
     break
-RESTOREPATH = os.path.join(TESTDIR, "%s.conf" % name)
-restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
-restoreConfig.save(options)
-operation = restore.RestoreOperation(RESTOREPATH)
+operation = restore.RestoreOperation(config.RestoreSettings(options))
 operation.logger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -276,10 +267,7 @@ for item in os.listdir(DESTDIR_BACKUP):
     options["Source"] = os.path.join(DESTDIR_BACKUP, item)
     options["SourceType"] = "local folder"
     break
-RESTOREPATH = os.path.join(TESTDIR, "%s.conf" % name)
-restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
-restoreConfig.save(options)
-operation = restore.RestoreOperation(RESTOREPATH)
+operation = restore.RestoreOperation(config.RestoreSettings(options))
 operation.logger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -307,10 +295,7 @@ for item in listing:
     options["Source"] = os.path.join(restoreDestination, item)
     options["SourceType"] = "remote archive (SSH)"
     break
-RESTOREPATH = os.path.join(TESTDIR, "%s.conf" % name)
-restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
-restoreConfig.save(options)
-operation = restore.RestoreOperation(RESTOREPATH)
+operation = restore.RestoreOperation(config.RestoreSettings(options))
 operation.logger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -338,10 +323,7 @@ try:
 finally:
   sftpClient.close()
   client.close()
-RESTOREPATH = os.path.join(TESTDIR, "%s.conf" % name)
-restoreConfig = config.RestoreConf(RESTOREPATH, create=True)
-restoreConfig.save(options)
-operation = restore.RestoreOperation(RESTOREPATH)
+operation = restore.RestoreOperation(config.RestoreSettings(options))
 operation.logger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))

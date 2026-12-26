@@ -211,10 +211,9 @@ class PrivacyTests(SetTestCase):
                 ('missing source', self.login(), PASSWORD)]:
             with self.subTest(name):
                 self.messages.clear()
-                path = os.path.join(self.work, 'restore.conf')
-                config.RestoreConf(path, create=True).save({
+                settings = config.RestoreSettings({
                     'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.work + '/restored',
                     'RemoteSource': self.work + '/missing', **options})
-                self.assertFalse(restore.RestoreOperation(path).start())
+                self.assertFalse(restore.RestoreOperation(settings).start())
                 self.assertIn('ERROR', [severity for severity, message in self.messages])
                 self.assertNotLogged(password)
