@@ -11,18 +11,19 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-26 07:50+0000\n"
-"PO-Revision-Date: 2017-09-22 11:45+0000\n"
-"Last-Translator: Микола Ткач <chistomov@gmail.com>\n"
+"PO-Revision-Date: 2026-12-26 08:53+0000\n"
+"Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/uk/>\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
-"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
-"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
-"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 "
+"? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > "
+"14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % "
+"100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: bin/fwbackups-run.py:41
 #, fuzzy
@@ -207,15 +208,15 @@ msgstr "fwbackups"
 
 #: data/com.diffingo.fwbackups.desktop.in:3
 msgid "Backup or restore your files"
-msgstr ""
+msgstr "Резервне копіювання та відновлення файлів"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "резервне копіювання;архів;архівування;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 #, fuzzy
@@ -227,10 +228,12 @@ msgid ""
 "A feature-rich user backup program that allows you to backup your documents "
 "on a one-off or recurring scheduled basis."
 msgstr ""
+"Багатофункціональна програма резервного копіювання, яка дозволяє створювати "
+"резервні копії ваших документів одноразово або за розкладом."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:22
 msgid "Main window"
-msgstr ""
+msgstr "Головне вікно"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:26
 #, fuzzy
@@ -425,20 +428,20 @@ msgstr "Резервна копія /etc/crontab не може бути ство
 
 #: fwbackups/diagnostics.py:65
 msgid "unknown"
-msgstr ""
+msgstr "невідомо"
 
 #: fwbackups/diagnostics.py:161
 msgid "native"
-msgstr ""
+msgstr "нативний"
 
 #: fwbackups/diagnostics.py:170
 #, python-format
 msgid "Flatpak, runtime %s"
-msgstr ""
+msgstr "Flatpak, середовище виконання %s"
 
 #: fwbackups/diagnostics.py:171
 msgid "Flatpak"
-msgstr ""
+msgstr "Flatpak"
 
 #: fwbackups/diagnostics.py:180
 #, python-format
@@ -446,23 +449,25 @@ msgid ""
 "Environment: fwbackups %(version)s (%(packaging)s), Python %(python)s, "
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
+"Середовище: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)"
+"s, ядро %(kernel)s, локаль %(locale)s, кодування імені файлу %(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
 msgid "not set"
-msgstr ""
+msgstr "не встановлено"
 
 #: fwbackups/diagnostics.py:197
 msgid "scheduled or other non-interactive run"
-msgstr ""
+msgstr "запланований або інший неінтерактивний запуск"
 
 #: fwbackups/diagnostics.py:198
 msgid "started from a terminal"
-msgstr ""
+msgstr "запущено з термінала"
 
 #: fwbackups/diagnostics.py:199
 msgid "started manually from the fwbackups window"
-msgstr ""
+msgstr "запущено вручну з вікна fwbackups"
 
 #: fwbackups/diagnostics.py:200
 #, fuzzy
@@ -473,45 +478,45 @@ msgstr "Разова копія"
 #: fwbackups/diagnostics.py:206
 #, python-format
 msgid "Run type: %(trigger)s; running as root: %(root)s"
-msgstr ""
+msgstr "Тип запуску: %(trigger)s; запущено від імені root: %(root)s"
 
 #: fwbackups/diagnostics.py:208
 msgid "yes"
-msgstr ""
+msgstr "так"
 
 #: fwbackups/diagnostics.py:208
 msgid "no"
-msgstr ""
+msgstr "ні"
 
 #: fwbackups/diagnostics.py:247
 #, python-format
 msgid "%s: not found"
-msgstr ""
+msgstr "%s: не знайдено"
 
 #: fwbackups/diagnostics.py:250
 #, python-format
 msgid "%s: unknown version"
-msgstr ""
+msgstr "%s: невідома версія"
 
 #: fwbackups/diagnostics.py:268
 #, python-format
 msgid "Tools: %s"
-msgstr ""
+msgstr "Інструменти: %s"
 
 #: fwbackups/diagnostics.py:390
 #, python-format
 msgid "%(type)s filesystem, free space unknown"
-msgstr ""
+msgstr "%(type)s файлова система, вільний простір невідомий"
 
 #: fwbackups/diagnostics.py:391
 #, python-format
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
-msgstr ""
+msgstr "%(type)s файлова система, вільно %(free)s з %(total)s"
 
 #: fwbackups/diagnostics.py:439
 #, python-format
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr ""
+msgstr "Версія сервера SSH: %(banner)s; автентифікація через: %(method)s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
 #, python-format
@@ -641,7 +646,7 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:269
 msgid "The backup was interrupted before it finished."
-msgstr ""
+msgstr "Резервне копіювання було перервано до завершення."
 
 #: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
 #, python-format
@@ -651,12 +656,14 @@ msgstr "`%s' існує й буде перезаписаний."
 #: fwbackups/operations/backup.py:306
 #, python-format
 msgid "No backup was created at `%s'."
-msgstr ""
+msgstr "Резервну копію не створено за адресою «%s»."
 
 #: fwbackups/operations/backup.py:310
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
+"Резервне копіювання завершилося з помилками. Його збережено як часткову "
+"резервну копію «%s»."
 
 #. not supported by every filesystem
 #: fwbackups/operations/backup.py:320
@@ -680,7 +687,7 @@ msgstr "Неможливо вилучити набір резервування 
 #: fwbackups/operations/backup.py:363
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
-msgstr ""
+msgstr "Не вдалося зібрати діагностику середовища: %s"
 
 #: fwbackups/operations/backup.py:373
 #, fuzzy, python-format
@@ -704,7 +711,7 @@ msgstr "Тека призначення `%s' вже існує"
 #: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Staging folder: local folder on %s"
-msgstr ""
+msgstr "Тимчасова папка: локальна папка на %s"
 
 #: fwbackups/operations/backup.py:416
 #, fuzzy, python-format
@@ -717,11 +724,13 @@ msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
+"Призначення: віддалена папка (SSH); сервер не повідомив про файлову систему "
+"або вільний простір"
 
 #: fwbackups/operations/backup.py:423
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
-msgstr ""
+msgstr "Не вдалося зібрати діагностику призначення: %s"
 
 #: fwbackups/operations/backup.py:429
 #, fuzzy, python-format
@@ -731,7 +740,7 @@ msgstr "Набори"
 #: fwbackups/operations/backup.py:433
 #, python-format
 msgid "archive size %s"
-msgstr ""
+msgstr "розмір архіву %s"
 
 #: fwbackups/operations/backup.py:436
 #, fuzzy, python-format
@@ -806,6 +815,9 @@ msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
 msgstr ""
+"Параметр «Не перетинати межі файлових систем» увімкнено, але tar у MacOS це "
+"не підтримує. Вимкніть цей параметр у налаштуваннях резервного копіювання та "
+"повторіть спробу."
 
 #. no reason to give up a finished backup
 #: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
@@ -823,13 +835,14 @@ msgstr "Спроба з’єднання з сервером %s..."
 #: fwbackups/operations/backup.py:624
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
-msgstr ""
+msgstr "З'єднання з вузлом SFTP {RemoteHost} встановлено успішно."
 
 #: fwbackups/operations/backup.py:628
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr ""
+"З'єднання встановлено успішно, але шлях призначення SFTP «%s» не є текою."
 
 #: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
 msgid ""
@@ -884,7 +897,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:650
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
-msgstr ""
+msgstr "Не вдалося з'єднатися із сервером SFTP {RemoteHost}:"
 
 #: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
 #, python-format
@@ -908,16 +921,19 @@ msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
+"Команда резервного копіювання виконалась успішно, але вивела такі "
+"повідомлення:\n"
+"%s"
 
 #: fwbackups/operations/backup.py:733
 #, python-format
 msgid "%(status)s (%(count)i times)"
-msgstr ""
+msgstr "%(status)s (%(count)i разів)"
 
 #: fwbackups/operations/backup.py:736
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
-msgstr ""
+msgstr "Код завершення %(tool)s: %(statuses)s"
 
 #: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
 #: fwbackups/operations/backup.py:796
@@ -945,12 +961,15 @@ msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
+"З'єднано із сервером SFTP {RemoteHost}; резервне копіювання шляхів "
+"виконується безпосередньо на віддалений вузол."
 
 #: fwbackups/operations/backup.py:812
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Це не файл і не тека, або теку для нього не вдалося створити на сервері."
 
 #: fwbackups/operations/backup.py:816
 #, fuzzy, python-format
@@ -973,6 +992,8 @@ msgstr ""
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Вивантажено %(files)i файлів на сервер: надіслано %(local)s, отримано %"
+"(remote)s"
 
 #: fwbackups/operations/backup.py:849
 #, python-format
@@ -985,6 +1006,8 @@ msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
+"Не вдалося надіслати архів резервної копії на віддалений сервер, оскільки "
+"тимчасове призначення «{dest}» не знайдено"
 
 #: fwbackups/operations/backup.py:866
 msgid "Sending files to server via SFTP"
@@ -999,7 +1022,7 @@ msgstr "Тека призначення `%(a)s' не може бути ство�
 #: fwbackups/operations/backup.py:875
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
-msgstr ""
+msgstr "Архів вивантажено на сервер: надіслано %(local)s, отримано %(remote)s"
 
 #. the uploaded file is cut off
 #: fwbackups/operations/backup.py:884
@@ -1025,6 +1048,8 @@ msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"Інше одноразове резервне копіювання до цього призначення було розпочато тієї "
+"ж хвилини. Повторіть спробу за хвилину."
 
 #: fwbackups/operations/backup.py:1012
 msgid "Finished one-time backup"
@@ -1046,6 +1071,8 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Не вдалося перевірити, чи виконується інше резервне копіювання цього набору, "
+"тому незавершені резервні копії не буде очищено: %s"
 
 #: fwbackups/operations/backup.py:1165
 #, python-format
@@ -1060,7 +1087,7 @@ msgstr "Вилучення старої резервної копії: `%(a)s' �
 #: fwbackups/operations/backup.py:1235
 #, python-format
 msgid "Updating the previous backup `%s'"
-msgstr ""
+msgstr "Оновлення попередньої резервної копії «%s»"
 
 #: fwbackups/operations/backup.py:1239
 #, fuzzy, python-format
@@ -1078,12 +1105,12 @@ msgstr "Неможливо вилучити набір резервування 
 #: fwbackups/operations/backup.py:1256
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
-msgstr ""
+msgstr "Старі резервні копії: видалено %(removed)i, збережено %(kept)i"
 
 #: fwbackups/operations/backup.py:1269
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
-msgstr ""
+msgstr "Інша резервна копія набору «%s» ще виконується, тому цю пропущено."
 
 #: fwbackups/operations/backup.py:1336
 #, python-format
@@ -1122,7 +1149,7 @@ msgstr "Спроба з’єднання з сервером"
 #: fwbackups/operations/restore.py:201
 #, python-format
 msgid "Restoring to: local folder on %s"
-msgstr ""
+msgstr "Відновлення до: локальна тека на %s"
 
 #: fwbackups/operations/restore.py:204
 msgid "Receiving files from server"
@@ -1206,7 +1233,7 @@ msgstr ""
 #: fwbackups/sshconfig.py:131
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "Конфігурацію SSH застосовано для %(a)s: з'єднання з %(b)s, порт %(c)s"
 
 #: fwbackups/ui/__init__.py:252
 #, fuzzy, python-format
@@ -1293,10 +1320,12 @@ msgstr "Запуск керування fwbackups"
 #: fwbackups/ui/__init__.py:362
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
+"cron не знайдено в цій системі; заплановані резервні копії не "
+"виконуватимуться"
 
 #: fwbackups/ui/__init__.py:365
 msgid "Scheduled backups will not run"
-msgstr ""
+msgstr "Заплановані резервні копії не виконуватимуться"
 
 #: fwbackups/ui/__init__.py:365
 msgid ""
@@ -1306,6 +1335,11 @@ msgid ""
 "\n"
 "You can still run backups manually."
 msgstr ""
+"Службу cron не знайдено у вашій системі. Щоб використовувати заплановані "
+"резервні копії, встановіть службу cron (наприклад, cronie) з вашого "
+"менеджера пакунків і увімкніть її під час завантаження.\n"
+"\n"
+"Ви все одно можете запускати резервні копії вручну."
 
 #: fwbackups/ui/__init__.py:375
 msgid "Would you like to clean up the log file?"
@@ -1374,6 +1408,10 @@ msgid ""
 "schedule backups as a result.\n"
 "Please install a cron service from your package manager and try again."
 msgstr ""
+"У вашій системі не знайдено службу cron, тому fwbackups не зможе планувати "
+"резервні копії.\n"
+"Встановіть службу cron за допомогою вашого менеджера пакунків і повторіть "
+"спробу."
 
 #. Writing without knowing the current entries would discard them
 #: fwbackups/ui/__init__.py:528
@@ -1393,6 +1431,9 @@ msgid ""
 "be read. Your existing crontab entries were not changed.\n"
 "\n"
 msgstr ""
+"Розклад резервного копіювання не оновлено, оскільки не вдалося прочитати "
+"поточний crontab. Наявні записи crontab не було змінено.\n"
+"\n"
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
@@ -1479,6 +1520,10 @@ msgid ""
 "valid.\n"
 "\n"
 msgstr ""
+"Зміни, внесені до розкладу резервного копіювання, можливо, не збереглися "
+"правильно. Якщо ви використовуєте власний запис cron для набору резервного "
+"копіювання, перевірте правильність значень.\n"
+"\n"
 
 #: fwbackups/ui/__init__.py:584
 msgid "fwbackups is working"
@@ -1616,7 +1661,7 @@ msgstr "Виберіть файл(и)"
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510
 msgid "_Open"
-msgstr ""
+msgstr "_Відкрити"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1855,7 +1900,7 @@ msgstr "Не знайдено резервних копій"
 #: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "%(date)s - %(engine)s (partial)"
-msgstr ""
+msgstr "%(date)s - %(engine)s (частково)"
 
 #: fwbackups/ui/__init__.py:1631
 msgid "Please select a backup date."
@@ -1968,6 +2013,9 @@ msgid ""
 "following error occurred:\n"
 "%s"
 msgstr ""
+"Ваші зміни не збережено, попередні налаштування залишено без змін. Сталася "
+"така помилка:\n"
+"%s"
 
 #: fwbackups/ui/__init__.py:2172
 #, python-format
@@ -2249,12 +2297,12 @@ msgstr "/тека"
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
 #: fwbackups/ui/gtk/restore.ui:253
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Пароль або парольна фраза вашого ключа SSH"
 
 #: fwbackups/ui/gtk/backupset.ui:317 fwbackups/ui/gtk/main.ui:646
 #: fwbackups/ui/gtk/restore.ui:266
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "Необов'язково, якщо вказано в ~/.ssh/config"
 
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
 #: fwbackups/ui/gtk/restore.ui:277
@@ -2435,7 +2483,7 @@ msgstr "Йти за посиланнями"
 
 #: fwbackups/ui/gtk/backupset.ui:1426 fwbackups/ui/gtk/main.ui:1026
 msgid "Do not cross filesystems"
-msgstr ""
+msgstr "Не перетинати файлові системи"
 
 #: fwbackups/ui/gtk/backupset.ui:1438 fwbackups/ui/gtk/backupset.ui:1498
 #: fwbackups/ui/gtk/main.ui:1038
@@ -2766,16 +2814,18 @@ msgstr "Призначення"
 
 #: fwbackups/widgets.py:617
 msgid "_Save"
-msgstr ""
+msgstr "_Зберегти"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:639
 msgid "Auto"
-msgstr ""
+msgstr "Авто"
 
 #: fwbackups/widgets.py:640
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Залиште порожнім, щоб використовувати порт для цього хоста з ~/.ssh/config, "
+"або 22, якщо його немає"

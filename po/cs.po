@@ -10,8 +10,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-26 07:50+0000\n"
-"PO-Revision-Date: 2018-06-27 10:52+0000\n"
-"Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
+"PO-Revision-Date: 2026-12-26 08:51+0000\n"
+"Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/fwbackups/"
 "translations/cs/>\n"
 "Language: cs\n"
@@ -20,6 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n "
 "<= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: bin/fwbackups-run.py:41
 msgid ""
@@ -100,11 +101,11 @@ msgstr "Neexistuje žádný engine „%s“"
 
 #: bin/fwbackups-runonce.py:132
 msgid "You must be root to set a niceness below 0"
-msgstr ""
+msgstr "Pro nastavení hodnoty nice pod 0 musíte být root"
 
 #: bin/fwbackups-runonce.py:135
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "Hodnota nice musí být celé číslo mezi -20 a 19"
 
 #: bin/fwbackups-runonce.py:148
 #, fuzzy
@@ -130,29 +131,31 @@ msgstr "fwbackups"
 
 #: data/com.diffingo.fwbackups.desktop.in:3
 msgid "Backup or restore your files"
-msgstr ""
+msgstr "Zálohujte nebo obnovujte své soubory"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "záloha;archiv;archivace;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
-msgstr ""
+msgstr "Bohatě vybavený, uživatelsky přívětivý zálohovací program"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
 "A feature-rich user backup program that allows you to backup your documents "
 "on a one-off or recurring scheduled basis."
 msgstr ""
+"Bohatě vybavený zálohovací program pro uživatele, který umožňuje zálohovat "
+"vaše dokumenty jednorázově nebo podle opakovaného plánu."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:22
 msgid "Main window"
-msgstr ""
+msgstr "Hlavní okno"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:26
 #, fuzzy
@@ -167,7 +170,7 @@ msgstr "Ruční nastavení"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:34
 msgid "Log viewer"
-msgstr ""
+msgstr "Prohlížeč protokolu"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
@@ -198,27 +201,27 @@ msgstr "Při provádění zálohy došlo k chybě!"
 #: fwbackups/config.py:72
 #, python-format
 msgid "Could not create configuration folder `%s':"
-msgstr ""
+msgstr "Nepodařilo se vytvořit konfigurační složku „%s“:"
 
 #: fwbackups/config.py:78
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
-msgstr ""
+msgstr "Nemáte oprávnění ke čtení a zápisu do složky „%s“."
 
 #: fwbackups/config.py:172
 #, python-format
 msgid "Key %s of is not a dictionary of options"
-msgstr ""
+msgstr "Klíč %s není slovníkem možností"
 
 #: fwbackups/config.py:448
 #, python-format
 msgid "Set '%s' failed to pass section validation"
-msgstr ""
+msgstr "Sada '%s' neprošla ověřením sekce"
 
 #: fwbackups/config.py:451
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
-msgstr ""
+msgstr "'%(a)s' není konfigurační soubor sady."
 
 #: fwbackups/config.py:455
 #, python-format
@@ -226,18 +229,19 @@ msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
 "validate"
 msgstr ""
+"Sekce konfigurace 'General' v konfiguraci sady '%s' se nepodařilo ověřit"
 
 #: fwbackups/config.py:458
 #, python-format
 msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
 "validate"
-msgstr ""
+msgstr "Sekce konfigurace 'Times' v konfiguraci sady '%s' se nepodařilo ověřit"
 
 #: fwbackups/config.py:471
 #, python-format
 msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
-msgstr ""
+msgstr "Neznámý klíč volby '%(a)s' nalezen v konfiguraci sady '%(b)s'"
 
 #: fwbackups/config.py:476
 #, python-format
@@ -245,26 +249,31 @@ msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
 "validate: Missing options '%(b)s'"
 msgstr ""
+"Část konfigurace „Možnosti“ v konfiguraci sady „%(a)s“ se nepodařilo ověřit: "
+"Chybí možnosti „%(b)s“"
 
 #: fwbackups/config.py:602
 msgid "One-time configuration failed to pass section validation"
-msgstr ""
+msgstr "Jednorázová konfigurace neprošla ověřením sekce"
 
 #: fwbackups/config.py:605
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
-msgstr ""
+msgstr "'%(a)s' není soubor jednorázové konfigurace."
 
 #: fwbackups/config.py:609
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
 msgstr ""
+"Sekce konfigurace 'General' v souboru jednorázové konfigurace se nepodařilo "
+"ověřit"
 
 #: fwbackups/config.py:621
 #, python-format
 msgid "Unknown option key '%s' present in one-time backup configuration file"
 msgstr ""
+"Neznámý klíč volby '%s' nalezen v souboru konfigurace jednorázové zálohy"
 
 #: fwbackups/config.py:626
 #, python-format
@@ -272,26 +281,29 @@ msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
 "failed to validate: Missing options '%s'"
 msgstr ""
+"Sekce konfigurace 'Options' v souboru konfigurace jednorázové zálohy se "
+"nepodařilo ověřit: Chybí volby '%s'"
 
 #: fwbackups/config.py:721
 msgid "Restore configuration failed to pass section validation"
-msgstr ""
+msgstr "Konfigurace obnovy neprošla ověřením sekce"
 
 #: fwbackups/config.py:724
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
-msgstr ""
+msgstr "'%(a)s' není soubor konfigurace obnovy."
 
 #: fwbackups/config.py:728
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
 msgstr ""
+"Sekce konfigurace 'General' v souboru konfigurace obnovy se nepodařilo ověřit"
 
 #: fwbackups/config.py:738
 #, python-format
 msgid "Unknown option key '%s' present in restore configuration file"
-msgstr ""
+msgstr "Neznámý klíč volby '%s' nalezen v souboru konfigurace obnovy"
 
 #: fwbackups/config.py:743
 #, python-format
@@ -299,25 +311,27 @@ msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
 "validate: Missing options '%s'"
 msgstr ""
+"Sekce konfigurace 'Options' v souboru konfigurace obnovy se nepodařilo "
+"ověřit: Chybí volby '%s'"
 
 #: fwbackups/config.py:826
 msgid "Preferences failed to pass section validation"
-msgstr ""
+msgstr "Předvolby neprošly ověřením sekce"
 
 #: fwbackups/config.py:829
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
-msgstr ""
+msgstr "„{path}“ není soubor předvoleb fwbackups."
 
 #: fwbackups/config.py:833
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
-msgstr ""
+msgstr "Část konfigurace „Obecné“ v souboru předvoleb se nepodařilo ověřit"
 
 #: fwbackups/config.py:844
 #, python-format
 msgid "Unknown option key '%s' present in preferences file"
-msgstr ""
+msgstr "V souboru předvoleb je přítomen neznámý klíč možnosti '%s'"
 
 #: fwbackups/config.py:849
 #, python-format
@@ -325,6 +339,8 @@ msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
 "Missing options '%s'"
 msgstr ""
+"Sekce konfigurace 'Options' v souboru předvoleb se nepodařilo ověřit: Chybí "
+"volby '%s'"
 
 #: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
 #, fuzzy
@@ -334,20 +350,20 @@ msgstr "Nepodařilo se vytvořit zálohu /etc/crontab"
 
 #: fwbackups/diagnostics.py:65
 msgid "unknown"
-msgstr ""
+msgstr "neznámý"
 
 #: fwbackups/diagnostics.py:161
 msgid "native"
-msgstr ""
+msgstr "nativní"
 
 #: fwbackups/diagnostics.py:170
 #, python-format
 msgid "Flatpak, runtime %s"
-msgstr ""
+msgstr "Flatpak, runtime %s"
 
 #: fwbackups/diagnostics.py:171
 msgid "Flatpak"
-msgstr ""
+msgstr "Flatpak"
 
 #: fwbackups/diagnostics.py:180
 #, python-format
@@ -355,6 +371,9 @@ msgid ""
 "Environment: fwbackups %(version)s (%(packaging)s), Python %(python)s, "
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
+"Prostředí: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
+"jádro %(kernel)s, jazykové nastavení %(locale)s, kódování názvu souboru %"
+"(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
@@ -363,62 +382,62 @@ msgstr ""
 
 #: fwbackups/diagnostics.py:197
 msgid "scheduled or other non-interactive run"
-msgstr ""
+msgstr "plánované nebo jiné neinteraktivní spuštění"
 
 #: fwbackups/diagnostics.py:198
 msgid "started from a terminal"
-msgstr ""
+msgstr "spuštěno z terminálu"
 
 #: fwbackups/diagnostics.py:199
 msgid "started manually from the fwbackups window"
-msgstr ""
+msgstr "spuštěno ručně z okna fwbackups"
 
 #: fwbackups/diagnostics.py:200
 msgid "one-time backup"
-msgstr ""
+msgstr "jednorázová záloha"
 
 #: fwbackups/diagnostics.py:206
 #, python-format
 msgid "Run type: %(trigger)s; running as root: %(root)s"
-msgstr ""
+msgstr "Typ spuštění: %(trigger)s; spuštěno jako root: %(root)s"
 
 #: fwbackups/diagnostics.py:208
 msgid "yes"
-msgstr ""
+msgstr "ano"
 
 #: fwbackups/diagnostics.py:208
 msgid "no"
-msgstr ""
+msgstr "ne"
 
 #: fwbackups/diagnostics.py:247
 #, python-format
 msgid "%s: not found"
-msgstr ""
+msgstr "%s: nenalezeno"
 
 #: fwbackups/diagnostics.py:250
 #, python-format
 msgid "%s: unknown version"
-msgstr ""
+msgstr "%s: neznámá verze"
 
 #: fwbackups/diagnostics.py:268
 #, python-format
 msgid "Tools: %s"
-msgstr ""
+msgstr "Nástroje: %s"
 
 #: fwbackups/diagnostics.py:390
 #, python-format
 msgid "%(type)s filesystem, free space unknown"
-msgstr ""
+msgstr "%(type)s souborový systém, volné místo neznámé"
 
 #: fwbackups/diagnostics.py:391
 #, python-format
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
-msgstr ""
+msgstr "%(type)s souborový systém, volné %(free)s z %(total)s"
 
 #: fwbackups/diagnostics.py:439
 #, python-format
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr ""
+msgstr "Verze serveru SSH: %(banner)s; ověřeno pomocí: %(method)s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
 #, python-format
@@ -432,12 +451,12 @@ msgstr ""
 #: fwbackups/filecopy.py:176
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
-msgstr ""
+msgstr "„%s“ není soubor, složka ani odkaz! Přeskakuje se."
 
 #: fwbackups/fwlogger.py:73
 #, python-format
 msgid "Could not set up the logger: %s"
-msgstr ""
+msgstr "Nepodařilo se nastavit protokolování: %s"
 
 #: fwbackups/hostfiles.py:56
 #, python-format
@@ -450,12 +469,12 @@ msgstr ""
 
 #: fwbackups/operations/__init__.py:81
 msgid "Canceling the current operation!"
-msgstr ""
+msgstr "Rušení aktuální operace!"
 
 #: fwbackups/operations/__init__.py:85
 #, python-format
 msgid "Stopping process with ID %s"
-msgstr ""
+msgstr "Zastavování procesu s ID %s"
 
 #: fwbackups/operations/__init__.py:88
 #, fuzzy, python-format
@@ -469,7 +488,7 @@ msgstr "Operace byla zrušena."
 #: fwbackups/operations/__init__.py:109
 #, python-format
 msgid "Error handling file `%s'"
-msgstr ""
+msgstr "Chyba při zpracování souboru „%s“"
 
 #: fwbackups/operations/__init__.py:110
 #, python-format
@@ -493,7 +512,7 @@ msgstr "Vytvořena cílová složka „%s“"
 #: fwbackups/operations/__init__.py:133
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
-msgstr ""
+msgstr "Cílovou složku „%(a)s“ se nepodařilo vytvořit: %(b)s"
 
 #: fwbackups/operations/__init__.py:137
 #, python-format
@@ -501,6 +520,8 @@ msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
 "backed up system files, this operation may fail."
 msgstr ""
+"Nemáte oprávnění ke čtení a zápisu v cíli „%s“ – pokud jste zálohovali "
+"systémové soubory, tato operace může selhat."
 
 #: fwbackups/operations/backup.py:127
 #, python-format
@@ -544,33 +565,33 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:269
 msgid "The backup was interrupted before it finished."
-msgstr ""
+msgstr "Záloha byla přerušena před dokončením."
 
 #: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
 #, python-format
 msgid "`%s' exists and will be overwritten."
-msgstr ""
+msgstr "„%s“ existuje a bude přepsáno."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
 msgid "No backup was created at `%s'."
-msgstr ""
+msgstr "Na „%s“ nebyla vytvořena žádná záloha."
 
 #: fwbackups/operations/backup.py:310
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
-msgstr ""
+msgstr "Záloha skončila s chybami. Byla uložena jako částečná záloha „%s“."
 
 #. not supported by every filesystem
 #: fwbackups/operations/backup.py:320
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
-msgstr ""
+msgstr "Nepodařilo se synchronizovat „%(a)s“ na disk: %(b)s"
 
 #: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
 #, python-format
 msgid "Removing incomplete backup `%s'"
-msgstr ""
+msgstr "Odstraňování nedokončené zálohy „%s“"
 
 #: fwbackups/operations/backup.py:344
 #, fuzzy, python-format
@@ -581,17 +602,17 @@ msgstr "Nedaří se uložit plán záloh"
 #: fwbackups/operations/backup.py:363
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
-msgstr ""
+msgstr "Nepodařilo se shromáždit diagnostické informace o prostředí: %s"
 
 #: fwbackups/operations/backup.py:373
 #, python-format
 msgid "Set options: %s"
-msgstr ""
+msgstr "Možnosti sady: %s"
 
 #: fwbackups/operations/backup.py:375
 #, python-format
 msgid "Could not summarize the set options: %s"
-msgstr ""
+msgstr "Nepodařilo se shrnout nastavení sady: %s"
 
 #: fwbackups/operations/backup.py:404
 #, fuzzy, python-format
@@ -603,7 +624,7 @@ msgstr "Cílová složka „%s“ existuje"
 #: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Staging folder: local folder on %s"
-msgstr ""
+msgstr "Dočasná složka: místní složka na %s"
 
 #: fwbackups/operations/backup.py:416
 #, fuzzy, python-format
@@ -616,11 +637,13 @@ msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
+"Cíl: vzdálená složka (SSH); server neoznámil svůj souborový systém ani volné "
+"místo"
 
 #: fwbackups/operations/backup.py:423
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
-msgstr ""
+msgstr "Nepodařilo se shromáždit diagnostiku cíle: %s"
 
 #: fwbackups/operations/backup.py:429
 #, fuzzy, python-format
@@ -630,7 +653,7 @@ msgstr "Záloha"
 #: fwbackups/operations/backup.py:433
 #, python-format
 msgid "archive size %s"
-msgstr ""
+msgstr "velikost archivu %s"
 
 #: fwbackups/operations/backup.py:436
 #, fuzzy, python-format
@@ -647,7 +670,7 @@ msgstr "Nedaří se uložit plán záloh"
 #: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
-msgstr ""
+msgstr "Cesta „%s“ chybí nebo ji nelze přečíst. Záloha bude neúplná."
 
 #: fwbackups/operations/backup.py:459
 #, python-format
@@ -694,12 +717,15 @@ msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
 msgstr ""
+"Byla povolena volba Nepřekračovat hranice systému souborů, ale nástroj tar v "
+"systému MacOS tuto možnost nepodporuje. Zakažte tuto volbu v nastavení "
+"zálohy a zkuste to znovu."
 
 #. no reason to give up a finished backup
 #: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
-msgstr ""
+msgstr "Nepodařilo se odstranit dočasný soubor „%(a)s“: %(b)s"
 
 #: fwbackups/operations/backup.py:611
 #, fuzzy, python-format
@@ -710,25 +736,29 @@ msgstr "Pokus o připojení k serveru"
 #: fwbackups/operations/backup.py:624
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
-msgstr ""
+msgstr "Připojení k hostiteli SFTP {RemoteHost} bylo úspěšné."
 
 #: fwbackups/operations/backup.py:628
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
-msgstr ""
+msgstr "Připojení bylo úspěšné, ale cílová cesta SFTP „%s“ není složka."
 
 #: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
 msgstr ""
+"Spojení bylo navázáno, ale ověření se nezdařilo. Zkontrolujte uživatelské "
+"jméno a heslo a zkuste to znovu."
 
 #: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
 msgstr ""
+"Časový limit připojení k serveru vypršel. Zkontrolujte nastavení a zkuste to "
+"znovu."
 
 #: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
 #, python-format
@@ -746,32 +776,36 @@ msgid ""
 "occurred: %s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Nepodařilo se navázat spojení se serverem, protože došlo k chybě: %s\n"
+"Zkontrolujte prosím svá nastavení a zkuste to znovu."
 
 #: fwbackups/operations/backup.py:645
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
 msgstr ""
+"Cíl zálohy nebyl nalezen, nebo do něj nelze zapisovat kvůli nedostatečným "
+"oprávněním."
 
 #: fwbackups/operations/backup.py:650
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
-msgstr ""
+msgstr "Připojení k serveru SFTP {RemoteHost} selhalo:"
 
 #: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
 #, python-format
 msgid "Starting subprocess with PID %s"
-msgstr ""
+msgstr "Spouštění podprocesu s PID %s"
 
 #: fwbackups/operations/backup.py:715
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
-msgstr ""
+msgstr "Podproces s PID %(a)s skončil se stavem %(b)s"
 
 #: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
-msgstr ""
+msgstr "Proces skončil se stavem %(a)s. Chyby: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
 #: fwbackups/operations/backup.py:723
@@ -780,27 +814,29 @@ msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
+"Příkaz zálohy byl úspěšný, ale vypsal tyto zprávy:\n"
+"%s"
 
 #: fwbackups/operations/backup.py:733
 #, python-format
 msgid "%(status)s (%(count)i times)"
-msgstr ""
+msgstr "%(status)s (%(count)ikrát)"
 
 #: fwbackups/operations/backup.py:736
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
-msgstr ""
+msgstr "Návratový kód %(tool)s: %(statuses)s"
 
 #: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
 #: fwbackups/operations/backup.py:796
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
-msgstr ""
+msgstr "Zálohování cesty %(a)i/%(b)i: %(c)s"
 
 #: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
-msgstr ""
+msgstr "Spouští se příkaz: nice -n %(a)i %(b)s %(c)s"
 
 #: fwbackups/operations/backup.py:771
 #, python-format
@@ -808,6 +844,8 @@ msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
 "disabled."
 msgstr ""
+"Použití %s: Je nutné zálohovat všechny cesty najednou – oznámení o průběhu "
+"bude zakázáno."
 
 #: fwbackups/operations/backup.py:781
 #, python-brace-format
@@ -815,12 +853,16 @@ msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
+"Připojeno k serveru SFTP {RemoteHost}; cesty se zálohují přímo na vzdáleného "
+"hostitele."
 
 #: fwbackups/operations/backup.py:812
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Nejedná se o soubor ani složku, nebo se složku pro něj nepodařilo vytvořit "
+"na serveru."
 
 #: fwbackups/operations/backup.py:816
 #, python-format
@@ -828,6 +870,8 @@ msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
 "%(b)s"
 msgstr ""
+"Nepodařilo se nahrát celou cestu „%(a)s“ na server:\n"
+"%(b)s"
 
 #. Not an error: some servers don't support it, and no data is missing
 #: fwbackups/operations/backup.py:829
@@ -842,11 +886,12 @@ msgstr ""
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Nahráno %(files)i souborů na server: odesláno %(local)s, přijato %(remote)s"
 
 #: fwbackups/operations/backup.py:849
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
-msgstr ""
+msgstr "Spouštím příkaz: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
 #: fwbackups/operations/backup.py:863
 #, python-brace-format
@@ -854,6 +899,8 @@ msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
+"Nepodařilo se odeslat záložní archiv na vzdálený server, protože dočasný cíl "
+"„{dest}“ nebyl nalezen"
 
 #: fwbackups/operations/backup.py:866
 msgid "Sending files to server via SFTP"
@@ -861,12 +908,12 @@ msgstr "Odesílání souborů na server prostřednictvím SFTP"
 
 #: fwbackups/operations/backup.py:874
 msgid "The destination folder on the server could not be used."
-msgstr ""
+msgstr "Cílovou složku na serveru nelze použít."
 
 #: fwbackups/operations/backup.py:875
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
-msgstr ""
+msgstr "Archiv byl nahrán na server: odesláno %(local)s, přijato %(remote)s"
 
 #. the uploaded file is cut off
 #: fwbackups/operations/backup.py:884
@@ -877,35 +924,37 @@ msgstr "Nedaří se uložit plán záloh"
 
 #: fwbackups/operations/backup.py:897
 msgid "This function is designed to be subclassed"
-msgstr ""
+msgstr "Tato funkce je určena k tomu, aby byla přetížena v podtřídě"
 
 #: fwbackups/operations/backup.py:908
 msgid "Starting one-time backup operation"
-msgstr ""
+msgstr "Spouští se jednorázová operace zálohování"
 
 #: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
 msgid "There are no paths to backup!"
-msgstr ""
+msgstr "Nejsou zadány žádné cesty k zálohování!"
 
 #: fwbackups/operations/backup.py:988
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"Do tohoto cíle byla ve stejné minutě spuštěna jiná jednorázová záloha. "
+"Zkuste to prosím za minutu znovu."
 
 #: fwbackups/operations/backup.py:1012
 msgid "Finished one-time backup"
-msgstr ""
+msgstr "Jednorázová záloha dokončena"
 
 #. Execute the command
 #: fwbackups/operations/backup.py:1105
 #, python-format
 msgid "Executing '%s' command"
-msgstr ""
+msgstr "Spouštím příkaz „%s“"
 
 #: fwbackups/operations/backup.py:1123
 msgid "Command returned with a non-zero exit status!"
-msgstr ""
+msgstr "Příkaz vrátil nenulový návratový kód!"
 
 #: fwbackups/operations/backup.py:1142
 #, python-format
@@ -913,11 +962,13 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Nepodařilo se zjistit, zda již neběží jiná záloha této sady, proto nebudou "
+"nedokončené zálohy vyčištěny: %s"
 
 #: fwbackups/operations/backup.py:1165
 #, python-format
 msgid "Removing old backup `%s'"
-msgstr ""
+msgstr "Odstraňuji starou zálohu „%s“"
 
 #: fwbackups/operations/backup.py:1177
 #, python-format
@@ -932,7 +983,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:1239
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
-msgstr ""
+msgstr "Pokračuji v nedokončené záloze „%s“"
 
 #. the backup itself is fine
 #: fwbackups/operations/backup.py:1254
@@ -944,26 +995,28 @@ msgstr "Nedaří se uložit plán záloh"
 #: fwbackups/operations/backup.py:1256
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
-msgstr ""
+msgstr "Staré zálohy: %(removed)i odstraněno, %(kept)i ponecháno"
 
 #: fwbackups/operations/backup.py:1269
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
+"Jiná záloha zálohovací sady „%s“ stále probíhá, proto byla tato záloha "
+"přeskočena."
 
 #: fwbackups/operations/backup.py:1336
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
-msgstr ""
+msgstr "Spouští se automatická operace zálohování sady „%s“"
 
 #: fwbackups/operations/backup.py:1373
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
-msgstr ""
+msgstr "Dokončena automatická záloha sady „%s“"
 
 #: fwbackups/operations/restore.py:92
 msgid "Starting restore operation"
-msgstr ""
+msgstr "Spouštím obnovení"
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:126
@@ -988,40 +1041,40 @@ msgstr "Pokus o připojení k serveru"
 #: fwbackups/operations/restore.py:201
 #, python-format
 msgid "Restoring to: local folder on %s"
-msgstr ""
+msgstr "Obnovuji do: místní složka na %s"
 
 #: fwbackups/operations/restore.py:204
 msgid "Receiving files from server"
-msgstr ""
+msgstr "Přijímám soubory ze serveru"
 
 #: fwbackups/operations/restore.py:220
 #, python-format
 msgid "Could not receive file from server: %s"
-msgstr ""
+msgstr "Ze serveru se nepodařilo přijmout soubor: %s"
 
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
 #: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
 msgid "Finished restore operation"
-msgstr ""
+msgstr "Operace obnovení dokončena"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:235
 #, python-format
 msgid "Source `%s' is not a file or folder!"
-msgstr ""
+msgstr "Zdroj „%s“ není soubor ani složka!"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:242
 #, python-format
 msgid "Source `%s' is not an archive!"
-msgstr ""
+msgstr "Zdroj „%s“ není archiv!"
 
 #: fwbackups/operations/restore.py:246
 #, python-format
 msgid "Source `%s' is not a folder"
-msgstr ""
+msgstr "Zdroj „%s“ není složka"
 
 #: fwbackups/operations/restore.py:259
 #, fuzzy, python-format
@@ -1034,7 +1087,7 @@ msgstr "Předvolby se nedaří načíst"
 #: fwbackups/operations/restore.py:275
 #, python-format
 msgid "Traceback: %s"
-msgstr ""
+msgstr "Trasování: %s"
 
 #. Not a name that a folder can contain. A malicious server could use
 #. one like `../name' to write outside of the folder to restore to.
@@ -1048,7 +1101,7 @@ msgstr ""
 #: fwbackups/sftp.py:486
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
-msgstr ""
+msgstr "„%s“ není soubor, složka ani odkaz! Přeskakuje se."
 
 #. paramiko raises many kinds for a malformed file
 #: fwbackups/sshconfig.py:70
@@ -1088,19 +1141,19 @@ msgstr "Nečinné"
 #. Default progressbars...
 #: fwbackups/ui/__init__.py:260 fwbackups/ui/__init__.py:1235
 msgid "Click 'Backup Set Now' to begin"
-msgstr ""
+msgstr "Začněte kliknutím na „Zálohovat sadu nyní“"
 
 #: fwbackups/ui/__init__.py:261
 msgid "Click 'Start Backup' to begin"
-msgstr ""
+msgstr "Začněte kliknutím na „Spustit zálohování“"
 
 #: fwbackups/ui/__init__.py:262
 msgid "Click 'Start Restore' to begin"
-msgstr ""
+msgstr "Začněte kliknutím na „Spustit obnovení“"
 
 #: fwbackups/ui/__init__.py:286
 msgid "Could not setup the fwbackups configuration folder"
-msgstr ""
+msgstr "Nepodařilo se nastavit konfigurační složku aplikace fwbackups"
 
 #: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
 #, python-format
@@ -1122,6 +1175,9 @@ msgid ""
 "Would you like to initialize a new one from the default values? If not, "
 "fwbackups will exit."
 msgstr ""
+"Soubor s předvolbami může být poškozený a aplikace fwbackups jej nemohla "
+"přečíst. Chcete inicializovat nový soubor s výchozími hodnotami? Pokud ne, "
+"fwbackups se ukončí."
 
 #: fwbackups/ui/__init__.py:324
 msgid "Could not setup the logger"
@@ -1140,6 +1196,13 @@ msgid ""
 "run automatically</b>.\n"
 "<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."
 msgstr ""
+"Kvůli určitým zásadním změnám ve fwbackups musí být vaše konfigurace "
+"importována ručně. Chcete-li to provést, spusťte fwbackups jako uživatel "
+"root a v nabídce vyberte <i>Soubor > Importovat</i>, čímž importujete svou "
+"starou konfiguraci.\n"
+"Pokud tuto akci neprovedete, zálohy z verze 1.42.x <b>se nebudou spouštět "
+"automaticky</b>.\n"
+"<i>Tip: Konfigurace verze 1.42.x byla uložena v /etc/fwbackups</i>."
 
 #: fwbackups/ui/__init__.py:352
 msgid "fwbackups administrator started"
@@ -1147,11 +1210,11 @@ msgstr "Správa fwbackup spuštěna"
 
 #: fwbackups/ui/__init__.py:362
 msgid "cron was not found on this system; scheduled backups will not run"
-msgstr ""
+msgstr "V tomto systému nebyl nalezen cron; naplánované zálohy se nespustí"
 
 #: fwbackups/ui/__init__.py:365
 msgid "Scheduled backups will not run"
-msgstr ""
+msgstr "Naplánované zálohy se nespustí"
 
 #: fwbackups/ui/__init__.py:365
 msgid ""
@@ -1161,6 +1224,11 @@ msgid ""
 "\n"
 "You can still run backups manually."
 msgstr ""
+"V systému nebyl nalezen démon cron. Chcete-li používat naplánované zálohy, "
+"nainstalujte si cronovou službu (například cronie) ze svého správce balíčků "
+"a povolte její spouštění při startu.\n"
+"\n"
+"Zálohy stále můžete spouštět ručně."
 
 #: fwbackups/ui/__init__.py:375
 msgid "Would you like to clean up the log file?"
@@ -1172,6 +1240,8 @@ msgid ""
 "The log file is becoming large (%s). Would you like to clear it? This will "
 "permanently remove all entries from the log."
 msgstr ""
+"Soubor protokolu se zvětšuje (%s). Chcete jej vymazat? Tím trvale odstraníte "
+"všechny záznamy z protokolu."
 
 #. else the window would not open
 #: fwbackups/ui/__init__.py:500
@@ -1183,6 +1253,8 @@ msgid ""
 "You may wish to edit /etc/crontab manually and remove any fwbackups-related "
 "lines."
 msgstr ""
+"Možná budete chtít ručně upravit soubor /etc/crontab a odstranit řádky "
+"týkající se fwbackups."
 
 #: fwbackups/ui/__init__.py:501
 msgid "Could not create a backup of /etc/crontab; refusing to clean up."
@@ -1201,6 +1273,8 @@ msgid ""
 "fwbackups was unable to clean up the system crontab: %s. You may wish to "
 "edit /etc/crontab manually and remove any fwbackups-related lines."
 msgstr ""
+"fwbackups se nepodařilo vyčistit systémový crontab: %s. Možná budete chtít "
+"ručně upravit soubor /etc/crontab a odstranit řádky týkající se fwbackups."
 
 #: fwbackups/ui/__init__.py:511
 msgid "Cleanup of the system crontab failed"
@@ -1216,7 +1290,7 @@ msgstr "Čekejte… znovuvytváří se crontab"
 
 #: fwbackups/ui/__init__.py:524
 msgid "Failed to schedule backups"
-msgstr ""
+msgstr "Naplánování záloh se nezdařilo"
 
 #: fwbackups/ui/__init__.py:524
 msgid ""
@@ -1224,6 +1298,9 @@ msgid ""
 "schedule backups as a result.\n"
 "Please install a cron service from your package manager and try again."
 msgstr ""
+"Ve vašem systému nebyla nalezena služba cron, a aplikace fwbackups proto "
+"nebude moci naplánovat zálohy.\n"
+"Nainstalujte prosím službu cron ze svého správce balíčků a zkuste to znovu."
 
 #. Writing without knowing the current entries would discard them
 #: fwbackups/ui/__init__.py:528
@@ -1243,13 +1320,16 @@ msgid ""
 "be read. Your existing crontab entries were not changed.\n"
 "\n"
 msgstr ""
+"Plán záloh nebyl aktualizován, protože se nepodařilo přečíst aktuální "
+"crontab. Vaše stávající položky v crontabu nebyly změněny.\n"
+"\n"
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
 #: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
-msgstr ""
+msgstr "Nepodařilo se zpracovat konfiguraci sady „%s“"
 
 #: fwbackups/ui/__init__.py:543
 #, python-format
@@ -1257,6 +1337,8 @@ msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
 "properly scheduled. Other sets are unaffected by this error."
 msgstr ""
+"Konfigurační soubor sady „%s“ se nepodařilo ověřit, proto nemusí být správně "
+"naplánován. Ostatní sady touto chybou nejsou ovlivněny."
 
 #: fwbackups/ui/__init__.py:550
 #, python-format
@@ -1264,16 +1346,20 @@ msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
 "a bug report."
 msgstr ""
+"Interní chyba: vygenerovaný záznam pro sadu „%s“ nebylo možné zpracovat. "
+"Odešlete prosím hlášení o chybě."
 
 #: fwbackups/ui/__init__.py:553
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
-msgstr ""
+msgstr "Nepodařilo se naplánovat automatické zálohy pro sadu „%s“"
 
 #: fwbackups/ui/__init__.py:554
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
+"Aplikaci fwbackups se nepodařilo znovu vytvořit položku crontab, protože "
+"došlo k chybě:\n"
 
 #: fwbackups/ui/__init__.py:555
 #, python-format
@@ -1288,7 +1374,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:558
 #, python-format
 msgid "Saving set `%s' to the crontab"
-msgstr ""
+msgstr "Ukládání sady „%s“ do crontab"
 
 #: fwbackups/ui/__init__.py:568
 #, python-format
@@ -1300,6 +1386,8 @@ msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
 msgstr ""
+"Byla obnovena záloha souboru crontab; poslední změny plánu zálohování nebyly "
+"uloženy."
 
 #: fwbackups/ui/__init__.py:574
 #, fuzzy, python-brace-format
@@ -1318,6 +1406,9 @@ msgid ""
 "valid.\n"
 "\n"
 msgstr ""
+"Změny provedené v plánu záloh nemusely být správně uloženy. Pokud používáte "
+"vlastní záznam cronu pro sadu záloh, ověřte, že jsou hodnoty platné.\n"
+"\n"
 
 #: fwbackups/ui/__init__.py:584
 msgid "fwbackups is working"
@@ -1350,7 +1441,7 @@ msgstr "Nedaří se ukončit vlákno %s!"
 
 #: fwbackups/ui/__init__.py:609
 msgid "Please submit a bug report and include this message."
-msgstr ""
+msgstr "Odešlete prosím hlášení o chybě a přiložte tuto zprávu."
 
 #. Shutdown logging & quit the GTK mainloop
 #: fwbackups/ui/__init__.py:613
@@ -1363,7 +1454,7 @@ msgstr "Vytváří se vlákno"
 
 #: fwbackups/ui/__init__.py:625
 msgid "testConnection(): Creating thread"
-msgstr ""
+msgstr "testConnection(): Vytváření vlákna"
 
 #: fwbackups/ui/__init__.py:628
 msgid "Attempting to connect"
@@ -1372,7 +1463,7 @@ msgstr "Pokus o připojení"
 #: fwbackups/ui/__init__.py:633
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
-msgstr ""
+msgstr "testConnection(): Vlákno se vrací s návratovou hodnotou %s"
 
 #: fwbackups/ui/__init__.py:635
 msgid "Success!"
@@ -1381,11 +1472,11 @@ msgstr "Úspěch!"
 #: fwbackups/ui/__init__.py:635
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
-msgstr ""
+msgstr "fwbackups se úspěšně připojil a ověřil na „%s“."
 
 #: fwbackups/ui/__init__.py:637
 msgid "Remote destination is not usable"
-msgstr ""
+msgstr "Vzdálený cíl není použitelný"
 
 #: fwbackups/ui/__init__.py:637
 #, python-format
@@ -1393,6 +1484,8 @@ msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
 "Please verify your settings and try again."
 msgstr ""
+"Složka „%(a)s“ na „%(b)s“ buď neexistuje, nebo se nejedná o složku. "
+"Zkontrolujte prosím svá nastavení a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
 msgid "Authentication failed"
@@ -1404,20 +1497,22 @@ msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
 "verify the username and password and try again."
 msgstr ""
+"Připojení k „%s“ bylo navázáno, ale ověření se nezdařilo. Zkontrolujte "
+"prosím uživatelské jméno a heslo a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:641
 #, python-format
 msgid "The server '%s' is not responding"
-msgstr ""
+msgstr "Server „%s“ neodpovídá"
 
 #: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
 msgid "Please verify your settings and try again."
-msgstr ""
+msgstr "Zkontrolujte prosím svá nastavení a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
 #, python-format
 msgid "A connection to '%s' could not be established"
-msgstr ""
+msgstr "Nepodařilo se navázat spojení s „%s“"
 
 #: fwbackups/ui/__init__.py:643
 #, python-format
@@ -1427,7 +1522,7 @@ msgstr "Chyba %(a)s: %(b)s"
 #: fwbackups/ui/__init__.py:645
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
-msgstr ""
+msgstr "Chyba: %s. Zkontrolujte prosím svá nastavení a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
 #: fwbackups/ui/__init__.py:1523
@@ -1451,7 +1546,7 @@ msgstr "Zvolit soubory"
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510
 msgid "_Open"
-msgstr ""
+msgstr "_Otevřít"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1464,7 +1559,7 @@ msgstr "Ruší se…"
 
 #: fwbackups/ui/__init__.py:664
 msgid "Configuration files (*.conf)"
-msgstr ""
+msgstr "Konfigurační soubory (*.conf)"
 
 #: fwbackups/ui/__init__.py:725
 msgid "File Exists"
@@ -1473,16 +1568,16 @@ msgstr "Soubor existuje"
 #: fwbackups/ui/__init__.py:726
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
-msgstr ""
+msgstr "Soubor '%s.conf' již existuje! Chcete jej přepsat?"
 
 #: fwbackups/ui/__init__.py:732
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
-msgstr ""
+msgstr "Sada „%(a)s“ exportována do „%(b)s“"
 
 #: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
-msgstr ""
+msgstr "Exportovat sady"
 
 #: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
 #: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
@@ -1494,11 +1589,11 @@ msgstr "Zvolit složky"
 
 #: fwbackups/ui/__init__.py:752
 msgid "Sets exported"
-msgstr ""
+msgstr "Sady exportovány"
 
 #: fwbackups/ui/__init__.py:752
 msgid "The selected sets were exported successfully."
-msgstr ""
+msgstr "Vybrané sady byly úspěšně exportovány."
 
 #: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
 #: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
@@ -1508,11 +1603,11 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:779
 msgid "You must select a set to duplicate."
-msgstr ""
+msgstr "Musíte vybrat sadu k duplikování."
 
 #: fwbackups/ui/__init__.py:783
 msgid "_copy"
-msgstr ""
+msgstr "_kopie"
 
 #: fwbackups/ui/__init__.py:890
 msgid "A feature-rich user backup program"
@@ -1521,7 +1616,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:935
 #, python-format
 msgid "Resetting preference '%(a)s' to 0"
-msgstr ""
+msgstr "Resetování předvolby „%(a)s“ na 0"
 
 #: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
 #: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
@@ -1541,16 +1636,16 @@ msgstr "Vyplňte kolonku Složka."
 
 #: fwbackups/ui/__init__.py:1162
 msgid "You must select a set to edit."
-msgstr ""
+msgstr "Musíte vybrat sadu k úpravě."
 
 #: fwbackups/ui/__init__.py:1179
 msgid "You must select a set to remove."
-msgstr ""
+msgstr "Musíte vybrat sadu k odstranění."
 
 #: fwbackups/ui/__init__.py:1181
 #, python-format
 msgid "Delete backup set '%s'?"
-msgstr ""
+msgstr "Odstranit zálohovací sadu „%s“?"
 
 #: fwbackups/ui/__init__.py:1181
 msgid ""
@@ -1558,6 +1653,8 @@ msgid ""
 "action will not delete any existing backups, or files and folders associated "
 "with the set."
 msgstr ""
+"Tato akce trvale odstraní konfiguraci sady záloh. Tato akce neodstraní žádné "
+"existující zálohy ani soubory a složky přidružené k sadě."
 
 #: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
 #, python-format
@@ -1565,6 +1662,8 @@ msgid ""
 "An error occured while removing set `%(a)s':\n"
 "%(b)s"
 msgstr ""
+"Při odstraňování sady „%(a)s“ došlo k chybě:\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1189
 #, python-format
@@ -1574,12 +1673,12 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1197
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
-msgstr ""
+msgstr "Nepodařilo se odstranit automatický plán zálohování pro sadu „%s“"
 
 #: fwbackups/ui/__init__.py:1201
 #, python-format
 msgid "Removing set `%s'"
-msgstr ""
+msgstr "Odstraňování sady „%s“"
 
 #: fwbackups/ui/__init__.py:1211
 #, python-format
@@ -1587,10 +1686,12 @@ msgid ""
 "An unexpected error occured while attempting to obtain the selected set:\n"
 "%s"
 msgstr ""
+"Při pokusu o získání vybrané sady došlo k neočekávané chybě:\n"
+"%s"
 
 #: fwbackups/ui/__init__.py:1253
 msgid "You must select a set to restore."
-msgstr ""
+msgstr "Musíte vybrat sadu, kterou chcete obnovit."
 
 #: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
 msgid "Please fill in the Folder field."
@@ -1598,29 +1699,29 @@ msgstr "Vyplňte kolonku Složka."
 
 #: fwbackups/ui/__init__.py:1418
 msgid "Log cleared"
-msgstr ""
+msgstr "Protokol vymazán"
 
 #: fwbackups/ui/__init__.py:1423
 msgid "Clear the old log entries?"
-msgstr ""
+msgstr "Vymazat staré záznamy protokolu?"
 
 #: fwbackups/ui/__init__.py:1424
 msgid "This action will permanently remove all log entries."
-msgstr ""
+msgstr "Tato akce trvale odstraní všechny záznamy protokolu."
 
 #: fwbackups/ui/__init__.py:1442
 #, python-format
 msgid "Log saved to file `%s'"
-msgstr ""
+msgstr "Protokol uložen do souboru „%s“"
 
 #: fwbackups/ui/__init__.py:1508
 msgid "Previous backups could not be found"
-msgstr ""
+msgstr "Předchozí zálohy nebyly nalezeny"
 
 #: fwbackups/ui/__init__.py:1509
 #, python-format
 msgid "The destination folder for set '%s' was not found."
-msgstr ""
+msgstr "Cílová složka pro sadu „%s“ nebyla nalezena."
 
 #: fwbackups/ui/__init__.py:1512
 #, python-format
@@ -1628,6 +1729,8 @@ msgid ""
 "fwbackups was unable to authenticate on the remote server. Please verify the "
 "username and password for set '%s' and try again."
 msgstr ""
+"fwbackups se nepodařilo ověřit na vzdáleném serveru. Zkontrolujte prosím "
+"uživatelské jméno a heslo pro sadu „%s“ a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:1514
 msgid "Remote server is not responding"
@@ -1644,6 +1747,9 @@ msgid ""
 "Error %(a)s: %(b)s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Připojení k serveru se nepodařilo navázat:\n"
+"Chyba %(a)s: %(b)s\n"
+"Zkontrolujte prosím svá nastavení a zkuste to znovu."
 
 #: fwbackups/ui/__init__.py:1535
 #, python-format
@@ -1651,17 +1757,21 @@ msgid ""
 "Error obtaining file listing in destination %(a)s:\n"
 "%(b)s"
 msgstr ""
+"Chyba při získávání seznamu souborů v cíli %(a)s:\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1536
 #, python-format
 msgid "Could not get a list of old backups for set '%s'"
-msgstr ""
+msgstr "Nepodařilo se získat seznam starých záloh pro sadu „%s“"
 
 #: fwbackups/ui/__init__.py:1536
 msgid ""
 "If the destination is on removable media such as an external hard disk, "
 "please attach it and try again."
 msgstr ""
+"Pokud se cíl nachází na vyměnitelném médiu, jako je externí pevný disk, "
+"připojte jej prosím a zkuste to znovu."
 
 #. We can't start a restore if there are no set dates
 #: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
@@ -1673,11 +1783,11 @@ msgstr "Nebyly nalezeny žádné zálohy"
 #: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "%(date)s - %(engine)s (partial)"
-msgstr ""
+msgstr "%(date)s – %(engine)s (částečně)"
 
 #: fwbackups/ui/__init__.py:1631
 msgid "Please select a backup date."
-msgstr ""
+msgstr "Vyberte prosím datum zálohy."
 
 #: fwbackups/ui/__init__.py:1640
 #, python-format
@@ -1685,14 +1795,16 @@ msgid ""
 "The backup set '%s' does not have any stored backups yet! Choose another "
 "set, or alternatively choose a different restore source."
 msgstr ""
+"Záložní sada „%s“ zatím neobsahuje žádné uložené zálohy! Vyberte jinou sadu, "
+"nebo případně zvolte jiný zdroj obnovy."
 
 #: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
 msgid "Restore source"
-msgstr ""
+msgstr "Zdroj obnovení"
 
 #: fwbackups/ui/__init__.py:1647
 msgid "Please enter the location of the local archive."
-msgstr ""
+msgstr "Zadejte umístění místního archivu."
 
 #: fwbackups/ui/__init__.py:1650
 msgid "Wrong file type"
@@ -1703,10 +1815,12 @@ msgid ""
 "The file you selected is not a supported archive.\n"
 "Supported archives types are tar with no, gzip or bzip2 compression."
 msgstr ""
+"Vybraný soubor není podporovaný archiv.\n"
+"Podporované typy archivů jsou tar bez komprese, s kompresí gzip nebo bzip2."
 
 #: fwbackups/ui/__init__.py:1658
 msgid "Please enter the location of the local folder."
-msgstr ""
+msgstr "Zadejte umístění místní složky."
 
 #: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
 #: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
@@ -1716,27 +1830,28 @@ msgstr "Vybrat složku"
 
 #: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
 msgid "Invalid set name"
-msgstr ""
+msgstr "Neplatný název sady"
 
 #: fwbackups/ui/__init__.py:1757
 msgid "Please enter a set name."
-msgstr ""
+msgstr "Zadejte název sady."
 
 #: fwbackups/ui/__init__.py:1760
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
-msgstr ""
+msgstr "„temporary_name“ je vyhrazený název. Zvolte prosím pro sadu jiný název."
 
 #: fwbackups/ui/__init__.py:1764
 #, python-format
 msgid "Overwrite settings for set '%s'?"
-msgstr ""
+msgstr "Přepsat nastavení pro sadu „%s“?"
 
 #: fwbackups/ui/__init__.py:1765
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
 msgstr ""
+"Tímto se přepíší uložená nastavení aktuálními. Opravdu chcete pokračovat?"
 
 #: fwbackups/ui/__init__.py:1876
 msgid "Error parsing configuration file"
@@ -1744,21 +1859,23 @@ msgstr "Chyba při zpracovávání souboru s nastaveními"
 
 #: fwbackups/ui/__init__.py:1877
 msgid "fwbackups will using the default times instead."
-msgstr ""
+msgstr "fwbackups místo toho použije výchozí časy."
 
 #: fwbackups/ui/__init__.py:1890
 #, python-format
 msgid "Unknown destination type `%s'"
-msgstr ""
+msgstr "Neznámý typ cíle „%s“"
 
 #: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
 msgid "Parsing configuration files"
-msgstr ""
+msgstr "Analyzování konfiguračních souborů"
 
 #: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
+"Odmítnuto analyzování souboru „%s“: konfigurační soubory musí končit "
+"příponou „.conf“"
 
 #: fwbackups/ui/__init__.py:2158
 #, fuzzy, python-format
@@ -1782,21 +1899,21 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2172
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
-msgstr ""
+msgstr "Přejmenování sady „%(a)s“ na „%(b)s"
 
 #: fwbackups/ui/__init__.py:2174
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
-msgstr ""
+msgstr "Přejmenování sady „%(a)s“ na „%(b)s se nezdařilo: %(c)s"
 
 #: fwbackups/ui/__init__.py:2175
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
-msgstr ""
+msgstr "Sadu „%(a)s“ se nepodařilo přejmenovat na „%(b)s“"
 
 #: fwbackups/ui/__init__.py:2181
 msgid "Error creating the automated backup schedules"
-msgstr ""
+msgstr "Chyba při vytváření automatizovaných plánů záloh"
 
 #: fwbackups/ui/__init__.py:2182
 #, python-format
@@ -1804,28 +1921,30 @@ msgid ""
 "The crontab could not be written because an error occured:\n"
 "%s"
 msgstr ""
+"Soubor crontab nebylo možné zapsat, protože došlo k chybě:\n"
+"%s"
 
 #. creating a set
 #: fwbackups/ui/__init__.py:2184
 #, python-format
 msgid "Creating set `%s'"
-msgstr ""
+msgstr "Vytváření sady „%s“"
 
 #. editing a set
 #: fwbackups/ui/__init__.py:2188
 #, python-format
 msgid "Saving changes to set `%s'"
-msgstr ""
+msgstr "Ukládání změn do sady „%s“"
 
 #: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Zálohování: %(c)s"
 
 #: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Zálohování souborů... Čekejte prosím"
 
 #: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
 msgid "Cleaning old backups"
@@ -1841,12 +1960,12 @@ msgstr "Spouštění uživatelem určeného příkazu"
 
 #: fwbackups/ui/__init__.py:2241
 msgid "You must select to initiate a manual set backup."
-msgstr ""
+msgstr "Musíte vybrat, abyste mohli spustit ruční zálohování sady."
 
 #: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
 #: fwbackups/ui/__init__.py:2508
 msgid "Initializing"
-msgstr ""
+msgstr "Inicializace"
 
 #: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
 #, fuzzy
@@ -1856,7 +1975,7 @@ msgstr "Záloha se nezdařila!"
 #: fwbackups/ui/__init__.py:2249
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
-msgstr ""
+msgstr "Spouští se operace zálohování sady „%(a)s“"
 
 #: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
 #: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
@@ -1867,7 +1986,7 @@ msgstr "Čekejte…"
 #: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
 #: fwbackups/ui/__init__.py:2518
 msgid "Working"
-msgstr ""
+msgstr "Pracuje se"
 
 #. error
 #: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
@@ -1879,11 +1998,11 @@ msgstr "<span color=\"Red\">Chyba</span>"
 #: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
 #, python-format
 msgid "An error occurred while initializing the backup operation: %s"
-msgstr ""
+msgstr "Při inicializaci operace zálohování došlo k chybě: %s"
 
 #: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
 msgid "Error initializing backup"
-msgstr ""
+msgstr "Chyba při inicializaci zálohování"
 
 #: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
 #, fuzzy
@@ -1893,7 +2012,7 @@ msgstr "Záloha se nezdařila!"
 #: fwbackups/ui/__init__.py:2297
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
-msgstr ""
+msgstr "Automatická operace zálohování sady „%(a)s“ byla dokončena"
 
 #: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
 #: fwbackups/ui/__init__.py:2556
@@ -1902,14 +2021,14 @@ msgstr "<span color=\"dark green\">Operace dokončena</span>"
 
 #: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
 msgid "Error during backup"
-msgstr ""
+msgstr "Chyba při zálohování"
 
 #: fwbackups/ui/__init__.py:2302
 #, python-format
 msgid ""
 "An error occured while performing the automatic backup operation of set "
 "`%(a)s'"
-msgstr ""
+msgstr "Při provádění automatické operace zálohování sady „%(a)s“ došlo k chybě"
 
 #: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
 #, fuzzy
@@ -1919,7 +2038,7 @@ msgstr "Záloha se nezdařila!"
 #: fwbackups/ui/__init__.py:2305
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
-msgstr ""
+msgstr "Automatická operace zálohování sady „%(a)s“ byla zrušena"
 
 #: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
 #: fwbackups/ui/__init__.py:2567
@@ -1938,30 +2057,30 @@ msgstr "Ruší se…"
 
 #: fwbackups/ui/__init__.py:2413
 msgid "Starting a one-time backup operation"
-msgstr ""
+msgstr "Spouští se jednorázová operace zálohování"
 
 #: fwbackups/ui/__init__.py:2464
 msgid "Finished the one-time backup operation"
-msgstr ""
+msgstr "Jednorázová operace zálohování byla dokončena"
 
 #: fwbackups/ui/__init__.py:2469
 msgid "An error occured while performing the one-time backup operation"
-msgstr ""
+msgstr "Při provádění jednorázové operace zálohování došlo k chybě"
 
 #: fwbackups/ui/__init__.py:2474
 msgid "The one-time backup operation was cancelled"
-msgstr ""
+msgstr "Jednorázová operace zálohování byla zrušena"
 
 #. no "current file" yet
 #: fwbackups/ui/__init__.py:2500
 msgid "Receiving files from remote server"
-msgstr ""
+msgstr "Přijímání souborů ze vzdáleného serveru"
 
 #. we have a 'current file'
 #: fwbackups/ui/__init__.py:2502
 #, python-format
 msgid "Restoring: %s"
-msgstr ""
+msgstr "Obnovuji: %s"
 
 #: fwbackups/ui/__init__.py:2510
 #, fuzzy
@@ -1970,7 +2089,7 @@ msgstr "Obnovení se nezdařilo!"
 
 #: fwbackups/ui/__init__.py:2510
 msgid "Starting a restore operation"
-msgstr ""
+msgstr "Spouští se operace obnovení"
 
 #: fwbackups/ui/__init__.py:2529
 #, fuzzy
@@ -1981,11 +2100,11 @@ msgstr "Při provádění zálohy došlo k chybě!"
 #: fwbackups/ui/__init__.py:2536
 #, python-format
 msgid "An error occurred while initializing the restore operation: %s"
-msgstr ""
+msgstr "Při inicializaci operace obnovy došlo k chybě: %s"
 
 #: fwbackups/ui/__init__.py:2537
 msgid "Error initializing restore operation"
-msgstr ""
+msgstr "Chyba při inicializaci operace obnovení"
 
 #: fwbackups/ui/__init__.py:2555
 #, fuzzy
@@ -1994,15 +2113,15 @@ msgstr "Obnovení se nezdařilo!"
 
 #: fwbackups/ui/__init__.py:2555
 msgid "Finished the restore operation"
-msgstr ""
+msgstr "Operace obnovy dokončena"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "Error during restore"
-msgstr ""
+msgstr "Chyba při obnově"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "An error occured while performing the restore operation"
-msgstr ""
+msgstr "Při provádění obnovy došlo k chybě"
 
 #: fwbackups/ui/__init__.py:2566
 #, fuzzy
@@ -2011,7 +2130,7 @@ msgstr "Obnovení se nezdařilo!"
 
 #: fwbackups/ui/__init__.py:2566
 msgid "The restore operation was cancelled"
-msgstr ""
+msgstr "Operace obnovy byla zrušena"
 
 #: fwbackups/ui/gtk/BugReport.ui:69
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
@@ -2022,6 +2141,8 @@ msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
 msgstr ""
+"Ve fwbackups došlo k neočekávané chybě. Můžete pokračovat v používání "
+"programu, doporučujeme však jej ukončit a znovu spustit fwbackups."
 
 #: fwbackups/ui/gtk/BugReport.ui:117
 msgid "_Details"
@@ -2097,12 +2218,16 @@ msgid ""
 "Use the same syntax a crontab does to enter your settings. To obtain "
 "examples and more information on crontab syntax, click 'Help'."
 msgstr ""
+"Použijte stejnou syntaxi jako crontab pro zadání nastavení. Pro získání "
+"příkladů a dalších informací o syntaxi crontabu klikněte na „Nápověda“."
 
 #: fwbackups/ui/gtk/backupset.ui:622
 msgid ""
 "No field verification is performed on a manual field to test if the input is "
 "valid. Please make sure there are no errors."
 msgstr ""
+"U ručně zadaného pole se neprovádí žádná kontrola platnosti vstupu. "
+"Zkontrolujte prosím, že neobsahuje chyby."
 
 #: fwbackups/ui/gtk/backupset.ui:689
 msgid "Manual Configuration"
@@ -2110,7 +2235,7 @@ msgstr "Ruční nastavení"
 
 #: fwbackups/ui/gtk/backupset.ui:720
 msgid "All Months"
-msgstr ""
+msgstr "Všechny měsíce"
 
 #: fwbackups/ui/gtk/backupset.ui:732
 msgid "Only during:"
@@ -2126,11 +2251,11 @@ msgstr "Do:"
 
 #: fwbackups/ui/gtk/backupset.ui:853
 msgid "<b>Months</b>"
-msgstr ""
+msgstr "<b>Měsíce</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:879
 msgid "Only on:"
-msgstr ""
+msgstr "Pouze v:"
 
 #: fwbackups/ui/gtk/backupset.ui:891
 msgid "All days of the week"
@@ -2138,7 +2263,7 @@ msgstr "Všechny dny v týdnu"
 
 #: fwbackups/ui/gtk/backupset.ui:1000
 msgid "<b>Days of the week</b>"
-msgstr ""
+msgstr "<b>Dny v týdnu</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1026
 msgid "At:"
@@ -2146,23 +2271,23 @@ msgstr "V:"
 
 #: fwbackups/ui/gtk/backupset.ui:1037
 msgid "All Hours"
-msgstr ""
+msgstr "Všechny hodiny"
 
 #: fwbackups/ui/gtk/backupset.ui:1089
 msgid "<b>Hours</b>"
-msgstr ""
+msgstr "<b>Hodiny</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1113
 msgid "Only at:"
-msgstr ""
+msgstr "Pouze v:"
 
 #: fwbackups/ui/gtk/backupset.ui:1124
 msgid "All Minutes"
-msgstr ""
+msgstr "Všechny minuty"
 
 #: fwbackups/ui/gtk/backupset.ui:1155
 msgid "<b>Minute</b>"
-msgstr ""
+msgstr "<b>Minuta</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1173
 msgid "Easy Configuration"
@@ -2173,14 +2298,16 @@ msgid ""
 "Your backup will run whenever <b>all</b> of the criteria below match the "
 "system time and date."
 msgstr ""
+"Záloha se spustí vždy, když <b>všechna</b> níže uvedená kritéria odpovídají "
+"systémovému času a datu."
 
 #: fwbackups/ui/gtk/backupset.ui:1212
 msgid "Times"
-msgstr ""
+msgstr "Časy"
 
 #: fwbackups/ui/gtk/backupset.ui:1238 fwbackups/ui/gtk/main.ui:865
 msgid "Archive (files and folders are packed into a tar archive)"
-msgstr ""
+msgstr "Archiv (soubory a složky jsou zabaleny do archivu tar)"
 
 #: fwbackups/ui/gtk/backupset.ui:1252 fwbackups/ui/gtk/main.ui:879
 msgid "Direct copy of the files and folders"
@@ -2208,11 +2335,11 @@ msgstr "Zahrnout podsložky"
 
 #: fwbackups/ui/gtk/backupset.ui:1366 fwbackups/ui/gtk/main.ui:980
 msgid "Print disk geometry information to a file"
-msgstr ""
+msgstr "Vypsat informace o geometrii disku do souboru"
 
 #: fwbackups/ui/gtk/backupset.ui:1379 fwbackups/ui/gtk/main.ui:967
 msgid "Print installed packages to a text file"
-msgstr ""
+msgstr "Vypsat nainstalované balíčky do textového souboru"
 
 #: fwbackups/ui/gtk/backupset.ui:1391 fwbackups/ui/gtk/main.ui:992
 msgid "Include hidden files"
@@ -2220,7 +2347,7 @@ msgstr "Zahrnout skryté soubory"
 
 #: fwbackups/ui/gtk/backupset.ui:1403 fwbackups/ui/gtk/main.ui:1004
 msgid "Handle sparse files efficiently"
-msgstr ""
+msgstr "Efektivně zpracovávat řídce vyplněné soubory"
 
 #: fwbackups/ui/gtk/backupset.ui:1414 fwbackups/ui/gtk/main.ui:1015
 msgid "Follow links"
@@ -2228,26 +2355,28 @@ msgstr "Následovat odkazy"
 
 #: fwbackups/ui/gtk/backupset.ui:1426 fwbackups/ui/gtk/main.ui:1026
 msgid "Do not cross filesystems"
-msgstr ""
+msgstr "Nepřecházet mezi souborovými systémy"
 
 #: fwbackups/ui/gtk/backupset.ui:1438 fwbackups/ui/gtk/backupset.ui:1498
 #: fwbackups/ui/gtk/main.ui:1038
 msgid "<b>Backup Options</b>"
-msgstr ""
+msgstr "<b>Možnosti zálohování</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1455
 msgid "Number of old backups to keep:"
-msgstr ""
+msgstr "Počet starých záloh k zachování:"
 
 #: fwbackups/ui/gtk/backupset.ui:1484
 msgid ""
 "A value of  '0' makes a new backup always replace an older one. This option "
 "is unavailable with incremental backups."
 msgstr ""
+"Hodnota „0“ způsobí, že nová záloha vždy nahradí starší. Tato možnost není "
+"dostupná u přírůstkových záloh."
 
 #: fwbackups/ui/gtk/backupset.ui:1520
 msgid "Options (Simple)"
-msgstr ""
+msgstr "Možnosti (jednoduché)"
 
 #: fwbackups/ui/gtk/backupset.ui:1570
 msgid "Command to run before backup:"
@@ -2259,13 +2388,15 @@ msgstr "Příkaz který spustit po záloze:"
 
 #: fwbackups/ui/gtk/backupset.ui:1592 fwbackups/ui/gtk/main.ui:1102
 msgid "Nice value of backup process:"
-msgstr ""
+msgstr "Hodnota nice procesu zálohování:"
 
 #: fwbackups/ui/gtk/backupset.ui:1603
 msgid ""
 "Exclude from backup:\n"
 " (newline separated)"
 msgstr ""
+"Vynechat ze zálohy:\n"
+" (odděleno novým řádkem)"
 
 #: fwbackups/ui/gtk/backupset.ui:1649
 msgid ""
@@ -2275,10 +2406,15 @@ msgid ""
 "\n"
 "For a description of each, see the user manual."
 msgstr ""
+"V příkazech lze použít následující zástupné symboly:\n"
+"[destination], [set], [date], [backup], [remote_host], [remote_port], "
+"[remote_username], [remote_password]\n"
+"\n"
+"Popis každého z nich naleznete v uživatelské příručce."
 
 #: fwbackups/ui/gtk/backupset.ui:1679
 msgid "Options (Advanced)"
-msgstr ""
+msgstr "Možnosti (pokročilé)"
 
 #: fwbackups/ui/gtk/backupset.ui:1708
 msgid "<b>Name:</b>"
@@ -2291,11 +2427,14 @@ msgid ""
 "\n"
 "Secondary text"
 msgstr ""
+"<span size=\"larger\" weight=\"bold\">Hlavní text</span>\n"
+"\n"
+"Vedlejší text"
 
 #: fwbackups/ui/gtk/confirm_dia.ui:49 fwbackups/ui/gtk/info_dia.ui:47
 #: fwbackups/ui/gtk/warning_dia.ui:53
 msgid "Don't show me this message again"
-msgstr ""
+msgstr "Tuto zprávu znovu nezobrazovat"
 
 #: fwbackups/ui/gtk/error_dia.ui:48
 #, fuzzy
@@ -2313,17 +2452,20 @@ msgstr "Vyberte sadu kterou chcete exportovat."
 
 #: fwbackups/ui/gtk/export_dia.ui:96
 msgid "_Export"
-msgstr ""
+msgstr "_Exportovat"
 
 #: fwbackups/ui/gtk/main.ui:70
 msgid "To start, click one of the buttons on the above or use the menus."
 msgstr ""
+"Chcete-li začít, klikněte na jedno z tlačítek výše nebo použijte nabídky."
 
 #: fwbackups/ui/gtk/main.ui:81
 msgid ""
 "Please do not forget to check your fwbackups log regularly to be informed "
 "about any errors and/or failed backup runs."
 msgstr ""
+"Nezapomeňte pravidelně kontrolovat protokol fwbackups, abyste byli "
+"informováni o případných chybách a/nebo neúspěšných zálohách."
 
 #: fwbackups/ui/gtk/main.ui:95
 msgid "<b>Welcome</b>"
@@ -2335,11 +2477,11 @@ msgstr "<i>Nenačteno</i>"
 
 #: fwbackups/ui/gtk/main.ui:143
 msgid "Total backup sets:"
-msgstr ""
+msgstr "Celkový počet zálohovacích sad:"
 
 #: fwbackups/ui/gtk/main.ui:154
 msgid "Failed backup runs:"
-msgstr ""
+msgstr "Neúspěšné běhy zálohování:"
 
 #: fwbackups/ui/gtk/main.ui:169
 msgid "<b>Status</b>"
@@ -2356,7 +2498,7 @@ msgstr "Stav:"
 
 #: fwbackups/ui/gtk/main.ui:393 fwbackups/ui/gtk/main.ui:1149
 msgid "Backup progress:"
-msgstr ""
+msgstr "Průběh zálohy:"
 
 #: fwbackups/ui/gtk/main.ui:407
 #, fuzzy
@@ -2377,11 +2519,11 @@ msgstr "Rekurzivně"
 
 #: fwbackups/ui/gtk/main.ui:1090
 msgid "Exclude from backup (newline separated):"
-msgstr ""
+msgstr "Vynechat ze zálohy (odděleno novým řádkem):"
 
 #: fwbackups/ui/gtk/main.ui:1114
 msgid "<b>Advanced Options</b>"
-msgstr ""
+msgstr "<b>Pokročilé možnosti</b>"
 
 #: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
 msgid "%s"
@@ -2389,15 +2531,15 @@ msgstr "%s"
 
 #: fwbackups/ui/gtk/main.ui:1285
 msgid "One-Time Backup"
-msgstr ""
+msgstr "Jednorázová záloha"
 
 #: fwbackups/ui/gtk/main.ui:1361
 msgid "_Save to File"
-msgstr ""
+msgstr "_Uložit do souboru"
 
 #: fwbackups/ui/gtk/main.ui:1409
 msgid "Log Viewer"
-msgstr ""
+msgstr "Prohlížeč protokolu"
 
 #: fwbackups/ui/gtk/main.ui:1543
 msgid "Restore"
@@ -2405,11 +2547,11 @@ msgstr "Obnovit"
 
 #: fwbackups/ui/gtk/preferences.ui:29
 msgid "Enable debug log messages"
-msgstr ""
+msgstr "Povolit ladicí zprávy protokolu"
 
 #: fwbackups/ui/gtk/preferences.ui:75
 msgid "Override temporary directory:"
-msgstr ""
+msgstr "Přepsat dočasný adresář:"
 
 #: fwbackups/ui/gtk/preferences.ui:94
 #, fuzzy
@@ -2423,7 +2565,7 @@ msgstr "<b>Stav</b>"
 
 #: fwbackups/ui/gtk/preferences.ui:141
 msgid "Click to reset \"Don't show me again\" messages"
-msgstr ""
+msgstr "Klikněte pro obnovení zpráv „Příště nezobrazovat“"
 
 #: fwbackups/ui/gtk/preferences.ui:174
 msgid "Preferences"
@@ -2439,7 +2581,7 @@ msgstr "Datum:"
 
 #: fwbackups/ui/gtk/restore.ui:147
 msgid "Archive:"
-msgstr ""
+msgstr "Archiv:"
 
 #: fwbackups/ui/gtk/restore.ui:242
 msgid "/"
@@ -2458,6 +2600,8 @@ msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
 msgstr ""
+"Poznámka: fwbackups nejprve zkopíruje vzdálenou zálohu na disk a poté ji "
+"rozbalí. Ujistěte se, že máte na disku dostatek volného místa."
 
 #: fwbackups/ui/gtk/restore.ui:451
 msgid "Source type:"
@@ -2472,14 +2616,16 @@ msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
 msgstr ""
+"Tip: zadáním „/“ nebo výběrem „Souborový systém“ obnovíte soubory na jejich "
+"původní místa."
 
 #: fwbackups/ui/gtk/restore.ui:542
 msgid "Restore Progress:"
-msgstr ""
+msgstr "Průběh obnovy:"
 
 #: fwbackups/ui/gtk/restore.ui:660
 msgid "_Finish"
-msgstr ""
+msgstr "_Dokončit"
 
 #: fwbackups/ui/gtk/restore.ui:673
 msgid "Restore Files"
@@ -2487,19 +2633,19 @@ msgstr "Obnovit soubory"
 
 #: fwbackups/widgets.py:158
 msgid "Previous log messages"
-msgstr ""
+msgstr "Předchozí záznamy protokolu"
 
 #: fwbackups/widgets.py:162
 msgid "No previous log messages to display"
-msgstr ""
+msgstr "Žádné předchozí záznamy protokolu k zobrazení"
 
 #: fwbackups/widgets.py:163
 msgid "Current session's log messages"
-msgstr ""
+msgstr "Zprávy protokolu aktuální relace"
 
 #: fwbackups/widgets.py:477
 msgid "Access"
-msgstr ""
+msgstr "Přístup"
 
 #: fwbackups/widgets.py:483
 msgid "Path"
@@ -2507,11 +2653,11 @@ msgstr "Popis umístění"
 
 #: fwbackups/widgets.py:535
 msgid "Please select a path before choosing an action."
-msgstr ""
+msgstr "Před výběrem akce vyberte cestu."
 
 #: fwbackups/widgets.py:568
 msgid "Export"
-msgstr ""
+msgstr "Export"
 
 #: fwbackups/widgets.py:574
 msgid "Set"
@@ -2529,16 +2675,18 @@ msgstr "Cíl"
 
 #: fwbackups/widgets.py:617
 msgid "_Save"
-msgstr ""
+msgstr "_Uložit"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:639
 msgid "Auto"
-msgstr ""
+msgstr "Automaticky"
 
 #: fwbackups/widgets.py:640
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Ponechte prázdné pro použití portu pro tohoto hostitele ze souboru ~/.ssh/"
+"config, nebo 22, pokud tam není uveden"

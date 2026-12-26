@@ -12,9 +12,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-26 07:50+0000\n"
-"PO-Revision-Date: 2026-12-20 20:42+0000\n"
-"Last-Translator: Daniel Nylander "
-"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sv/>\n"
 "Language: sv\n"
@@ -420,20 +419,20 @@ msgstr "Kunde inte skapa säkerhetskopia av /etc/crontab"
 
 #: fwbackups/diagnostics.py:65
 msgid "unknown"
-msgstr ""
+msgstr "okänd"
 
 #: fwbackups/diagnostics.py:161
 msgid "native"
-msgstr ""
+msgstr "inbyggd"
 
 #: fwbackups/diagnostics.py:170
 #, python-format
 msgid "Flatpak, runtime %s"
-msgstr ""
+msgstr "Flatpak, körtid %s"
 
 #: fwbackups/diagnostics.py:171
 msgid "Flatpak"
-msgstr ""
+msgstr "Flatpak"
 
 #: fwbackups/diagnostics.py:180
 #, python-format
@@ -441,23 +440,25 @@ msgid ""
 "Environment: fwbackups %(version)s (%(packaging)s), Python %(python)s, "
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
+"Miljö: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
+"kärna %(kernel)s, språkinställning %(locale)s, filnamnskodning %(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
 msgid "not set"
-msgstr ""
+msgstr "inte angivet"
 
 #: fwbackups/diagnostics.py:197
 msgid "scheduled or other non-interactive run"
-msgstr ""
+msgstr "schemalagd eller annan icke-interaktiv körning"
 
 #: fwbackups/diagnostics.py:198
 msgid "started from a terminal"
-msgstr ""
+msgstr "startad från en terminal"
 
 #: fwbackups/diagnostics.py:199
 msgid "started manually from the fwbackups window"
-msgstr ""
+msgstr "startad manuellt från fwbackups-fönstret"
 
 #: fwbackups/diagnostics.py:200
 #, fuzzy
@@ -468,45 +469,45 @@ msgstr "One-time säkerhetskopiering"
 #: fwbackups/diagnostics.py:206
 #, python-format
 msgid "Run type: %(trigger)s; running as root: %(root)s"
-msgstr ""
+msgstr "Körtyp: %(trigger)s; körs som root: %(root)s"
 
 #: fwbackups/diagnostics.py:208
 msgid "yes"
-msgstr ""
+msgstr "ja"
 
 #: fwbackups/diagnostics.py:208
 msgid "no"
-msgstr ""
+msgstr "nej"
 
 #: fwbackups/diagnostics.py:247
 #, python-format
 msgid "%s: not found"
-msgstr ""
+msgstr "%s: hittades inte"
 
 #: fwbackups/diagnostics.py:250
 #, python-format
 msgid "%s: unknown version"
-msgstr ""
+msgstr "%s: okänd version"
 
 #: fwbackups/diagnostics.py:268
 #, python-format
 msgid "Tools: %s"
-msgstr ""
+msgstr "Verktyg: %s"
 
 #: fwbackups/diagnostics.py:390
 #, python-format
 msgid "%(type)s filesystem, free space unknown"
-msgstr ""
+msgstr "%(type)s-filsystem, ledigt utrymme okänt"
 
 #: fwbackups/diagnostics.py:391
 #, python-format
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
-msgstr ""
+msgstr "%(type)s-filsystem, %(free)s ledigt av %(total)s"
 
 #: fwbackups/diagnostics.py:439
 #, python-format
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr ""
+msgstr "SSH-serverversion: %(banner)s; autentiserad med: %(method)s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
 #, python-format
@@ -635,7 +636,7 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:269
 msgid "The backup was interrupted before it finished."
-msgstr ""
+msgstr "Säkerhetskopieringen avbröts innan den slutfördes."
 
 #: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
 #, python-format
@@ -645,12 +646,14 @@ msgstr "'%s' finns och kommer skrivas över."
 #: fwbackups/operations/backup.py:306
 #, python-format
 msgid "No backup was created at `%s'."
-msgstr ""
+msgstr "Ingen säkerhetskopia skapades vid `%s'."
 
 #: fwbackups/operations/backup.py:310
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
+"Säkerhetskopieringen slutfördes med fel. Den sparades som en partiell "
+"säkerhetskopia `%s'."
 
 #. not supported by every filesystem
 #: fwbackups/operations/backup.py:320
@@ -674,7 +677,7 @@ msgstr "Kunde inte ta bort säkerhetskopia set '%s'"
 #: fwbackups/operations/backup.py:363
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
-msgstr ""
+msgstr "Det gick inte att samla in miljödiagnostik: %s"
 
 #: fwbackups/operations/backup.py:373
 #, fuzzy, python-format
@@ -698,7 +701,7 @@ msgstr "Destinationsmappen '%s' finns"
 #: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Staging folder: local folder on %s"
-msgstr ""
+msgstr "Mellanlagringsmapp: lokal mapp på %s"
 
 #: fwbackups/operations/backup.py:416
 #, fuzzy, python-format
@@ -711,11 +714,13 @@ msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
+"Mål: fjärrmapp (SSH); servern rapporterade inte sitt filsystem eller lediga "
+"utrymme"
 
 #: fwbackups/operations/backup.py:423
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
-msgstr ""
+msgstr "Det gick inte att samla in måldiagnostik: %s"
 
 #: fwbackups/operations/backup.py:429
 #, fuzzy, python-format
@@ -726,7 +731,7 @@ msgstr "Säkerhetskopieringsuppsättningar"
 #: fwbackups/operations/backup.py:433
 #, python-format
 msgid "archive size %s"
-msgstr ""
+msgstr "arkivstorlek %s"
 
 #: fwbackups/operations/backup.py:436
 #, fuzzy, python-format
@@ -905,16 +910,18 @@ msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
+"Säkerhetskopieringskommandot lyckades, men skrev ut dessa meddelanden:\n"
+"%s"
 
 #: fwbackups/operations/backup.py:733
 #, python-format
 msgid "%(status)s (%(count)i times)"
-msgstr ""
+msgstr "%(status)s (%(count)i gånger)"
 
 #: fwbackups/operations/backup.py:736
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
-msgstr ""
+msgstr "Avslutningsstatus för %(tool)s: %(statuses)s"
 
 #: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
 #: fwbackups/operations/backup.py:796
@@ -950,6 +957,8 @@ msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Det är varken en fil eller en mapp, eller så kunde mappen inte skapas på "
+"servern."
 
 #: fwbackups/operations/backup.py:816
 #, fuzzy, python-format
@@ -972,6 +981,8 @@ msgstr ""
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Laddade upp %(files)i filer till servern: %(local)s skickat, %(remote)s "
+"mottaget"
 
 #: fwbackups/operations/backup.py:849
 #, python-format
@@ -1001,6 +1012,7 @@ msgstr "Destinationsmappen '%(a)s' kunde inte skapas: %(b)s"
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Laddade upp arkivet till servern: %(local)s skickat, %(remote)s mottaget"
 
 #. the uploaded file is cut off
 #: fwbackups/operations/backup.py:884
@@ -1026,6 +1038,8 @@ msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"En annan engångssäkerhetskopiering till det här målet påbörjades under samma "
+"minut. Försök igen om en minut."
 
 #: fwbackups/operations/backup.py:1012
 msgid "Finished one-time backup"
@@ -1047,6 +1061,9 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Det gick inte att kontrollera om en annan säkerhetskopiering av den här "
+"uppsättningen körs, så ofullständiga säkerhetskopieringar kommer inte att "
+"rensas bort: %s"
 
 #: fwbackups/operations/backup.py:1165
 #, python-format
@@ -1061,7 +1078,7 @@ msgstr "Tar bort gammal säkerhetskopia '%(a)s' på %(b)s"
 #: fwbackups/operations/backup.py:1235
 #, python-format
 msgid "Updating the previous backup `%s'"
-msgstr ""
+msgstr "Uppdaterar den tidigare säkerhetskopian `%s'"
 
 #: fwbackups/operations/backup.py:1239
 #, fuzzy, python-format
@@ -1079,12 +1096,14 @@ msgstr "Kunde inte ta bort säkerhetskopia set '%s'"
 #: fwbackups/operations/backup.py:1256
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
-msgstr ""
+msgstr "Gamla säkerhetskopior: %(removed)i borttagna, %(kept)i behållna"
 
 #: fwbackups/operations/backup.py:1269
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
+"En annan säkerhetskopiering av uppsättningen `%s' körs fortfarande, så den "
+"här hoppades över."
 
 #: fwbackups/operations/backup.py:1336
 #, python-format
@@ -1123,7 +1142,7 @@ msgstr "Försöker ansluta till server"
 #: fwbackups/operations/restore.py:201
 #, python-format
 msgid "Restoring to: local folder on %s"
-msgstr ""
+msgstr "Återställer till: lokal mapp på %s"
 
 #: fwbackups/operations/restore.py:204
 msgid "Receiving files from server"
@@ -1207,7 +1226,7 @@ msgstr ""
 #: fwbackups/sshconfig.py:131
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "SSH-konfiguration tillämpad för %(a)s: ansluter till %(b)s, port %(c)s"
 
 #: fwbackups/ui/__init__.py:252
 #, python-format
@@ -1293,10 +1312,12 @@ msgstr "fwbackups administratör startade"
 #: fwbackups/ui/__init__.py:362
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
+"cron hittades inte på det här systemet; schemalagda säkerhetskopieringar "
+"kommer inte att köras"
 
 #: fwbackups/ui/__init__.py:365
 msgid "Scheduled backups will not run"
-msgstr ""
+msgstr "Schemalagda säkerhetskopieringar kommer inte att köras"
 
 #: fwbackups/ui/__init__.py:365
 #, fuzzy
@@ -1403,6 +1424,9 @@ msgid ""
 "be read. Your existing crontab entries were not changed.\n"
 "\n"
 msgstr ""
+"Säkerhetskopieringsschemat uppdaterades inte, eftersom den aktuella crontab-"
+"filen inte kunde läsas. Dina befintliga crontab-poster ändrades inte.\n"
+"\n"
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
@@ -1865,7 +1889,7 @@ msgstr "Inga säkerhetskopior hittades"
 #: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "%(date)s - %(engine)s (partial)"
-msgstr ""
+msgstr "%(date)s - %(engine)s (ofullständig)"
 
 #: fwbackups/ui/__init__.py:1631
 msgid "Please select a backup date."
@@ -1979,6 +2003,9 @@ msgid ""
 "following error occurred:\n"
 "%s"
 msgstr ""
+"Dina ändringar sparades inte och de tidigare inställningarna behölls. "
+"Följande fel uppstod:\n"
+"%s"
 
 #: fwbackups/ui/__init__.py:2172
 #, python-format
@@ -2251,12 +2278,12 @@ msgstr "/mapp"
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
 #: fwbackups/ui/gtk/restore.ui:253
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Lösenord eller lösenfras för din SSH-nyckel"
 
 #: fwbackups/ui/gtk/backupset.ui:317 fwbackups/ui/gtk/main.ui:646
 #: fwbackups/ui/gtk/restore.ui:266
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "Valfritt om det anges i ~/.ssh/config"
 
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
 #: fwbackups/ui/gtk/restore.ui:277
@@ -2756,10 +2783,12 @@ msgstr "_Spara"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:639
 msgid "Auto"
-msgstr ""
+msgstr "Auto"
 
 #: fwbackups/widgets.py:640
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Lämna tomt för att använda porten för denna värd från ~/.ssh/config, eller "
+"22 om det inte finns någon"
