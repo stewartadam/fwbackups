@@ -27,6 +27,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 import fwbackups
 from fwbackups import config, hostfiles
@@ -155,6 +156,17 @@ class HostFilesTests(unittest.TestCase):
     def test_data_of_other_apps_is_shared(self):
         apps = os.path.join(os.environ['XDG_CACHE_HOME'], '..', '..')  # ~/.var/app
         self.assertTrue(hostfiles.HostFiles().state(apps))
+
+    def test_installed_apps_are_hidden(self):
+        # Not in $HOME, which is a temporary folder here
+        home = os.path.realpath(os.path.join(os.environ['XDG_CACHE_HOME'], *[os.pardir] * 4))
+        apps = os.path.join(home, '.local', 'share', 'flatpak')
+        with mock.patch.dict(os.environ, HOME=home):
+            files = hostfiles.HostFiles()
+            if files.state(apps) is None:
+                self.skipTest('The user has no Flatpak apps')
+            self.assertTrue(files.isInstalledApps(apps))
+            self.assertFalse(files.isInstalledApps(os.path.dirname(apps)))
 
     def test_home_folder_is_shared(self):
         files = hostfiles.HostFiles()

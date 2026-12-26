@@ -147,6 +147,9 @@
 						You can still back up files from most of these folders. However, a <guilabel>Direct copy</guilabel> backup to a remote host cannot include <filename>/tmp</filename> and <filename>/var</filename>. It finishes with errors and is saved as a partial backup. Use an <guilabel>Archive</guilabel> backup for them.
 					</para>
 					<para>
+						A <guilabel>Direct copy</guilabel> backup of your home folder to a remote host leaves out <filename>~/.local/share/flatpak</filename>, where Flatpak installs apps. The backup is still complete, because you can install the apps again. The data of your Flatpak apps is in <filename>~/.var/app</filename> and is included.
+					</para>
+					<para>
 						The icon next to a path shows what the Flatpak itself can access, so files in these folders can have a crossed-out circle even if they can be backed up.
 					</para>
 

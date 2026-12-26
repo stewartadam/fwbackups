@@ -128,6 +128,13 @@ class HostFiles:
         if self.state(path, followLinks and os.path.islink(path)) is False:
             raise HidingError(_('The Flatpak has no access to this file or folder of your computer.'))
 
+    def isInstalledApps(self, path):
+        """Returns True if path is the folder that Flatpak installs the apps of
+        the user in, hidden from this Flatpak. It has no data of the user: the
+        apps can be installed again."""
+        apps = os.path.realpath(os.path.expanduser('~/.local/share/flatpak'))
+        return self.state(apps) is False and os.path.realpath(path) == apps
+
     def checkWrite(self, path):
         """Raises a HidingError if writing to path doesn't reach the host"""
         if self.state(path) is not True:
