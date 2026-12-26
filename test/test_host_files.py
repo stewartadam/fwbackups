@@ -57,6 +57,7 @@ class HostFilesTests(unittest.TestCase):
         write(os.path.join(self.runHost + self.etc, 'fstab'))
         write(os.path.join(self.runHost + self.etc, 'sub', 'real'), 0o600)
         self.absent = set()
+        self.replaced = {self.hidden}
         mounts = os.path.join(self.work, 'mountinfo')
         with open(mounts, 'w') as fh:
             fh.writelines('36 35 98:0 / %s rw - ext4 /dev/x rw\n' % mount for mount in ['/', self.hidden, self.shared, self.etc, self.runHost + self.etc])
@@ -81,7 +82,7 @@ class HostFilesTests(unittest.TestCase):
         path, = paths
         if path in self.absent:
             return ['']
-        if path == self.hidden:
+        if path in self.replaced:
             return ['1 1']
         info = os.lstat(self.runHost + self.etc if path == self.etc else path)
         return ['%i %i' % (info.st_dev, info.st_ino)]
@@ -114,6 +115,7 @@ class HostFilesTests(unittest.TestCase):
     def run_(self, operation):
         operation.logger = mock.Mock(wraps=fwlogger.getLogger())
         result = operation.start()
+        self.messages = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'INFO']
         errors = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'ERROR']
         self.assertEqual(result, not errors, errors)
         return result, '\n'.join(errors)
@@ -124,6 +126,43 @@ class HostFilesTests(unittest.TestCase):
                 errors, folder = self.backUp(self.home, FollowLinks=follow)
                 self.assertIn(self.hidden, errors)
                 self.assertEqual(tree(folder + self.home), ['docs', 'docs/a'])
+
+    def hideApps(self):
+        """Makes the hidden folder the one where Flatpak installs apps. Returns its path."""
+        apps = os.path.join(self.home, '.local', 'share', 'flatpak')
+        write(os.path.join(apps, 'app'))
+        self.replaced.add(apps)
+        with open(hostfiles.MOUNTINFO, 'a') as fh:
+            fh.write('36 35 98:0 / %s rw - tmpfs tmpfs rw\n' % apps)
+        patch = mock.patch.dict(os.environ, HOME=self.home)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return apps
+
+    def test_installed_apps_are_left_out(self):
+        apps = self.hideApps()
+        os.symlink(self.home, os.path.join(self.work, 'link'))
+        for home, changes in [(self.home, {}), (self.home, {'FollowLinks': 1}), (self.work + '/link', {'FollowLinks': 1})]:
+            with self.subTest(home=home, **changes), mock.patch.dict(os.environ, HOME=home):
+                # The other hidden folder is still an error if it isn't excluded
+                errors, folder = self.backUp(self.home, Excludes=self.hidden, **changes)
+                self.assertEqual(errors, '')
+                self.assertEqual(tree(folder + self.home), ['.local', '.local/share', 'docs', 'docs/a'])
+                self.assertEqual(len([message for message in self.messages if apps in message]), 1, self.messages)
+
+    def test_installed_apps_do_not_hide_other_errors(self):
+        apps = self.hideApps()
+        errors = self.backUp(self.home)[0]
+        self.assertIn(self.hidden, errors)
+        self.assertNotIn(apps, errors)
+
+    def test_installed_apps_of_the_set(self):
+        # The user asked for them, by name or through a link
+        apps = self.hideApps()
+        self.assertIn(apps, self.backUp(apps)[0])
+        link = os.path.join(self.work, 'link')
+        os.symlink(apps, link)
+        self.assertIn(link, self.backUp(link, FollowLinks=1)[0])
 
     def test_hidden_folder_of_the_set(self):
         # What can be accessed inside of it is still backed up

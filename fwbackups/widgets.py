@@ -211,6 +211,7 @@ class StatusBar:
           widget: GTK widget to use as the statusbar
       """
         self.statusbar = widget
+        self.message_timer = None
 
     def newmessage(self, message, seconds=3):
         """New message in status bar.
@@ -218,19 +219,17 @@ class StatusBar:
           seconds: number of seconds to display the message
                defaults to three.
       """
-        try:
+        if self.message_timer is not None:
+            GLib.Source.remove(self.message_timer)
             self.message_timeout()
-        # Just means there was no existing message.
-        except AttributeError:
-            pass
         self.statusbar.push(1, message)
         self.message_timer = GLib.timeout_add(seconds * 1000, self.message_timeout)
 
     def message_timeout(self):
         """Remove a message from the statusbar"""
         self.statusbar.pop(1)
-        GLib.Source.remove(self.message_timer)
-        return True
+        self.message_timer = None
+        return GLib.SOURCE_REMOVE
 
 
 class ProgressBar:
@@ -264,7 +263,8 @@ class ProgressBar:
 
     def stopPulse(self):
         """Stop auto-pulsing the progressbar"""
-        GLib.Source.remove(self.pulsetimer)
+        if self.pulsing:
+            GLib.Source.remove(self.pulsetimer)
         self.progressbar.set_fraction(0)
         self.pulsing = False
         return True

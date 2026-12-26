@@ -53,6 +53,9 @@ or from the contents of an external folder or archive.
 %{python3_sitelib}/%{name}/
 
 %changelog
+* Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com> - 1.44.1-1
+- Update to 1.44.1
+
 * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com> - 1.44.0-1
 - Update to 1.44.0
 

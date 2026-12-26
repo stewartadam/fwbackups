@@ -19,7 +19,6 @@ This file contains the logic for the backup operation
 """
 import errno
 import fcntl
-import functools
 import os
 import re
 import shlex
@@ -511,6 +510,18 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _("The Flatpak has no access to path `%s' of your computer. The backup will be incomplete.") % path)
         return allReadable
 
+    def checkUpload(self, path):
+        """Raises an error if the Flatpak can't access path, which is in a folder
+        that is uploaded. Returns False if it can be left out without an error."""
+        try:
+            self.hostFiles.checkRead(path, self.options['FollowLinks'])
+        except hostfiles.HidingError:
+            if not self.hostFiles.isInstalledApps(path):
+                raise
+            self.logger.logmsg('INFO', _("Left out `%s', because it only has installed Flatpak apps and the Flatpak has no access to it.") % path)
+            return False
+        return True
+
     def runListCommand(self, command, stdoutfd):
         """Runs a shell command that prints a list. Returns its exit status, or
         None if it could not be started, and what it printed as errors."""
@@ -865,7 +876,6 @@ class BackupOperation(operations.Common):
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
                 excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
-                checkPath = functools.partial(self.hostFiles.checkRead, followLinks=self.options['FollowLinks'])
                 self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
                 if not wasAnError:
                     for path in paths:
@@ -892,12 +902,12 @@ class BackupOperation(operations.Common):
                         localRoot = '' if place == path else hostfiles.HOST_FOLDER
                         try:
                             if os.path.islink(place):
-                                checkPath(place)
+                                self.hostFiles.checkRead(place, self.options['FollowLinks'])
                             sent = sftp.put(sftpClient, place, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
                                             symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
                                             hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
                                             singleFilesystem=self.options['SingleFilesystem'],
-                                            localRoot=localRoot, checkPath=checkPath)
+                                            localRoot=localRoot, checkPath=self.checkUpload)
                             if not sent and os.path.exists(place):
                                 raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                         except OSError as error:
