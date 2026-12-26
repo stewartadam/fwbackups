@@ -29,6 +29,7 @@ from fwbackups import config, sftp, ui
 from fwbackups.operations import Result, restore
 from fwbackups.ui.onetime import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
+from fwbackups.ui.sets import SetsPage
 
 DURATION = 0.3  # seconds that each operation takes
 MAX_CHECKS = 100  # a loop that doesn't wait gets to thousands
@@ -61,6 +62,12 @@ class WaitingTests(unittest.TestCase):
         self.assertLess(self.doGtkEvents.call_count, MAX_CHECKS)
 
     @staticmethod
+    def startSetBackup(app):
+        page = SetsPage(app)
+        page.backupProgress = mock.Mock()
+        page.startBackup()
+
+    @staticmethod
     def startOneTimeBackup(app):
         page = OneTimePage(app)
         page.backupProgress = mock.Mock()
@@ -75,7 +82,7 @@ class WaitingTests(unittest.TestCase):
 
     def test_operations(self):
         for module, operation, start in (
-                (ui.backup, 'SetBackupOperation', ui.fwbackupsApp.startSetBackup),
+                (ui.backup, 'SetBackupOperation', self.startSetBackup),
                 (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
                 (restore, 'RestoreOperation', self.startRestore)):
             with self.subTest(operation=operation), \
