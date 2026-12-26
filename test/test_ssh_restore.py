@@ -345,6 +345,7 @@ class SSHRestoreTests(unittest.TestCase):
 
     def test_cancel_waits_for_running_downloads(self):
         """The connection is closed afterwards, so nothing may still use it"""
+        os.chmod(self.remote, 0o700)
         for name in 'abc':
             with open(os.path.join(self.remote, name), 'w'):
                 pass
