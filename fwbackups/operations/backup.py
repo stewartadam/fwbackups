@@ -553,8 +553,8 @@ class BackupOperation(operations.Common):
         unless it exists. Returns its path."""
         if self.listsPath is None:
             path = os.path.join(tempfile.mkdtemp(prefix='lists-', dir=createOwnTempFolder(tempfile.gettempdir())), os.curdir, LISTS_FOLDER)
+            self.listsPath = path  # also remove the parent if mkdir fails
             os.mkdir(path, 0o700)
-            self.listsPath = path
         return self.listsPath
 
     def createPkgLists(self):
@@ -1005,7 +1005,7 @@ class BackupOperation(operations.Common):
             if self.options.diskInfoToFile:
                 pkgListfiles += self.createDiskInfo()
             self.ifCancel()
-            if pkgListfiles:
+            if pkgListfiles and os.listdir(self.listsPath):
                 paths.append(self.listsPath)
             # Now that the paths & commands are set up...
             retval = self.backupPaths(paths, command) and pathsReadable

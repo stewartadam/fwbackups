@@ -503,12 +503,41 @@ class InterruptedBackupTests(unittest.TestCase):
                 self.assertIn(operation.listsPath, run.call_args.args[0])
                 self.assertEqual(os.listdir(os.path.join(temp, backup.OWN_TEMP_NAME)), [])
 
+    def oneTime(self, lists=False):
+        options = config.BackupOptions(destination=self.destination, pkgListsToFile=lists, singleFilesystem=False)
+        return backup.OneTimeBackupOperation(config.OneTimeSettings([SOURCE], options))
+
+    def test_one_time_inventory_cleanup(self):
+        operation = self.oneTime(lists=True)
+
+        def fail():
+            folder = operation.createListsFolder()
+            open(os.path.join(folder, 'unfinished'), 'w').close()
+            raise RuntimeError('inventory failed')
+
+        with mock.patch.object(operation, 'createPkgLists', fail), self.assertRaisesRegex(RuntimeError, 'inventory failed'):
+            operation.start()
+        self.assertFalse(os.path.exists(operation.listsPath.split('/./')[0]))
+
+    def test_one_time_cancel_during_inventory(self):
+        operation = self.oneTime(lists=True)
+
+        def cancel():
+            operation.createListsFolder()
+            operation.cancelOperation()
+            operation.ifCancel()
+
+        with mock.patch.object(operation, 'createPkgLists', cancel):
+            self.assertEqual(operation.start(), backup.Result.CANCELLED)
+        self.assertFalse(os.path.exists(operation.listsPath.split('/./')[0]))
+
     def test_one_time_same_minute(self):
         """A second one-time backup doesn't write to the first one's file"""
-        options = config.BackupOptions(destination=self.destination, pkgListsToFile=False)
-        operation = backup.OneTimeBackupOperation(config.OneTimeSettings([SOURCE], options))
+        operation = self.oneTime(lists=True)
         open(operation.workDest, 'w').close()
-        self.assertFalse(operation.start())
+        with mock.patch.object(operation, 'createPkgLists') as create:
+            self.assertFalse(operation.start())
+        create.assert_not_called()
         self.assertEqual(self.listing(), [os.path.basename(operation.workDest)])
         os.remove(operation.workDest)
         self.assertTrue(operation.start())
