@@ -279,8 +279,8 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
         self.app.ui.restore2CancelRestoreButton.set_sensitive.assert_called_with(False)
 
     def test_current_file(self):
-        for path, text in (('/home/me/letter.txt', 'Restoring: letter.txt'),
-                           (os.fsdecode(b'/home/me/\xff.txt'), 'Restoring: \ufffd.txt')):
+        for path, text in (('/home/me/letter.txt', 'Restoring: /home/me/letter.txt'),
+                           (os.fsdecode(b'/home/me/\xff.txt'), 'Restoring: /home/me/\ufffd.txt')):
             for status in RestoreStatus.RECEIVING_FROM_REMOTE, RestoreStatus.RESTORING:
                 with self.subTest(text=text, status=status):
                     self.setUp()

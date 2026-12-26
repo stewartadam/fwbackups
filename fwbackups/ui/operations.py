@@ -236,9 +236,9 @@ class RestoreRunner(OperationRunner):
 
     def showProgress(self, progress):
         if progress.path is not None:
-            # The name may not be valid UTF-8, which GTK needs
-            name = os.fsencode(os.path.basename(progress.path)).decode('utf-8', 'replace')
-            self.progressBar.set_text(_('Restoring: %s') % name)
+            # The path may not be valid UTF-8, which GTK needs
+            path = os.fsencode(progress.path).decode('utf-8', 'replace')
+            self.progressBar.set_text(_('Restoring: %s') % path)
         elif progress.status == RestoreStatus.RECEIVING_FROM_REMOTE:
             self.progressBar.set_text(_('Receiving files from remote server'))
         elif progress.status == RestoreStatus.RESTORING:

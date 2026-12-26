@@ -554,7 +554,7 @@
                         <property name="spacing">6</property>
                         <child>
                           <object class="GtkProgressBar" id="restore2RestorationProgress">
-                            <property name="ellipsize">end</property>
+                            <property name="ellipsize">middle</property>
                             <property name="hexpand">1</property>
                             <property name="pulse-step">0.00999999977648</property>
                             <property name="text" translatable="yes"/>
