@@ -20,7 +20,7 @@ uv run coverage html
 
 This includes the command-line tools the tests start as separate processes. CI also adds the lines run by the Docker SSH operations test (see `INSTALL.md`). The summary of the **coverage** job lists the coverage of each file and of the lines a pull request changes, and the full HTML report is attached to the workflow run as `coverage-report`. The report for `main` is published at `https://stewartadam.github.io/fwbackups/`. Coverage is reported, not enforced.
 
-`test/flatpak.sh` runs scheduled backups, opens the window, and runs the tests of backups and restores, including those over SSH, inside the installed Flatpak, where `tar` and `rsync` run on the host. It needs `rsync`, `xvfb-run`, `xwininfo` and `gapplication`. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
+`test/flatpak.sh` runs scheduled backups, also two at the same time, opens the window, and runs the tests of backups and restores, including those over SSH, inside the installed Flatpak, where `tar` and `rsync` run on the host. It needs `rsync`, `xvfb-run`, `xwininfo` and `gapplication`. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
 
 ## Checks
 
