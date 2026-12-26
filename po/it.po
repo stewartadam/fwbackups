@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/it/>\n"
@@ -47,25 +47,31 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups salva copie dei tuoi documenti, una tantum o secondo una "
+"pianificazione, e le ripristina quando ne hai bisogno."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Salva i backup sul computer, su un'altra unità o su un host remoto tramite "
+"SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Scegli tra una copia diretta dei file e un archivio, con compressione "
+"facoltativa"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
-msgstr ""
+msgstr "Copia solo i file modificati (backup incrementale) con la copia diretta"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Configura più backup, ciascuno con una propria pianificazione"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -500,7 +506,7 @@ msgstr "Filesystem %(type)s, %(free)s liberi su %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Versione del server SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -951,6 +957,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Non è stato possibile mantenere i permessi o la data di %(count)i file o "
+"cartelle sul server. Il primo: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
@@ -1108,6 +1116,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"La cartella \"%s\" non viene ripristinata, perché è solo a scopo "
+"informativo. Puoi comunque aprirla nel backup."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1116,6 +1126,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Non è stato possibile ripristinare i permessi o la data di %(count)i file o "
+"cartelle. Il primo: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1123,6 +1135,9 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Impossibile ripristinare in \"%s\", perché Flatpak non ha accesso a quella "
+"cartella del computer. Scegline un'altra, ad esempio una cartella nella tua "
+"cartella Home."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1170,6 +1185,8 @@ msgid ""
 "Some files or folders could not be restored:\n"
 "%s"
 msgstr ""
+"Alcuni file o cartelle non sono stati ripristinati:\n"
+"%s"
 
 #: fwbackups/operations/restore.py:313
 #, python-format
@@ -1236,6 +1253,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Il server ha inviato il nome di file non sicuro \"%(name)s\" per la cartella "
+"\"%(folder)s\". Non è stato ripristinato."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
@@ -1288,23 +1307,27 @@ msgstr "fwbackups è in funzione"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Sono arrivati solo %(a)s byte di %(b)s sul server"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"La chiave del server non corrisponde a quella presente nel file known_hosts. "
+"Qualcuno potrebbe fingersi il server, oppure è stato installato di nuovo."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
 msgstr ""
+"Configurazione SSH %(a)s ignorata, non è stato possibile leggerla: %(b)s"
 
 #: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
 msgstr ""
+"Configurazione SSH applicata per %(a)s: connessione a %(b)s, porta %(c)s"
 
 #: fwbackups/ui/__init__.py:253
 #, python-format
@@ -1550,7 +1573,7 @@ msgstr "Informazioni mancanti"
 
 #: fwbackups/ui/destination_form.py:87
 msgid "Please fill in the Host, Username and Folder fields."
-msgstr ""
+msgstr "Compila i campi Host, Nome utente e Cartella."
 
 #: fwbackups/ui/destination_form.py:150
 msgid "Please fill in the Folder field."
@@ -1913,7 +1936,7 @@ msgstr "Avanzamento backup:"
 
 #: fwbackups/ui/gtk/main.ui:405 fwbackups/ui/gtk/main.ui:949
 msgid "Backup Sets"
-msgstr ""
+msgstr "Set di backup"
 
 #: fwbackups/ui/gtk/main.ui:560
 msgid "<b>Advanced Options</b>"
@@ -2093,7 +2116,7 @@ msgstr "Nome utente:"
 
 #: fwbackups/ui/gtk/server_form.ui:69
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "Facoltativo se impostato in ~/.ssh/config"
 
 #: fwbackups/ui/gtk/server_form.ui:82
 msgid "Password:"
@@ -2101,7 +2124,7 @@ msgstr "Password:"
 
 #: fwbackups/ui/gtk/server_form.ui:92
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Password o passphrase della chiave SSH"
 
 #: fwbackups/ui/gtk/server_form.ui:107
 msgid "Hide password"
@@ -2269,7 +2292,7 @@ msgstr "[%(a)i/%(b)i] Backup dei file in corso... Attendere"
 
 #: fwbackups/ui/operations.py:257
 msgid "There was an error while performing the restore!"
-msgstr ""
+msgstr "Si è verificato un errore durante il ripristino."
 
 #: fwbackups/ui/operations.py:261
 #, python-format
@@ -2462,12 +2485,12 @@ msgstr "fwbackups utilizzerà invece gli orari predefiniti."
 #: fwbackups/ui/set_configuration.py:312
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
-msgstr ""
+msgstr "Impossibile salvare il set '%(a)s': %(b)s"
 
 #: fwbackups/ui/set_configuration.py:313
 #, python-format
 msgid "Could not save set '%s'"
-msgstr ""
+msgstr "Impossibile salvare il set '%s'"
 
 #: fwbackups/ui/set_configuration.py:314
 #, python-format
@@ -2476,6 +2499,9 @@ msgid ""
 "following error occurred:\n"
 "%s"
 msgstr ""
+"Le modifiche non sono state salvate e sono state mantenute le impostazioni "
+"precedenti. Si è verificato il seguente errore:\n"
+"%s"
 
 #: fwbackups/ui/set_configuration.py:324
 #, python-format
@@ -2708,10 +2734,12 @@ msgstr "Set"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Automatico"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Lasciare vuoto per usare la porta di questo host da ~/.ssh/config, oppure 22 "
+"se non presente"
