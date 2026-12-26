@@ -88,6 +88,7 @@ class fwbackupsApp(Adw.Application):
         GLib.set_application_name(_("fwbackups"))
         GLib.set_prgname("fwbackups")
         self.verbose = False
+        self.isSetUp = False
         # The ID of the running operation's notifications, set when it starts. One is
         # enough because the window runs one backup or restore at a time.
         self.notificationID = None
@@ -203,6 +204,14 @@ class fwbackupsApp(Adw.Application):
             self.add_action(action)
 
     def do_activate(self):
+        """Open the window, or bring it to the front if fwbackups is already running:
+        opening the app again or clicking one of its notifications ends up here too."""
+        if self.isSetUp:
+            # It isn't shown yet if the setup is still asking something
+            if self.ui.main.get_visible():
+                self.ui.main.present()
+            return
+        self.isSetUp = True
         win = self.props.active_window
         if not win:
             win = self.ui.main
