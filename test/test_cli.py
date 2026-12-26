@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
@@ -243,6 +244,24 @@ class CommandLineTests(unittest.TestCase):
         for message, option in [('Destination type was not specified', tar), ('An engine was not specified', local)]:
             self.assertIn(message, self.check(FAILED, 'fwbackups-runonce', option, self.source, self.destination))
         self.assertEqual(self.listing(), [])
+
+    def test_installed_commands(self):
+        """The commands that an installation creates start functions that exist,
+        and the files in bin/ start the same ones"""
+        with open(os.path.join(ROOT, 'pyproject.toml'), 'rb') as fh:
+            project = tomllib.load(fh)['project']
+        commands = {**project['scripts'], **project['gui-scripts']}
+        self.assertEqual(sorted(commands), ['fwbackups', 'fwbackups-run', 'fwbackups-runonce'])
+        for command, target in commands.items():
+            with self.subTest(command=command):
+                module, function = target.split(':')
+                # Not imported here: fwbackups.__main__ needs GTK
+                with open(os.path.join(ROOT, *module.split('.')) + '.py') as fh:
+                    self.assertIn('\ndef %s(' % function, fh.read())
+                with open(os.path.join(ROOT, 'bin', command + '.py')) as fh:
+                    source = fh.read()
+                self.assertTrue(source.rstrip().endswith('%s()' % function), command)
+                self.assertIn(module.split('.')[-1], source)
 
     def test_option_forms(self):
         """Short options can be combined, long ones shortened, and options can come

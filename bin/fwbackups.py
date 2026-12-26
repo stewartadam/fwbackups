@@ -25,10 +25,7 @@ if init_py_file.exists():  # check if we are running from source
     sys.path.insert(0, str(local_fwbackups_root))
     print("Running from source: ", local_fwbackups_root)
 
-import fwbackups
-from fwbackups.ui import main
+from fwbackups.__main__ import run
 
 if __name__ == "__main__":
-    fwbackups.useSharedTempFolder()
-
-    sys.exit(main(sys.argv))
+    run()
