@@ -21,9 +21,9 @@
 		</section>
 
 		<section id="sect-fwbackups-User_Guide-Backup_formats-Direct_Copyrsync_backups">
-			<title>Direct Copy/rsync backups</title>
+			<title>Direct copy backups</title>
 			<para>
-				As with <guilabel>Archive</guilabel> backups, <guilabel>Direct copy</guilabel> backups determine the appropriate parameters and then make a call to <command>rsync</command> to copy the files. The result is a direct copy of the files and folder structure.
+				<guilabel>Direct copy</guilabel> backups to a local folder are made with <command>rsync</command>. Backups to a remote host are uploaded via SFTP instead, and <command>rsync</command> is not needed on either computer. Both leave out files by the same exclusion patterns. The result is a direct copy of the files and folder structure.
 			</para>
 			<para>
 				Because files have been copied directly, if fwbackups fails to restore your files simply copying them from the backup destination to their desired location via drag-and-drop in your file browser will suffice.
