@@ -213,6 +213,21 @@ def mkdir_p(sftp, folder):
     return True
 
 
+def _lstat(sftp, path):
+    """Returns the attributes of what is at path on the server, or None"""
+    try:
+        return sftp.lstat(path)
+    except FileNotFoundError:
+        return None
+
+
+def _makeWritable(sftp, folder, mode):
+    """Gives us full access to a folder on the server that has the given mode. A
+    backup of a read-only folder is read-only too."""
+    if mode & stat.S_IRWXU != stat.S_IRWXU:
+        sftp.chmod(folder, stat.S_IMODE(mode) | stat.S_IRWXU)
+
+
 def createPrivateFile(sftp, path):
     """Creates an empty file on the server that only its owner can access.
     Uploading to it afterwards doesn't change its permissions."""
@@ -243,10 +258,7 @@ def rmtree(sftp, folder):
     tasks = _Tasks()
 
     def removeFolder(folder, step):
-        mode = sftp.lstat(folder).st_mode
-        if mode & stat.S_IRWXU != stat.S_IRWXU:
-            # A backup of a read-only folder is read-only too: make it removable
-            sftp.chmod(folder, stat.S_IMODE(mode) | stat.S_IRWXU)
+        _makeWritable(sftp, folder, sftp.lstat(folder).st_mode)
         for name in sftp.listdir(folder):
             tasks.add(step, removeItem, os.path.join(folder, name), step)
 
@@ -398,6 +410,12 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
     return True
 
 
+def _remoteTime(seconds):
+    """Returns a time as the server stores it: the protocol has whole seconds, as
+    unsigned 32-bit numbers"""
+    return min(max(int(seconds), 0), 0xffffffff)
+
+
 class AttributeCopier:
     """Gives uploaded files and folders the permissions and modification dates
     of the local ones. What the server refuses to set is listed in `errors`,
@@ -411,19 +429,18 @@ class AttributeCopier:
         self.folders = {}
         self.errors = []
 
-    def copy(self, src, dst):
+    def copy(self, src, dst, info=None):
         """Copies the attributes of src (local) to dst (remote) right away. If
-        the server refuses one of them, the other one is still set."""
+        the server refuses one of them, the other one is still set. info is what
+        os.stat(src) returned, if that was called before."""
         reasons = []
         try:
-            info = os.stat(src)
+            info = info or os.stat(src)
             try:
                 self.sftp.chmod(dst, stat.S_IMODE(info.st_mode))
             except OSError as reason:
                 reasons.append(str(reason))
-            # The protocol has whole seconds, as unsigned 32-bit numbers
-            self.sftp.utime(dst, tuple(min(max(int(seconds), 0), 0xffffffff)
-                                       for seconds in (info.st_atime, info.st_mtime)))
+            self.sftp.utime(dst, (_remoteTime(info.st_atime), _remoteTime(info.st_mtime)))
         except OSError as reason:
             reasons.append(str(reason))
         if reasons:
@@ -515,7 +532,7 @@ def _isExcluded(path, symlinks, excludes):
     return any(exclude.matches(path, isFolder) for exclude in excludes)
 
 
-def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, localRoot='', checkPath=None, skipped=None):
+def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, localRoot='', checkPath=None, skipped=None, update=False):
     """Transfers the local file or folder src to folder dst on the remote host.
     Returns False if src or dst cannot be used at all. Raises an UploadError
     (or the IOError from the transfer of a single file) if anything could not
@@ -532,13 +549,24 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
     any, is called with each path inside src. It can raise an OSError to leave it
     out, which counts as an error, or return False if that is not an error.
     Sockets, pipes, devices and broken links to follow are left out, and their
-    paths are added to the list skipped, if there is one."""
+    paths are added to the list skipped, if there is one.
+
+    If update is True, dst has an earlier copy: files with the same size and date
+    there are not uploaded again, but counted in the 'unchanged' entry of stats.
+    What was deleted from a folder here is deleted there too, except for files and
+    folders that would be left out now: they stay, and so do the folders that they are
+    in. That is what rsync does with --del. This needs attributes."""
+    if update:
+        folder = dst
+        while not exists(sftp, folder):
+            folder = os.path.dirname(folder)
+        _makeWritable(sftp, folder, sftp.stat(folder).st_mode)
     mkdir_p(sftp, dst)
     if not isFolder(sftp, dst):
         return False
     excludes = [Exclude(pattern, localRoot) for pattern in excludes]
-    if os.path.isdir(src):
-        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, singleFilesystem, checkPath, skipped)
+    if os.path.isdir(src) or (update and os.path.isfile(src)):
+        putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, singleFilesystem, checkPath, skipped, update)
     elif os.path.isfile(src):
         putFile(sftp, src, dst, symlinks, excludes, stats, attributes)
     else:
@@ -549,6 +577,9 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
 def _uploadWithAttributes(sftp, src, dst, stats, attributes):
     """Uploads the file src to the remote path dst, like _upload(), and copies
     its attributes unless attributes is None"""
+    # If the file changes during the upload, its old date makes the next update
+    # upload it again
+    info = os.stat(src)
     try:
         _upload(sftp, src, dst, stats)
     except PermissionError:
@@ -558,7 +589,24 @@ def _uploadWithAttributes(sftp, src, dst, stats, attributes):
         sftp.remove(dst)
         _upload(sftp, src, dst, stats)
     if attributes is not None:
-        attributes.copy(src, dst)
+        attributes.copy(src, dst, info)
+
+
+def _updateFile(sftp, src, dst, stats, attributes, old):
+    """Uploads the file src to the remote path dst, unless it is there already.
+    old are the attributes of what is there, or None. It can't be a folder."""
+    if old is not None:
+        info = os.stat(src)
+        if not stat.S_ISREG(old.st_mode):
+            sftp.remove(dst)
+        elif (old.st_size, old.st_mtime) == (info.st_size, _remoteTime(info.st_mtime)):
+            if stat.S_IMODE(old.st_mode) != stat.S_IMODE(info.st_mode):
+                attributes.copy(src, dst, info)
+            if stats is not None:
+                with _statsLock:
+                    stats['unchanged'] = stats.get('unchanged', 0) + 1
+            return
+    _uploadWithAttributes(sftp, src, dst, stats, attributes)
 
 
 def putFile(sftp, src, dst, symlinks=False, excludes=(), stats=None, attributes=None):
@@ -574,10 +622,11 @@ def putFile(sftp, src, dst, symlinks=False, excludes=(), stats=None, attributes=
         _uploadWithAttributes(sftp, src, os.path.join(dst, os.path.basename(src)), stats, attributes)
 
 
-def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, checkPath=None, skipped=None):
+def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, recursive=True, attributes=None, singleFilesystem=False, checkPath=None, skipped=None, update=False):
     """Copies src (local) to dst/[src] (remote). Folder dst must exist. Every
     file is attempted; if any failed, an UploadError listing them is raised at
-    the end. See put(), but excludes are Exclude objects."""
+    the end. See put(), but excludes are Exclude objects. To update an earlier copy,
+    src can also be a file."""
     if _isExcluded(src, symlinks, excludes):
         return
     # Unless device is None, a folder on another device is created, but its
@@ -585,42 +634,105 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
     device = os.stat(src).st_dev if singleFilesystem else None
     errors = []
     tasks = _Tasks()
+    # What stays on the server although it was deleted here, with the folder it is in
+    kept = set()
 
-    def putContents(src, dst):
-        if not exists(sftp, dst):
+    def keep(dst):
+        kept.update((dst, os.path.dirname(dst)))
+
+    # old are the attributes of what is at dst, or None. Without update, that isn't
+    # looked up and always None.
+    def putContents(src, dst, old):
+        if old is not None and not stat.S_ISDIR(old.st_mode):
+            sftp.remove(dst)
+            old = None
+        if old is not None:
+            _makeWritable(sftp, dst, old.st_mode)
+        elif not exists(sftp, dst):
             sftp.mkdir(dst)
         if attributes is not None:
             attributes.addFolder(src, dst)
         if device is not None and os.stat(src).st_dev != device:
             return
-        for item in os.listdir(src):
+        items = os.listdir(src)
+        oldItems = sftp.listAttributes(dst) if old is not None else {}
+        for item in items:
             if hidden or not item.startswith('.'):
-                tasks.add(None, attempt, os.path.join(src, item), os.path.join(dst, item), putItem)
+                tasks.add(None, attempt, os.path.join(src, item), os.path.join(dst, item), putItem, oldItems.get(item))
+        for item in oldItems.keys() - set(items):
+            tasks.add(None, attempt, os.path.join(src, item), os.path.join(dst, item), removeItem, oldItems[item], None)
 
-    def putItem(src, dst):
+    def wasExcluded(src, isFolder):
+        return any(exclude.matches(os.path.normpath(src), isFolder) for exclude in excludes)
+
+    def removeItem(src, dst, old, parent):
+        # parent is the step that removes the folder it is in, or None
+        isFolder = stat.S_ISDIR(old.st_mode)
+        if (not hidden and os.path.basename(src).startswith('.')) or (not recursive and isFolder) or wasExcluded(src, isFolder):
+            keep(dst)
+        elif isFolder:
+            step = tasks.step(parent, attempt, src, dst, removeEmptied, old)
+            tasks.add(step, attempt, src, dst, removeContents, old, step)
+        else:
+            sftp.remove(dst)
+
+    def removeContents(src, dst, old, step):
+        _makeWritable(sftp, dst, old.st_mode)
+        for item, oldItem in sftp.listAttributes(dst).items():
+            tasks.add(step, attempt, os.path.join(src, item), os.path.join(dst, item), removeItem, oldItem, step)
+
+    def removeEmptied(src, dst, old):
+        if dst not in kept:
+            sftp.rmdir(dst)
+            return
+        keep(dst)
+        if old.st_mode & stat.S_IRWXU != stat.S_IRWXU:
+            sftp.chmod(dst, stat.S_IMODE(old.st_mode))
+
+    def replaceFolder(src, dst, old):
+        # Now src is a file or a link
+        if dst in kept:
+            raise OSError(_('The backup has a folder there with files that are excluded now'))
+        putItem(src, dst, None)
+
+    def putItem(src, dst, old):
         if _isExcluded(src, symlinks, excludes):
             return
         if checkPath is not None and (recursive or not os.path.isdir(src)) and checkPath(src) is False:
             return
         # at this point, excludes have been handled and we're ready to copy.
+        if old is not None and stat.S_ISDIR(old.st_mode) and ((symlinks and os.path.islink(src)) or os.path.isfile(src)):
+            step = tasks.step(None, attempt, src, dst, replaceFolder, old)
+            if wasExcluded(src, True):
+                keep(dst)
+            folder = tasks.step(step, attempt, src, dst, removeEmptied, old)
+            tasks.add(folder, attempt, src, dst, removeContents, old, folder)
+            return
         if symlinks and os.path.islink(src):
-            sftp.symlink(os.readlink(src), dst)
+            target = os.readlink(src)
+            if old is not None:
+                if stat.S_ISLNK(old.st_mode) and sftp.readlink(dst) == target:
+                    return
+                sftp.remove(dst)
+            sftp.symlink(target, dst)
         elif os.path.isdir(src):
             if recursive:
-                putContents(src, dst)
+                putContents(src, dst, old)
         elif os.path.isfile(src):
-            _uploadWithAttributes(sftp, src, dst, stats, attributes)
+            _updateFile(sftp, src, dst, stats, attributes, old)
         elif os.path.lexists(src) and skipped is not None:
             skipped.append(src)
 
-    def attempt(src, dst, function):
+    def attempt(src, dst, function, *args):
         try:
-            function(src, dst)
+            function(src, dst, *args)
         except OSError as reason:
+            keep(dst)
             # don't halt the entire copy, just print the errors at the end
             errors.append('%s --> %s: %s' % (src, dst, reason))
 
-    tasks.add(None, attempt, src, os.path.join(dst, os.path.basename(src)), putContents)
+    dst = os.path.join(dst, os.path.basename(src))
+    tasks.add(None, attempt, src, dst, putContents if os.path.isdir(src) else putItem, _lstat(sftp, dst) if update else None)
     tasks.finish()
     if errors:
         raise UploadError(sorted(errors))

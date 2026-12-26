@@ -113,9 +113,6 @@ class DestinationForm(Gtk.Grid):
     browseButton = Gtk.Template.Child()
     server = Gtk.Template.Child()
 
-    # Emitted when another type of destination is chosen
-    type_changed = GObject.Signal()
-
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.app = None
@@ -157,7 +154,6 @@ class DestinationForm(Gtk.Grid):
     def onTypeChanged(self, widget):
         """Destination type changed"""
         self.notebook.set_current_page(widget.get_active())
-        self.type_changed.emit()
 
     @Gtk.Template.Callback()
     def onLocalFolderChanged(self, widget):

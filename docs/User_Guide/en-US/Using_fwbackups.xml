@@ -219,7 +219,7 @@
 							<note>
 								<title>Increasing backup speed</title>
 								<para>
-									Enabling the <guibutton>Backups are incremental</guibutton> option will run an incremental backup instead of a full one, copying only the changes since your last backup. Currently, the incremental backups are only available for set backups and cannot be used when backing up to a remote host.
+									Enabling the <guibutton>Backups are incremental</guibutton> option will run an incremental backup instead of a full one, copying only the changes since your last backup. Currently, the incremental backups are only available for set backups. When backing up to a remote host, a file is copied again if its size or modification date is different there.
 								</para>
 								<para>
 									Additionally, running an incremental backup will update the backup folder in-place so no old backups will be kept if you choose to enable incremental backups. If an incremental backup finishes with errors, the folder is renamed to a partial backup until an incremental backup finishes without errors.

@@ -22,7 +22,6 @@ import time
 
 from fwbackups import config, scheduling, sets, widgets
 from fwbackups import const as constants
-from fwbackups.config import DestinationType
 from fwbackups.i18n import _
 
 from . import option_widgets
@@ -39,7 +38,6 @@ class SetConfigurationWindow(Page):
         self.ui.backupset2Destination.setup(self.app)
         self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
         self.ui.backupset4Options.setupForSets()
-        self.ui.backupset4Options.allowIncremental(True)
         self.ui.backupset4Options.incrementalCheck.connect('toggled', self._onIncrementalToggled)
         # The options that are not in one of the shared forms
         self.optionWidgets = {
@@ -82,12 +80,6 @@ class SetConfigurationWindow(Page):
     def on_backupset1RemoveButton_clicked(self, widget):
         """Remove path"""
         self.pathView.removePath()
-
-    # TAB 2: DESTINATION
-    def on_backupset2Destination_type_changed(self, widget):
-        """Destination type changed"""
-        # disable incremental for remote
-        self.ui.backupset4Options.allowIncremental(widget.getType() != DestinationType.REMOTE)
 
     # TAB 3: TIMES
     # Time: Only/At
