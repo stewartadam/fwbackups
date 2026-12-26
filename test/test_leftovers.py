@@ -59,7 +59,7 @@ class LeftoverTests(unittest.TestCase):
         return sorted(os.listdir(self.folder))
 
     def levels(self):
-        return [call.args[0] for call in self.logger.logmsg.call_args_list]
+        return [name.upper() for name, _args, _kwargs in self.logger.method_calls]
 
     def lock(self, path, kind=fcntl.LOCK_EX):
         lockFile = open(path, 'w')

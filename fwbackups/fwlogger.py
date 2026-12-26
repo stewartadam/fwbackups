@@ -17,38 +17,69 @@
 """
 The fwbackups logger
 """
-import datetime
 import logging
+import threading
 
 from fwbackups.i18n import _
 
 from . import const as constants
 
-L_DEBUG = logging.DEBUG
-L_INFO = logging.INFO
-L_WARNING = logging.WARNING
-L_ERROR = logging.ERROR
-L_CRITICAL = logging.CRITICAL
-LOGGERS = {'main': 'fwbackups-main'}
-LEVELS = {'DEBUG': L_DEBUG,
-          'INFO': L_INFO,
-          'WARNING': L_WARNING,
-          'ERROR': L_ERROR,
-          'CRITICAL': L_CRITICAL}
+# The log page finds the severity of a line by its position, see write_log_line()
+FORMATTER = logging.Formatter('%(asctime)s :: %(levelname)s : %(message)s', datefmt='%b %d %H:%M:%S')
+
+_setupLock = threading.Lock()
 
 
 def getLogger():
-    """Retrieve the fwbackups logger"""
-    logging.setLoggerClass(fwLogger)
-    logger = logging.getLogger(LOGGERS['main'])
-    # reset to prevent excessive logging from other modules
-    logging.setLoggerClass(logging.Logger)
+    """Retrieve the fwbackups logger, which writes to the log file"""
+    logger = logging.getLogger('fwbackups-main')
+    with _setupLock:
+        if not logger.handlers:
+            try:
+                handler = logging.FileHandler(constants.LOGLOC, 'a', encoding="UTF-8")
+            except OSError as error:
+                from fwbackups import fwbackupsError
+                raise fwbackupsError(_('Could not set up the logger: %s') % str(error)) from error
+            handler.setFormatter(FORMATTER)
+            logger.addHandler(handler)
+            logger.setLevel(logging.DEBUG)
     return logger
+
+
+def setPrintToo(printToo):
+    """If printToo is True, print messages to stdout as we log them. Returns what it
+    was before."""
+    logger = getLogger()
+    before = _printHandler in logger.handlers
+    if printToo:
+        logger.addHandler(_printHandler)
+    else:
+        logger.removeHandler(_printHandler)
+    return before
 
 
 def shutdown():
     """Shut down the logging system"""
     logging.shutdown()
+
+
+class PrintHandler(logging.Handler):
+    """Prints messages to stdout"""
+
+    def emit(self, record):
+        print(self.format(record))
+
+
+class CallbackHandler(logging.Handler):
+    """Calls a function with the record of each message, after it was written to the
+    log file. The function runs in the thread that logged the message."""
+
+    def __init__(self, function):
+        super().__init__()
+        self.function = function
+
+    def emit(self, record):
+        self.function(record)
 
 
 class LogReader:
@@ -80,62 +111,5 @@ class LogReader:
         return [line.decode('UTF-8', 'replace') for line in lines]
 
 
-class fwLogger(logging.Logger):
-    """A subclass to logging.Logger"""
-
-    def __init__(self, name, level=logging.DEBUG):
-        """Setup the fwbackups logger, text mode"""
-        logging.Logger.__init__(self, name, level)
-        self.__printToo = False
-        self.__functions = []
-        self.__newmessages = False
-        try:
-            # need a handler
-            loghandler = logging.FileHandler(constants.LOGLOC, 'a', encoding="UTF-8")
-            # Create formatter & add formatter to handler
-            logformatter = logging.Formatter("%(message)s")
-            loghandler.setFormatter(logformatter)
-            # add handler to logger
-            self.addHandler(loghandler)
-        except OSError as error:
-            from fwbackups import fwbackupsError
-            raise fwbackupsError(_('Could not set up the logger: %s') % str(error)) from error
-
-    def setPrintToo(self, printToo):
-        """If printToo is True, print messages to stdout as we log them"""
-        self.__printToo = printToo
-
-    def getPrintToo(self):
-        """Retrieves the printToo property"""
-        return self.__printToo
-
-    def unconnect(self, function):
-        """Disconnects a function from logmsg. Returns true if disconnected, false
-            if that function was not connected."""
-        try:
-            self.__functions.remove(function)
-            return True
-        except ValueError:
-            return False
-
-    def connect(self, function):
-        """Connects a function to logmsg. `function' must be passed as an instance,
-            not the function() call itself.
-
-            Function will be given the severity and message as arguments:
-            def callback(severity, message)"""
-        self.__functions.append(function)
-
-    def logmsg(self, severity, message):
-        """Logs a message. Severity is one of 'debug', 'info', 'warning', 'error'
-        or 'critical'."""
-        date = datetime.datetime.now().strftime('%b %d %H:%M:%S')
-        level = self.getEffectiveLevel()
-        if level <= LEVELS[severity]:
-            entry = '%s :: %s : %s' % (date, severity, message)
-            self.log(LEVELS[severity], entry)
-            if self.__printToo:
-                print(entry)
-            # pull in & execute the appropriate function
-            for i in self.__functions:
-                i(severity, entry)
+_printHandler = PrintHandler()
+_printHandler.setFormatter(FORMATTER)

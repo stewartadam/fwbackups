@@ -64,14 +64,15 @@ class RestoreTestCase(unittest.TestCase):
         self.warnings = []
         self.paths = []  # reported while restoring
         logger = fwlogger.getLogger()
-        logger.connect(self.onLog)
-        self.addCleanup(logger.unconnect, self.onLog)
+        handler = fwlogger.CallbackHandler(self.onLog)
+        logger.addHandler(handler)
+        self.addCleanup(logger.removeHandler, handler)
 
-    def onLog(self, severity, message):
-        if severity == 'ERROR':
-            self.errors.append(message)
-        elif severity == 'WARNING':
-            self.warnings.append(message)
+    def onLog(self, record):
+        if record.levelname == 'ERROR':
+            self.errors.append(record.getMessage())
+        elif record.levelname == 'WARNING':
+            self.warnings.append(record.getMessage())
 
     def restored(self, *names):
         return os.path.join(self.destination, *names)

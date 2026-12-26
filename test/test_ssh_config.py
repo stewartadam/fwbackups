@@ -19,6 +19,7 @@ Tests that connections follow the user's ~/.ssh/config.
 
 The SSH server runs inside the test, on a free local port.
 """
+import logging
 import os
 import socket
 import unittest
@@ -53,9 +54,11 @@ def tearDownModule():
 class SSHConfigTestCase(unittest.TestCase):
     def setUp(self):
         self.messages = []
-        patcher = mock.patch.object(fwlogger.getLogger(), 'logmsg', lambda severity, message: self.messages.append((severity, message)))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        logger = fwlogger.getLogger()
+        logger.setLevel(logging.DEBUG)
+        handler = fwlogger.CallbackHandler(lambda record: self.messages.append((record.levelname, record.getMessage())))
+        logger.addHandler(handler)
+        self.addCleanup(logger.removeHandler, handler)
         self.addCleanup(lambda: os.path.lexists(CONFIG) and os.remove(CONFIG))
 
     def configure(self, text, path=CONFIG):

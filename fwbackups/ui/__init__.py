@@ -14,6 +14,7 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+import logging
 import os
 import re
 import sys
@@ -306,13 +307,13 @@ class fwbackupsApp(Adw.Application):
         try:
             self.logger = fwlogger.getLogger()
             # default to info log level
-            level = fwlogger.L_INFO
+            level = logging.INFO
             if self.verbose >= 1:
                 # one -v used: print to console
-                self.logger.setPrintToo(True)
+                fwlogger.setPrintToo(True)
             if self.verbose >= 2 or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
                 # two -v used: use debug log level instead
-                level = fwlogger.L_DEBUG
+                level = logging.DEBUG
             self.logger.setLevel(level)
             self.logPage.setup()
         except Exception as error:

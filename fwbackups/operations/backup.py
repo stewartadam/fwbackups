@@ -19,6 +19,7 @@ This file contains the logic for the backup operation
 """
 import errno
 import fcntl
+import logging
 import os
 import re
 import shlex
@@ -583,7 +584,7 @@ class BackupOperation(operations.Common):
                 addProblem(fh, ', '.join(tool for tool, _name, _command in tools), notFound)
         for problem in problems:
             # Another package manager may be installed without being used for the system
-            self.logger.logmsg('INFO' if listed else 'WARNING', _('Could not get the package list. The file in the backup has the reason: %s') % problem)
+            self.logger.log(logging.INFO if listed else logging.WARNING, _('Could not get the package list. The file in the backup has the reason: %s') % problem)
 
     def createDiskInfo(self):
         """Save the disk layout to files in a folder in tempdir. Returns their paths."""
@@ -926,7 +927,7 @@ class BackupOperation(operations.Common):
         # wasAnError = True the archive might not even exist.
         if self.options['Engine'].startswith('tar') and self.destination.remote:
             if not os.path.exists(self.workDest):
-                self.logger.logmsg('WARNING' if wasAnError else 'ERROR', _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.workDest))
+                self.logger.log(logging.WARNING if wasAnError else logging.ERROR, _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.workDest))
                 wasAnError = True
             else:
                 self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))

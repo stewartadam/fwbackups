@@ -38,7 +38,7 @@ import asyncssh
 import ssh_server
 
 import fwbackups
-from fwbackups import config, sftp
+from fwbackups import config, fwlogger, sftp
 from fwbackups import const as constants
 from fwbackups.operations import Result, backup
 from fwbackups.operations.backup import BackupStatus
@@ -112,8 +112,9 @@ class SSHFolderTests(unittest.TestCase):
         for the root folder of this computer"""
         operation = self.prepare(paths, **changes)
         messages = []
-        logmsg = operation.logger.logmsg
-        operation.logger.logmsg = lambda level, message: (messages.append((level, message)), logmsg(level, message))
+        handler = fwlogger.CallbackHandler(lambda record: messages.append((record.levelname, record.getMessage())))
+        operation.logger.addHandler(handler)
+        self.addCleanup(operation.logger.removeHandler, handler)
         self.assertEqual(bool(operation.start()), expected, messages)
         self.messages = messages
         return os.path.join(self.remote, os.path.basename(operation.dest))

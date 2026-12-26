@@ -96,7 +96,7 @@ class UnreachableServerTests(unittest.TestCase):
                         'RemoteUsername': 'user', 'RemotePassword': 'password'}
 
     def assertConnectionError(self, logger):
-        errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
+        errors = [call.args[0] for call in logger.error.call_args_list]
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("A connection to '127.0.0.1' could not be established", errors[0])
 
@@ -135,7 +135,7 @@ class TimeoutTests(unittest.TestCase):
         self.options = {'RemoteHost': 'nas', 'RemotePort': 22, 'RemoteUsername': 'user', 'RemotePassword': 'password'}
 
     def assertTimeout(self, logger):
-        errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
+        errors = [call.args[0] for call in logger.error.call_args_list]
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("The server 'nas' is not responding", errors[0])
 

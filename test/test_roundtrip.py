@@ -113,12 +113,13 @@ class RoundTripTestCase(unittest.TestCase):
                 os.chmod(os.path.join(self.source, name), mode)
         self.errors = []
         logger = fwlogger.getLogger()
-        logger.connect(self.onLog)
-        self.addCleanup(logger.unconnect, self.onLog)
+        handler = fwlogger.CallbackHandler(self.onLog)
+        logger.addHandler(handler)
+        self.addCleanup(logger.removeHandler, handler)
 
-    def onLog(self, severity, message):
-        if severity in ('WARNING', 'ERROR'):
-            self.errors.append(message)
+    def onLog(self, record):
+        if record.levelname in ('WARNING', 'ERROR'):
+            self.errors.append(record.getMessage())
 
     def login(self):
         return {'RemoteHost': '127.0.0.1', 'RemotePort': server.port,

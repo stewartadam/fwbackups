@@ -30,7 +30,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from fwbackups import config, diskinfo
+from fwbackups import config, diskinfo, fwlogger
 from fwbackups import const as constants
 from fwbackups.operations import backup
 
@@ -181,11 +181,14 @@ class BackupTests(DiskInfoTestCase):
         self.addCleanup(os.remove, setPath)
         with mock.patch.dict(os.environ, {'PATH': self.path}):
             operation = backup.SetBackupOperation(setPath)
-            with mock.patch.object(operation.logger, 'logmsg', wraps=operation.logger.logmsg) as logmsg:
-                self.assertTrue(operation.start())  # also if there is no disk information
+            messages = []
+            handler = fwlogger.CallbackHandler(lambda record: messages.append((record.levelname, record.getMessage())))
+            operation.logger.addHandler(handler)
+            self.addCleanup(operation.logger.removeHandler, handler)
+            self.assertTrue(operation.start())  # also if there is no disk information
         self.assertFalse(operation.listsPath and os.path.exists(operation.listsPath.split('/./')[0]))
         [path] = glob.glob(os.path.join(destination, 'Backup-diskinfo-*'))
-        return path, [call.args for call in logmsg.call_args_list if 'disk information' in call.args[1]]
+        return path, [(severity, message) for severity, message in messages if 'disk information' in message]
 
     def test_archive(self):
         self.asUser(1000)

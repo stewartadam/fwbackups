@@ -16,6 +16,7 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """What the command-line tools, fwbackups-run and fwbackups-runonce, share"""
 import argparse
+import logging
 import os
 import signal
 import sys
@@ -47,12 +48,12 @@ def setupLogger(verbose=False, printToo=True):
         sys.exit(constants.EXIT_STATUS_FAILED)
     prefs, error = config.readPreferences()
     if verbose or str(prefs['AlwaysShowDebug']) == '1':
-        level = fwlogger.L_DEBUG
+        level = logging.DEBUG
     else:
-        level = fwlogger.L_INFO
+        level = logging.INFO
     logger = fwlogger.getLogger()
     logger.setLevel(level)
-    logger.setPrintToo(printToo)
+    fwlogger.setPrintToo(printToo)
     if error:
         logger.logmsg('WARNING', _('The preferences could not be read, so the default preferences are used: %s') % error)
     return logger
@@ -134,11 +135,10 @@ class BackupRunner:
             self.operation = operationClass(*args, logger=self.logger, **kwargs)
         except Exception:
             # Print this even if the messages are only for the log file
-            printToo = self.logger.getPrintToo()
-            self.logger.setPrintToo(True)
+            printToo = fwlogger.setPrintToo(True)
             self.logger.logmsg('WARNING', _("An error occurred while initializing the backup operation!"))
             self.logger.logmsg('ERROR', traceback.format_exc())
-            self.logger.setPrintToo(printToo)
+            fwlogger.setPrintToo(printToo)
             return constants.EXIT_STATUS_FAILED
         thread = fwbackups.runFuncAsThread(self.operation.start)
         while thread.is_alive():

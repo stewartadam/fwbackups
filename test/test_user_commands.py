@@ -58,11 +58,12 @@ class SetTestCase(unittest.TestCase):
             fh.write('content')
         self.messages = []
         logger = fwlogger.getLogger()
-        logger.connect(self.onLog)
-        self.addCleanup(logger.unconnect, self.onLog)
+        handler = fwlogger.CallbackHandler(self.onLog)
+        logger.addHandler(handler)
+        self.addCleanup(logger.removeHandler, handler)
 
-    def onLog(self, severity, message):
-        self.messages.append((severity, message))
+    def onLog(self, record):
+        self.messages.append((record.levelname, record.getMessage()))
 
     def prepare(self, paths=None, **options):
         """Saves the set and returns the operation to back it up"""

@@ -19,6 +19,7 @@ Tests for the diagnostics that fwbackups writes to its log.
 
 Needs no network and no SSH server. Everything is written to a temporary folder.
 """
+import logging
 import os
 import shutil
 import tempfile
@@ -178,14 +179,13 @@ class BackupLogTests(unittest.TestCase):
             fh.write('x' * 4096)
         self.messages = []
         self.logger = fwlogger.getLogger()
-        self.logger.setLevel(fwlogger.L_DEBUG)
-        self.logger.connect(self.record)
+        self.logger.setLevel(logging.DEBUG)
+        handler = fwlogger.CallbackHandler(self.record)
+        self.logger.addHandler(handler)
+        self.addCleanup(self.logger.removeHandler, handler)
 
-    def tearDown(self):
-        self.logger.unconnect(self.record)
-
-    def record(self, severity, message):
-        self.messages.append((severity, message))
+    def record(self, record):
+        self.messages.append((record.levelname, record.getMessage()))
 
     def run_backup(self, paths, engine='tar.gz', keep=99, name='diagnostics'):
         options = {

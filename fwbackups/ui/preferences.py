@@ -17,9 +17,11 @@
 """
 The preferences window
 """
+import logging
+
 from gi.repository import Gtk
 
-from fwbackups import config, fwlogger, widgets
+from fwbackups import config, widgets
 from fwbackups.i18n import _
 
 from .page import Page
@@ -59,10 +61,10 @@ class PreferencesWindow(Page):
         # Notifications
         if self.ui.preferencesAlwaysShowDebugCheck.get_active():
             prefs.set('Preferences', 'AlwaysShowDebug', 1)
-            self.app.logger.setLevel(fwlogger.L_DEBUG)
+            self.app.logger.setLevel(logging.DEBUG)
         else:
             prefs.set('Preferences', 'AlwaysShowDebug', 0)
-            self.app.logger.setLevel(fwlogger.L_INFO)
+            self.app.logger.setLevel(logging.INFO)
 
     def on_preferencesResetDontShowMeButton_clicked(self, widget, event=None):
         """Resets all "Don't show me again" messages"""
