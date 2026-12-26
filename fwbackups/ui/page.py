@@ -20,9 +20,6 @@ What the pages of the main window and the other windows have in common
 
 from enum import IntEnum
 
-from fwbackups import const as constants
-from fwbackups.config import Engine
-
 
 class MainPage(IntEnum):
     """The pages of the main window, in the order of its notebook"""
@@ -30,22 +27,6 @@ class MainPage(IntEnum):
     SETS = 1
     ONE_TIME = 2
     LOG = 3
-
-
-# In the order of the comboboxes
-COMPRESSED_ENGINES = (Engine.TAR_GZ, Engine.TAR_BZ2)
-
-
-def limitNiceScale(scale):
-    """Leaves out the priorities that only root may use"""
-    if constants.USER != 'root':
-        adjustment = scale.get_adjustment()
-        adjustment.set_value(0)
-        adjustment.set_lower(0)
-        adjustment.set_upper(19)
-        adjustment.set_step_increment(1)
-        adjustment.set_page_increment(5)
-        adjustment.set_page_size(0)
 
 
 class Page:

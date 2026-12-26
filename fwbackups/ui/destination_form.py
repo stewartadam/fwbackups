@@ -17,24 +17,19 @@
 """
 The parts of the pages and windows that ask for a destination or for a server
 """
-import os
-
 from gi.repository import GObject, Gtk
 
-from fwbackups import const as constants
 from fwbackups import sshconfig, widgets
 from fwbackups.config import DestinationType
 from fwbackups.i18n import _
+
+from . import option_widgets
 
 # In the order of the combobox
 DESTINATION_TYPES = (DestinationType.LOCAL, DestinationType.REMOTE)
 
 
-def _template(fileName):
-    return Gtk.Template(filename=os.path.join(constants.INSTALL_DIR, 'ui/gtk', fileName))
-
-
-@_template('server_form.ui')
+@option_widgets.template('server_form.ui')
 class ServerForm(Gtk.Grid):
     """Asks for a server, how to log in there and a folder on it"""
     __gtype_name__ = 'FwbackupsServerForm'
@@ -54,6 +49,12 @@ class ServerForm(Gtk.Grid):
         self.app = None  # set by the page
         self.port = widgets.PortSpin(self.portSpin)
         self.progress = widgets.ProgressBar(self.testProgress)
+        self.loginWidgets = {
+            'remoteHost': self.hostEntry,
+            'remotePort': self.port,
+            'remoteUsername': self.usernameEntry,
+            'remotePassword': self.passwordEntry,
+        }
 
     @GObject.Property(type=str)
     def folder_label(self):
@@ -66,12 +67,7 @@ class ServerForm(Gtk.Grid):
 
     def getLogin(self):
         """Returns the options with which to log in, by name"""
-        return {
-            'remoteHost': self.hostEntry.get_text(),
-            'remotePort': self.port.get(),
-            'remoteUsername': self.usernameEntry.get_text(),
-            'remotePassword': self.passwordEntry.get_text(),
-        }
+        return option_widgets.getOptions(self.loginWidgets)
 
     def getFolder(self):
         """Returns the folder on the server"""
@@ -79,10 +75,7 @@ class ServerForm(Gtk.Grid):
 
     def showOptions(self, options):
         """Shows the server in a config.BackupOptions"""
-        self.hostEntry.set_text(options.remoteHost)
-        self.port.set(options.remotePort)
-        self.usernameEntry.set_text(options.remoteUsername)
-        self.passwordEntry.set_text(options.remotePassword)
+        option_widgets.showOptions(self.loginWidgets, options)
         self.folderEntry.set_text(options.remoteFolder)
         self.hidePasswordCheck.set_active(True)
 
@@ -108,7 +101,7 @@ class ServerForm(Gtk.Grid):
                                     login['remotePassword'], login['remotePort'], self.getFolder())
 
 
-@_template('destination_form.ui')
+@option_widgets.template('destination_form.ui')
 class DestinationForm(Gtk.Grid):
     """Asks for the destination of backups: a local folder or one on a server"""
     __gtype_name__ = 'FwbackupsDestinationForm'
