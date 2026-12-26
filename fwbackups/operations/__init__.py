@@ -146,14 +146,14 @@ class Common:
         except OSError as error:
             self.onError(os.remove, path, error)
 
-    def testServer(self, path):
-        """Connects to the server in the options. Returns whether path is a folder
-        there. If there is no connection, logs an error and returns None."""
+    def testServer(self, destination):
+        """Connects to a RemoteDestination. Returns whether its folder is one. If
+        there is no connection, logs an error and returns None."""
         host = self.options['RemoteHost']
         self.logger.debug(_('Attempting to connect to SFTP server %s...') % host)
         try:
-            isFolder = sftp.testConnection(host, self.options['RemoteUsername'], self.options['RemotePassword'],
-                                           self.options['RemotePort'], path)
+            with destination.connect(timeout=10) as folder:
+                isFolder = folder.isFolder()
         except Exception as error:
             self.logger.error('\n'.join(sftp.describeError(error, host)))
             self.logger.debug(_('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())

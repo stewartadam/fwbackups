@@ -33,6 +33,7 @@ from fwbackups import (
 from fwbackups.i18n import _
 from fwbackups.operations import Result
 from fwbackups.operations.backup import LISTS_FOLDER
+from fwbackups.operations.destination import RemoteDestination
 
 
 class RestoreStatus(Enum):
@@ -185,7 +186,8 @@ class RestoreOperation(operations.Common):
         wasErrors = False
         self.logger.info(diagnostics.runtime_summary())
         # It may be a file or a folder
-        if self.options['RemoteSource'] and self.testServer(self.options['RemoteSource']) is None:
+        source = RemoteDestination(self.options, self.options['RemoteSource'])
+        if source.folder and self.testServer(source) is None:
             return Result.FAILED
         self.ifCancel()
         # source types:     'set' 'local archive' 'local folder'
@@ -200,22 +202,18 @@ class RestoreOperation(operations.Common):
             return Result.FAILED
         self.logger.info(_('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
         # Receive files from remote server
-        if self.options['RemoteSource']:
+        if source.folder:
             self.logger.info(_('Receiving files from server'))
             self.setProgress(RestoreStatus.RECEIVING_FROM_REMOTE)
             try:
                 # download file to location where we expect source to be
-                client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
-                try:
+                with source.connect() as remote:
                     attributeErrors = []
-                    sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors,
+                    sftp.receive(remote.sftpClient, remote.folder, self.options['Destination'], attributeErrors,
                                  checkCancel=self.ifCancel, checkPath=self.checkPath)
                     self.logAttributeErrors(attributeErrors)
                     # This is used later to terminate the restore operation early
-                    remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])
-                finally:
-                    sftpClient.close()
-                    client.close()
+                    remoteSourceIsFolder = remote.isFolder()
             except Exception as error:
                 self.logger.error(_('Could not receive file from server: %s') % error)
                 wasErrors = True

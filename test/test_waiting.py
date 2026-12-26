@@ -116,12 +116,12 @@ class BackupDatesTests(unittest.TestCase):
             self.addCleanup(os.remove, path)
             conf.save(['/etc'], {**conf.getOptions(), 'DestinationType': 'remote (ssh)', 'RemoteFolder': name},
                       {'Custom': 'False', 'Entry': '0 0 * * *'})
-        patcher = mock.patch.object(self.window, 'getRemoteBackupDates', side_effect=self.answer)
+        patcher = mock.patch.object(self.window, 'listDestination', side_effect=self.answer)
         self.ask = patcher.start()
         self.addCleanup(patcher.stop)
 
-    def answer(self, conf):
-        name = conf.get('Options', 'RemoteFolder')
+    def answer(self, options):
+        name = options['RemoteFolder']
         self.mayAnswer[name].wait(30)
         return ['Backup-%s-2026-01-02_03-04.tar' % name]
 
