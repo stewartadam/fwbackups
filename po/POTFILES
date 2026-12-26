@@ -21,6 +21,7 @@ fwbackups/config.py
 fwbackups/cron.py
 fwbackups/__init__.py
 fwbackups/operations/backup.py
+fwbackups/operations/destination.py
 fwbackups/operations/__init__.py
 fwbackups/operations/restore.py
 fwbackups/widgets.py
