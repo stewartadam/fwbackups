@@ -61,7 +61,7 @@ No new release is prepared until the draft is published. To add a late fix to it
 
 Make a branch such as `release/1.2` from the tag, and merge the fixes into it with pull requests that have release notes. The workflow opens a release pull request for that branch too.
 
-Afterwards, copy the release's section in `ChangeLog` and its entry in the metainfo file to `main`. The pull requests listed in that section are then left out of the next release from `main`.
+Afterwards, unless `main` has a newer release, bring the commit that prepared the release to `main` with a pull request, for example with `git cherry-pick`. It has the version, the `ChangeLog` section and the entry in the metainfo file, which the tests compare. If `main` has a newer release, copy only the section and the entry, below those of newer versions. The pull requests listed in that section are then left out of the next release from `main`.
 
 ## Without the workflow
 
