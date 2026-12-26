@@ -58,13 +58,25 @@ To add an area, change `AREAS` in `scripts/release_notes.py` and this table toge
 
 ### Breaking changes
 
-Put a `!` after the tag when users have to do something after updating, or when something they rely on works differently or is gone:
+Put a `!` after the tag, before the colon, when updating can break what someone already has or does:
 
 ```markdown
-Notes: fix(ssh)!: Backups on a remote host can now be read only by the account that made them.
+Notes: change(cli)!: fwbackups-run no longer accepts --quiet; use --log-level instead.
 ```
 
-It works with every type. The next release then raises the `x` in `1.x.y`, and lists the entry under "Changes that may need your attention". Pull requests for a `release/*` branch can't have one, because [those branches only make patch releases](releases.md#the-version).
+This is the only thing that raises the `x` in `1.x.y`: without a `!`, the next release only raises the `y`, even with new features. It works with every type, and lists the entry under "Changes that may need your attention".
+
+A change is breaking when, after updating and without doing anything wrong, someone could find that:
+
+* Saved settings, sets or schedules are lost, ignored or mean something else.
+* Existing backups can't be restored, or new ones leave out, overwrite or delete files that the same set handled differently before.
+* A command, option, exit status or file location that scripts use is gone or works differently.
+* They have to do something first, such as change a setting, a remote host or a permission, for their backups to keep working.
+* A system, desktop or way to install that worked is no longer supported.
+
+It is not breaking when something new is added and what exists keeps working, when a bug fix makes fwbackups do what it said it did, or when only the look or wording changes. A `change` isn't breaking by itself: a new default for new sets isn't, but one that alters existing sets is. If you aren't sure, ask in the pull request instead of leaving the `!` out silently.
+
+Pull requests for a `release/*` branch can't have a breaking change, because [those branches only make patch releases](releases.md#the-version).
 
 ## What to write
 

@@ -27,8 +27,8 @@ GitHub holds back the checks of a pull request made by a workflow. Select **Appr
 fwbackups is an app, not a library, so its versions, `1.x.y`, don't follow semantic versioning strictly:
 
 * `1` only changes when a maintainer chooses it by hand.
-* `x` goes up for breaking changes. These are the notes [marked with `!`](release-notes.md#breaking-changes). A `feature`, `improvement` or `change` raises it too.
-* `y` goes up for bug fixes and patches to an existing release, which are releases with only `fix` and `misc` notes.
+* `x` goes up when a note is [marked as breaking with `!`](release-notes.md#breaking-changes).
+* `y` goes up for every other release, whatever the types of its notes.
 
 For example, `1.2.3` is followed by `1.2.4` or `1.3.0`. A pre-release is followed by the next one, such as `1.3.0-beta.2` after `1.3.0-beta.1`.
 

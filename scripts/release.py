@@ -44,10 +44,6 @@ BOOK_INFO = 'docs/User_Guide/en-US/Book_Info.xml'
 REVISIONS = 'docs/User_Guide/en-US/Revision_History.xml'
 FILES = (VERSION_FILE, CHANGELOG, SPEC, METAINFO, BOOK_INFO, REVISIONS)
 
-# The types of notes that make a 1.x.0 release rather than a 1.x.y one, as any
-# note marked as breaking does.
-MINOR_TYPES = ('feature', 'improvement', 'change')
-
 # The headings in the ChangeLog, and the types of notes listed below each. Those
 # marked as breaking are below the first.
 HEADINGS = (('Changes that may need your attention', ('change',)),
@@ -83,9 +79,10 @@ def nextVersion(current, tags, notes, branch):
     Returns the version of the next release from branch.
 
     current is the version there, tags are the names of all tags and notes the
-    Notes since the last release. The first number never changes by itself.
-    release/ branches only make patch releases. After a pre-release, the next one
-    of the same stage follows.
+    Notes since the last release. Only notes marked as breaking raise the second
+    number, whatever their type, and nothing raises the first. release/ branches
+    only make patch releases. After a pre-release, the next one of the same stage
+    follows.
     """
     released = [version for version in (tag.removeprefix('v') for tag in tags) if parseVersion(version)]
     if branch.startswith('release/'):
@@ -101,7 +98,7 @@ def nextVersion(current, tags, notes, branch):
             raise ReleaseError(f'{branch} only makes patch releases, but these have breaking changes: '
                                f'{", ".join(breaking)}. Choose a version by hand, or correct their notes.')
         return f'{major}.{minor}.{patch + 1}'
-    if breaking or any(note.kind in MINOR_TYPES for note in notes):
+    if breaking:
         return f'{major}.{minor + 1}.0'
     return f'{major}.{minor}.{patch + 1}'
 

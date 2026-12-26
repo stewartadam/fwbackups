@@ -40,6 +40,14 @@ Notes: fix(restore): Restoring a folder over SSH now keeps file permissions and 
 
 Use `Notes: none (specific reason)` when users won't notice the change. CI checks the section. See [Release notes](docs/contributing/release-notes.md) for the format and what to write.
 
+If updating can break what someone already has or does, such as their settings, backups, schedules or scripts, mark the note as [breaking](docs/contributing/release-notes.md#breaking-changes) with a `!`:
+
+```markdown
+Notes: change(cli)!: fwbackups-run no longer accepts --quiet; use --log-level instead.
+```
+
+Only a `!` raises the `x` in the version, `1.x.y`.
+
 Don't edit `ChangeLog` in a pull request. It is written from these notes when a release is made.
 
 ## Making a release

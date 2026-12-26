@@ -39,9 +39,7 @@ REPO = 'repos/stewartadam/fwbackups'
 
 
 @pytest.mark.parametrize('current, tags, kinds, branch, expected', [
-    ('1.44.0', ['v1.44.0'], ['fix', 'misc'], 'main', '1.44.1'),
-    ('1.44.0', ['v1.44.0'], ['fix', 'improvement'], 'main', '1.45.0'),
-    ('1.44.0', ['v1.44.0'], ['change'], 'main', '1.45.0'),
+    ('1.44.0', ['v1.44.0'], ['feature', 'improvement', 'change'], 'main', '1.44.1'),
     ('1.44.0', ['v1.44.0'], ['misc', 'fix!'], 'main', '1.45.0'),
     # A patch release from another branch took 1.44.1
     ('1.44.0', ['v1.44.0', 'v1.44.1', 'v1.43.8rc3', '1.43.7'], ['fix'], 'main', '1.44.2'),
