@@ -36,11 +36,6 @@ class fwbackupsError(Exception):
     """A generic Exception for the program."""
 
 
-def escapeQuotes(string):
-    """Escapes the single quotes in string, for between single quotes in a shell"""
-    return string.replace("'", "'\\''")
-
-
 def execute(*args, **kwargs):
     """Execute a command, wait for it to finish"""
     sub = executeSub(*args, **kwargs)

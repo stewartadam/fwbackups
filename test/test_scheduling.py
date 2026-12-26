@@ -17,8 +17,10 @@
 """
 Tests reading and writing schedules.
 """
+import shlex
 import unittest
 
+from fwbackups import scheduling
 from fwbackups.scheduling import Schedule, ScheduleError
 
 
@@ -40,6 +42,13 @@ class ScheduleTests(unittest.TestCase):
         for hour in (' 1', '1 2', '1\n', ''):
             with self.subTest(hour=hour), self.assertRaises(ScheduleError):
                 Schedule('0', hour, '*', '*', '*')
+
+
+class CronLineTests(unittest.TestCase):
+    def test_quotes_in_the_name(self):
+        name = """it's a "quoted" name"""
+        line = scheduling._cron_line(name, '0 2 * * *')
+        self.assertEqual(shlex.split(line.command), ['fwbackups-run', '-l', name])
 
 
 class SimpleTests(unittest.TestCase):
