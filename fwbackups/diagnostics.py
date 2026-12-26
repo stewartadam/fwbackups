@@ -259,8 +259,8 @@ def tool_versions(engine, environment=None, remote=False):
         versions.append(tool_version(tool, environment))
     if remote:
         try:
-            import paramiko
-            versions.append('paramiko %s' % paramiko.__version__)
+            import asyncssh
+            versions.append('asyncssh %s' % asyncssh.__version__)
         except Exception:
             pass
     if not versions:
@@ -414,12 +414,11 @@ def free_space(path, environment=None):
 
 def describe_remote_filesystem(client, folder):
     """Returns a description of the filesystem holding folder on the server that
-    the paramiko SSHClient client is connected to, or None if the server would
+    the sshclient.Client client is connected to, or None if the server would
     not say (it may not allow commands, or may not have df)."""
     try:
-        stdin, stdout, _stderr = client.exec_command('df -PT -- %s' % shlex.quote(folder), timeout=COMMAND_TIMEOUT)
-        stdin.close()
-        parsed = parse_df(stdout.read().decode('utf-8', 'replace'))
+        output = client.run('df -PT -- %s' % shlex.quote(folder), timeout=COMMAND_TIMEOUT)
+        parsed = parse_df(output.decode('utf-8', 'replace'))
     except Exception:
         return None
     if parsed is None:
@@ -428,12 +427,8 @@ def describe_remote_filesystem(client, folder):
 
 
 def describe_ssh_session(client):
-    """Returns a line with the SSH server's software version and how we
-    authenticated (never the secret itself), or None."""
-    try:
-        transport = client.get_transport()
-        banner = getattr(transport, 'remote_version', None) or _unknown()
-        method = getattr(getattr(transport, 'auth_handler', None), 'auth_method', None) or _unknown()
-    except Exception:
+    """Returns a line with the SSH server's software version, or None if it is
+    not known."""
+    if not client.serverVersion:
         return None
-    return _('SSH server version: %(banner)s; authenticated with: %(method)s') % {'banner': banner, 'method': method}
+    return _('SSH server version: %s') % client.serverVersion

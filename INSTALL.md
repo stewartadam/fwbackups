@@ -18,7 +18,7 @@ If you wish to manually build and install fwbackups, read on.
 If you do want to build from source, fwbackups is built with [uv](https://docs.astral.sh/uv/getting-started/installation/) and requires:
 
 - Python 3.13 or later
-  - paramiko package
+  - asyncssh package, version 2.25.0 or later, with bcrypt and ifaddr
   - pygobject package
 - GTK 4
 - libadwaita 1.x
@@ -29,20 +29,22 @@ If you do want to build from source, fwbackups is built with [uv](https://docs.a
 These packages can be installed on Fedora-based systems:
 
 ```sh
-dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-paramiko python3-gobject
+dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
 On Ubuntu/Debian-based systems:
 
 ```sh
-apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-paramiko python3-gi
+apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
 On MacOS:
 
 ```sh
 brew install uv rsync gettext gtk4 libadwaita adwaita-icon-theme pygobject3
-python3 -m pip install paramiko
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
 ## Try fwbackups (run from source)

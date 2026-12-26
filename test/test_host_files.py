@@ -39,7 +39,7 @@ write, tree = test_ssh_folder.write, test_ssh_folder.tree
 
 
 def tearDownModule():
-    test_ssh_folder.listener.close()
+    test_ssh_folder.server.close()
 
 
 class HostFilesTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class HostFilesTests(unittest.TestCase):
         conf = config.BackupSetConf(path, create=True)
         conf.save(list(paths), {**conf.getOptions(), 'Engine': 'rsync', 'PkgListsToFile': 0, 'DiskInfoToFile': 0,
                           'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemoteUsername': 'user',
-                          'RemotePort': test_ssh_folder.listener.getsockname()[1],
+                          'RemotePort': test_ssh_folder.server.port,
                           'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': remote, **changes},
                   {'Custom': False, 'Entry': '0 0 * * *'})
         operation = backup.SetBackupOperation(path)

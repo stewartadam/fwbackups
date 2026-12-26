@@ -375,7 +375,7 @@ def remote_listing():
 def cut_off_put(sftpClient, src, dst, **kwargs):
   """Uploads, but loses the connection before it is done"""
   sent = real_put(sftpClient, src, dst, **kwargs)
-  sftpClient.get_channel().get_transport().close()
+  sftpClient._sftp.exit()
   if backupOptions["Engine"] != "rsync":  # else sftp.put() doesn't raise an error
     raise EOFError("connection lost")
   return sent

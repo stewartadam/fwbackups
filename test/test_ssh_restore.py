@@ -21,10 +21,8 @@ and symbolic links, and doesn't stop at the first error.
 The SSH server runs inside the test, on a free local port.
 """
 import io
-import logging
 import os
 import shutil
-import socket
 import stat
 import tarfile
 import tempfile
@@ -33,86 +31,21 @@ import unittest
 from typing import ClassVar
 from unittest import mock
 
-import paramiko
+import ssh_server
 
 from fwbackups import config, fwlogger
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
 
-# The server logs each connection that fwbackups closes as an error
-logging.getLogger('paramiko').addHandler(logging.NullHandler())
-
-
-class SSHServer(paramiko.ServerInterface):
-    """Lets anyone in"""
-
-    def check_auth_password(self, username, password):
-        return paramiko.AUTH_SUCCESSFUL
-
-    def get_allowed_auths(self, username):
-        return 'password'
-
-    def check_channel_request(self, kind, chanid):
-        return paramiko.OPEN_SUCCEEDED
-
-
-class FileServer(paramiko.SFTPServerInterface):
-    """Serves the real filesystem, read-only"""
-    onOpen = None  # called with the path of each file before it is sent
-    unsafeNames: ClassVar = {}  # names to add to the list of files, by folder
-
-    def list_folder(self, path):
-        return [paramiko.SFTPAttributes.from_stat(os.lstat(os.path.join(path, name)), name)
-                for name in self.unsafeNames.get(path, []) + os.listdir(path)]
-
-    def _stat(self, function, path):
-        try:
-            return paramiko.SFTPAttributes.from_stat(function(path))
-        except OSError as error:
-            return paramiko.SFTPServer.convert_errno(error.errno)
-
-    def stat(self, path):
-        return self._stat(os.stat, path)
-
-    def lstat(self, path):
-        return self._stat(os.lstat, path)
-
-    def readlink(self, path):
-        return os.readlink(path)
-
-    def open(self, path, flags, attr):
-        if os.path.basename(path) == 'forbidden':
-            return paramiko.SFTP_PERMISSION_DENIED
-        if self.onOpen:
-            self.onOpen(path)
-        handle = paramiko.SFTPHandle(flags)
-        handle.readfile = open(path, 'rb')
-        handle.stat = lambda: self.stat(path)
-        return handle
-
-
-def serve(listener, key):
-    while True:
-        try:
-            connection = listener.accept()[0]
-        except OSError:  # closed
-            return
-        transport = paramiko.Transport(connection)
-        transport.add_server_key(key)
-        transport.set_subsystem_handler('sftp', paramiko.SFTPServer, FileServer)
-        # With an event, it neither waits for the client nor raises its errors here
-        transport.start_server(threading.Event(), SSHServer())
-
 
 def setUpModule():
-    global listener
-    listener = socket.create_server(('127.0.0.1', 0))
-    threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+    global server
+    server = ssh_server.Server()
 
 
 def tearDownModule():
-    listener.close()
+    server.close()
 
 
 def removeTree(path):
@@ -143,6 +76,9 @@ class SSHRestoreTests(unittest.TestCase):
             os.utime(path, (OLD, OLD))
             os.chmod(path, mode)
         os.chmod(self.remote, 0o500)
+        patch = mock.patch.object(ssh_server.FileServer, 'forbidden', (b'forbidden',))
+        patch.start()
+        self.addCleanup(patch.stop)
         self.messages = []
         logger = fwlogger.getLogger()
         logger.connect(self.onLog)
@@ -157,7 +93,7 @@ class SSHRestoreTests(unittest.TestCase):
         path = os.path.join(self.work, 'restore.conf')
         options = {
             'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.destination,
-            'RemoteHost': '127.0.0.1', 'RemotePort': listener.getsockname()[1], 'RemoteUsername': 'user',
+            'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
             'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote}
         config.RestoreConf(path, create=True).save({**options, **changes})
         return restore.RestoreOperation(path)
@@ -276,7 +212,8 @@ class SSHRestoreTests(unittest.TestCase):
         # Restore to a folder of its own: only there would the names lead to new files
         self.destination = os.path.join(self.work, 'user', 'restored')
         os.makedirs(self.destination)
-        with mock.patch.object(FileServer, 'unsafeNames', names):
+        with mock.patch.object(ssh_server.FileServer, 'unsafeNames', {
+                os.fsencode(folder): [os.fsencode(name) for name in unsafe] for folder, unsafe in names.items()}):
             self.assertFalse(self.restore())
         self.assertRestored()
         self.assertEqual(os.listdir(os.path.join(self.work, 'user')), ['restored'])
@@ -307,13 +244,13 @@ class SSHRestoreTests(unittest.TestCase):
         access = {}
 
         def record(source):
-            name = os.path.relpath(source, self.remote)
+            name = os.path.relpath(os.fsdecode(source), self.remote)
             access[name] = {
                 os.path.relpath(path, self.destination): stat.S_IMODE(os.stat(path).st_mode)
                 for parent, folders, files in os.walk(self.destination)
                 for path in [os.path.join(parent, child) for child in folders + files]}
 
-        patch = mock.patch.object(FileServer, 'onOpen', staticmethod(record))
+        patch = mock.patch.object(ssh_server.FileServer, 'onOpen', staticmethod(record))
         patch.start()
         self.addCleanup(patch.stop)
         return access
@@ -391,6 +328,33 @@ class SSHRestoreTests(unittest.TestCase):
         secret = os.path.join(self.destination, 'home', 'docs')
         self.cancel(self.prepare(), lambda: os.path.isdir(secret))
         self.assertEqual(os.listdir(secret), [])
+
+    def test_cancel_while_the_server_is_slow(self):
+        """The restore stops right away, not once the server answers"""
+        archive = os.path.join(self.work, 'backup.tar')
+        with tarfile.open(archive, 'w'):
+            pass
+        opened, answer = threading.Event(), threading.Event()
+        self.addCleanup(answer.set)
+
+        def onOpen(fileServer, path):
+            opened.set()
+            answer.wait(30)
+
+        local = os.path.join(self.destination, 'backup.tar')
+        with mock.patch.object(ssh_server.FileServer, 'onOpen', onOpen):
+            # The server answers once the restore has noticed that it is cancelled
+            operation = self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive)
+            thread = threading.Thread(target=self.cancel, args=(operation, opened.is_set))
+            thread.start()
+            self.assertTrue(opened.wait(30))
+            thread.join(10)
+            stopped = not thread.is_alive()
+            answer.set()
+            thread.join()
+        self.assertTrue(stopped)
+        self.assertEqual(os.listdir(self.destination), [])
+        self.assertTrue(self.restore(), self.messages)  # connections still work
 
     def test_cancel_a_download(self):
         """Neither a file that is cut off nor the archive is left behind"""

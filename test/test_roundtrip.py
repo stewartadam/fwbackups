@@ -28,13 +28,10 @@ import socket
 import stat
 import tarfile
 import tempfile
-import threading
 import unittest
-from typing import ClassVar
 from unittest import mock
 
-import paramiko
-import test_ssh_folder
+import ssh_server
 
 from fwbackups import config, fwlogger
 from fwbackups import const as constants
@@ -55,48 +52,13 @@ CONTENTS = {
 FOLDERS = ['empty folder', 'folder', 'folder/.hidden folder', 'locked']
 
 
-class FileServer(test_ssh_folder.FileServer):
-    """Serves the real filesystem, also for reading"""
-    transports: ClassVar = []
-    loseConnectionAt = None  # the name of the file that the connection is lost at
-
-    def readlink(self, path):
-        return os.readlink(path)
-
-    def open(self, path, flags, attr):
-        if flags & (os.O_WRONLY | os.O_RDWR):
-            return test_ssh_folder.FileServer.open(self, path, flags, attr)
-        if os.path.basename(path) == self.loseConnectionAt:
-            for transport in self.transports:
-                transport.close()
-        handle = paramiko.SFTPHandle(flags)
-        handle.readfile = open(path, 'rb')
-        handle.stat = lambda: self.stat(path)
-        return handle
-
-
-def serve(listener, key):
-    while True:
-        try:
-            connection = listener.accept()[0]
-        except OSError:  # closed
-            return
-        transport = paramiko.Transport(connection)
-        FileServer.transports.append(transport)
-        transport.add_server_key(key)
-        transport.set_subsystem_handler('sftp', paramiko.SFTPServer, FileServer)
-        # With an event, it neither waits for the client nor raises its errors here
-        transport.start_server(threading.Event(), test_ssh_folder.SSHServer())
-
-
 def setUpModule():
-    global listener
-    listener = socket.create_server(('127.0.0.1', 0))
-    threading.Thread(target=serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+    global server
+    server = ssh_server.Server()
 
 
 def tearDownModule():
-    listener.close()
+    server.close()
 
 
 def removeTree(path):
@@ -158,8 +120,8 @@ class RoundTripTestCase(unittest.TestCase):
         if severity in ('WARNING', 'ERROR'):
             self.errors.append(message)
 
-    def server(self):
-        return {'RemoteHost': '127.0.0.1', 'RemotePort': listener.getsockname()[1],
+    def login(self):
+        return {'RemoteHost': '127.0.0.1', 'RemotePort': server.port,
                 'RemoteUsername': 'user', 'RemotePassword': config.encodePassword('secret')}
 
     def restore(self, **options):
@@ -182,7 +144,7 @@ class LocalTests(RoundTripTestCase):
         conf = config.BackupSetConf(path, create=True)
         place = {'Destination': self.backups}
         if self.remote:
-            place = {'DestinationType': 'remote (ssh)', 'RemoteFolder': self.backups, **self.server()}
+            place = {'DestinationType': 'remote (ssh)', 'RemoteFolder': self.backups, **self.login()}
         conf.save([self.source], {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, **place, **options},
                   {'Custom': False, 'Entry': '0 0 * * *'})
         operation = backup.SetBackupOperation(path)
@@ -193,7 +155,7 @@ class LocalTests(RoundTripTestCase):
     def restoreSet(self, path):
         """Restores a backup like the window does for a set"""
         if self.remote:
-            return self.restore(SourceType='set', RemoteSource=path, **self.server(),
+            return self.restore(SourceType='set', RemoteSource=path, **self.login(),
                                 Source=os.path.join(self.destination, os.path.basename(path)))
         return self.restore(SourceType='set', Source=path)
 
@@ -266,7 +228,7 @@ class FailedRestoreTests(RoundTripTestCase):
         return path
 
     def remoteArchive(self, path):
-        return {'SourceType': 'remote archive (SSH)', 'RemoteSource': path, **self.server(),
+        return {'SourceType': 'remote archive (SSH)', 'RemoteSource': path, **self.login(),
                 'Source': os.path.join(self.destination, os.path.basename(path))}
 
     def test_truncated_archive(self):
@@ -298,13 +260,21 @@ class FailedRestoreTests(RoundTripTestCase):
                 self.assertFails(self.backups, **options)
                 self.assertEqual(os.listdir(self.destination) if os.path.exists(self.destination) else [], [])
 
+    def loseConnection(self, name):
+        """Makes the server drop the connection when the file name is opened"""
+        def onOpen(fileServer, path):
+            if os.fsdecode(os.path.basename(path)) == name:
+                fileServer.channel.get_connection().abort()
+
+        return mock.patch.object(ssh_server.FileServer, 'onOpen', onOpen)
+
     def test_lost_connection(self):
         archive = self.makeArchive('tar')
         for name, path, options in [
                 ('plain', self.source, {**self.remoteArchive(self.source), 'SourceType': 'remote folder (SSH)'}),
                 ('backup.tar', archive, self.remoteArchive(archive))]:
             with self.subTest(sourceType=options['SourceType']):
-                with mock.patch.object(FileServer, 'loseConnectionAt', name):
+                with self.loseConnection(name):
                     self.assertFails(path, **options)
                 self.assertIn('Could not receive file from server', ''.join(self.errors))
 

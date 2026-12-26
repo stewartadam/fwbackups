@@ -20,6 +20,7 @@ fwbackups/operations/restore.py
 fwbackups/widgets.py
 fwbackups/i18n.py
 fwbackups/sftp.py
+fwbackups/sshclient.py
 fwbackups/sshconfig.py
 fwbackups/__main__.py
 fwbackups/cli.py

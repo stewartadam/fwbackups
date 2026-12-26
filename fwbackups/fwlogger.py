@@ -41,7 +41,7 @@ def getLogger():
     """Retrieve the fwbackups logger"""
     logging.setLoggerClass(fwLogger)
     logger = logging.getLogger(LOGGERS['main'])
-    # reset to prevent excessive paramiko logging
+    # reset to prevent excessive logging from other modules
     logging.setLoggerClass(logging.Logger)
     return logger
 

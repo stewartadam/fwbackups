@@ -53,37 +53,33 @@ tar xOf "$work/backups/Backup-my 'docs'-"*.tar --wildcards '*/Disk Information (
 
 echo '== A scheduled backup to a server'
 cat > "$work/server.py" <<'PYTHON'
+import asyncio
 import os
-import socket
 import sys
-import threading
 import time
 
-import paramiko
-
 sys.path.insert(0, sys.argv[1])
-import test_ssh_folder
+import ssh_server
 
 home = os.environ['HOME']
-openFile = test_ssh_folder.FileServer.open
 
 
-def open_(self, path, flags, attr):
-    """Holds the upload of the backup of the set `first' while the file `hold' exists"""
-    folder, name = os.path.split(path)
-    if folder == home + '/server' and '-first-' in name and os.path.exists(home + '/hold'):
-        open(home + '/uploading', 'w').close()
-        while os.path.exists(home + '/hold'):
-            time.sleep(0.1)
-    return openFile(self, path, flags, attr)
+class FileServer(ssh_server.FileServer):
+    async def open(self, path, pflags, attrs):
+        """Holds the upload of the backup of the set `first' while the file `hold' exists"""
+        folder, name = os.path.split(os.fsdecode(path))
+        if folder == home + '/server' and '-first-' in name and os.path.exists(home + '/hold'):
+            open(home + '/uploading', 'w').close()
+            while os.path.exists(home + '/hold'):
+                await asyncio.sleep(0.1)  # other backups go on
+        return super().open(path, pflags, attrs)
 
 
-test_ssh_folder.FileServer.open = open_
-listener = socket.create_server(('127.0.0.1', 0))
-threading.Thread(target=test_ssh_folder.serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
+ssh_server.FileServer = FileServer
+server = ssh_server.Server()
 port = home + '/port'
 with open(port + '.new', 'w') as fh:
-    fh.write(str(listener.getsockname()[1]))
+    fh.write(str(server.port))
 os.rename(port + '.new', port)
 while os.path.exists(port):  # until the temporary folder is removed
     time.sleep(0.2)
