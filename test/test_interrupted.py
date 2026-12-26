@@ -423,11 +423,30 @@ class InterruptedBackupTests(unittest.TestCase):
         """A temporary file that is gone doesn't cost a finished backup"""
         self.saveSet('tar')
         operation = self.operation()
-        with mock.patch.object(operation, 'createPkgLists', return_value=[]), \
-                mock.patch.object(operation, 'addListFilesToBackup', side_effect=lambda files, *args: files.append(os.path.join(SCRATCH, 'gone'))):
+
+        def createPkgLists():
+            return [os.path.join(operation.createListsFolder(), 'gone')]
+        with mock.patch.object(operation, 'createPkgLists', createPkgLists):
             operation.options['PkgListsToFile'] = True
             self.assertTrue(operation.start())
         self.assertEqual(len(self.listing('Backup-')), 1)
+
+    def test_no_temporary_files_are_left(self):
+        """However the backup ends"""
+        self.saveSet('tar')
+        temp = tempfile.mkdtemp(dir=SCRATCH)
+
+        def cancel(*args):
+            operation.cancelOperation()
+            operation.ifCancel()
+        for backupPaths in [cancel, mock.Mock(side_effect=OSError('No space left on device')), mock.Mock(return_value=False)]:
+            operation = self.operation()
+            with self.subTest(backupPaths=backupPaths), mock.patch.object(tempfile, 'tempdir', temp), \
+                    mock.patch.object(operation, 'backupPaths', side_effect=backupPaths) as run:
+                operation.options['PkgListsToFile'] = operation.options['DiskInfoToFile'] = True
+                self.assertFalse(operation.start())
+                self.assertIn(operation.listsPath, run.call_args.args[0])
+                self.assertEqual(os.listdir(os.path.join(temp, backup.OWN_TEMP_NAME)), [])
 
     def test_one_time_same_minute(self):
         """A second one-time backup doesn't write to the first one's file"""
