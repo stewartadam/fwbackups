@@ -62,6 +62,9 @@ Secondary text</property>
                             <property name="right-margin">6</property>
                             <property name="top-margin">6</property>
                             <property name="bottom-margin">6</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Error details</property>
+                            </accessibility>
                           </object>
                         </child>
                       </object>
