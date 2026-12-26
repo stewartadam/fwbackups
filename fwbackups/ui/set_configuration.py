@@ -22,10 +22,11 @@ import time
 
 from fwbackups import config, scheduling, sets, widgets
 from fwbackups import const as constants
-from fwbackups.config import DestinationType, Engine
+from fwbackups.config import DestinationType
 from fwbackups.i18n import _
 
-from .page import COMPRESSED_ENGINES, Page, limitNiceScale
+from . import option_widgets
+from .page import Page
 
 
 class SetConfigurationWindow(Page):
@@ -37,9 +38,16 @@ class SetConfigurationWindow(Page):
         self.editedSet = None
         self.ui.backupset2Destination.setup(self.app)
         self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
-        limitNiceScale(self.ui.backupset5NiceScale)
+        self.ui.backupset4Options.setupForSets()
+        self.ui.backupset4Options.allowIncremental(True)
+        self.ui.backupset4Options.incrementalCheck.connect('toggled', self._onIncrementalToggled)
+        # The options that are not in one of the shared forms
+        self.optionWidgets = {
+            'oldToKeep': self.ui.backupset4OldToKeepSpin,
+            'commandBefore': self.ui.backupset5CommandBeforeEntry,
+            'commandAfter': self.ui.backupset5CommandAfterEntry,
+        }
         self.ui.backupsetControlNotebook.set_current_page(0)
-        self.ui.backupset4IncrementalCheck.set_active(False)
 
     def newSet(self):
         """Shows the window for a new set"""
@@ -79,11 +87,7 @@ class SetConfigurationWindow(Page):
     def on_backupset2Destination_type_changed(self, widget):
         """Destination type changed"""
         # disable incremental for remote
-        if widget.getType() == DestinationType.REMOTE:
-            self.ui.backupset4IncrementalCheck.set_active(False)
-            self.ui.backupset4IncrementalCheck.set_sensitive(False)
-        else:
-            self.ui.backupset4IncrementalCheck.set_sensitive(True)
+        self.ui.backupset4Options.allowIncremental(widget.getType() != DestinationType.REMOTE)
 
     # TAB 3: TIMES
     # Time: Only/At
@@ -136,39 +140,12 @@ class SetConfigurationWindow(Page):
         self.ui.backupset3EasyConfigExpander.set_expanded(not self.ui.backupset3EasyConfigExpander.get_expanded())
 
     # TAB 4: OPTIONS
-    def on_backupset4EngineRadio1_toggled(self, widget):
-        if self.ui.backupset4EngineRadio1.get_active():
-            self.ui.backupset4CompressCheck.set_sensitive(True)
-        else:
-            self.ui.backupset4CompressCheck.set_sensitive(False)
-            self.ui.backupset4CompressCheck.set_active(False)
-
-    def on_backupset4EngineRadio2_toggled(self, widget):
-        """Set the sensibility of Incremental"""
-        if self.ui.backupset4EngineRadio2.get_active() and \
-           self.ui.backupset2Destination.getType() == DestinationType.LOCAL:
-            self.ui.backupset4IncrementalCheck.set_sensitive(True)
-        else:
-            self.ui.backupset4IncrementalCheck.set_sensitive(False)
-            self.ui.backupset4IncrementalCheck.set_active(False)
-
-    def on_backupset4IncrementalCheck_toggled(self, widget):
+    def _onIncrementalToggled(self, widget):
         """To Keep must be 0"""
-        if self.ui.backupset4IncrementalCheck.get_active():
-            self.ui.backupset4OldToKeepSpin.set_value(0.0)
-            self.ui.backupset4OldToKeepSpin.set_sensitive(False)
-        else:
-            self.ui.backupset4OldToKeepSpin.set_sensitive(True)
-
-    def on_backupset4CompressCheck_toggled(self, widget):
-        """Unset the compression combo if not selected"""
-        if self.ui.backupset4CompressCheck.get_active():
-            self.ui.backupset4CompressCombo.set_sensitive(True)
-            self.ui.backupset4CompressCombo.set_active(0)
-        else:
-            self.ui.backupset4CompressCombo.set_active(-1)
-            self.ui.backupset4CompressCombo.set_sensitive(False)
-
+        incremental = widget.get_active()
+        self.ui.backupset4OldToKeepSpin.set_sensitive(not incremental)
+        if incremental:
+            self.ui.backupset4OldToKeepSpin.set_value(0)
     # SAVING AND SHOWING THE SETTINGS
     def _verifySetName(self, name, onVerified):
         """Calls onVerified if a set can be saved under this name, after asking if
@@ -300,88 +277,21 @@ class SetConfigurationWindow(Page):
                                  _("Error parsing configuration file"),
                                  _("fwbackups will use the default times instead."))
             self._setDefaultTimes()
-        # Restore destination
         self.ui.backupset2Destination.showOptions(options)
-
-        # Restore options
-        self.ui.backupset4EnableCheck.set_active(options.enabled)
-        self.ui.backupset4RecursiveCheck.set_active(options.recursive)
-        self.ui.backupset4PkgListsToFileCheck.set_active(options.pkgListsToFile)
-        self.ui.backupset4DiskInfoToFileCheck.set_active(options.diskInfoToFile)
-        self.ui.backupset4BackupHiddenCheck.set_active(options.backupHidden)
-        self.ui.backupset4SingleFilesystemCheck.set_active(options.singleFilesystem)
-        self.ui.backupset4SparseCheck.set_active(options.sparse)
-        self.ui.backupset4FollowLinksCheck.set_active(options.followLinks)
-
-        # The following options may be enabled depending on the engine selection
-        # We don't want any UI leftovers from the last time we opened a set, so
-        # disable them now and re-enable them later if applicable.
-        self.ui.backupset4IncrementalCheck.set_active(False)
-        self.ui.backupset4CompressCheck.set_active(False)
-        self.ui.backupset4CompressCheck.emit('toggled')  # unsets the combobox
-        # Check the engine types
-        if options.engine == Engine.RSYNC:
-            self.ui.backupset4EngineRadio2.set_active(True)
-            if options.incremental:
-                self.ui.backupset4IncrementalCheck.set_active(True)
-        else:
-            self.ui.backupset4EngineRadio1.set_active(True)
-            if options.engine in COMPRESSED_ENGINES:
-                self.ui.backupset4CompressCheck.set_active(True)
-                self.ui.backupset4CompressCombo.set_active(COMPRESSED_ENGINES.index(options.engine))
-        # This ensures that incremental is at the proper sensitivity even if rsync
-        # wasn't clicked on/off
-        self.ui.backupset4EngineRadio2.emit('toggled')
-        self.ui.backupset4OldToKeepSpin.set_value(options.oldToKeep)
-        # Advanced entries
-        self.ui.backupset5NiceScale.set_value(options.nice)
-        self.ui.backupset5CommandBeforeEntry.set_text(options.commandBefore)
-        self.ui.backupset5CommandAfterEntry.set_text(options.commandAfter)
-        self.ui.backupset5ExcludesTextview.get_buffer().set_text('\n'.join(options.excludes))
+        self.ui.backupset4Options.showOptions(options)
+        self.ui.backupset5AdvancedOptions.showOptions(options)
+        option_widgets.showOptions(self.optionWidgets, options)
 
     def saveConfiguration(self, setConf):
         """Save all the information to a .conf file, add to crontab"""
-        # Generate a list of paths
-        paths = []
-        treeiter = self.pathView.liststore.get_iter_first()
-        while treeiter:
-            # UI requires we store UTF-8 encoded strings, so we must decode from UTF-8
-            path = self.pathView.liststore.get_value(treeiter, 1)
-            paths.append(path)
-            treeiter = self.pathView.liststore.iter_next(treeiter)
         times = config.SetTimes(custom=not self.ui.backupset3EasyConfigExpander.get_expanded(),
                                 entry=str(self._enteredSchedule()))
-        if self.ui.backupset4EngineRadio2.get_active():
-            engine = Engine.RSYNC
-        elif self.ui.backupset4CompressCheck.get_active():
-            engine = COMPRESSED_ENGINES[self.ui.backupset4CompressCombo.get_active()]
-        else:
-            engine = Engine.TAR
-        start, end = self.ui.backupset5ExcludesTextview.get_buffer().get_bounds()
-        nice = int(self.ui.backupset5NiceScale.get_value())
-        # Incase they copied configs with a niceness preset, reset it to 0
-        # so the backup doesn't fail before it starts.
-        if constants.UID != 0 and nice < 0:
-            nice = 0
         options = config.SetOptions(
             **self.ui.backupset2Destination.getOptions(),
-            enabled=self.ui.backupset4EnableCheck.get_active(),
-            recursive=self.ui.backupset4RecursiveCheck.get_active(),
-            pkgListsToFile=self.ui.backupset4PkgListsToFileCheck.get_active(),
-            diskInfoToFile=self.ui.backupset4DiskInfoToFileCheck.get_active(),
-            backupHidden=self.ui.backupset4BackupHiddenCheck.get_active(),
-            singleFilesystem=self.ui.backupset4SingleFilesystemCheck.get_active(),
-            sparse=self.ui.backupset4SparseCheck.get_active(),
-            followLinks=self.ui.backupset4FollowLinksCheck.get_active(),
-            incremental=self.ui.backupset4IncrementalCheck.get_active(),
-            engine=engine,
-            commandBefore=self.ui.backupset5CommandBeforeEntry.get_text(),
-            commandAfter=self.ui.backupset5CommandAfterEntry.get_text(),
-            oldToKeep=int(self.ui.backupset4OldToKeepSpin.get_value()),
-            excludes=self.ui.backupset5ExcludesTextview.get_buffer().get_text(start, end, False).split('\n'),
-            nice=nice)
-        # Finally, save all the information
-        setConf.save(paths, options, times)
+            **self.ui.backupset4Options.getOptions(),
+            **self.ui.backupset5AdvancedOptions.getOptions(),
+            **option_widgets.getOptions(self.optionWidgets))
+        setConf.save(self.pathView.getPaths(), options, times)
 
     def on_backupsetApplyButton_clicked(self, widget):
         """Apply changes to backupset"""

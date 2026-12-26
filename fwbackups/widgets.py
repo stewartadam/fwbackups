@@ -357,6 +357,10 @@ class PathView(View):
         # Just to keep things clean.
         self.clear()
 
+    def getPaths(self):
+        """Returns a list of the paths"""
+        return [row[1] for row in self.liststore]
+
     def addFile(self):
         """Add a file to the pathview"""
         choosePaths(self.parent, _('Choose file(s)'), Gtk.FileChooserAction.OPEN, self._addNew, multiple=True)

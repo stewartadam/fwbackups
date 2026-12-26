@@ -69,6 +69,7 @@ class ScheduleTests(unittest.TestCase):
         self.app = mock.Mock(ui=self.ui)
         self.window = SetConfigurationWindow(self.app)
         self.window.pathView = mock.Mock()
+        self.window.optionWidgets = {}
         self.window._setDefaultTimes()
 
     def show(self, entry, custom=False):
@@ -116,8 +117,7 @@ class ScheduleTests(unittest.TestCase):
     def test_damaged_schedule_shows_the_default(self):
         for entry, custom in (('daily', False), ('daily', True), ('0 0 1,5 * *', False)):
             with self.subTest(entry=entry, custom=custom):
-                for name in ('backupset2Destination', 'backupset4CompressCheck', 'backupset4EngineRadio2', 'backupset4OldToKeepSpin',
-                             'backupset5ExcludesTextview'):
+                for name in ('backupset2Destination', 'backupset4Options', 'backupset5AdvancedOptions'):
                     self.ui[name] = mock.Mock()
                 self.app.displayInfo.reset_mock()
                 with mock.patch.object(self.window, '_setDefaults'):

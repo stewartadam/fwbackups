@@ -11,6 +11,8 @@ fwbackups/ui/gtk/menus.ui
 fwbackups/ui/gtk/restore.ui
 fwbackups/ui/gtk/destination_form.ui
 fwbackups/ui/gtk/server_form.ui
+fwbackups/ui/gtk/options_form.ui
+fwbackups/ui/gtk/advanced_options_form.ui
 fwbackups/ui/__init__.py
 fwbackups/ui/background.py
 fwbackups/ui/destination_form.py
@@ -19,6 +21,8 @@ fwbackups/ui/log_page.py
 fwbackups/ui/messages.py
 fwbackups/ui/one_time_page.py
 fwbackups/ui/operations.py
+fwbackups/ui/option_widgets.py
+fwbackups/ui/options_form.py
 fwbackups/ui/page.py
 fwbackups/ui/preferences.py
 fwbackups/ui/restore.py
