@@ -57,14 +57,6 @@ def succeedLater():
 class WaitingTests(unittest.TestCase):
     def setUp(self):
         self.app = mock.MagicMock()
-        patcher = mock.patch.object(ui.widgets, 'doGtkEvents')
-        self.doGtkEvents = patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def assertWaited(self):
-        # The window still has to react to clicks in the meantime
-        self.assertGreater(self.doGtkEvents.call_count, 3)
-        self.assertLess(self.doGtkEvents.call_count, MAX_CHECKS)
 
     @staticmethod
     def startSetBackup(app):
@@ -92,12 +84,13 @@ class WaitingTests(unittest.TestCase):
                 (restore, 'RestoreOperation', self.startRestore)):
             with self.subTest(operation=operation), \
                     mock.patch.object(module, operation) as standIn:
-                self.doGtkEvents.reset_mock()
                 standIn.return_value.start = succeedLater
                 standIn.return_value.progress = Progress()
                 start(self.app)
+                self.app.setStatus.assert_called_with('Working')  # it returned before the end
+                checks = main_loop.runUntil(lambda: self.app.operationInProgress is False)
                 self.app.setStatus.assert_called_with('<span color="dark green">Operation complete</span>')
-                self.assertWaited()
+                self.assertLess(checks, MAX_CHECKS)
 
     def test_connection_test(self):
         with mock.patch.object(sftp, 'testConnection', finishLater):

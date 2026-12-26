@@ -21,7 +21,7 @@ from gi.repository import GLib, Gtk
 
 from fwbackups import config, fwlogger, sftp, ui, widgets
 from fwbackups import const as constants
-from fwbackups.operations import Progress, Result, restore
+from fwbackups.operations import Progress, Result, backup, restore
 
 source, destination, restored = sys.argv[1:]
 
@@ -117,6 +117,8 @@ def selectSet(name):
 def backUpSet():
     selectSet('docs')
     click('main2BackupSetNowButton')
+    expect(status(), 'Working')
+    waitForThread()
     expect(status(), 'Operation complete')
     click('main2FinishBackupButton')
     expect(status(), 'Idle')
@@ -370,6 +372,7 @@ def backUpOnce():
     app.ui.main3NiceScale.set_value(3)
     app.ui.main3ExcludesTextview.get_buffer().set_text('*.bak\n#*#')
     click('main3StartBackupButton')
+    waitForThread()
     expect(status(), 'Operation complete')
 
     conf = config.OneTimeConf(constants.ONETIMELOC)
@@ -395,6 +398,7 @@ def restoreSet():
     expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
     app.ui.restore1DestinationEntry.set_text(restored)
     click('restoreStartButton')
+    waitForThread()
     expect(status(), 'Operation complete')
     click('restoreFinishButton')
     expect(status(), 'Idle')
@@ -407,6 +411,7 @@ def savedRestore():
         operation.return_value.start.return_value = Result.SUCCESS
         operation.return_value.progress = Progress()
         click('restoreStartButton')
+        waitForThread()
     expect(status(), 'Operation complete')
     click('restoreFinishButton')
     options = operation.call_args.args[0].getOptions()
@@ -596,13 +601,31 @@ def overview():
     expect(app.ui.mainControlNotebook.get_current_page(), 0)
 
 
+def quitDuringBackup():
+    """Leaves only once the backup was cancelled"""
+    operation = mock.Mock(progress=Progress())
+    mayEnd = threading.Event()
+    operation.start.side_effect = lambda: Result.CANCELLED if mayEnd.wait(30) else Result.FAILED
+    operation.cancelOperation.side_effect = mayEnd.set
+    selectSet('docs')
+    with mock.patch.object(backup, 'SetBackupOperation', return_value=operation):
+        click('main2BackupSetNowButton')
+    with expectDialogs('fwbackups is working', answer=False):
+        activate('quit1')
+    operation.cancelOperation.assert_not_called()
+    app.sendNotification = lambda event, *args, **kwargs: print('last notification:', event, flush=True)
+    with expectDialogs('fwbackups is working', answer=True):
+        activate('quit1')
+
+
 def run():
     try:
         for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, messages, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)
-        activate('quit1')
+        config.PrefsConf().set('Preferences', 'ShowNotifications', 1)
+        quitDuringBackup()
     except BaseException:
         traceback.print_exc()
         app.quit()
