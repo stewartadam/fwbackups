@@ -1555,7 +1555,7 @@ class fwbackupsApp(Adw.Application):
                 return
         # In the order of the combobox, newest first. The engine can change while we
         # still have the old engine's backups, so it comes from each backup's name.
-        backups = backup.listBackups(listing, setName)
+        backups = backup.listBackups(listing, setName, forRestore=True)
         self.restoreBackupNames = [name for (name, date, engine, partial) in backups]
         if not backups:
             self.ui.restore1SetDateCombobox.append_text(_('No backups found'))

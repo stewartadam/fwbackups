@@ -356,6 +356,29 @@ class InterruptedBackupTests(unittest.TestCase):
         self.assertIn(GOOD + '.tar', self.listing())
         self.assertEqual(len(self.listing()), 2)
 
+    def test_set_named_one_time(self):
+        self.saveSet('tar', name='OneTime', keep=0)
+        operation = backup.SetBackupOperation(os.path.join(constants.SETLOC, 'OneTime.conf'))
+        legacy = 'Backup-OneTime-' + operation.date
+        self.addBackup(legacy)
+        self.addBackup('Incomplete-' + legacy)
+        self.addBackup('Backup-OneTime-2001-01-01_00-00-01')
+        with open(os.path.join(self.destination, 'Incomplete-' + legacy + '.tar'), 'ab') as active:
+            self.assertTrue(operation.start())
+            self.assertTrue(os.path.exists(active.name))
+        new = os.path.basename(operation.dest)
+        self.assertCountEqual(self.listing(), [legacy + '.tar', 'Incomplete-' + legacy + '.tar', new])
+        choices = backup.listBackups(self.listing(), 'OneTime', forRestore=True)
+        self.assertCountEqual([entry[0] for entry in choices], [legacy + '.tar', new])
+
+    def test_one_time_directory_is_not_updated_in_place(self):
+        self.saveSet('rsync', name='OneTime', keep=0, incremental=1)
+        legacy = 'Backup-OneTime-2001-01-01_00-00'
+        self.addBackup(legacy, 'rsync')
+        self.assertTrue(backup.SetBackupOperation(os.path.join(constants.SETLOC, 'OneTime.conf')).start())
+        self.assertEqual(os.listdir(os.path.join(self.destination, legacy)), ['old'])
+        self.assertEqual(len(self.listing('Backup-')), 2)
+
     def test_other_set(self):
         """Set `docs' leaves the backups of a set named `docs-old' alone"""
         others = ['Backup-docs-old-2026-01-0%i_10-00' % day for day in [1, 2, 3]]
