@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:51+0000\n"
+"PO-Revision-Date: 2026-12-27 00:15+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/fwbackups/"
 "translations/cs/>\n"
@@ -49,25 +49,31 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups ukládá kopie vašich dokumentů, buď jednorázově, nebo podle plánu, "
+"a obnovuje je, když je potřebujete."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Ukládejte zálohy na svém počítači, na jiném disku nebo na vzdáleném "
+"hostiteli přes SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
-msgstr ""
+msgstr "Vyberte si mezi přímou kopií souborů a archivem s volitelnou kompresí"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopírujte pouze soubory, které se změnily (přírůstková záloha), pomocí přímé "
+"kopie"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Nastavte si více záloh, každou s vlastním plánem"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -488,7 +494,7 @@ msgstr "%(type)s souborový systém, volné %(free)s z %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Verze SSH serveru: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -617,12 +623,13 @@ msgstr ""
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
 msgstr ""
+"Nepodařilo se vyhledat zanechané archivy ve složce „%(folder)s“: %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
-msgstr ""
+msgstr "Odstraněno „%(path)s“ (%(size)s), zanechané přerušenou zálohou"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -630,6 +637,7 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Nepodařilo se odstranit „%(path)s“, zanechané přerušenou zálohou: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -638,6 +646,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Dočasnou složku „%s“ nelze použít, protože je viditelná pouze uvnitř "
+"Flatpaku. V předvolbách vyberte jinou, například složku ve vaší domovské "
+"složce."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -773,6 +784,7 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak nemá přístup k cestě „%s“ ve vašem počítači. Záloha bude neúplná."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -787,32 +799,33 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Nepodařilo se uložit seznam balíčků, takže záloha nemusí obsahovat vše: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Nebyl nalezen žádný podporovaný správce balíčků."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Nevypsal žádné balíčky (návratový kód %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
-msgstr ""
+msgstr "Nepodařilo se získat seznam balíčků. Soubor v záloze obsahuje důvod: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
-msgstr ""
+msgstr "Nepodařilo se získat informace o disku, takže je záloha neobsahuje: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Záloha neobsahuje všechny informace o disku: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -919,6 +932,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Nepodařilo se zachovat oprávnění nebo datum u %(count)i souborů nebo složek "
+"na serveru. První z nich: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
@@ -1078,6 +1093,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Složka „%s“ se neobnovuje, protože slouží pouze pro informaci. I tak ji "
+"můžete otevřít v záloze."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1086,6 +1103,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Nepodařilo se obnovit oprávnění nebo datum u %(count)i souborů nebo složek. "
+"První z nich: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1093,6 +1112,8 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Nelze obnovit do „%s“, protože Flatpak nemá přístup k této složce vašeho "
+"počítače. Zvolte jinou, například složku ve vaší domovské složce."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1208,6 +1229,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Server odeslal nebezpečný název souboru „%(name)s“ pro složku „%(folder)s“. "
+"Nebyl obnoven."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
@@ -1260,23 +1283,25 @@ msgstr "fwbackups pracuje"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Na server dorazilo pouze %(a)s z %(b)s bajtů"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Klíč serveru neodpovídá tomu v souboru known_hosts. Někdo se může vydávat za "
+"server, nebo byl server znovu nainstalován."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
-msgstr ""
+msgstr "Konfigurace SSH %(a)s se ignoruje, nepodařilo se ji přečíst: %(b)s"
 
 #: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "Konfigurace SSH použita pro %(a)s: připojování k %(b)s, port %(c)s"
 
 #: fwbackups/ui/__init__.py:253
 #, fuzzy, python-format
