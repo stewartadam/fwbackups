@@ -187,7 +187,13 @@ def select_test_set(main, work, setname):
         return
     scroll = wait_for('backup set grid', lambda: find(main, roles=('scroll pane',)))
     grid = next(child for child in scroll.children if child.roleName == 'panel')
-    if not grid.queryComponent().grabFocus():
+    # GtkIconView may advertise a component but reject GrabFocus. A
+    # click on the actual container focuses it without guessing item bounds.
+    try:
+        focused = grid.queryComponent().grabFocus()
+    except GLib.Error:
+        focused = False
+    if not focused:
         click_node(grid)
     rawinput.pressKey('Home')
     rawinput.pressKey('space')
