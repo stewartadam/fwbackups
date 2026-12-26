@@ -65,7 +65,26 @@ class rawCrontabLine:
         return self.__rawtext
 
 
-TIME_FIELD = re.compile(r"^[0-9/\-,*]+$")
+TIME_PART = re.compile(r"(?:\*|([0-9]+)(?:-([0-9]+))?)(?:/([0-9]+))?")
+TIME_BOUNDS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))
+
+
+def validField(text, low, high):
+    """Check each item in a numeric cron field. Some hosts accept steps
+    after a single value, so leave that decision to the installed cron."""
+    for part in text.split(','):
+        match = TIME_PART.fullmatch(part)
+        if not match:
+            return False
+        first, last, step = match.groups()
+        try:
+            if first and not low <= int(first) <= int(last or first) <= high:
+                return False
+            if step and int(step) == 0:
+                return False
+        except ValueError:  # too many digits
+            return False
+    return True
 
 
 @dataclasses.dataclass
@@ -80,12 +99,11 @@ class crontabLine(rawCrontabLine):
     end_comment: str = ''
 
     def is_parsable(self):
-        """Returns True if all fields are present and the time fields only hold
-        characters that cron accepts in them"""
+        """Returns True if all fields are present and the times are in range."""
         times = [self.minute, self.hour, self.dayofmonth, self.month, self.dayofweek]
         if None in times or not self.command:
             return False
-        return all(TIME_FIELD.match(field) for field in times)
+        return all(validField(field, *bounds) for field, bounds in zip(times, TIME_BOUNDS))
 
     def generate_entry_text(self):
         """Return the generated text for the entry."""
