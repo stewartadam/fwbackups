@@ -9,8 +9,11 @@ fwbackups/ui/gtk/backupset.ui
 fwbackups/ui/gtk/main.ui
 fwbackups/ui/gtk/menus.ui
 fwbackups/ui/gtk/restore.ui
+fwbackups/ui/gtk/destination_form.ui
+fwbackups/ui/gtk/server_form.ui
 fwbackups/ui/__init__.py
 fwbackups/ui/background.py
+fwbackups/ui/destination_form.py
 fwbackups/ui/loader.py
 fwbackups/ui/log_page.py
 fwbackups/ui/messages.py

@@ -541,7 +541,6 @@ class WindowTest(ConfigTestCase):
         self.window = SetConfigurationWindow(self.app)
         self.window.editedSet = name
         self.app.ui.backupset1NameEntry.get_text.return_value = 'papers'
-        self.app.ui.backupset2DestinationTypeCombobox.get_active.return_value = 0
         with mock.patch.object(self.window, 'saveConfiguration', side_effect=saveConfiguration):
             self.window.on_backupsetApplyButton_clicked(None)
 
