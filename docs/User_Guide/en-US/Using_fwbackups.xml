@@ -470,7 +470,7 @@
 									<term>[backup]</term>
 									<listitem>
 										<para>
-											The name of the backup file or folder that will be stored in the backup destination. It is equivalent to <emphasis>Backup-[set]-[date]</emphasis>, plus the archive extension if applicable. For a set named <emphasis>OneTime</emphasis>, the filename includes seconds after the minutes to distinguish it from a one-time backup. Use <emphasis>[backup]</emphasis> for the exact name. In the command to run after the backup, it is <emphasis>Partial-Backup-[set]-[date]</emphasis> if the backup finished with errors.
+											The name of the backup file or folder that will be stored in the backup destination. It is equivalent to <emphasis>Backup-[set]-[date]</emphasis>, plus the archive extension if applicable. In the command to run after the backup, it is <emphasis>Partial-Backup-[set]-[date]</emphasis> if the backup finished with errors.
 										</para>
 
 									</listitem>

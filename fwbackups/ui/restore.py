@@ -148,7 +148,7 @@ class RestoreWindow(Page):
         """Fills restore1SetDateCombobox with the backups of the set in a folder's listing"""
         # In the order of the combobox, newest first. The engine can change while we
         # still have the old engine's backups, so it comes from each backup's name.
-        backups = backup.listBackups(listing, setName, forRestore=True)
+        backups = backup.listBackups(listing, setName)
         self.backupNames = [name for (name, date, engine, partial) in backups]
         if not backups:
             self.ui.restore1SetDateCombobox.append_text(_('No backups found'))

@@ -591,6 +591,38 @@ class WindowTest(ConfigTestCase):
         with mock.patch.object(self.window, 'saveConfiguration', side_effect=saveConfiguration):
             self.window.on_backupsetApplyButton_clicked(None)
 
+    def test_one_time_is_reserved_only_when_saving(self):
+        window = SetConfigurationWindow(self.app)
+        window.editedSet = None
+        apply = window.on_backupsetApplyButton_clicked
+
+        entry = self.app.ui.backupset1NameEntry
+        entry.get_text.return_value = 'ONETIME'
+        apply(None)
+        self.app.displayInfo.assert_called_once()
+        self.assertEqual(os.listdir(constants.SETLOC), [])
+
+        self.makeSet('OneTime')
+        original = read(setPath('OneTime'))
+        ui.fwbackupsApp.regenerateCrontab(self.app)
+        self.assertTrue(any("'OneTime'" in line for line in self.scheduled))
+        window.editedSet = 'OneTime'
+        entry.get_text.return_value = 'OneTime'
+        self.app.displayInfo.reset_mock()
+        apply(None)
+        self.app.displayInfo.assert_called_once()
+        self.app.displayConfirm.assert_not_called()
+        self.app.regenerateCrontab.assert_not_called()
+        self.app.ui.backupset.hide.assert_not_called()
+        self.assertEqual(read(setPath('OneTime')), original)
+
+        entry.get_text.return_value = 'OneTime2'
+        window.saveConfiguration = lambda conf: conf.save(['/new'], conf.getOptions(), TIMES)
+        apply(None)
+        self.assertEqual(os.listdir(constants.SETLOC), ['OneTime2.conf'])
+        self.assertEqual(config.BackupSetConf(setPath('OneTime2')).getPaths(), ['/new'])
+        self.app.regenerateCrontab.assert_called_once()
+
     def test_failed_rename_keeps_the_old_set(self):
         self.applyRename(OSError('No space left on device'))
         self.assertEqual(os.listdir(constants.SETLOC), ['docs.conf'])

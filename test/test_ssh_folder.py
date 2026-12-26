@@ -89,13 +89,13 @@ class SSHFolderTests(unittest.TestCase):
             write(os.path.join(self.source, name))
         os.symlink('sub', os.path.join(self.source, 'link'))
 
-    def prepare(self, paths=None, setName='docs', **changes):
+    def prepare(self, paths=None, **changes):
         """Returns the operation for a backup to the server"""
         options = config.SetOptions(
             destination='', destinationType='remote (ssh)', engine='rsync', oldToKeep=0, pkgListsToFile=False,
             remoteFolder=self.remote, remoteHost='127.0.0.1', remotePassword='secret', remotePort=server.port,
             remoteUsername='user', singleFilesystem=False)
-        path = os.path.join(constants.SETLOC, setName + '.conf')
+        path = os.path.join(constants.SETLOC, 'docs.conf')
         if os.path.exists(path):
             os.remove(path)
         config.BackupSetConf(path, create=True).save(
@@ -330,17 +330,6 @@ class SSHFolderTests(unittest.TestCase):
 
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
-
-    def test_one_time_archives_survive_set_cleanup(self):
-        staging = backup.createOwnTempFolder(self.work)
-        active = 'Incomplete-Backup-OneTime-2001-01-01_00-00.tar'
-        legacy = 'Backup-OneTime-2001-01-01_00-00.tar'
-        for folder, name in [(staging, active), (self.remote, active), (self.remote, legacy)]:
-            write(os.path.join(folder, name))
-        with mock.patch.object(backup.BackupOperation, 'getStagingFolder', return_value=self.work):
-            archive = self.backup(setName='OneTime', engine='tar')
-        self.assertCountEqual(os.listdir(self.remote), [active, legacy, os.path.basename(archive)])
-        self.assertEqual(os.listdir(staging), [active])
 
     def test_lists_are_at_the_top(self):
         lists = backup.LISTS_FOLDER
