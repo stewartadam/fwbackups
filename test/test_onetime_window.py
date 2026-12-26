@@ -26,6 +26,7 @@ from unittest import mock
 
 from fwbackups import config, ui
 from fwbackups.operations.backup import BackupStatus
+from fwbackups.ui.onetime import OneTimePage
 
 
 def setUpModule():
@@ -53,19 +54,19 @@ class EndlessBackup:
 class CancelTests(unittest.TestCase):
     def test_window_is_usable_after_cancelling(self):
         app = mock.MagicMock()
-
-        def clickCancel():
-            ui.fwbackupsApp.cancelOneTimeBackup(app)
+        page = OneTimePage(app)
+        page.backupProgress = mock.Mock()
+        page.saveConfiguration = mock.Mock()
 
         with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup), \
                 mock.patch.object(ui.GLib, 'timeout_add'), \
-                mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=clickCancel):
-            ui.fwbackupsApp.startOneTimeBackup(app)
+                mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=page.cancelBackup):
+            page.startBackup()
 
         self.assertIs(app.operationInProgress, False)
         app.ui.main3FinishButton.set_sensitive.assert_called_with(True)
         app.ui.main3CancelBackupButton.set_sensitive.assert_called_with(False)
-        app.main3BackupProgress.set_text.assert_called_with('Operation cancelled')
+        page.backupProgress.set_text.assert_called_with('Operation cancelled')
         notifications = [call.args[0] for call in app.sendNotification.call_args_list]
         self.assertEqual(notifications, ['BACKUP_STARTED', 'BACKUP_CANCELLED'])
 
@@ -73,5 +74,7 @@ class CancelTests(unittest.TestCase):
 class FinishTests(unittest.TestCase):
     def test_package_list_can_be_chosen_again(self):
         app = mock.MagicMock()
-        ui.fwbackupsApp.on_main3FinishButton_clicked(app, None)
+        page = OneTimePage(app)
+        page.port = mock.Mock()
+        page.on_main3FinishButton_clicked(None)
         self.assertNotIn(mock.call(False), app.ui.main3PkgListsToFileCheck.set_sensitive.call_args_list)

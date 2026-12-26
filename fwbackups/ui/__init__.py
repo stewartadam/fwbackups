@@ -47,6 +47,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw
 
 from .log import LogPage
+from .onetime import OneTimePage
 from .operations import BackupRunner, Notification, Outcome, RestoreRunner
 
 # fwbackups 1.42.x scheduled its backups here
@@ -161,7 +162,9 @@ class fwbackupsApp(Adw.Application):
             "warning_dia.ui",
         ]
         self.logPage = LogPage(self)
-        self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files], self, self.logPage)
+        self.oneTimePage = OneTimePage(self)
+        self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
+                                  self, self.logPage, self.oneTimePage)
 
         builder = Gtk.Builder()
         builder.add_from_file(os.path.join(constants.INSTALL_DIR, "ui/gtk", "menus.ui"))
@@ -265,18 +268,17 @@ class fwbackupsApp(Adw.Application):
         self.ui.backupset2HidePasswordCheck.set_active(True)
         self.ui.main3HidePasswordCheck.set_active(True)
         self.ui.WelcomeLabel.set_markup(_('<b>Welcome</b>, %s') % constants.USER)
-        # done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
+        # done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
         # Default Labels...
         self.setStatus(_('Idle'))
         self.main2IconviewSetup()
-        self.main3TabSetup()
+        self.oneTimePage.setup()
         self.restoreSetup()
         # Default progressbars...
         self.main2BackupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
-        self.main3BackupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
+        self.oneTimePage.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.ui.restore2RestorationProgress.set_text(_('Click \'Start Restore\' to begin'))
-        # refresh main3
-        self.main3Refresh()
+        self.oneTimePage.refresh()
 
     def setStatus(self, status):
         """Set all status labels and tray icon"""
@@ -1126,10 +1128,6 @@ class fwbackupsApp(Adw.Application):
         """Double click on main2Iconview"""
         self.on_main2EditSetButton_clicked(None)
 
-    def on_OneTimeTreeview_row_activated(self, widget, path, column):
-        """Double click on OneTimeTreeview"""
-        self.main3PathView.editPath()
-
     def on_main2NewSetButton_clicked(self, widget):
         """New Set button in main"""
         tempConfPath = os.path.join(constants.SETLOC, "temporary_config.conf")
@@ -1242,146 +1240,6 @@ class fwbackupsApp(Adw.Application):
             return
         self.on_RestoreToolButton_clicked(None)
         self._setRestoreSetName(setName)
-
-    # TAB 3: ONE-TIME BACKUP
-
-    def on_main3AddFolderButton_clicked(self, widget):
-        """Add path in One-time backup"""
-        self.main3PathView.addFolder()
-
-    def on_main3AddFileButton_clicked(self, widget):
-        """Add file in One-time backup"""
-        self.main3PathView.addFile()
-
-    def on_main3RemoveButton_clicked(self, widget):
-        """Remove path in One-time backup"""
-        self.main3PathView.removePath()
-
-    def on_main3HidePasswordCheck_toggled(self, widget):
-        """Should we display plaintext passwords instead of circles?"""
-        self.ui.main3PasswordEntry.set_visibility(not widget.get_active())
-
-    def on_main3EngineRadio1_toggled(self, widget):
-        if self.ui.main3EngineRadio1.get_active():
-            self.ui.main3CompressCheck.set_sensitive(True)
-        else:
-            self.ui.main3CompressCheck.set_sensitive(False)
-            self.ui.main3CompressCheck.set_active(False)
-
-    def on_main3CompressCheck_toggled(self, widget):
-        """Unset the compression combo if not selected"""
-        if self.ui.main3CompressCheck.get_active():
-            self.ui.main3CompressCombo.set_sensitive(True)
-            self.ui.main3CompressCombo.set_active(0)
-        else:
-            self.ui.main3CompressCombo.set_active(-1)
-            self.ui.main3CompressCombo.set_sensitive(False)
-
-    def on_main3NextButton_clicked(self, widget):
-        """Next button on One Time backup"""
-        currentPage = self.ui.main3ControlNotebook.get_current_page()
-        if currentPage == 1:  # switching 3rd > 4th (last configurable page)
-            active = self.ui.main3DestinationTypeCombobox.get_active()
-            if active == 0:  # local
-                if not self.ui.main3LocalFolderEntry.get_text():
-                    self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
-                    return
-            elif active == 1:  # remote
-                host = self.ui.main3HostEntry.get_text()
-                if not host or not (self.ui.main3UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
-                        or not self.ui.main3RemoteFolderEntry.get_text():
-                    self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-                    return
-            self.ui.main3NextButton.hide()
-            self.ui.main3StartBackupButton.show()
-        self.ui.main3ControlNotebook.set_current_page(currentPage + 1)
-        self.ui.main3BackButton.show()
-        self.ui.main3BackButton.set_sensitive(True)
-
-    def on_main3BackButton_clicked(self, widget):
-        """Back button on One Time backup"""
-        currentPage = self.ui.main3ControlNotebook.get_current_page()
-        self.ui.main3ControlNotebook.set_current_page(currentPage - 1)
-        if currentPage == 2:  # switching last > 3rd
-            self.ui.main3StartBackupButton.hide()
-            self.ui.main3NextButton.show()
-        elif currentPage == 1:  # switching 2nd > 1st
-            self.ui.main3BackButton.set_sensitive(False)
-        self.ui.main3NextButton.show()
-        self.ui.main3StartBackupButton.hide()
-
-    def on_main3FinishButton_clicked(self, widget):
-        """Finish the one time backup"""
-        self.operationInProgress = False
-        self.main3Refresh()
-        self.ui.main3ControlNotebook.set_current_page(0)
-        self.ui.main3BackButton.set_sensitive(False)
-        self.ui.main3FinishButton.hide()
-        self.ui.main3StartBackupButton.hide()
-        self.ui.main3BackButton.show()
-        self.ui.main3NextButton.show()
-        self.ui.main3HidePasswordCheck.set_active(True)
-        self.ui.main3PkgListsToFileCheck.set_active(False)
-        self.ui.main3DiskInfoToFileCheck.set_active(False)
-        self.main3Port.set('')
-        self._toggleLocked(False)
-        self.setStatus(_('Idle'))
-
-    def on_main3StartBackupButton_clicked(self, widget):
-        """Start one-time backup on Main"""
-        self.ui.main3ControlNotebook.set_current_page(3)
-        self.ui.main3StartBackupButton.hide()
-        self.ui.main3BackButton.hide()
-        self.ui.main3FinishButton.show()
-        self.ui.main3FinishButton.set_sensitive(False)
-        self.ui.main3CancelBackupButton.set_sensitive(True)
-        self.startOneTimeBackup()
-        self.ui.main3FinishButton.set_sensitive(True)
-
-    def on_main3CancelBackupButton_clicked(self, widget):
-        """Cancel one-time backup on Main"""
-        self.cancelOneTimeBackup()
-
-    def on_main3DestinationTypeCombobox_changed(self, widget):
-        """Destination type changed"""
-        active = widget.get_active()
-        self.ui.main3DestinationTypeNotebook.set_current_page(active)
-        tables = [self.ui.main3DestinationTypeTable0, self.ui.main3DestinationTypeTable1]
-        for table in tables:
-            table.set_sensitive(False)
-        tables[active].set_sensitive(True)
-
-    def on_main3LocalFolderEntry_changed(self, widget):
-        """Called when the one-time destination's entry changes.
-            Checks the permissions when the onetime destination changed."""
-        icon_name = widgets.get_access_icon_for_path(widget.get_text())
-        self.ui.main3FolderPermissionImage.set_from_icon_name(icon_name)
-
-    def on_main3FolderBrowseButton_clicked(self, widget):
-        """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Choose folder(s)'), self.ui.main,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.main,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.main3LocalFolderEntry.set_text(destination)
-        fileDialog.destroy()
-
-    def on_main3TestSettingsButton_clicked(self, widget):
-        """Test the remote settings"""
-        host = self.ui.main3HostEntry.get_text()
-        username = self.ui.main3UsernameEntry.get_text()
-        password = self.ui.main3PasswordEntry.get_text()
-        port = self.main3Port.get()
-        folder = self.ui.main3RemoteFolderEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and folder):
-            self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-            return False
-        self.testConnection(self.ui.main, self.main3TestSettingsProgress, host, username, password, port, folder)
 
     ### RESTORE WINDOW ###
 
@@ -1997,10 +1855,8 @@ class fwbackupsApp(Adw.Application):
     def main2IconviewSetup(self):
         """Setup the backupset window for use"""
         self.main2BackupProgress = widgets.ProgressBar(self.ui.main2BackupProgress)
-        self.main3TestSettingsProgress = widgets.ProgressBar(self.ui.main3TestSettingsProgress)
         self.backupset2TestSettingsProgress = widgets.ProgressBar(self.ui.backupset2TestSettingsProgress)
         self.restore1TestSettingsProgress = widgets.ProgressBar(self.ui.restore1TestSettingsProgress)
-        self.main3Port = widgets.PortSpin(self.ui.main3PortSpin)
         self.backupset2Port = widgets.PortSpin(self.ui.backupset2PortSpin)
         self.restore1Port = widgets.PortSpin(self.ui.restore1PortSpin)
         self.backupset1PathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.statusbar, self.ui, self.ui.backupset)
@@ -2014,13 +1870,6 @@ class fwbackupsApp(Adw.Application):
         self.ui.main2Iconview.set_column_spacing(20)
         # Keep things clean...
         self.main2IconviewRefresh()
-
-    def main3TabSetup(self):
-        """Setup the OneTime tab for use"""
-        self.main3BackupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
-        self.main3PathView = widgets.PathView(self.ui.main3Treeview, self.statusbar, self.ui, self.ui.main)
-        # Keep things clean...
-        self.main3Refresh()
 
     def restoreSetup(self):
         """Setup the OneTime tab for use"""
@@ -2059,14 +1908,6 @@ class fwbackupsApp(Adw.Application):
         """Refresh sets"""
         self._clearSets()
         self._loadSets()
-
-    def main3Refresh(self):
-        """Clear paths"""
-        self.ui.main3Treeview.get_model().clear()
-        self.ui.main3LocalFolderEntry.set_text(str(constants.USERHOME))
-        self.ui.main3DestinationTypeCombobox.set_active(0)
-        self.ui.main3EngineRadio1.set_active(True)
-        self.ui.main3CompressCheck.set_active(False)
 
     def on_backupsetApplyButton_clicked(self, widget):
         """Apply changes to backupset"""
@@ -2187,97 +2028,6 @@ class fwbackupsApp(Adw.Application):
         self.ui.main2FinishBackupButton.show()
 
     def cancelSetBackup(self):
-        self.runner.cancel()
-
-    # ----------------------------------------------------------
-    # ----------------------------------------------------------
-    # ----------------------------------------------------------
-
-    def saveOneTimeConfiguration(self, oneTimeConf):
-        """Save all the information to a .conf file"""
-        # Generate a list of paths
-        paths = []
-        treeiter = self.main3PathView.liststore.get_iter_first()
-        while treeiter:
-            # UI requires we store UTF-8 encoded strings, so we must decode from UTF-8
-            path = self.main3PathView.liststore.get_value(treeiter, 1)
-            paths.append(path)
-            treeiter = self.main3PathView.liststore.iter_next(treeiter)
-        # Configure the Options dict
-        options = {}
-        # Destination
-        t = self.ui.main3DestinationTypeCombobox.get_active()
-        if t == 0:
-            dtype = 'local'
-        elif t == 1:
-            dtype = 'remote (ssh)'
-        options["DestinationType"] = dtype
-        options["RemoteHost"] = self.ui.main3HostEntry.get_text()
-        options["RemoteUsername"] = self.ui.main3UsernameEntry.get_text()
-        options["RemotePassword"] = config.encodePassword(self.ui.main3PasswordEntry.get_text())
-        options["RemotePort"] = self.main3Port.get()
-        options["RemoteFolder"] = self.ui.main3RemoteFolderEntry.get_text()
-        options["Destination"] = self.ui.main3LocalFolderEntry.get_text()
-        options["Recursive"] = int(self.ui.main3RecursiveCheck.get_active())
-        options["PkgListsToFile"] = int(self.ui.main3PkgListsToFileCheck.get_active())
-        options["DiskInfoToFile"] = int(self.ui.main3DiskInfoToFileCheck.get_active())
-        options["BackupHidden"] = int(self.ui.main3BackupHiddenCheck.get_active())
-        options["SingleFilesystem"] = int(self.ui.main3SingleFilesystemCheck.get_active())
-        options["Sparse"] = int(self.ui.main3SparseCheck.get_active())
-        options["FollowLinks"] = int(self.ui.main3FollowLinksCheck.get_active())
-        # no incremental for one-time
-        options["Incremental"] = 0
-        if self.ui.main3EngineRadio1.get_active():
-            engine = 'tar'
-            # did we enable compression?
-            if self.ui.main3CompressCheck.get_active():
-                active = self.ui.main3CompressCombo.get_active()
-                if active == 0:
-                    engine += '.gz'
-                elif active == 1:
-                    engine += '.bz2'
-        elif self.ui.main3EngineRadio2.get_active():
-            engine = 'rsync'
-        options["Engine"] = engine
-        start, end = self.ui.main3ExcludesTextview.get_buffer().get_bounds()
-        options["Excludes"] = self.ui.main3ExcludesTextview.get_buffer().get_text(start, end, False)
-        nice = int(self.ui.main3NiceScale.get_value())
-        options["Nice"] = nice
-        # Incase they copied configs with a niceness preset, reset it to 0
-        # so the backup doesn't fail before it starts.
-        if constants.UID != 0 and nice < 0:
-            options["Nice"] = 0
-        oneTimeConf.save(paths, options)
-
-    def startOneTimeBackup(self):
-        """Start a one-time backup"""
-        oneTimeConfig = config.OneTimeConf(constants.ONETIMELOC, True)
-        self.saveOneTimeConfiguration(oneTimeConfig)
-        self.ui.main3ControlNotebook.set_current_page(3)
-        self.ui.OneTimeRadioTool.set_active(True)
-
-        def lock():
-            self._toggleLocked(True, [self.ui.OneTimeRadioTool])
-            self.lookup_action("one_time_backup1").set_enabled(True)
-
-        self.runner = BackupRunner(
-            self, self.main3BackupProgress,
-            lambda: backup.OneTimeBackupOperation(constants.ONETIMELOC, self.logger),
-            started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'), _('Starting a one-time backup operation')),
-            ended={
-                Outcome.COMPLETE: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
-                                               _('Finished the one-time backup operation')),
-                Outcome.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
-                                             _('An error occured while performing the one-time backup operation'), 'transfer.error'),
-                Outcome.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
-                                                _('The one-time backup operation was cancelled'), 'transfer.error'),
-            })
-        self.runner.run(lock=lock)
-        self.ui.main3FinishButton.show()
-        self.ui.main3FinishButton.set_sensitive(True)
-        self.ui.main3CancelBackupButton.set_sensitive(False)
-
-    def cancelOneTimeBackup(self):
         self.runner.cancel()
 
     def startRestore(self):
