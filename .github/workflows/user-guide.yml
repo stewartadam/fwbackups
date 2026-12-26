@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release to upload again, such as v1.2.3. Also replaces docs/html/ if it is the newest.
+        description: Release whose guide to upload again, such as v1.2.3
         type: string
         required: true
 
@@ -94,8 +94,8 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           VERSION: ${{ needs.build.outputs.version }}
-          # Only when run by hand: replacing the guide that has no version in its address is a choice.
-          REPLACE_NEWEST: ${{ github.event_name == 'workflow_dispatch' && needs.build.outputs.newest == 'true' }}
+          # The newest full release also replaces the guide that has no version in its address.
+          NEWEST: ${{ needs.build.outputs.newest }}
         run: |
           if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || -z "$R2_ACCOUNT_ID" ]]; then
             echo "::error::The user guide of $VERSION is not online. Add the secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ACCOUNT_ID, then re-run this job. The release itself is fine."
@@ -106,7 +106,7 @@ jobs:
             exit 1
           fi
           folders=("$VERSION-html")
-          if [[ "$REPLACE_NEWEST" == true ]]; then folders+=(html); fi
+          if [[ "$NEWEST" == true ]]; then folders+=(html); fi
           for folder in "${folders[@]}"; do
             copy=(aws s3 cp html "s3://diffingo-downloads/fwbackups/docs/$folder" --recursive --no-progress
               --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com")
