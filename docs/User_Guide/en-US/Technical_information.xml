@@ -85,6 +85,9 @@
 		<para>
 			fwbackups offers limited command-line tooling to run one-time backups or start a backup of an existing backup set. <command>fwbackups-run SetName</command> will execute an immediate backup using the settings configured for the named backup set. <command>fwbackups-runonce SrcPath DstPath</command> will run a one-time backup of the specified paths to the specified destination. Execute either command with the <code>--help</code> parameter for full options and usage details.
 		</para>
+		<para>
+			Other users of the computer can see a password given to <command>fwbackups-runonce</command> with <code>--remote-password</code> for as long as the backup runs, so the command prints a warning when that option is used. To keep the password of an SSH destination private, put it on the first line of a file that only you can read and name the file with <code>--remote-password-file</code>, or set the <envar>FWBACKUPS_REMOTE_PASSWORD</envar> environment variable.
+		</para>
 		<section id="sect-fwbackups-User_Guide-Technical_Information-Exit_codes">
 			<title>Exit codes</title>
 			<para>

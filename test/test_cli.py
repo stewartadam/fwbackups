@@ -22,6 +22,7 @@ Run with: uv run pytest test/test_cli.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
+import base64
 import configparser
 import json
 import os
@@ -110,6 +111,12 @@ class CommandLineTests(unittest.TestCase):
                     'RemoteUsername': '', 'RemotePassword': '', 'RemotePort': ''}
         # A folder that can't be created, so that nothing is backed up
         destination = os.path.join(self.source, 'file', 'destination')
+        # Only the first line counts, without its line ending but with its spaces
+        passwordFile = os.path.join(self.home, 'password')
+        with open(passwordFile, 'w', encoding='utf-8') as fh:
+            fh.write(' pässword 1 \nsecond line\n')
+        fromFile = base64.b64encode(' pässword 1 '.encode()).decode()
+        fromEnvironment = base64.b64encode('pässword 2'.encode()).decode()
         for args, changes in [
                 ([], {}),
                 (['-r'], {'Recursive': '1'}),
@@ -131,12 +138,22 @@ class CommandLineTests(unittest.TestCase):
                 (['--destination-type=remote (ssh)', '--remote-host=127.0.0.1', '--remote-port=1',
                   '--remote-username=me', '--remote-password=secret'],
                  {'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemotePort': '1',
-                  'RemoteUsername': 'me', 'RemotePassword': 'c2VjcmV0'})]:
+                  'RemoteUsername': 'me', 'RemotePassword': 'c2VjcmV0'}),
+                (['--remote-password-file=' + passwordFile], {'RemotePassword': fromFile}),
+                (['--remote-password-file=' + passwordFile, '--remote-password=secret'],
+                 {'RemotePassword': 'c2VjcmV0'}),
+                (['environment'], {'RemotePassword': fromEnvironment}),
+                (['environment', '--remote-password-file=' + passwordFile], {'RemotePassword': fromFile}),
+                (['environment', '--remote-password='], {'RemotePassword': ''})]:
             with self.subTest(args=args):
+                env = self.env
+                if args[:1] == ['environment']:
+                    args = args[1:]
+                    env = dict(env, FWBACKUPS_REMOTE_PASSWORD='pässword 2')
                 # Not check(): a refused SSH connection is logged with its traceback
                 command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
                                        self.source, self.missing, destination)
-                result = subprocess.run(command, env=self.env, timeout=60, stdout=subprocess.DEVNULL, check=False)
+                result = subprocess.run(command, env=env, timeout=60, stdout=subprocess.DEVNULL, check=False)
                 self.assertEqual(result.returncode, FAILED)
                 settings = configparser.RawConfigParser()
                 settings.optionxform = str
@@ -144,6 +161,33 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual(dict(settings['Options']),
                                  {**defaults, 'Destination': destination, 'RemoteFolder': destination, **changes})
                 self.assertEqual(sorted(settings['Paths'].values()), [self.missing, self.source])
+
+    def test_password_warning(self):
+        """A password on the command line gets a warning that names the private ways"""
+        passwordFile = os.path.join(self.home, 'password')
+        with open(passwordFile, 'w') as fh:
+            fh.write('secret\n')
+        warning = 'Warning: other users of this computer can see a password given with --remote-password.'
+        for expected, args, variable in [
+                (True, ['--remote-password=secret'], None),
+                (True, ['--remote-password='], None),
+                (False, ['--remote-password-file=' + passwordFile], None),
+                (False, [], 'secret'),
+                (False, [], None)]:
+            with self.subTest(args=args, variable=variable):
+                env = self.env if variable is None else dict(self.env, FWBACKUPS_REMOTE_PASSWORD=variable)
+                command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
+                                       self.source, self.destination)
+                result = subprocess.run(command, env=env, text=True, timeout=60, check=False,
+                                        stdin=subprocess.DEVNULL, capture_output=True)
+                self.assertEqual(result.returncode, OK, result.stdout + result.stderr)
+                self.assertEqual(warning in result.stderr, expected, result.stderr)
+                self.assertNotIn(warning, result.stdout)
+                self.assertNotIn('secret', result.stdout + result.stderr)
+                if expected:
+                    self.assertIn('--remote-password-file', result.stderr)
+                    self.assertIn('FWBACKUPS_REMOTE_PASSWORD', result.stderr)
+                shutil.rmtree(self.destination)
 
     def test_runonce_verbose(self):
         for args, expected in [([], False), (['-v'], True), (['--verbose'], True)]:
@@ -187,6 +231,8 @@ class CommandLineTests(unittest.TestCase):
                 ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=20', self.source, self.destination),
                 ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=low', self.source, self.destination),
                 ('expected one argument', 'fwbackups-runonce', local, self.source, self.destination, '--engine'),
+                ('Could not read the password file', 'fwbackups-runonce', local, tar,
+                 '--remote-password-file=' + self.missing, self.source, self.destination),
                 ('Requires at least one path', 'fwbackups-runonce', local, tar, self.destination)]:
             with self.subTest(tool=tool, args=args):
                 output = self.check(FAILED, tool, *args)
