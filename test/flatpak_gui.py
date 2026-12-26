@@ -130,8 +130,9 @@ def text_entry(parent):
 
 def enter_name(editor, name):
     entry = text_entry(editor)
-    click_node(entry)
-    rawinput.typeText(name)
+    # Set text via the real AT-SPI EditableText interface. GtkText's
+    # activate action submits the field rather than focusing it.
+    entry.text = name
     wait_for('name ' + name, lambda: entry if entry.text == name else None)
 
 
