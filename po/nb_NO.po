@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
 "fwbackups/translations/nb/>\n"
@@ -53,12 +53,16 @@ msgstr ""
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Lagre sikkerhetskopier på datamaskinen din, på en annen disk eller på en "
+"ekstern vert over SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Velg mellom en direkte kopi av filene dine og et arkiv, med valgfri "
+"komprimering"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
@@ -66,7 +70,7 @@ msgstr ""
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Sett opp flere sikkerhetskopier, hver med sin egen tidsplan"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -483,7 +487,7 @@ msgstr "%(type)s-filsystem, %(free)s ledig av %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "SSH-tjenerversjon: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -507,6 +511,8 @@ msgstr ""
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
+"Flatpak-appen har ikke tilgang til denne filen eller mappen på datamaskinen "
+"din."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -619,6 +625,8 @@ msgstr "Kunne ikke opprette oppsettsmappe `%s':"
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Fjernet «%(path)s» (%(size)s), som ble liggende igjen etter en avbrutt "
+"sikkerhetskopiering"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -1084,6 +1092,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Gjenoppretter ikke mappen «%s», fordi den kun er til informasjon. Du kan "
+"likevel åpne den i sikkerhetskopien."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1273,13 +1283,15 @@ msgstr "fwbackups arbeider"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Bare %(a)s av %(b)s byte kom frem til tjeneren"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Nøkkelen til tjeneren er ikke den samme som i known_hosts-filen din. Det kan "
+"hende noen later som de er tjeneren, eller at den ble installert på nytt."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
