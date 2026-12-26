@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import textwrap
+from typing import NamedTuple
 
 REPOSITORY = 'stewartadam/fwbackups'
 GUIDE = 'docs/contributing/release-notes.md'
@@ -48,6 +49,18 @@ EXEMPT_AUTHORS = ('dependabot[bot]', 'hosted-weblate[bot]')
 
 class NotesError(Exception):
     """The release notes in a description are missing or invalid"""
+
+
+class Note(NamedTuple):
+    """One entry of the release notes, and the pull request it is from"""
+    kind: str
+    area: str
+    text: str
+    breaking: bool = False
+    number: int | None = None
+
+    def __str__(self):
+        return f'{self.kind}({self.area}){"!" if self.breaking else ""}: {self.text}'
 
 
 def _isPlaceholder(text):
@@ -73,11 +86,11 @@ def _proseLines(body):
 
 
 def _parseEntry(entry):
-    """Splits an entry into its (type, area, text)"""
-    tag = re.match(r'(\w+)\((\w+)\):\s*(.*)', entry)
+    """Returns an entry as a Note"""
+    tag = re.match(r'(\w+)\((\w+)\)(!?):\s*(.*)', entry)
     if not tag:
         raise NotesError(f'Start this entry with a type(area): tag, such as fix(restore): {entry}')
-    kind, area, text = tag.groups()
+    kind, area, breaking, text = tag.groups()
     if kind not in TYPES:
         raise NotesError(f'Unknown type "{kind}"; use one of {", ".join(TYPES)}.')
     if area not in AREAS:
@@ -87,14 +100,14 @@ def _parseEntry(entry):
     if len(text) > MAX_ENTRY_LENGTH:
         raise NotesError(f'Shorten this entry to {MAX_ENTRY_LENGTH} characters '
                          f'(it has {len(text)}): {text}')
-    return kind, area, text
+    return Note(kind, area, text, bool(breaking))
 
 
 def parseNotes(body):
     """
     Reads the Notes: section of a pull request description.
 
-    Returns (entries, reason): a list of (type, area, text), and the reason
+    Returns (entries, reason): a list of Notes, and the reason
     given when there are none. Raises NotesError if the section is not valid.
     """
     lines = _proseLines(body)
@@ -130,14 +143,20 @@ def parseNotes(body):
     return [_parseEntry(entry) for entry in entries], None
 
 
-def check(body, author=None):
-    """Returns a Markdown preview of a description's notes, or raises NotesError"""
+def check(body, author=None, base=''):
+    """
+    Returns a Markdown preview of a description's notes, or raises NotesError.
+
+    base is the branch the pull request merges into.
+    """
     if author in EXEMPT_AUTHORS:
         return f'No release notes needed from {author}.'
     entries, reason = parseNotes(body)
     if not entries:
         return f'No release notes: {reason}'
-    return '\n'.join(f'- {kind}({area}): {text}' for kind, area, text in entries)
+    if base.startswith('release/') and any(note.breaking for note in entries):
+        raise NotesError(f'{base} only makes patch releases, so it can\'t take a breaking change, marked with "!".')
+    return '\n'.join(f'- {note}' for note in entries)
 
 
 def selectPulls(pulls, commits):
@@ -148,8 +167,11 @@ def selectPulls(pulls, commits):
                   key=lambda pull: pull['number'])
 
 
-def formatChangelog(pulls):
-    """Returns (text, warnings): the pull requests' notes as ChangeLog entries"""
+def collectEntries(pulls):
+    """
+    Returns (entries, warnings) from the notes of pull requests: a list of
+    Notes, ordered by area, then by type.
+    """
     entries = []
     warnings = []
     for pull in pulls:
@@ -160,29 +182,38 @@ def formatChangelog(pulls):
         except NotesError as error:
             warnings.append(f'#{pull["number"]} ({pull["title"]}) is left out: {error}')
             continue
-        for kind, area, text in notes:
-            entries.append((AREAS.index(area), TYPES.index(kind), pull['number'], text))
+        entries += [note._replace(number=pull['number']) for note in notes]
     # Sorting is stable, so entries of one pull request keep their order.
-    entries.sort(key=lambda entry: entry[:3])
-    text = ''.join(textwrap.fill(f'{text.rstrip(".")} (#{number})', width=78,
+    entries.sort(key=lambda note: (AREAS.index(note.area), TYPES.index(note.kind), note.number))
+    return entries, warnings
+
+
+def formatEntries(entries):
+    """Returns entries from collectEntries as ChangeLog bullets"""
+    return ''.join(textwrap.fill(f'{note.text.rstrip(".")} (#{note.number})', width=78,
                                  initial_indent='    - ', subsequent_indent='      ',
                                  break_long_words=False, break_on_hyphens=False) + '\n'
-                   for _, _, number, text in entries)
-    return text, warnings
+                   for note in entries)
 
 
-def _run(*command):
+def formatChangelog(pulls):
+    """Returns (text, warnings): the pull requests' notes as ChangeLog entries"""
+    entries, warnings = collectEntries(pulls)
+    return formatEntries(entries), warnings
+
+
+def run(*command, stdin=None):
     """Runs a command and returns its output"""
-    return subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    return subprocess.run(command, check=True, input=stdin, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
-def _closedPulls(repository):
+def closedPulls(repository):
     """Returns every closed pull request of the repository"""
     pulls = []
     page = 1
     while True:
-        batch = json.loads(_run('gh', 'api', f'repos/{repository}/pulls'
-                                             f'?state=closed&per_page=100&page={page}'))
+        batch = json.loads(run('gh', 'api', f'repos/{repository}/pulls'
+                                            f'?state=closed&per_page=100&page={page}'))
         pulls += batch
         if len(batch) < 100:
             return pulls
@@ -192,15 +223,16 @@ def _closedPulls(repository):
 def _checkCommand(args):
     """Checks the description in a GitHub event or a text file"""
     author = None
+    base = ''
     if args.event:
         with open(args.event, encoding='utf-8') as event:
             pull = json.load(event)['pull_request']
-        body, author = pull['body'], pull['user']['login']
+        body, author, base = pull['body'], pull['user']['login'], pull['base']['ref']
     else:
         with open(args.file, encoding='utf-8') as description:
             body = description.read()
     try:
-        preview = check(body, author)
+        preview = check(body, author, base)
     except NotesError as error:
         message = f'{error} See {GUIDE}.'
         if args.event:
@@ -219,9 +251,9 @@ def _checkCommand(args):
 def _changelogCommand(args):
     """Prints the ChangeLog entries for a range of commits"""
     # The tag of the release itself, if it is there already, is not the start.
-    start = args.start or _run('git', 'describe', '--tags', '--abbrev=0', f'{args.end}^')
-    commits = _run('git', 'rev-list', f'{start}..{args.end}').splitlines()
-    pulls = selectPulls(_closedPulls(args.repo), commits)
+    start = args.start or run('git', 'describe', '--tags', '--abbrev=0', f'{args.end}^')
+    commits = run('git', 'rev-list', f'{start}..{args.end}').splitlines()
+    pulls = selectPulls(closedPulls(args.repo), commits)
     text, warnings = formatChangelog(pulls)
     print(f'{len(pulls)} pull requests merged in {start}..{args.end}', file=sys.stderr)
     for warning in warnings:

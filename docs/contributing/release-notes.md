@@ -56,6 +56,28 @@ Pick the area where a user would look for the change.
 
 To add an area, change `AREAS` in `scripts/release_notes.py` and this table together.
 
+### Breaking changes
+
+Put a `!` after the tag, before the colon, when updating can break what someone already has or does:
+
+```markdown
+Notes: change(cli)!: fwbackups-run no longer accepts --quiet; use --log-level instead.
+```
+
+This is the only thing that raises the `x` in `1.x.y`: without a `!`, the next release only raises the `y`, even with new features. It works with every type, and lists the entry under "Changes that may need your attention".
+
+A change is breaking when, after updating and without doing anything wrong, someone could find that:
+
+* Saved settings, sets or schedules are lost, ignored or mean something else.
+* Existing backups can't be restored, or new ones leave out, overwrite or delete files that the same set handled differently before.
+* A command, option, exit status or file location that scripts use is gone or works differently.
+* They have to do something first, such as change a setting, a remote host or a permission, for their backups to keep working.
+* A system, desktop or way to install that worked is no longer supported.
+
+It is not breaking when something new is added and what exists keeps working, when a bug fix makes fwbackups do what it said it did, or when only the look or wording changes. A `change` isn't breaking by itself: a new default for new sets isn't, but one that alters existing sets is. If you aren't sure, ask in the pull request instead of leaving the `!` out silently.
+
+Pull requests for a `release/*` branch can't have a breaking change, because [those branches only make patch releases](releases.md#the-version).
+
 ## What to write
 
 Entries tell someone who uses fwbackups what is different after they update. They are not a summary of the pull request.
@@ -70,23 +92,25 @@ Update the notes when the scope of the pull request changes.
 
 ## The check
 
-The **Release notes** job checks the description when a pull request is opened, updated or edited. It fails when the `Notes:` line is missing, repeated, empty or a placeholder, when `none` has no reason, when an entry has no known `type(area):` tag, and when there are too many entries or one is too long. After a failure, edit the description; the check runs again by itself.
+The **Release notes** job checks the description when a pull request is opened, updated or edited. It fails when the `Notes:` line is missing, repeated, empty or a placeholder, when `none` has no reason, when an entry has no known `type(area):` tag, when a breaking change is meant for a `release/*` branch, and when there are too many entries or one is too long. After a failure, edit the description; the check runs again by itself.
 
 Pull requests from Dependabot and Weblate are exempt, because their descriptions are generated.
 
 To check a description before opening a pull request, run `python3 scripts/release_notes.py check description.md`.
 
-## Writing the ChangeLog for a release
+## The ChangeLog of a release
 
-With `gh` signed in and the tags fetched, run this on an up-to-date `main`:
+The [release workflow](releases.md) collects the notes of every pull request merged since the last release, and writes them to `ChangeLog` and the store listing in the pull request that prepares the next one. Polish the wording there: merge entries about the same thing and drop what users won't look for.
+
+To see the notes so far, with `gh` signed in and the tags fetched, run this on an up-to-date `main`:
 
 ```sh
 git fetch origin --tags
 python3 scripts/release_notes.py changelog
 ```
 
-It prints the notes of every pull request merged since the last tag as `ChangeLog` bullets, ordered by area. Use `--from` and `--to` to choose another range. Paste them under the heading of the new version and polish the wording: merge entries about the same thing and drop what users won't look for.
+It prints them as `ChangeLog` bullets, ordered by area. Use `--from` and `--to` to choose another range.
 
-Merged pull requests without valid notes, such as those from before this check existed, are listed as warnings and left out. If one matters, fix its description and run the command again. Changes pushed without a pull request, and Dependabot and Weblate updates, are not included.
+Merged pull requests without valid notes, such as those from before this check existed, are listed as warnings and left out. If one matters, fix its description, then run the command or the workflow again. Changes pushed without a pull request, and Dependabot and Weblate updates, are not included.
 
 A stacked pull request is included when the one below it is merged with a merge commit. Squashing the lower one drops the notes of those merged into it, so copy them over first.

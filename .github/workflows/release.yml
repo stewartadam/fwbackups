@@ -1,0 +1,123 @@
+name: Release
+
+# Keeps a pull request open that prepares the next release. Once it is merged,
+# makes a draft release for a maintainer to publish. See docs/contributing/releases.md.
+on:
+  push:
+    branches: [main, 'release/*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 1.2.3 or 1.2.3-beta.1 (empty to choose it from the notes)
+        type: string
+
+permissions:
+  contents: read
+
+# One at a time, so that two pushes don't open two pull requests or drafts.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Runs only the scripts of this branch, which need no installed packages.
+  pull-request:
+    name: Update the release pull request
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      version: ${{ steps.status.outputs.version }}
+      draft: ${{ steps.status.outputs.draft }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # The notes are collected from the commits since the last tag.
+          fetch-depth: 0
+
+      - name: Check whether this version is released
+        id: status
+        run: python3 scripts/release.py --repo "$GITHUB_REPOSITORY" status | tee -a "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        if: steps.status.outputs.released == 'true'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/release.py --repo "$GITHUB_REPOSITORY" propose \
+            --branch "$GITHUB_REF_NAME" ${VERSION:+--version "$VERSION"}
+
+      - name: Explain why there is no pull request
+        if: steps.status.outputs.released != 'true'
+        env:
+          VERSION: ${{ steps.status.outputs.version }}
+        run: echo "::notice::$VERSION isn't published yet. The next release is prepared after that."
+
+  # The build runs other projects' code, so it can't write to the repository.
+  build:
+    name: Build the release
+    needs: pull-request
+    if: needs.pull-request.outputs.draft == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+          pipx install uv==0.13.13
+
+      - name: Build
+        run: uv build
+
+      # After the build, because the source archive would include them.
+      - name: Write the release notes
+        run: python3 scripts/release.py --repo "$GITHUB_REPOSITORY" notes > notes.md
+
+      - name: Upload the release
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release
+          path: |
+            notes.md
+            dist/*.tar.gz
+            dist/*.whl
+          if-no-files-found: error
+
+  draft:
+    name: Draft the release
+    needs: [pull-request, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: release
+          path: release
+
+      - name: Create the draft
+        working-directory: release/dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.pull-request.outputs.version }}
+        run: |
+          sha256sum -- * > SHA256SUMS
+          options=()
+          if [[ "$VERSION" == *-* ]]; then options+=(--prerelease); fi
+          url=$(gh release create "v$VERSION" --draft --target "$GITHUB_SHA" \
+            --title "fwbackups $VERSION" --notes-file ../notes.md "${options[@]}" -- *)
+          echo "Draft of $VERSION, ready to review and publish: $url" >> "$GITHUB_STEP_SUMMARY"

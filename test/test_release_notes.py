@@ -36,10 +36,11 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import release_notes
 
 
-def makePull(number, body, sha='a', login='stewartadam', merged='2026-12-24T00:00:00Z'):
+def makePull(number, body, sha='a', login='stewartadam', merged='2026-12-24T00:00:00Z',
+             base='main'):
     """Returns the parts of GitHub's pull request data that the script reads"""
     return {'number': number, 'title': f'PR {number}', 'body': body, 'user': {'login': login},
-            'merged_at': merged, 'merge_commit_sha': sha}
+            'merged_at': merged, 'merge_commit_sha': sha, 'base': {'ref': base}}
 
 
 class ParseTest(unittest.TestCase):
@@ -52,13 +53,17 @@ class ParseTest(unittest.TestCase):
 
     def test_single_entry(self):
         body = '## Summary\r\nText\r\n\r\n## Release notes\r\n\r\nNotes: fix(cli): It works.\r\n'
-        self.assertEqual(release_notes.parseNotes(body), ([('fix', 'cli', 'It works.')], None))
+        self.assertEqual(release_notes.parseNotes(body), ([release_notes.Note('fix', 'cli', 'It works.')], None))
 
     def test_bullets_end_at_a_blank_line_or_heading(self):
         for end in ('\n- not a note', '## Testing\n- not a note'):
             body = f'Notes:\n- fix(cli): One.\n* feature(ssh): Two.\n{end}'
             self.assertEqual(release_notes.parseNotes(body)[0],
-                             [('fix', 'cli', 'One.'), ('feature', 'ssh', 'Two.')])
+                             [release_notes.Note('fix', 'cli', 'One.'), release_notes.Note('feature', 'ssh', 'Two.')])
+
+    def test_breaking(self):
+        self.assertEqual(release_notes.parseNotes('Notes: fix(ssh)!: It differs.')[0],
+                         [release_notes.Note('fix', 'ssh', 'It differs.', breaking=True)])
 
     def test_none_with_reason(self):
         self.assertEqual(release_notes.parseNotes('Notes: none (only changes the tests)'),
@@ -75,7 +80,7 @@ class ParseTest(unittest.TestCase):
 
     def test_code_block_with_a_longer_fence(self):
         body = '````\n```\nNotes: fix(cli): An example.\n```\n````\nNotes: fix(cli): Real.'
-        self.assertEqual(release_notes.parseNotes(body)[0], [('fix', 'cli', 'Real.')])
+        self.assertEqual(release_notes.parseNotes(body)[0], [release_notes.Note('fix', 'cli', 'Real.')])
 
     def test_repeated(self):
         self.assertInvalid('Notes: fix(cli): One.\n\nNotes: fix(cli): Two.', 'only one')
@@ -109,12 +114,12 @@ class ParseTest(unittest.TestCase):
 class CheckCommandTest(unittest.TestCase):
     """The check that CI runs"""
 
-    def runCheck(self, body, login='stewartadam'):
+    def runCheck(self, body, login='stewartadam', base='main'):
         """Returns the (exit status, output) of the check for a pull request"""
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, 'event.json')
             with open(path, 'w', encoding='utf-8') as event:
-                json.dump({'pull_request': makePull(1, body, login=login)}, event)
+                json.dump({'pull_request': makePull(1, body, login=login, base=base)}, event)
             output = io.StringIO()
             with contextlib.redirect_stdout(output), \
                     mock.patch.dict(os.environ, {'GITHUB_STEP_SUMMARY': ''}):
@@ -130,6 +135,13 @@ class CheckCommandTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertTrue(output.startswith('::error '))
         self.assertIn('100%25 done.', output)
+
+    def test_no_breaking_changes_on_release_branches(self):
+        body = 'Notes: change(ssh)!: It differs.'
+        self.assertEqual(self.runCheck(body), (0, '- change(ssh)!: It differs.\n'))
+        status, output = self.runCheck(body, base='release/1.45')
+        self.assertEqual(status, 1)
+        self.assertIn('release/1.45 only makes patch releases', output)
 
     def test_generated_descriptions_are_exempt(self):
         for login in release_notes.EXEMPT_AUTHORS:
