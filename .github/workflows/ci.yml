@@ -262,11 +262,12 @@ jobs:
 
       - name: Report coverage of changed lines
         if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
+        # The checkout is the pull request merged into its base branch, so HEAD^1 is the
+        # base. The branch itself can be gone, if it was another pull request's and that
+        # one was merged in the meantime.
         run: |
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/coverage.xml \
-            --compare-branch "origin/$BASE_REF" \
+            --compare-branch HEAD^1 \
             --format "markdown:coverage/diff-cover.md"
           cat coverage/diff-cover.md >> "$GITHUB_STEP_SUMMARY"
 
