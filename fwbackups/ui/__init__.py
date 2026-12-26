@@ -40,12 +40,13 @@ from ..operations import backup
 from . import loader
 
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, GObject, Gtk
 
 gi.require_version('Adw', '1')
 from gi.repository import Adw
 
 from .background import runInBackground
+from .destination_form import DestinationForm, ServerForm
 from .log_page import LogPage
 from .messages import Message, MessageKind, Messages
 from .one_time_page import OneTimePage
@@ -176,6 +177,9 @@ class fwbackupsApp(Adw.Application):
         # What has the methods for the widgets' signals and the menus' actions
         handlers = [self, self.logPage, self.oneTimePage, self.preferencesWindow, self.restoreWindow, self.setsPage,
                     self.setConfigurationWindow]
+        # The .ui files name these classes, which GTK only knows once they are registered
+        for widgetClass in (DestinationForm, ServerForm):
+            GObject.type_ensure(widgetClass)
         self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
                                   *handlers)
         self.messages = Messages(self.ui)

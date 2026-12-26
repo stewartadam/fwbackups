@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface domain="fwbackups">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.1"/>
+  <template class="FwbackupsDestinationForm" parent="GtkGrid">
+    <property name="column-spacing">12</property>
+    <property name="row-spacing">6</property>
+    <child>
+      <object class="GtkLabel">
+        <property name="label" translatable="yes">Destination type:</property>
+        <property name="xalign">0</property>
+        <layout>
+          <property name="column">0</property>
+          <property name="row">0</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkComboBoxText" id="typeCombobox">
+        <property name="hexpand">1</property>
+        <signal name="changed" handler="onTypeChanged"/>
+        <items>
+          <item>Local folder</item>
+          <item>Remote folder (SSH)</item>
+        </items>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">0</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkNotebook" id="notebook">
+        <property name="hexpand">1</property>
+        <property name="show-border">0</property>
+        <property name="show-tabs">0</property>
+        <property name="vexpand">1</property>
+        <child>
+          <object class="GtkGrid">
+            <property name="column-spacing">12</property>
+            <property name="valign">start</property>
+            <child>
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">Folder:</property>
+                <property name="xalign">0</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkImage" id="localFolderAccessImage">
+                <property name="icon-name">emblem-ok-symbolic</property>
+                <layout>
+                  <property name="column">1</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkEntry" id="localFolderEntry">
+                <property name="hexpand">1</property>
+                <signal name="changed" handler="onLocalFolderChanged"/>
+                <layout>
+                  <property name="column">2</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="browseButton">
+                <signal name="clicked" handler="onBrowseClicked"/>
+                <child>
+                  <object class="AdwButtonContent">
+                    <property name="icon-name">folder-symbolic</property>
+                    <property name="label" translatable="yes">_Browse...</property>
+                    <property name="use-underline">1</property>
+                  </object>
+                </child>
+                <layout>
+                  <property name="column">3</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="FwbackupsServerForm" id="server"/>
+        </child>
+        <layout>
+          <property name="column">0</property>
+          <property name="column-span">2</property>
+          <property name="row">1</property>
+        </layout>
+      </object>
+    </child>
+  </template>
+</interface>

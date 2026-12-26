@@ -20,14 +20,12 @@ The window with the settings of a backup set
 import os
 import time
 
-from gi.repository import Gtk
-
-from fwbackups import config, scheduling, sets, sshconfig, widgets
+from fwbackups import config, scheduling, sets, widgets
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, Engine
 from fwbackups.i18n import _
 
-from .page import COMPRESSED_ENGINES, DESTINATION_TYPES, Page, limitNiceScale
+from .page import COMPRESSED_ENGINES, Page, limitNiceScale
 
 
 class SetConfigurationWindow(Page):
@@ -37,15 +35,11 @@ class SetConfigurationWindow(Page):
         """Prepares the widgets"""
         # The name under which the set that is shown was saved, if it was
         self.editedSet = None
-        self.testSettingsProgress = widgets.ProgressBar(self.ui.backupset2TestSettingsProgress)
-        self.port = widgets.PortSpin(self.ui.backupset2PortSpin)
+        self.ui.backupset2Destination.setup(self.app)
         self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
         limitNiceScale(self.ui.backupset5NiceScale)
         self.ui.backupsetControlNotebook.set_current_page(0)
-        self.ui.backupset2DestinationTypeNotebook.set_show_tabs(False)
         self.ui.backupset4IncrementalCheck.set_active(False)
-        self.ui.backupset2DestinationTypeCombobox.set_active(0)
-        self.ui.backupset2HidePasswordCheck.set_active(True)
 
     def newSet(self):
         """Shows the window for a new set"""
@@ -63,16 +57,6 @@ class SetConfigurationWindow(Page):
         setConf = config.BackupSetConf(sets.getPath(setName))
         self.ui.backupset1NameEntry.set_text(setName)
         self.showConfiguration(setConf.getPaths(), setConf.getOptions(), setConf.getTimes())
-
-    def on_backupset2LocalFolderEntry_changed(self, widget):
-        """Called when the set destination entry changes.
-            Check the permissions when the set destination change."""
-        icon_name = widgets.get_access_icon_for_path(widget.get_text())
-        self.ui.backupset2FolderPermissionImage.set_from_icon_name(icon_name)
-
-    def on_backupset2HidePasswordCheck_toggled(self, widget):
-        """Should we display plaintext passwords instead of circles?"""
-        self.ui.backupset2PasswordEntry.set_visibility(not widget.get_active())
 
     # TAB 1: PATHS
     def on_backupset1PathsTreeview_row_activated(self, widget, path, column):
@@ -92,38 +76,14 @@ class SetConfigurationWindow(Page):
         self.pathView.removePath()
 
     # TAB 2: DESTINATION
-    def on_backupset2DestinationTypeCombobox_changed(self, widget):
+    def on_backupset2Destination_type_changed(self, widget):
         """Destination type changed"""
-        active = widget.get_active()
-        self.ui.backupset2DestinationTypeNotebook.set_current_page(active)
-        tables = [self.ui.backupset2DestinationTypeTable0, self.ui.backupset2DestinationTypeTable1]
-        for table in tables:
-            table.set_sensitive(False)
-        tables[active].set_sensitive(True)
-
         # disable incremental for remote
-        if DESTINATION_TYPES[active] == DestinationType.REMOTE:
+        if widget.getType() == DestinationType.REMOTE:
             self.ui.backupset4IncrementalCheck.set_active(False)
             self.ui.backupset4IncrementalCheck.set_sensitive(False)
         else:
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
-
-    def on_backupset2FolderBrowseButton_clicked(self, widget):
-        """Open the file browser to choose a folder"""
-        widgets.choosePaths(self.ui.backupset, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
-                            lambda paths: self.ui.backupset2LocalFolderEntry.set_text(paths[0]))
-
-    def on_backupset2TestSettingsButton_clicked(self, widget):
-        """Test the remote settings"""
-        host = self.ui.backupset2HostEntry.get_text()
-        username = self.ui.backupset2UsernameEntry.get_text()
-        password = self.ui.backupset2PasswordEntry.get_text()
-        port = self.port.get()
-        folder = self.ui.backupset2RemoteFolderEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and folder):
-            self.app.displayInfo(self.ui.backupset, _("Missing information"), _('Please fill in the Host, Username and Folder fields.'))
-            return False
-        self.app.testConnection(self.ui.backupset, self.testSettingsProgress, host, username, password, port, folder)
 
     # TAB 3: TIMES
     # Time: Only/At
@@ -186,7 +146,7 @@ class SetConfigurationWindow(Page):
     def on_backupset4EngineRadio2_toggled(self, widget):
         """Set the sensibility of Incremental"""
         if self.ui.backupset4EngineRadio2.get_active() and \
-           DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
+           self.ui.backupset2Destination.getType() == DestinationType.LOCAL:
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
         else:
             self.ui.backupset4IncrementalCheck.set_sensitive(False)
@@ -258,8 +218,6 @@ class SetConfigurationWindow(Page):
     def _setDefaults(self):
         """Clean up for display"""
         self.ui.backupsetControlNotebook.set_current_page(0)
-        self.ui.backupset2DestinationTypeNotebook.set_current_page(0)
-        self.ui.backupset2HidePasswordCheck.set_active(True)
         self._setDefaultTimes()
 
     def _showSchedule(self, entry, custom):
@@ -343,17 +301,7 @@ class SetConfigurationWindow(Page):
                                  _("fwbackups will use the default times instead."))
             self._setDefaultTimes()
         # Restore destination
-        # Choose another row first: the notebook was reset in setdefaults, and it
-        # only follows if the combobox changes
-        row = DESTINATION_TYPES.index(options.destinationType)
-        self.ui.backupset2DestinationTypeCombobox.set_active(1 - row)
-        self.ui.backupset2DestinationTypeCombobox.set_active(row)
-        self.ui.backupset2HostEntry.set_text(options.remoteHost)
-        self.port.set(options.remotePort)
-        self.ui.backupset2UsernameEntry.set_text(options.remoteUsername)
-        self.ui.backupset2PasswordEntry.set_text(options.remotePassword)
-        self.ui.backupset2RemoteFolderEntry.set_text(options.remoteFolder)
-        self.ui.backupset2LocalFolderEntry.set_text(options.destination)
+        self.ui.backupset2Destination.showOptions(options)
 
         # Restore options
         self.ui.backupset4EnableCheck.set_active(options.enabled)
@@ -403,8 +351,6 @@ class SetConfigurationWindow(Page):
             treeiter = self.pathView.liststore.iter_next(treeiter)
         times = config.SetTimes(custom=not self.ui.backupset3EasyConfigExpander.get_expanded(),
                                 entry=str(self._enteredSchedule()))
-        # Destination
-        dtype = DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()]
         if self.ui.backupset4EngineRadio2.get_active():
             engine = Engine.RSYNC
         elif self.ui.backupset4CompressCheck.get_active():
@@ -418,13 +364,7 @@ class SetConfigurationWindow(Page):
         if constants.UID != 0 and nice < 0:
             nice = 0
         options = config.SetOptions(
-            destinationType=dtype,
-            remoteHost=self.ui.backupset2HostEntry.get_text(),
-            remoteUsername=self.ui.backupset2UsernameEntry.get_text(),
-            remotePassword=self.ui.backupset2PasswordEntry.get_text(),
-            remotePort=self.port.get(),
-            remoteFolder=self.ui.backupset2RemoteFolderEntry.get_text(),
-            destination=self.ui.backupset2LocalFolderEntry.get_text(),
+            **self.ui.backupset2Destination.getOptions(),
             enabled=self.ui.backupset4EnableCheck.get_active(),
             recursive=self.ui.backupset4RecursiveCheck.get_active(),
             pkgListsToFile=self.ui.backupset4PkgListsToFileCheck.get_active(),
@@ -445,16 +385,8 @@ class SetConfigurationWindow(Page):
 
     def on_backupsetApplyButton_clicked(self, widget):
         """Apply changes to backupset"""
-        if DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
-            if not self.ui.backupset2LocalFolderEntry.get_text():
-                self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
-                return
-        else:
-            host = self.ui.backupset2HostEntry.get_text()
-            if not host or not (self.ui.backupset2UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
-                    or not self.ui.backupset2RemoteFolderEntry.get_text():
-                self.app.displayInfo(self.ui.backupset, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-                return
+        if not self.ui.backupset2Destination.checkComplete():
+            return
         newName = self.ui.backupset1NameEntry.get_text()
         self._verifySetName(newName, onVerified=lambda: self._saveSet(newName))
 
