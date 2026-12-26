@@ -117,15 +117,12 @@ class ScheduleTests(unittest.TestCase):
     def test_damaged_schedule_shows_the_default(self):
         for entry, custom in (('daily', False), ('daily', True), ('0 0 1,5 * *', False)):
             with self.subTest(entry=entry, custom=custom):
-                conf = mock.Mock()
-                conf.getTimes.return_value = config.SetTimes(entry=entry, custom=custom)
-                conf.getOptions.return_value = config.SetOptions()
                 for name in ('backupset4CompressCheck', 'backupset4EngineRadio2', 'backupset4OldToKeepSpin',
                              'backupset5ExcludesTextview'):
                     self.ui[name] = mock.Mock()
                 self.app.displayInfo.reset_mock()
                 with mock.patch.object(self.window, '_setDefaults'):
-                    self.window.showConfiguration(conf)
+                    self.window.showConfiguration([], config.SetOptions(), config.SetTimes(entry=entry, custom=custom))
                 self.app.displayInfo.assert_called_once()
                 self.assertEqual(self.entered(), '0 0 * * *')
 

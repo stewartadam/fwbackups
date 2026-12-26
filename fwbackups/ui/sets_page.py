@@ -68,7 +68,7 @@ class SetsPage(Page):
         for root, dirs, files in os.walk(constants.SETLOC):
             files.sort()
             for name in files:
-                if name.endswith('.conf') and not name.startswith('.conf') and name != 'temporary_config.conf':
+                if name.endswith('.conf') and not name.startswith('.conf'):
 
                     pixbuf = None
                     icon_theme = Gtk.IconTheme.get_for_display(self.ui.main2Iconview.get_display())

@@ -145,7 +145,7 @@ def load_sets():
     sets = {}
     errors = {}
     for file in sorted(os.listdir(constants.SETLOC)):
-        if file.endswith('.conf') and file != 'temporary_config.conf':
+        if file.endswith('.conf'):
             try:
                 setConf = config.BackupSetConf(os.path.join(constants.SETLOC, file))
                 sets[setConf.getSetName()] = setConf

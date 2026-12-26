@@ -196,7 +196,9 @@ def unchangedSets():
 
 def setWindow():
     """Uses what reacts to the user in the window of a set"""
+    before = setNames()
     activate('new_set1')
+    expect(setNames(), before)  # nothing is stored until it is saved
     expect(app.ui.main2Iconview.is_sensitive(), False)
     expect(app.lookup_action('import_sets1').get_enabled(), False)
 

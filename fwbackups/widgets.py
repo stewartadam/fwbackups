@@ -393,13 +393,13 @@ class PathView(View):
     def clear(self):
         self.liststore.clear()
 
-    def load(self, config):
-        for path in config.getPaths():
+    def load(self, paths):
+        for path in paths:
             self.liststore.append([get_access_icon_for_path(path), path])
 
-    def refresh(self, config):
+    def refresh(self, paths):
         self.clear()
-        self.load(config)
+        self.load(paths)
 
 
 class ExportView(View):

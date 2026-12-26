@@ -35,8 +35,8 @@ class SetConfigurationWindow(Page):
 
     def setup(self):
         """Prepares the widgets"""
-        # What Save does: 'editingSet;<name of the set>', or None
-        self.action = None
+        # The name under which the set that is shown was saved, if it was
+        self.editedSet = None
         self.testSettingsProgress = widgets.ProgressBar(self.ui.backupset2TestSettingsProgress)
         self.port = widgets.PortSpin(self.ui.backupset2PortSpin)
         self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
@@ -49,26 +49,20 @@ class SetConfigurationWindow(Page):
 
     def newSet(self):
         """Shows the window for a new set"""
-        tempConfPath = os.path.join(constants.SETLOC, "temporary_config.conf")
-        if os.path.exists(tempConfPath):
-            try:
-                os.remove(tempConfPath)
-            except OSError:
-                pass
-        setConf = config.BackupSetConf(tempConfPath, True)
-        self.showConfiguration(setConf)
-        self.action = 'editingSet;temporary_config'
+        self.showConfiguration([], config.SetOptions(), config.SetTimes())
+        self.editedSet = None
         self.app._toggleLocked(True, [self.ui.BackupSetsRadioTool, self.ui.backupset])
         self.ui.backupset.show()
         self.ui.backupset1NameEntry.set_text('')
 
     def editSet(self, setName):
         """Shows the window with the settings of this set"""
-        self.action = 'editingSet;%s' % setName
+        self.editedSet = setName
         self.app._toggleLocked(True, [self.ui.BackupSetsRadioTool, self.ui.backupset])
         self.ui.backupset.show()
         setConf = config.BackupSetConf(os.path.join(constants.SETLOC, "%s.conf" % setName))
-        self.showConfiguration(setConf)
+        self.ui.backupset1NameEntry.set_text(setName)
+        self.showConfiguration(setConf.getPaths(), setConf.getOptions(), setConf.getTimes())
 
     def on_backupset2LocalFolderEntry_changed(self, widget):
         """Called when the set destination entry changes.
@@ -221,7 +215,7 @@ class SetConfigurationWindow(Page):
         that overwrites one. Otherwise tells the user what is wrong."""
         if not name:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
-        elif name == 'temporary_config':
+        elif name == constants.NEWSETLOC.stem:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
         elif os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % name)):
             self.app.displayConfirm(self.ui.backupset,
@@ -337,12 +331,10 @@ class SetConfigurationWindow(Page):
             dayOfWeek = (self.ui.DaysWeekFromBox1.get_active(), self.ui.DaysWeekFromBox2.get_active())
         return scheduling.Schedule.simple(minute, hour, month, dayOfWeek)
 
-    def showConfiguration(self, setConf):
-        """Restore all the information from a .conf file"""
-        self.ui.backupset1NameEntry.set_text(setConf.getSetName())
+    def showConfiguration(self, paths, options, times):
+        """Shows the settings of a set: a list, config.SetOptions and config.SetTimes"""
         self._setDefaults()
-        self.pathView.refresh(setConf)
-        times = setConf.getTimes()
+        self.pathView.refresh(paths)
         try:
             self._showSchedule(times.entry, times.custom)
         except scheduling.ScheduleError:
@@ -351,7 +343,6 @@ class SetConfigurationWindow(Page):
                                  _("fwbackups will use the default times instead."))
             self._setDefaultTimes()
         # Restore destination
-        options = setConf.getOptions()
         # Choose another row first: the notebook was reset in setdefaults, and it
         # only follows if the combobox changes
         row = DESTINATION_TYPES.index(options.destinationType)
@@ -484,19 +475,17 @@ class SetConfigurationWindow(Page):
                                   _("Your changes were not saved and the previous settings were kept. The following error occurred:\n%s") % error)
             return
         # editing a set - check if we need to rename
-        if self.action is not None:
-            action, name = self.action.split(';')
-            if name != newName:
-                self.action = '%s;%s' % (action, newName)
-                namepath = os.path.join(constants.SETLOC, "%s.conf" % name)
-                # Where file names ignore case, both names can be the same file
-                if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
-                    try:
-                        os.remove(namepath)
-                        self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
-                    except OSError as error:
-                        self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
-                        self.app.displayInfo(self.ui.main, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
+        name = self.editedSet
+        if name not in (None, newName):
+            namepath = os.path.join(constants.SETLOC, "%s.conf" % name)
+            # Where file names ignore case, both names can be the same file
+            if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
+                try:
+                    os.remove(namepath)
+                    self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
+                except OSError as error:
+                    self.app.logger.debug(_("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
+                    self.app.displayInfo(self.ui.main, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
             self.app.regenerateCrontab()
@@ -504,7 +493,7 @@ class SetConfigurationWindow(Page):
             self.app.displayInfo(self.ui.main,
                                  _("Error creating the automated backup schedules"),
                                  _('The crontab could not be written because an error occured:\n%s') % error)
-        if self.action is None:  # creating a set
+        if self.editedSet is None:  # creating a set
             message = _('Creating set `%s\'') % newName
             self.app.statusbar.newmessage(message, 3)
             self.app.logger.debug(message)
@@ -512,19 +501,13 @@ class SetConfigurationWindow(Page):
             message = _('Saving changes to set `%s\'') % newName
             self.app.statusbar.newmessage(message, 3)
             self.app.logger.debug(message)
-        self.action = None
+        self.editedSet = None
         self.ui.backupset.hide()
         self.app._toggleLocked(False)
         self.app.setsPage.refresh()
 
     def on_backupsetCancelButton_clicked(self, widget):
         """Cancel - Run and hide!"""
-        tempConfigPath = os.path.join(constants.SETLOC, "temporary_config.conf")
-        if os.path.exists(tempConfigPath):
-            try:
-                os.remove(tempConfigPath)
-            except OSError:
-                pass
         self.ui.backupset.hide()
         self.app._toggleLocked(False)
 
