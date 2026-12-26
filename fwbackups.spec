@@ -2,7 +2,7 @@
 %global tar_version %(echo %{version} | tr -d '~')
 
 Name:              fwbackups
-Version:           1.44.1
+Version:           1.45.0
 Release:           1%{?dist}
 Summary:           A feature-rich user backup program
 Group:             Applications/Archiving
@@ -53,6 +53,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/applications/*%{name}*.desktop
 
 %changelog
+* Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com> - 1.45.0-1
+- Update to 1.45.0
+
 * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com> - 1.44.1-1
 - Update to 1.44.1
 

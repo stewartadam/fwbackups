@@ -30,22 +30,76 @@
 	<screenshots>
     <screenshot type="default">
       <caption>Backup sets</caption>
-      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.44.0/docs/User_Guide/en-US/images/page-sets.png</image>
+      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.45.0/docs/User_Guide/en-US/images/page-sets.png</image>
     </screenshot>
     <screenshot>
       <caption>Files and folders to back up</caption>
-      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.44.0/docs/User_Guide/en-US/images/page-onetime-paths.png</image>
+      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.45.0/docs/User_Guide/en-US/images/page-onetime-paths.png</image>
     </screenshot>
     <screenshot>
       <caption>Backup destination</caption>
-      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.44.0/docs/User_Guide/en-US/images/dialog-config-destination.png</image>
+      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.45.0/docs/User_Guide/en-US/images/dialog-config-destination.png</image>
     </screenshot>
     <screenshot>
       <caption>Backup schedule configuration</caption>
-      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.44.0/docs/User_Guide/en-US/images/dialog-config-times.png</image>
+      <image>https://raw.githubusercontent.com/stewartadam/fwbackups/v1.45.0/docs/User_Guide/en-US/images/dialog-config-times.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-26" version="1.45.0">
+      <description translate="no">
+        <p>Changes that may need your attention:</p>
+        <ul>
+          <li>In archives, * and ? in exclusions no longer match files in subfolders, like in direct copies. Use ** for that, as in /home/me/**.log.</li>
+          <li>Building fwbackups from source now uses uv instead of meson; see INSTALL.md.</li>
+        </ul>
+        <p>New features and improvements:</p>
+        <ul>
+          <li>Backups to a folder on an SSH server show which file is being uploaded.</li>
+          <li>Backups are no longer slowed down when tar or rsync prints many warnings.</li>
+          <li>The window shows which file is being restored.</li>
+          <li>Restoring archives with many small files is faster.</li>
+          <li>Include and ProxyJump in ~/.ssh/config now work for SSH backups and restores.</li>
+          <li>Folder backups and restores over SSH are much faster for many small files.</li>
+          <li>Messages about failed connections name the server and are the same everywhere.</li>
+          <li>A backup to an SSH server or a restore from one logs in once, not once for each step.</li>
+          <li>Manual schedule times are checked when you save a set, with a message that names the wrong field.</li>
+          <li>fwbackups-runonce can read the SSH password from a file or an environment variable.</li>
+          <li>fwbackups-runonce accepts --engine=copy for direct copies. --engine=rsync still works.</li>
+          <li>The log says which sockets, pipes and devices a direct copy over SSH or a restore left out.</li>
+          <li>The progress of a backup or restore is shown right away, not up to a second later.</li>
+        </ul>
+        <p>Fixes:</p>
+        <ul>
+          <li>A command before or after a backup no longer makes it fail by printing text that isn't valid UTF-8.</li>
+          <li>Temporary package lists are deleted when a backup is cancelled or fails.</li>
+          <li>One-time backups to a server no longer leave the SSH password in a file in ~/.fwbackups, and a file left by an older version is deleted.</li>
+          <li>One-time backups that start at the same moment no longer get each other's settings.</li>
+          <li>The restore window says when a set's folder on the server is missing, instead of blaming the connection.</li>
+          <li>Restoring from a server no longer leaves the SSH password in a file in ~/.fwbackups, and a file left by an older version is deleted.</li>
+          <li>Choosing another set while a server is still being asked for the backups of the first one no longer mixes up the two lists.</li>
+          <li>Restoring a folder from a server no longer hangs if there is a pipe in it.</li>
+          <li>A set with a damaged schedule can be opened and corrected.</li>
+          <li>finish saving changes to a set that has a semicolon in its name.</li>
+          <li>start normally after updating from 1.43.3rc5 or older, even if the crontab can't be updated.</li>
+          <li>combined short options such as -lv work in fwbackups-run.</li>
+          <li>report an unknown `--destination-type` as a wrong argument, instead of backing up to a local folder.</li>
+          <li>report a `--remote-port` that isn't a number as a wrong argument.</li>
+          <li>fwbackups-run and fwbackups-runonce exit with status 0 after --help.</li>
+          <li>If the preferences file is damaged, fwbackups now says what is wrong and offers to start with the default preferences, instead of showing no window.</li>
+          <li>Scheduled backups and the command-line tools now run with the default preferences if the preferences file is damaged, instead of stopping with an error.</li>
+          <li>Error messages about settings and the crontab no longer appear in extra quotes, with backslashes in them.</li>
+          <li>The error about a removed set's schedule shows the name of the set.</li>
+          <li>Closing the window during a backup and answering "No" no longer quits fwbackups.</li>
+          <li>Closing a message with its close button no longer keeps fwbackups running after you quit.</li>
+        </ul>
+        <p>Other changes:</p>
+        <ul>
+          <li>Restores use the same code as backups to connect to a server and list backups.</li>
+          <li>fwbackups now needs AsyncSSH 2.25.0 or later instead of Paramiko.</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-26" version="1.44.1">
       <description translate="no">
         <ul>
