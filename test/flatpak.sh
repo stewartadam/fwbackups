@@ -1,6 +1,6 @@
 #!/bin/sh
-# Backs up and restores inside the installed Flatpak of fwbackups, where tar and
-# rsync run on the host. See CONTRIBUTING.md for how to build and install it.
+# Backs up, restores and opens the window inside the installed Flatpak of fwbackups,
+# where tar and rsync run on the host. See CONTRIBUTING.md for how to build and install it.
 #
 # Everything is written to a temporary folder in the home folder, because the
 # sandbox has a /tmp of its own.
@@ -103,8 +103,38 @@ if grep com.diffingo.fwbackups- "$work/names"; then
     exit 1
 fi
 
+echo '== The window'
+# On a display and a session bus of its own, so it is never one that is already open
+timeout 120 env -u WAYLAND_DISPLAY xvfb-run -a dbus-run-session -- sh -eu -s "$app" "$work" <<'SH'
+flatpak run --env=HOME="$2" "$1" -v > "$2/output" 2>&1 < /dev/null &
+fail() {
+    echo "$1"
+    cat "$2/output"
+    exit 1
+}
+# GTK also makes a hidden window of the same name, but without a class
+visible() {
+    id=$(xwininfo -root -tree | sed -n 's/^ *\(0x[0-9a-f]*\) "fwbackups": ("fwbackups" .*/\1/p')
+    [ -n "$id" ] && xwininfo -id "$id" | grep 'Map State: IsViewable'
+}
+tries=0
+until visible; do
+    tries=$((tries + 1))
+    [ "$tries" -le 60 ] || fail 'The window did not open' "$2"
+    kill -0 $! 2> /dev/null || fail 'fwbackups ended without opening its window' "$2"
+    sleep 1
+done
+gapplication action "$1" quit1
+wait $! || fail 'fwbackups did not close properly' "$2"
+# An error in a part of the window doesn't keep the rest from opening
+if grep -E 'Traceback|CRITICAL' "$2/output"; then
+    fail 'fwbackups had errors' "$2"
+fi
+SH
+
 echo '== The tests of backups and restores'
 # The other tests replace programs that run on the host, or need rsync in the sandbox
 cd "$tests"
 sandboxPython -m pytest -c ../pyproject.toml -o pythonpath= -p no:cacheprovider -n auto \
-    test_flatpak.py test_roundtrip.py test_restore.py test_user_commands.py test_subfolders.py test_exclusions.py
+    test_flatpak.py test_roundtrip.py test_restore.py test_user_commands.py test_subfolders.py test_exclusions.py \
+    test_ssh_restore.py test_ssh_folder.py test_ssh_config.py
