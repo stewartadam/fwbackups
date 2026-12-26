@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Lithuanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/lt/>\n"
@@ -20,8 +20,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < "
-"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? "
-"1 : n % 1 != 0 ? 2: 3);\n"
+"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 "
+": n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
@@ -36,11 +36,11 @@ msgstr "Kurkite atsargines kopijas arba atkurkite failus"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "atsarginė kopija;archyvas;archyvavimas;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
@@ -51,25 +51,34 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups išsaugo jūsų dokumentų kopijas, vienkartinai arba pagal "
+"tvarkaraštį, ir atkuria jas, kai jų prireikia."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Išsaugokite atsargines kopijas savo kompiuteryje, kitame diske arba "
+"nuotoliniame serveryje per SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Pasirinkite tarp tiesioginės failų kopijos ir archyvo su pasirenkamu "
+"suspaudimu"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopijuoti tik pasikeitusius failus (priaugančioji atsarginė kopija) "
+"naudojant tiesioginį kopijavimą"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
 msgstr ""
+"Sukonfigūruokite kelias atsargines kopijas, kiekvieną pagal savo tvarkaraštį"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -134,12 +143,12 @@ msgstr "Įvyko klaida, importuojant gtk/gobject."
 #: fwbackups/cli.py:148 fwbackups/ui/operations.py:143
 #, python-format
 msgid "Thread returned with retval %s"
-msgstr ""
+msgstr "Gija grąžino reikšmę %s"
 
 #: fwbackups/cli.py:150 fwbackups/operations/backup.py:1320
 #: fwbackups/ui/operations.py:228
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "Įvyko klaida atliekant atsarginę kopiją!"
 
 #: fwbackups/cli.py:166
 #, python-format
@@ -158,6 +167,12 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Išėjimo būsena:\n"
+"  0  :  Viskas buvo sukopijuota\n"
+"  1  :  Atsarginė kopija nepavyko arba buvo atšaukta, arba rinkinys "
+"nerastas\n"
+"  3  :  Atsarginė kopija baigta su klaidomis ir išsaugota kaip dalinė "
+"atsarginė kopija"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -176,7 +191,7 @@ msgstr ""
 #: fwbackups/cli.py:195
 #, python-format
 msgid "The set configuration for '%s' was not found - skipping."
-msgstr ""
+msgstr "Rinkinio „%s“ konfigūracija nerasta – praleidžiama."
 
 #: fwbackups/cli.py:213
 #, python-format
@@ -210,6 +225,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Išėjimo būsena:\n"
+"  0  :  Visos atsarginės kopijos sėkmingai sukurtos\n"
+"  1  :  Atsarginė kopija nepavyko arba buvo atšaukta\n"
+"  3  :  Atsarginė kopija baigta su klaidomis ir išsaugota kaip dalinė "
+"atsarginė kopija"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -490,16 +510,16 @@ msgstr "%(type)s failų sistema, laisva %(free)s iš %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "SSH serverio versija: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups negalėjo gauti šios informacijos iš %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "diskų nerasta"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -509,7 +529,7 @@ msgstr "Nepavyko sukonfigūruoti žurnalo: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Nepavyko patikrinti, prie kokių failų Flatpak gali prieiti: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
@@ -1095,6 +1115,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Aplankas „%s“ neatkuriamas, nes jis skirtas tik informacijai. Vis tiek "
+"galite jį atidaryti atsarginėje kopijoje."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1283,13 +1305,15 @@ msgstr "fwbackups veikia"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Į serverį atkeliavo tik %(a)s iš %(b)s baitų"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Serverio raktas nesutampa su esančiu jūsų known_hosts faile. Galbūt kažkas "
+"apsimeta serveriu, arba jis buvo įdiegtas iš naujo."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
@@ -1312,11 +1336,11 @@ msgstr "<b>Sveiki atvykę</b>"
 #: fwbackups/ui/__init__.py:254 fwbackups/ui/one_time_page.py:126
 #: fwbackups/ui/restore.py:268 fwbackups/ui/sets_page.py:168
 msgid "Idle"
-msgstr ""
+msgstr "Neveikia"
 
 #: fwbackups/ui/__init__.py:280
 msgid "Could not setup the fwbackups configuration folder"
-msgstr ""
+msgstr "Nepavyko nustatyti fwbackups konfigūracijos aplanko"
 
 #: fwbackups/ui/__init__.py:281 fwbackups/ui/__init__.py:329
 #, python-format
@@ -1326,11 +1350,11 @@ msgstr "Įvyko sekanti klaida: %s"
 #: fwbackups/ui/__init__.py:290
 #, python-format
 msgid "Validation error: %s"
-msgstr ""
+msgstr "Patvirtinimo klaida: %s"
 
 #: fwbackups/ui/__init__.py:291
 msgid "Preferences could not be read"
-msgstr ""
+msgstr "Nepavyko nuskaityti nuostatų"
 
 #: fwbackups/ui/__init__.py:292
 #, python-format
@@ -2145,7 +2169,7 @@ msgstr "Žurnalas išsaugotas faile „%s“"
 
 #: fwbackups/ui/one_time_page.py:52
 msgid "Click 'Start Backup' to begin"
-msgstr ""
+msgstr "Spustelėkite „Pradėti kopijavimą“, kad pradėtumėte"
 
 #: fwbackups/ui/one_time_page.py:164 fwbackups/ui/sets_page.py:213
 msgid "Backup started"
@@ -2314,7 +2338,7 @@ msgstr "Rinkinio „%s“ paskirties aplankas nerastas."
 #: fwbackups/ui/restore.py:157 fwbackups/ui/restore.py:219
 #: fwbackups/ui/restore.py:220
 msgid "No backups found"
-msgstr ""
+msgstr "Atsarginių kopijų nerasta"
 
 #. finished with errors
 #: fwbackups/ui/restore.py:160
@@ -2332,6 +2356,8 @@ msgid ""
 "The backup set '%s' does not have any stored backups yet! Choose another "
 "set, or alternatively choose a different restore source."
 msgstr ""
+"Atsarginių kopijų rinkinys „%s“ dar neturi išsaugotų atsarginių kopijų! "
+"Pasirinkite kitą rinkinį arba kitą atkūrimo šaltinį."
 
 #: fwbackups/ui/restore.py:225 fwbackups/ui/restore.py:234
 msgid "Restore source"
@@ -2510,7 +2536,7 @@ msgstr "Įrašomi rinkinio „%s“ pakeitimai"
 
 #: fwbackups/ui/sets_page.py:40 fwbackups/ui/sets_page.py:167
 msgid "Click 'Backup Set Now' to begin"
-msgstr ""
+msgstr "Spustelėkite „Kurti rinkinio kopiją dabar“, kad pradėtumėte"
 
 #: fwbackups/ui/sets_page.py:68 fwbackups/widgets.py:448
 msgid "Parsing configuration files"
