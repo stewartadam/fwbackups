@@ -271,6 +271,10 @@ class Engine(StrEnum):
         return self is not Engine.RSYNC
 
 
+# What the names of backups end with if they are archives
+ARCHIVE_EXTENSIONS = tuple('.' + engine for engine in Engine if engine.isArchive)
+
+
 class DestinationType(StrEnum):
     """Where a backup goes. The values are in the settings, so they can't be changed."""
     LOCAL = 'local'

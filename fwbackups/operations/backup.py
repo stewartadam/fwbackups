@@ -45,7 +45,7 @@ from fwbackups import (
     sftp,
     sshconfig,
 )
-from fwbackups.config import Engine
+from fwbackups.config import ARCHIVE_EXTENSIONS, Engine
 from fwbackups.i18n import _
 from fwbackups.operations import Result
 from fwbackups.operations.destination import LocalDestination, fromOptions
@@ -80,6 +80,10 @@ OWN_TEMP_NAME = 'com.diffingo.fwbackups-%i' % constants.UID
 # Shared by all running one-time backups. The names of the locks of sets start
 # with a dot, so this isn't one of them.
 ONETIME_LOCK = constants.LOC / 'onetime.lock'
+
+# How to call tar for each engine. Only without compression can it append (r) to an
+# archive, and so add the paths one at a time.
+TAR_MODES = {Engine.TAR: 'rf', Engine.TAR_GZ: 'cfz', Engine.TAR_BZ2: 'cfj'}
 
 
 def withoutBlankLines(excludes):
@@ -183,7 +187,8 @@ def removeLeftoverArchives(logger):
 def _removeLeftovers(logger, folder, names):
     """Does the work of removeLeftoverArchives() for one folder"""
     for name in sorted(names):
-        match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.tar(\.gz|\.bz2)?' % (INCOMPLETE_PREFIX, BACKUP_NAME), name)
+        match = re.fullmatch(r'%s%s-(.+)-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(?:%s)' % (
+            INCOMPLETE_PREFIX, BACKUP_NAME, '|'.join(re.escape(extension) for extension in ARCHIVE_EXTENSIONS)), name)
         if not match:
             continue
         lockPaths = [constants.LOC / ('.%s.lock' % match.group(1))]
@@ -633,16 +638,9 @@ class BackupOperation(operations.Common):
             for pattern in self.ownTempPatterns():
                 # Unlike --exclude, this lets --del remove what an earlier version copied
                 command.append('--filter=hide ' + pattern)
-        elif self.options.engine == Engine.TAR:
-            command = ['tar', 'rf', self.workDest]
-        elif self.options.engine == Engine.TAR_GZ:
-            # DON'T rfz - Can't use r (append) and z (gzip) together
-            command = ['tar', 'cfz', self.workDest]
-        elif self.options.engine == Engine.TAR_BZ2:
-            # DON'T rfz - Can't use r (append) and j (bzip2) together
-            command = ['tar', 'cfj', self.workDest]
-        # --
-        if self.options.engine.isArchive:  # they share command options
+            command += ['--exclude=' + pattern for pattern in withoutBlankLines(self.options.excludes)]
+        else:
+            command = ['tar', TAR_MODES[self.options.engine], self.workDest]
             if not self.options.recursive:
                 command.append('--no-recursion')
             if not self.options.backupHidden:
@@ -658,8 +656,6 @@ class BackupOperation(operations.Common):
                 command.append('--one-file-system')
             command += ['--exclude=' + pattern for pattern in self.ownTempPatterns()]
             command += tarExcludes(withoutBlankLines(self.options.excludes))
-        else:
-            command += ['--exclude=' + pattern for pattern in withoutBlankLines(self.options.excludes)]
         return command
 
     def deleteListFiles(self, pkgListfiles):
@@ -899,23 +895,20 @@ class BackupOperation(operations.Common):
             if created:
                 self.removeIfEmpty()
             return False
-        if self.options.engine == Engine.TAR:
-            for number, path in enumerate(paths, 1):
+        if self.options.engine.isArchive:
+            if self.options.engine == Engine.TAR:
+                groups = [[path] for path in paths]
+            else:
+                self.logger.info(_('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options.engine)
+                groups = [paths]
+            for number, group in enumerate(groups, 1):
                 self.ifCancel()
-                self.startPath(number, len(paths), path)
-                arguments, stdin = self.tarArguments([path])
+                path = ' '.join(group)
+                self.startPath(number, len(groups), path)
+                arguments, stdin = self.tarArguments(group)
                 if not self.runBackupCommand(command + arguments, path, stdin):
                     wasAnError = True
-
-        elif self.options.engine in (Engine.TAR_GZ, Engine.TAR_BZ2):
-            path = ' '.join(paths)
-            arguments, stdin = self.tarArguments(paths)
-            self.logger.info(_('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options.engine)
-            self.startPath(1, 1, path)
-            if not self.runBackupCommand(command + arguments, path, stdin):
-                wasAnError = True
-
-        elif self.options.engine == Engine.RSYNC:
+        else:
             # in this case, self.{folderdest,dest} both need to be created
             if self.destination.remote:
                 if not self.uploadPaths(paths):

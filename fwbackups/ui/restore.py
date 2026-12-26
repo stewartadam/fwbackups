@@ -241,7 +241,7 @@ class RestoreWindow(Page):
             if not filename:
                 self.app.displayInfo(self.ui.main, _('Restore source'), _('Please enter the location of the local archive.'))
                 return False
-            elif not filename.endswith('.tar') and not filename.endswith('.tar.gz') and not filename.endswith('.tar.bz2'):
+            elif not filename.endswith(config.ARCHIVE_EXTENSIONS):
                 self.app.displayInfo(self.ui.restore, _('Wrong file type'),
                                  _('The file you selected is not a supported archive.\n' +
                                  'Supported archives types are tar with no, gzip or bzip2 compression.'))
