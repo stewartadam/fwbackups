@@ -336,7 +336,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync \
             xvfb xauth x11-utils libglib2.0-bin dbus-x11 openbox at-spi2-core \
-            cron python3-dogtail xdg-desktop-portal xdg-desktop-portal-gtk
+            cron python3-dogtail x11-utils xdg-desktop-portal xdg-desktop-portal-gtk
           flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build and install

@@ -6,10 +6,12 @@ does not import fwbackups or emit GTK signals inside the application.
 
 import hashlib
 import pathlib
+import re
 import subprocess
 import sys
 import time
 
+import pyatspi
 from dogtail.config import config
 from gi.repository import GLib
 
@@ -92,8 +94,34 @@ def control(parent, name, roles=BUTTON_ROLES):
     return wait_for(name + ' control', lambda: find(parent, name, roles, interactive=True))
 
 
+def click_node(node):
+    """Activate real accessibility actions, otherwise click the actual widget.
+
+    GTK 4 reports window-local positions even for screen-coordinate queries.
+    Translate those with the real X11 window origin on this private desktop.
+    GTK 3's native file chooser reports screen positions normally.
+    """
+    for action in ('click', 'toggle', 'activate'):
+        if action in node.actions:
+            node.doActionNamed(action)
+            return
+
+    window_node = node
+    while window_node.parent is not None and window_node.parent.roleName != 'application':
+        window_node = window_node.parent
+    if window_node.parent is not None and window_node.parent.name == 'fwbackups':
+        info = subprocess.check_output(['xwininfo', '-name', window_node.name], text=True, timeout=5)
+        x = int(re.search(r'Absolute upper-left X:\s*(-?\d+)', info).group(1))
+        y = int(re.search(r'Absolute upper-left Y:\s*(-?\d+)', info).group(1))
+        px, py = node.queryComponent().getPosition(pyatspi.WINDOW_COORDS)
+        width, height = node.size
+        rawinput.click(int(x + px + width / 2), int(y + py + height / 2))
+    else:
+        node.click()
+
+
 def click(parent, name, roles=BUTTON_ROLES):
-    control(parent, name, roles).click()
+    click_node(control(parent, name, roles))
 
 
 def text_entry(parent):
@@ -102,7 +130,7 @@ def text_entry(parent):
 
 def enter_name(editor, name):
     entry = text_entry(editor)
-    entry.click()
+    click_node(entry)
     rawinput.typeText(name)
     wait_for('name ' + name, lambda: entry if entry.text == name else None)
 
@@ -135,7 +163,7 @@ def nearby_restore(main):
     while ancestor is not None:
         restore = find(ancestor, 'Restore', BUTTON_ROLES, interactive=True)
         if restore is not None:
-            restore.click()
+            click_node(restore)
             return
         ancestor = ancestor.parent
     raise AssertionError('Could not find restore button near Backup now')
@@ -172,13 +200,13 @@ def run_test(work, setname):
     click(editor, 'Apply')
     wait_for('saved set', lambda: find(main, setname))
 
-    wait_for('set icon', lambda: find(main, setname, interactive=True)).click()
+    click_node(wait_for('set icon', lambda: find(main, setname, interactive=True)))
     click(main, 'Backup now')
     wait_complete(main)
     assert len(list(backups.glob(f'Backup-{setname}-*.tar'))) == 1, list(backups.iterdir())
     click(main, 'Finish')
 
-    wait_for('saved set', lambda: find(main, setname, interactive=True)).click()
+    click_node(wait_for('saved set', lambda: find(main, setname, interactive=True)))
     nearby_restore(main)
     restore = window('Restore Files')
     click(restore, 'Browse...')
