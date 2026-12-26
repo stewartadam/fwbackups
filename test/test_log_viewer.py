@@ -31,7 +31,7 @@ import pytest
 
 from fwbackups import const as constants
 from fwbackups import fwlogger, widgets
-from fwbackups.ui.log import LogPage
+from fwbackups.ui.log_page import LogPage
 
 gi.require_version('Gtk', '4.0')
 from gi.repository import GLib, Gtk

@@ -27,9 +27,9 @@ from unittest import mock
 
 from fwbackups import config, sftp, ui
 from fwbackups.operations import Result, restore
-from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.one_time_page import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
-from fwbackups.ui.sets import SetsPage
+from fwbackups.ui.sets_page import SetsPage
 
 DURATION = 0.3  # seconds that each operation takes
 MAX_CHECKS = 100  # a loop that doesn't wait gets to thousands

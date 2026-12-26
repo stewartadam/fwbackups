@@ -29,9 +29,9 @@ from fwbackups import config, ui
 from fwbackups.operations import Result, restore
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
-from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.one_time_page import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
-from fwbackups.ui.sets import SetsPage
+from fwbackups.ui.sets_page import SetsPage
 
 COMPLETE = '<span color="dark green">Operation complete</span>'
 ERROR = '<span color="Red">Error</span>'

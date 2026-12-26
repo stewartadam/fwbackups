@@ -11,14 +11,14 @@ fwbackups/ui/gtk/menus.ui
 fwbackups/ui/gtk/restore.ui
 fwbackups/ui/__init__.py
 fwbackups/ui/loader.py
-fwbackups/ui/log.py
-fwbackups/ui/onetime.py
+fwbackups/ui/log_page.py
+fwbackups/ui/one_time_page.py
 fwbackups/ui/operations.py
 fwbackups/ui/page.py
 fwbackups/ui/preferences.py
 fwbackups/ui/restore.py
 fwbackups/ui/set_configuration.py
-fwbackups/ui/sets.py
+fwbackups/ui/sets_page.py
 fwbackups/config.py
 fwbackups/cron.py
 fwbackups/__init__.py
