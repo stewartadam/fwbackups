@@ -22,6 +22,7 @@ Needs no network and no SSH server. Everything is written to a temporary
 folder, and the crontab is never touched.
 """
 import base64
+import json
 import os
 import shutil
 import stat
@@ -38,6 +39,7 @@ os.environ['USERPROFILE'] = SCRATCH
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
+import fwbackups
 from fwbackups import config, cron, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
@@ -190,6 +192,90 @@ class OperationOptionsTest(ConfigTestCase):
                     self.assertIs(type(operation.options[option]), type(value))
         forced = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock(), forceRun=True)
         self.assertIs(forced.options['Enabled'], True)
+
+
+class NewFilesTest(ConfigTestCase):
+    BACKUP_OPTIONS = f"""DestinationType = local
+Destination = {constants.USERHOME}
+Recursive = 1
+PkgListsToFile = 1
+DiskInfoToFile = 0
+BackupHidden = 1
+Incremental = 0
+Engine = tar
+Sparse = 0
+Nice = 0
+Excludes = 
+FollowLinks = 0
+RemoteHost = 
+RemotePort = 
+RemoteUsername = 
+RemotePassword = 
+RemoteFolder = 
+"""
+
+    def assertFile(self, path, kind, text):
+        self.assertEqual(read(path), f'[General]\nVersion = {fwbackups.__version__}\nType = {kind}\n\n{text}\n')
+
+    def test_set(self):
+        config.BackupSetConf(setPath('docs'), True)
+        self.assertFile(setPath('docs'), 'Set', '[Paths]\n\n[Times]\nCustom = False\nEntry = 0 0 * * *\n\n'
+                        '[Options]\nEnabled = 1\nCommandBefore = \nCommandAfter = \nOldToKeep = 1\n' +
+                        self.BACKUP_OPTIONS + 'SingleFilesystem = 1\n')
+
+    def test_onetime(self):
+        config.OneTimeConf(constants.ONETIMELOC, True)
+        self.assertFile(constants.ONETIMELOC, 'OneTime', '[Paths]\n\n[Options]\n' + self.BACKUP_OPTIONS)
+
+    def test_restore(self):
+        config.RestoreConf(constants.RESTORELOC, True)
+        self.assertFile(constants.RESTORELOC, 'Restore', f'[Options]\nSourceType = local\nSource = {constants.USERHOME}\n'
+                        f'Destination = {constants.USERHOME}\nRemoteHost = \nRemotePort = \nRemoteUsername = \n'
+                        'RemotePassword = \nRemoteSource = \n')
+
+    def test_preferences(self):
+        config.PrefsConf(create=True)
+        self.assertFile(constants.PREFSLOC, 'Preferences', '[Preferences]\nShowNotifications = 1\nDontShowMe_OldVerWarn = 0\n'
+                        'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\n')
+
+    def test_onetime_and_restore_are_replaced(self):
+        """Each new one-time backup or restore starts from the default values"""
+        for path, make, save in (
+                (constants.ONETIMELOC, config.OneTimeConf, lambda conf, options: conf.save(['/b', '/a'], options)),
+                (constants.RESTORELOC, config.RestoreConf, lambda conf, options: conf.save(options))):
+            with self.subTest(make.__name__):
+                conf = make(path, True)
+                defaults = conf.getOptions()
+                changed = dict(defaults, Destination='/elsewhere', RemotePort='2222')
+                save(conf, changed)
+                self.assertEqual(make(path).getOptions(), changed)
+                self.assertEqual(make(path, True).getOptions(), defaults)
+                self.assertNotIn('/a', read(path).split())
+
+
+class OldFilesTest(ConfigTestCase):
+    """Files in test/configs are as each old version wrote them. upgraded.json
+    is what 1.43.8-rc4 turned them into: later versions must do the same."""
+
+    def assertUpgraded(self, kind, folder, path, conf):
+        with open(os.path.join(HERE, 'configs', 'upgraded.json'), encoding='utf-8') as fh:
+            expected = json.load(fh)[kind]
+        for name, sections in expected.items():
+            with self.subTest(name):
+                shutil.copy(os.path.join(folder, name), path)
+                for attempt in ('upgrade', 'reload'):
+                    settings = conf()
+                    self.assertEqual(settings.get('General', 'Version'), fwbackups.__version__, attempt)
+                    actual = config.ConfigFile(path).generateDict()
+                    del actual['General']['Version']
+                    self.assertEqual(actual, sections, attempt)
+
+    def test_sets(self):
+        self.assertUpgraded('sets', os.path.join(HERE, 'configs'), setPath('old'), lambda: config.BackupSetConf(setPath('old')))
+
+    def test_preferences(self):
+        with mock.patch.object(cron, 'is_available', return_value=False):
+            self.assertUpgraded('prefs', os.path.join(HERE, 'configs', 'prefs'), constants.PREFSLOC, config.PrefsConf)
 
 
 class WrongTypeTest(ConfigTestCase):

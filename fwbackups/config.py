@@ -25,6 +25,7 @@ import re
 import shutil
 import sys
 import tempfile
+from typing import ClassVar
 
 import fwbackups
 from fwbackups.i18n import _
@@ -259,77 +260,193 @@ class ConfigFile(configparser.ConfigParser):
         return True
 
 
-class BackupSetConf:
-    """Easy way to read and write a backup set configuration file"""
+class _SettingsFile:
+    """What the configuration files have in common. Each kind of file is a
+       subclass that declares what is in it; nothing else lists the options."""
 
-    def __init__(self, setPath, create=False):
-        """Opens the set configuration at setPath and ensures that it is valid.
-           If create is True, then a new configuration file will be created."""
-        self.setPath = setPath
-        self.__config = ConfigFile(setPath, create)
+    # The value of `Type' in the General section
+    TYPE = None
+    # The sections besides General, in the order in which they are written, with
+    # the options that each must have and their values in a new file
+    SECTIONS: ClassVar = {}
+    # The section that getOptions() returns
+    OPTIONS_SECTION = 'Options'
+    # Options that a file may lack, as files from before the option was added do
+    NOT_REQUIRED = ()
 
-        if not self.__config.sections() and create:
-            self.__initialize()
+    def __init__(self, path, create=False):
+        """Opens the configuration file at path and ensures that it is valid. If
+           create is True, then a new configuration file will be created if there
+           is none."""
+        self.path = path
+        self._config = ConfigFile(path, create)
+        if not self._config.sections() and create:
+            self._initialize()
         else:
             # If required, makes changes to the configuration files of previous
             # versions. A failed upgrade must not leave a half-upgraded file.
-            with self.__config.transaction():
-                self.__import()
+            with self._config.transaction():
+                self._upgrade()
                 # Validates the configuration according to the current specification
-                self.__validate()
+                self._validate()
+
+    def _initialize(self):
+        """Initializes a basic configuration file with default values"""
+        config = {'General': {'Version': fwbackups.__version__, 'Type': self.TYPE}}
+        config.update(self.SECTIONS)
+        self._config.importDict(config)
+
+    def _upgrade(self):
+        """Changes a file from an older version to the current format"""
+
+    def _errorMessage(self, problem, names=None):
+        """Returns the message for a problem found by _validate(). This is
+           `sections' if there are missing or unknown sections, `type' if it is
+           another kind of file, or else the name of the section with a problem.
+           names lists the options that are missing from OPTIONS_SECTION."""
+        raise NotImplementedError
+
+    def _validate(self):
+        """Validates the configuration file. Ensures all required sections and
+           options are present, but does not validate their values."""
+        config = self._config.generateDict()
+        # Ensure the configuration sections are present
+        if set(config) != {'General', *self.SECTIONS}:
+            raise ValidationError(self._errorMessage('sections'))
+        # Ensure this is really the right kind of configuration file
+        if self._config.get('General', 'Type') != self.TYPE:
+            raise ValidationError(self._errorMessage('type'))
+        if set(config['General']) != {'Type', 'Version'}:
+            raise ValidationError(self._errorMessage('General'))
+        for section, defaults in self.SECTIONS.items():
+            if section == self.OPTIONS_SECTION:
+                # Unknown options are accepted
+                missing = sorted(set(defaults) - set(config[section]) - set(self.NOT_REQUIRED))
+                if missing:
+                    raise ValidationError(self._errorMessage(section, ', '.join(missing)))
+            # A section without defaults can hold anything, such as the paths
+            elif defaults and set(config[section]) != set(defaults):
+                raise ValidationError(self._errorMessage(section))
+
+    def _save(self, sections, mergeDefaults):
+        """Replaces the configuration by the options in sections. If that fails or
+           the result is not valid, the previous configuration is kept and an error
+           is raised. If mergeDefaults is True, options that are not in sections
+           get their default value."""
+        with self._config.transaction():
+            # Start from a blank configuration
+            self._config.clear()
+            if mergeDefaults:
+                self._initialize()
+            general = {'Type': self.TYPE, 'Version': fwbackups.__version__}
+            self._config.importDict({'General': general, **sections})
+            self._validate()
+
+    def get(self, section, option):
+        """Returns value stored in option of section."""
+        return self._config.get(section, option)
+
+    def getOptions(self):
+        """Returns a dictionary of all options and their values"""
+        return self._config.generateDict(sections=[self.OPTIONS_SECTION])[self.OPTIONS_SECTION]
+
+
+class _TemporarySettingsFile(_SettingsFile):
+    """A configuration file that only hands settings to the next operation"""
+
+    def __init__(self, path, create=False):
+        """Opens the configuration file at path and ensures that it is valid. If
+           create is True or the file is empty, it is replaced by a new one."""
+        self.path = path
+        self._config = ConfigFile(path, create)
+        if not self._config.sections() or create:
+            # Remove existing config if it exists
+            if os.path.exists(path):
+                os.remove(path)
+                self._config = ConfigFile(path, True)
+            # Initialize the defaults from our now-clean config
+            self._initialize()
+        # Validates the configuration according to the current specification
+        self._validate()
+
+
+class _PathsMixin:
+    """For configuration files with a list of paths to backup"""
+
+    def getPaths(self):
+        """Return all the paths, sorted alphabetically, in the configuration"""
+        return sorted(self._config.get('Paths', name) for name in self._config.options('Paths'))
+
+    @staticmethod
+    def _pathOptions(paths):
+        """Returns the options of the Paths section for a list of paths"""
+        return {f'Path{number}': path for number, path in enumerate(sorted(paths))}
+
+
+# The options of a set that one-time backups have too
+_BACKUP_OPTIONS = {
+    'DestinationType': 'local',
+    'Destination': constants.USERHOME,
+    'Recursive': 1,
+    'PkgListsToFile': 1,
+    'DiskInfoToFile': 0,
+    'BackupHidden': 1,
+    'Incremental': 0,
+    'Engine': 'tar',
+    'Sparse': 0,
+    'Nice': 0,
+    'Excludes': '',
+    'FollowLinks': 0,
+    'RemoteHost': '',
+    'RemotePort': '',
+    'RemoteUsername': '',
+    'RemotePassword': '',
+    'RemoteFolder': '',
+}
+
+
+class BackupSetConf(_PathsMixin, _SettingsFile):
+    """Easy way to read and write a backup set configuration file"""
+    TYPE = 'Set'
+    SECTIONS: ClassVar = {
+        'Paths': {},
+        # 12AM daily
+        'Times': {
+            'Custom': False,
+            'Entry': '0 0 * * *',
+        },
+        'Options': {
+            'Enabled': 1,
+            'CommandBefore': '',
+            'CommandAfter': '',
+            'OldToKeep': 1,
+            **_BACKUP_OPTIONS,
+            'SingleFilesystem': 1,
+        },
+    }
+    NOT_REQUIRED = ('SingleFilesystem',)
+
+    def _errorMessage(self, problem, names=None):
+        return {
+            'sections': _("Set '%s' failed to pass section validation") % self.getSetName(),
+            'type': _("'%(a)s' is not a set configuration file.") % {'a': self.path},
+            'General': _("Configuration section 'General' in the set configuration '%s' failed to validate") % self.getSetName(),
+            'Times': _("Configuration section 'Times' in the set configuration '%s' failed to validate") % self.getSetName(),
+            'Options': _("Configuration section 'Options' in set configuration '%(a)s' failed to validate: Missing options '%(b)s'") % {'a': self.getSetName(), 'b': names},
+        }[problem]
 
     def getSetName(self):
         """Returns the set name being used"""
-        setName = os.path.basename(os.path.splitext(self.setPath)[0])
-        return setName
+        return os.path.basename(os.path.splitext(self.path)[0])
 
-    def __initialize(self):
-        """Initializes a basic set configuration file with default values"""
-        config = {}
-        # Generic settings for all config types fwbackups uses
-        config["General"] = {}
-        config["General"]["Version"] = fwbackups.__version__
-        config["General"]["Type"] = "Set"
-        # Empty path section
-        config["Paths"] = {}
-        # Set default values for backup scheduling (12AM daily)
-        config["Times"] = {}
-        config["Times"]["Custom"] = False
-        config["Times"]["Entry"] = "0 0 * * *"
-        # Set default options
-        config["Options"] = {}
-        config["Options"]["Enabled"] = 1
-        config["Options"]["CommandBefore"] = ''
-        config["Options"]["CommandAfter"] = ''
-        config["Options"]["OldToKeep"] = 1
-        config["Options"]["DestinationType"] = "local"
-        config["Options"]["Destination"] = str(constants.USERHOME)
-        config["Options"]["Recursive"] = 1
-        config["Options"]["PkgListsToFile"] = 1
-        config["Options"]["DiskInfoToFile"] = 0
-        config["Options"]["BackupHidden"] = 1
-        config["Options"]["SingleFilesystem"] = 1
-        config["Options"]["Incremental"] = 0
-        config["Options"]["Engine"] = "tar"
-        config["Options"]["Sparse"] = 0
-        config["Options"]["Nice"] = 0
-        config["Options"]["Excludes"] = ""
-        config["Options"]["FollowLinks"] = 0
-        config["Options"]["RemoteHost"] = ''
-        config["Options"]["RemotePort"] = ''
-        config["Options"]["RemoteUsername"] = ''
-        config["Options"]["RemotePassword"] = ''
-        config["Options"]["RemoteFolder"] = ''
-        self.__config.importDict(config)
-
-    def __import(self):
+    def _upgrade(self):
         """
         Import old configurations. Only runs if not current version.
         """
         try:
-            oldVersion = self.__config.get('General', 'Version')
+            oldVersion = self._config.get('General', 'Version')
         except BaseException:  # old config which was non-case sensitive
-            oldVersion = self.__config.get('General', 'version')
+            oldVersion = self._config.get('General', 'version')
         # Only if it's a version mismatch should we import...
         # Skip further checks if the configuration file matches the current version
         if fwbackups.__version__ == oldVersion:
@@ -348,27 +465,27 @@ class BackupSetConf:
         # followlinks option added in 1.43.1
         if oldVersion == '1.43' or oldVersion.startswith('1.43.0') or fromHereUp:
             fromHereUp = True
-            cron = self.__config.get('Times', 'entry').split(' ')
+            cron = self._config.get('Times', 'entry').split(' ')
             tempCron = cron[:5]
             tempCron.append('fwbackups-run')
-            self.__config.set('Times', 'entry', ' '.join(tempCron))
-            self.__config.set('Options', 'excludes', '')
-            self.__config.set('Options', 'nice', 0)
-            self.__config.set('Options', 'sparse', 0)
-            self.__config.set('Options', 'followlinks', 0)
+            self._config.set('Times', 'entry', ' '.join(tempCron))
+            self._config.set('Options', 'excludes', '')
+            self._config.set('Options', 'nice', 0)
+            self._config.set('Options', 'sparse', 0)
+            self._config.set('Options', 'followlinks', 0)
         # Excludes became newline-separated in 1.43.2
         # Support for remote destinations was added
         # Import in 1.43.1 for followlinks was messed up
         if oldVersion == '1.43.1' or fromHereUp:
             fromHereUp = True
-            if not self.__config.has_option('Options', 'followlinks'):
-                self.__config.set('Options', 'followlinks', 0)
-            self.__config.set('Options', 'destinationtype', 'local')
-            self.__config.set('Options', 'remotehost', '')
-            self.__config.set('Options', 'remoteport', 22)
-            self.__config.set('Options', 'remoteusername', '')
-            self.__config.set('Options', 'remotepassword', '')
-            self.__config.set('Options', 'remotefolder', '')
+            if not self._config.has_option('Options', 'followlinks'):
+                self._config.set('Options', 'followlinks', 0)
+            self._config.set('Options', 'destinationtype', 'local')
+            self._config.set('Options', 'remotehost', '')
+            self._config.set('Options', 'remoteport', 22)
+            self._config.set('Options', 'remoteusername', '')
+            self._config.set('Options', 'remotepassword', '')
+            self._config.set('Options', 'remotefolder', '')
         # Configuration file option names became case-sensitive in 1.43.2rc1
         # Beta 1 accidentally had version as '1.43.2' and there was no 1.43.2beta2
         # So the '1.43.2' version check below is targeting beta1, not the final.
@@ -377,46 +494,46 @@ class BackupSetConf:
             fromHereUp = True
             # For each option in each section, the lowercase option is read, written
             # to the case-sensitive equivalent, then the lowercase option is removed
-            for option in self.__config.options('Paths'):
-                if not self.__config.has_option('Paths', option):
-                    self.__config.set('Paths', option.title(), self.__config.get('Paths', option))
-                    self.__config.remove_option('Paths', option.lower())
+            for option in self._config.options('Paths'):
+                if not self._config.has_option('Paths', option):
+                    self._config.set('Paths', option.title(), self._config.get('Paths', option))
+                    self._config.remove_option('Paths', option.lower())
             for option in ['Version', 'Type']:
-                if not self.__config.has_option('General', option):
-                    self.__config.set('General', option, self.__config.get('General', option.lower()))
-                    self.__config.remove_option('General', option.lower())
+                if not self._config.has_option('General', option):
+                    self._config.set('General', option, self._config.get('General', option.lower()))
+                    self._config.remove_option('General', option.lower())
             for option in ['Custom', 'Entry']:
-                if not self.__config.has_option('Times', option):
-                    self.__config.set('Times', option, self.__config.get('Times', option.lower()))
-                    self.__config.remove_option('Times', option.lower())
+                if not self._config.has_option('Times', option):
+                    self._config.set('Times', option, self._config.get('Times', option.lower()))
+                    self._config.remove_option('Times', option.lower())
             for option in ['Enabled', 'CommandBefore', 'CommandAfter', 'OldToKeep',
                            'DestinationType', 'Destination', 'Recursive',
                            'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden',
                            'Engine', 'Sparse', 'Nice', 'Excludes', 'FollowLinks',
                            'RemoteHost', 'RemotePort', 'RemoteUsername',
                            'RemotePassword', 'RemoteFolder']:
-                if not self.__config.has_option('Options', option):
-                    self.__config.set('Options', option, self.__config.get('Options', option.lower()))
-                    self.__config.remove_option('Options', option.lower())
+                if not self._config.has_option('Options', option):
+                    self._config.set('Options', option, self._config.get('Options', option.lower()))
+                    self._config.remove_option('Options', option.lower())
         # Incremental backups was added in 1.43.2rc2
         if oldVersion == '1.43.2rc1' or fromHereUp:
             fromHereUp = True
-            if not self.__config.has_option('Options', 'Incremental'):
-                self.__config.set('Options', 'Incremental', 0)
+            if not self._config.has_option('Options', 'Incremental'):
+                self._config.set('Options', 'Incremental', 0)
         # Nothing for these versions, but keep doing the below
         if oldVersion in ['1.43.2rc2', '1.43.2rc3'] or fromHereUp:
             fromHereUp = True
             # Remote password was obuscated in 1.43.3rc1
         if oldVersion == '1.43.2' or fromHereUp:
             fromHereUp = True
-            self.__config.set('Options', 'RemotePassword', encodePassword(self.__config.get('Options', 'RemotePassword')))
+            self._config.set('Options', 'RemotePassword', encodePassword(self._config.get('Options', 'RemotePassword')))
         # Nothing for these versions, but keep doing the below
         # However, there was a typo ("Sparce" vs "Sparse") in the upgrade procedures
         # of previous versions, leaving a lowercase "sparce" key in the config
         if oldVersion in ['1.43.3rc1', '1.43.3rc2'] or fromHereUp:
             fromHereUp = True
-            if self.__config.has_option("Options", "sparce"):
-                self.__config.remove_option("Options", "sparce")
+            if self._config.has_option("Options", "sparce"):
+                self._config.remove_option("Options", "sparce")
 
         if oldVersion in ['1.43.3rc3', '1.43.3rc4', '1.43.3rc5', '1.43.3rc6'] \
           or oldVersion.startswith(('1.43.3', '1.43.4', '1.43.5', '1.43.6', '1.43.7')) \
@@ -424,78 +541,20 @@ class BackupSetConf:
           or fromHereUp:
             fromHereUp = True
             # default migrating to cross-filesystem to preserve original behavior
-            self.__config.set('Options', 'SingleFilesystem', 0)
+            self._config.set('Options', 'SingleFilesystem', 0)
 
         if oldVersion in ['1.43.8-rc3']:
             # No config changes to migrate, but apply future migrations
             fromHereUp = True
 
         # Now that the configuration file been imported, reset the version option
-        self.__config.set("General", "Version", fwbackups.__version__)
+        self._config.set("General", "Version", fwbackups.__version__)
         return True
-
-    def __validate(self, strictValidation=False):
-        """Validates a set configuration file. Ensures all required sections and
-           options are present, but does not validate their values."""
-        config = self.__config.generateDict()
-
-        def sorted_copy(alist):
-            """Sorts a list and returns it"""
-            copy = sorted(alist)
-            return copy
-        # Ensure the configuration sections are present - remember these are sorted
-        if sorted_copy(config.keys()) != ["General", "Options", "Paths", "Times"]:
-            raise ValidationError(_("Set '%s' failed to pass section validation") % self.getSetName())
-        # Ensure the set configuration is really a set configuration file
-        if self.__config.get("General", "Type") != "Set":
-            raise ValidationError(_("'%(a)s' is not a set configuration file.") % {'a': self.setPath})
-        # Check that all required values are present
-        # Validate General section - remember the list is sorted
-        if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
-            raise ValidationError(_("Configuration section 'General' in the set configuration '%s' failed to validate") % self.getSetName())
-        # Validate Times section - remember the list is sorted
-        if not sorted_copy(config["Times"].keys()) == ["Custom", "Entry"]:
-            raise ValidationError(_("Configuration section 'Times' in the set configuration '%s' failed to validate") % self.getSetName())
-        # Validate Options section - remember the list is sorted
-        validOptions = ['BackupHidden', 'CommandAfter', 'CommandBefore', "Destination",
-                        'DestinationType', 'DiskInfoToFile', 'Enabled', 'Engine', 'Excludes',
-                        'FollowLinks', 'Incremental', 'Nice', 'OldToKeep', 'PkgListsToFile',
-                        'Recursive', 'RemoteFolder', 'RemoteHost', 'RemotePassword', 'RemotePort',
-                        'RemoteUsername', 'Sparse']
-        for option in sorted_copy(config["Options"].keys()):
-            if option not in validOptions:
-                # This must be placed in a separate if statement, as if it was placed in
-                # the above statement when strictValidation=False and an invalid option
-                # is present, validOptions.remove(option) is attempted and fails
-                if strictValidation:
-                    raise ValidationError(_("Unknown option key '%(a)s' present in set configuration '%(b)s'") % {'a': option, 'b': self.getSetName()})
-            else:
-                validOptions.remove(option)
-        # If there are any option names left in validOptions, those were missing
-        if validOptions:
-            raise ValidationError(_("Configuration section 'Options' in set configuration '%(a)s' failed to validate: Missing options '%(b)s'") % {'a': self.getSetName(), 'b': ', '.join(validOptions)})
-
-    def get(self, section, option):
-        """Returns value stored in option of section."""
-        return self.__config.get(section, option)
-
-    def getPaths(self):
-        """Return all the paths, sorted alphabetically, in the set configuration"""
-        paths = []
-        for pathkey in self.__config.options("Paths"):
-            paths.append(self.__config.get("Paths", pathkey))
-        paths.sort()
-        return paths
-
-    def getOptions(self):
-        """Returns a dictionary of all options and their values"""
-        config = self.__config.generateDict(sections=["Options"])
-        return config["Options"]
 
     def getCronLineText(self):
         """Returns the cron line in text form"""
         try:
-            entry = self.__config.get('Times', 'Entry').split(' ')[:5]
+            entry = self._config.get('Times', 'Entry').split(' ')[:5]
             command = 'fwbackups-run -l \'%s\'' % fwbackups.escapeQuotes(self.getSetName(), 1)
             if constants.IS_FLATPAK:
                 command = 'dbus-run-session -- flatpak run --command=/bin/env com.diffingo.fwbackups -- ' + command
@@ -507,353 +566,109 @@ class BackupSetConf:
             return None
 
     def save(self, paths, options, times, mergeDefaults=False):
-        """Saves a set configuration file from dict-dump objects options and times,
-           as well as paths which is a list of paths to backup. The options passed
-           in options and times will be validated and if validation fails, the
-           previous configuration is kept and an error is raised. If
-           mergeDefaults is True, then the values supplied in paths, options and
-           times are merged with the default values."""
-        # If anything fails, the current configuration is kept
-        with self.__config.transaction():
-            # Start from a blank configuration
-            self.__config.clear()
-            if mergeDefaults:
-                self.__initialize()
-            # Generate a new dictionary config dump, then import it
-            config = self.__config.generateDict()
-            for section in ["General", "Paths", "Options", "Times"]:
-                if section not in list(config.keys()):
-                    config[section] = {}
-            config["General"] = {"Type": "Set", "Version": fwbackups.__version__}
-            # A loop is used instead of plain assignment in order to maintain expected
-            # behavior when mergeDefaults=True
-            for option, value in list(times.items()):
-                config["Times"][option] = value
-            for option, value in list(options.items()):
-                config["Options"][option] = value
-            paths.sort()
-            for counter, path in enumerate(paths):
-                config["Paths"]["Path%s" % counter] = path
-            self.__config.importDict(config)
-            self.__validate()
+        """Saves a set configuration file from the dictionaries options and times,
+           as well as paths which is a list of paths to backup. See _save() for
+           what happens to missing options and errors."""
+        self._save({'Paths': self._pathOptions(paths), 'Options': options, 'Times': times}, mergeDefaults)
 
 
-class OneTimeConf:
+class OneTimeConf(_PathsMixin, _TemporarySettingsFile):
     """Easy way to read and write a one-time backup configuration file"""
+    TYPE = 'OneTime'
+    SECTIONS: ClassVar = {
+        'Paths': {},
+        'Options': _BACKUP_OPTIONS,
+    }
 
-    def __init__(self, onetPath, create=False):
-        """Opens the one-time configuration at onetPath and ensures that it is valid.
-           If create is True, then a new configuration file will be created,
-           overwriting the previous one-time backup configuration."""
-        self.onetPath = onetPath
-        self.__config = ConfigFile(onetPath, create)
-
-        if not self.__config.sections() or create:
-            # Remove existing config if it exists
-            if os.path.exists(self.onetPath):
-                os.remove(self.onetPath)
-                self.__config = ConfigFile(self.onetPath, True)
-            # Initialize the defaults from our now-clean config
-            self.__initialize()
-        # Validates the configuration according to the current specification
-        self.__validate()
-
-    def __initialize(self):
-        """Initializes a basic set configuration file with default values"""
-        config = {}
-        # Generic settings for all config types fwbackups uses
-        config["General"] = {}
-        config["General"]["Version"] = fwbackups.__version__
-        config["General"]["Type"] = "OneTime"
-        # Empty path section
-        config["Paths"] = {}
-        # Set default options
-        config["Options"] = {}
-        config["Options"]["DestinationType"] = "local"
-        config["Options"]["Destination"] = str(constants.USERHOME)
-        config["Options"]["Recursive"] = 1
-        config["Options"]["PkgListsToFile"] = 1
-        config["Options"]["DiskInfoToFile"] = 0
-        config["Options"]["BackupHidden"] = 1
-        config["Options"]["Incremental"] = 0
-        config["Options"]["Engine"] = "tar"
-        config["Options"]["Sparse"] = 0
-        config["Options"]["Nice"] = 0
-        config["Options"]["Excludes"] = ""
-        config["Options"]["FollowLinks"] = 0
-        config["Options"]["RemoteHost"] = ''
-        config["Options"]["RemotePort"] = ''
-        config["Options"]["RemoteUsername"] = ''
-        config["Options"]["RemotePassword"] = ''
-        config["Options"]["RemoteFolder"] = ''
-        self.__config.importDict(config)
-
-    def __validate(self, strictValidation=False):
-        """Validates a set configuration file. Ensures all required sections and
-           options are present, but does not validate their values."""
-        config = self.__config.generateDict()
-
-        def sorted_copy(alist):
-            """Sorts a list and returns it"""
-            copy = sorted(alist)
-            return copy
-        # Ensure the configuration sections are present - remember these are sorted
-        if sorted_copy(config.keys()) != ["General", "Options", "Paths"]:
-            raise ValidationError(_("One-time configuration failed to pass section validation"))
-        # Ensure the set configuration is really a set configuration file
-        if self.__config.get("General", "Type") != "OneTime":
-            raise ValidationError(_("'%(a)s' is not a one-time configuration file.") % {'a': self.onetPath})
-        # Check that all required values are present
-        # Validate General section - remember the list is sorted
-        if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
-            raise ValidationError(_("Configuration section 'General' in the one-time configuration file failed to validate"))
-        # Validate Options section - remember the list is sorted
-        validOptions = ['BackupHidden', "Destination", 'DestinationType',
-                        'DiskInfoToFile', 'Engine', 'Excludes', 'FollowLinks', 'Incremental',
-                        'Nice', 'PkgListsToFile', 'Recursive', 'RemoteFolder', 'RemoteHost',
-                        'RemotePassword', 'RemotePort', 'RemoteUsername', 'Sparse']
-        for option in sorted_copy(config["Options"].keys()):
-            if option not in validOptions:
-                # This must be placed in a separate if statement, as if it was placed in
-                # the above statement when strictValidation=False and an invalid option
-                # is present, validOptions.remove(option) is attempted and fails
-                if strictValidation:
-                    raise ValidationError(_("Unknown option key '%s' present in one-time backup configuration file") % option)
-            else:
-                validOptions.remove(option)
-        # If there are any option names left in validOptions, those were missing
-        if validOptions:
-            raise ValidationError(_("Configuration section 'Options' in the one-time backup configuration file failed to validate: Missing options '%s'") % ', '.join(validOptions))
-
-    def getPaths(self):
-        """Return all the paths, sorted alphabetically, in the set configuration"""
-        paths = []
-        for pathkey in self.__config.options("Paths"):
-            paths.append(self.__config.get("Paths", pathkey))
-        paths.sort()
-        return paths
-
-    def getOptions(self):
-        """Returns a dictionary of all options and their values"""
-        config = self.__config.generateDict(sections=["Options"])
-        return config["Options"]
+    def _errorMessage(self, problem, names=None):
+        return {
+            'sections': _("One-time configuration failed to pass section validation"),
+            'type': _("'%(a)s' is not a one-time configuration file.") % {'a': self.path},
+            'General': _("Configuration section 'General' in the one-time configuration file failed to validate"),
+            'Options': _("Configuration section 'Options' in the one-time backup configuration file failed to validate: Missing options '%s'") % names,
+        }[problem]
 
     def save(self, paths, options, mergeDefaults=False):
-        """Saves a one-time configuration file from dict-dump object options as well
-           as paths which is a list of paths to backup. The options passed in
-           options will be validated and if validation fails, the previous
-           configuration is kept and an error is raised. If mergeDefaults
-           is True, then the values supplied in paths, options are merged with the
-           default values."""
-        # If anything fails, the current configuration is kept
-        with self.__config.transaction():
-            # Start from a blank configuration
-            self.__config.clear()
-            if mergeDefaults:
-                self.__initialize()
-            # Generate a new dictionary config dump, then import it
-            config = self.__config.generateDict()
-            for section in ["General", "Paths", "Options"]:
-                if section not in list(config.keys()):
-                    config[section] = {}
-            config["General"] = {"Type": "OneTime", "Version": fwbackups.__version__}
-            # A loop is used instead of plain assignment in order to maintain expected
-            # behavior when mergeDefaults=True
-            for option, value in list(options.items()):
-                config["Options"][option] = value
-            paths.sort()
-            for counter, path in enumerate(paths):
-                config["Paths"]["Path%s" % counter] = path
-            self.__config.importDict(config)
-            self.__validate()
+        """Saves a one-time configuration file from the dictionary options as well
+           as paths which is a list of paths to backup. See _save() for what
+           happens to missing options and errors."""
+        self._save({'Paths': self._pathOptions(paths), 'Options': options}, mergeDefaults)
 
 
-class RestoreConf:
+class RestoreConf(_TemporarySettingsFile):
     """Easy way to read and write a restore configuration file"""
+    TYPE = 'Restore'
+    SECTIONS: ClassVar = {
+        'Options': {
+            'SourceType': 'local',
+            'Source': constants.USERHOME,
+            'Destination': constants.USERHOME,
+            'RemoteHost': '',
+            'RemotePort': '',
+            'RemoteUsername': '',
+            'RemotePassword': '',
+            'RemoteSource': '',
+        },
+    }
 
-    def __init__(self, restorePath, create=False):
-        """Opens the restore configuration at restorePath and ensures that it is
-           valid. If create is True, then a new configuration file will be created,
-           overwriting the previous restore configuration."""
-        self.restorePath = restorePath
-        self.__config = ConfigFile(restorePath, create)
-
-        if not self.__config.sections() or create:
-            # Remove existing config if it exists
-            if os.path.exists(self.restorePath):
-                os.remove(self.restorePath)
-                self.__config = ConfigFile(self.restorePath, True)
-            # Initialize the defaults from our now-clean config
-            self.__initialize()
-        # Validates the configuration according to the current specification
-        self.__validate()
-
-    def __initialize(self):
-        """Initializes a basic set configuration file with default values"""
-        config = {}
-        # Generic settings for all config types fwbackups uses
-        config["General"] = {}
-        config["General"]["Version"] = fwbackups.__version__
-        config["General"]["Type"] = "Restore"
-        # Set default options
-        config["Options"] = {}
-        config["Options"]["SourceType"] = "local"
-        config["Options"]["Source"] = str(constants.USERHOME)
-        config["Options"]["Destination"] = str(constants.USERHOME)
-        config["Options"]["RemoteHost"] = ''
-        config["Options"]["RemotePort"] = ''
-        config["Options"]["RemoteUsername"] = ''
-        config["Options"]["RemotePassword"] = ''
-        config["Options"]["RemoteSource"] = ''
-        self.__config.importDict(config)
-
-    def __validate(self, strictValidation=False):
-        """Validates a set configuration file. Ensures all required sections and
-           options are present, but does not validate their values."""
-        config = self.__config.generateDict()
-
-        def sorted_copy(alist):
-            """Sorts a list and returns it"""
-            copy = sorted(alist)
-            return copy
-        # Ensure the configuration sections are present - remember these are sorted
-        if sorted_copy(config.keys()) != ["General", "Options"]:
-            raise ValidationError(_("Restore configuration failed to pass section validation"))
-        # Ensure the set configuration is really a set configuration file
-        if self.__config.get("General", "Type") != "Restore":
-            raise ValidationError(_("'%(a)s' is not a restore configuration file.") % {'a': self.restorePath})
-        # Check that all required values are present
-        # Validate General section - remember the list is sorted
-        if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
-            raise ValidationError(_("Configuration section 'General' in the restore configuration file failed to validate"))
-        # Validate Options section - remember the list is sorted
-        validOptions = ['Destination', 'RemoteHost', 'RemotePassword', 'RemotePort',
-                        'RemoteSource', 'RemoteUsername', 'Source', 'SourceType']
-        for option in sorted_copy(config["Options"].keys()):
-            if option not in validOptions:
-                # This must be placed in a separate if statement, as if it was placed in
-                # the above statement when strictValidation=False and an invalid option
-                # is present, validOptions.remove(option) is attempted and fails
-                if strictValidation:
-                    raise ValidationError(_("Unknown option key '%s' present in restore configuration file") % option)
-            else:
-                validOptions.remove(option)
-        # If there are any option names left in validOptions, those were missing
-        if validOptions:
-            raise ValidationError(_("Configuration section 'Options' in the restore configuration file failed to validate: Missing options '%s'") % ', '.join(validOptions))
-
-    def getOptions(self):
-        """Returns a dictionary of all options and their values"""
-        config = self.__config.generateDict(sections=["Options"])
-        return config["Options"]
+    def _errorMessage(self, problem, names=None):
+        return {
+            'sections': _("Restore configuration failed to pass section validation"),
+            'type': _("'%(a)s' is not a restore configuration file.") % {'a': self.path},
+            'General': _("Configuration section 'General' in the restore configuration file failed to validate"),
+            'Options': _("Configuration section 'Options' in the restore configuration file failed to validate: Missing options '%s'") % names,
+        }[problem]
 
     def save(self, options, mergeDefaults=False):
-        """Saves a restore configuration file from dict-dump object options. The
-           options passed in options will be validated and if validation fails, the
-           previous configuration is kept and an error is raised. If
-           mergeDefaults is True, then the values supplied in paths, options are
-           merged with the default values."""
-        # If anything fails, the current configuration is kept
-        with self.__config.transaction():
-            # Start from a blank configuration
-            self.__config.clear()
-            if mergeDefaults:
-                self.__initialize()
-            # Generate a new dictionary config dump, then import it
-            config = self.__config.generateDict()
-            for section in ["General", "Options"]:
-                if section not in list(config.keys()):
-                    config[section] = {}
-            config["General"] = {"Type": "Restore", "Version": fwbackups.__version__}
-            # A loop is used instead of plain assignment in order to maintain expected
-            # behavior when mergeDefaults=True
-            for option, value in list(options.items()):
-                config["Options"][option] = value
-            self.__config.importDict(config)
-            self.__validate()
+        """Saves a restore configuration file from the dictionary options. See
+           _save() for what happens to missing options and errors."""
+        self._save({'Options': options}, mergeDefaults)
 
 
-class PrefsConf:
+class PrefsConf(_SettingsFile):
     """Easy way to read and write a preference configuration file"""
+    TYPE = 'Preferences'
+    SECTIONS: ClassVar = {
+        'Preferences': {
+            'ShowNotifications': 1,
+            'DontShowMe_OldVerWarn': 0,
+            'DontShowMe_ClearLog': 0,
+            'DontShowMe_CronMissing': 0,
+            'TempDir': '',
+            'AlwaysShowDebug': 0,
+        },
+    }
+    OPTIONS_SECTION = 'Preferences'
+    NOT_REQUIRED = ('TempDir',)
 
     def __init__(self, create=False):
         """Opens the user preferences file (at PREFSLOC) and ensures that it is
            valid. If create is True, then a new configuration file will be created
            if none already exists."""
-        self.__config = ConfigFile(constants.PREFSLOC, create)
+        super().__init__(constants.PREFSLOC, create)
 
-        if not self.__config.sections() and create:
-            self.__initialize()
-        else:
-            # If required, makes changes to the configuration files of previous versions
-            with self.__config.transaction():
-                self.__import()
-                # Not done in __import() because it skips files that are already marked
-                # with the current version, and those may not have this option yet
-                if self.__config.has_section('Preferences') and not self.__config.has_option('Preferences', 'DontShowMe_CronMissing'):
-                    self.__config.set('Preferences', 'DontShowMe_CronMissing', 0)
-                # Validates the configuration according to the current specification
-                self.__validate()
+    def _errorMessage(self, problem, names=None):
+        return {
+            'sections': _("Preferences failed to pass section validation"),
+            'type': _("'{path}' is not a fwbackups preferences file.").format(path=self.path),
+            'General': _("Configuration section 'General' in the preferences file failed to validate"),
+            'Preferences': _("Configuration section 'Options' in the preferences file failed to validate: Missing options '%s'") % names,
+        }[problem]
 
-    def __initialize(self):
-        """Initializes a basic set configuration file with default values"""
-        config = {}
-        # Generic settings for all config types fwbackups uses
-        config["General"] = {}
-        config["General"]["Version"] = fwbackups.__version__
-        config["General"]["Type"] = "Preferences"
-        # Set default options
-        config["Preferences"] = {}
-        config["Preferences"]["ShowNotifications"] = 1
-        config["Preferences"]["DontShowMe_OldVerWarn"] = 0
-        config["Preferences"]["DontShowMe_ClearLog"] = 0
-        config["Preferences"]["DontShowMe_CronMissing"] = 0
-        config["Preferences"]["TempDir"] = ''
-        config["Preferences"]["AlwaysShowDebug"] = 0
-        self.__config.importDict(config)
-
-    def __validate(self, strictValidation=False):
-        """Validates a set configuration file. Ensures all required sections and
-           options are present, but does not validate their values."""
-        config = self.__config.generateDict()
-
-        def sorted_copy(alist):
-            """Sorts a list and returns it"""
-            copy = sorted(alist)
-            return copy
-        # Ensure the configuration sections are present - remember these are sorted
-        if sorted_copy(config.keys()) != ["General", "Preferences"]:
-            raise ValidationError(_("Preferences failed to pass section validation"))
-        # Ensure the set configuration is really a set configuration file
-        if self.__config.get("General", "Type") != "Preferences":
-            raise ValidationError(_("'{path}' is not a fwbackups preferences file.").format(path=constants.PREFSLOC))
-        # Check that all required values are present
-        # Validate General section - remember the list is sorted
-        if not sorted_copy(config["General"].keys()) == ["Type", "Version"]:
-            raise ValidationError(_("Configuration section 'General' in the preferences file failed to validate"))
-        # Validate Options section - remember the list is sorted
-        validOptions = ['AlwaysShowDebug', 'DontShowMe_OldVerWarn',
-                        'DontShowMe_ClearLog', 'DontShowMe_CronMissing',
-                        'ShowNotifications']
-        for option in sorted_copy(config["Preferences"].keys()):
-            if option not in validOptions:
-                # This must be placed in a separate if statement, as if it was placed in
-                # the above statement when strictValidation=False and an invalid option
-                # is present, validOptions.remove(option) is attempted and fails
-                if strictValidation:
-                    raise ValidationError(_("Unknown option key '%s' present in preferences file") % option)
-            else:
-                validOptions.remove(option)
-        # If there are any option names left in validOptions, those were missing
-        if validOptions:
-            raise ValidationError(_("Configuration section 'Options' in the preferences file failed to validate: Missing options '%s'") % ', '.join(validOptions))
+    def _upgrade(self):
+        """Changes a file from an older version to the current format"""
+        self.__import()
+        # Not done in __import() because it skips files that are already marked
+        # with the current version, and those may not have this option yet
+        if self._config.has_section('Preferences') and not self._config.has_option('Preferences', 'DontShowMe_CronMissing'):
+            self._config.set('Preferences', 'DontShowMe_CronMissing', 0)
 
     def __import(self):
         """Import old configurations. Only runs if not current version"""
         try:
-            oldVersion = self.__config.get('General', 'Version')
+            oldVersion = self._config.get('General', 'Version')
         except BaseException:  # old config from beta3
-            oldVersion = self.__config.get('General', 'version')
+            oldVersion = self._config.get('General', 'version')
         # only if it's a version mismatch should we import
         if oldVersion == fwbackups.__version__:
             return True
@@ -867,9 +682,9 @@ class PrefsConf:
         # (don't show me) in 1.43.2beta1
         if oldVersion == '1.43.1' or fromHereUp:
             fromHereUp = True
-            self.__config.set('Preferences', 'alwaysshowdebug', 0)
-            self.__config.set('Preferences', 'pycronloc', 'C:\\Program Files\\pycron')
-            self.__config.set('Preferences', 'dontshowme_netconnectunresponsive', 0)
+            self._config.set('Preferences', 'alwaysshowdebug', 0)
+            self._config.set('Preferences', 'pycronloc', 'C:\\Program Files\\pycron')
+            self._config.set('Preferences', 'dontshowme_netconnectunresponsive', 0)
         # just do the other stuff
         if oldVersion == '1.43.2beta1' or fromHereUp:
             fromHereUp = True
@@ -877,24 +692,24 @@ class PrefsConf:
         if oldVersion == '1.43.2beta3' or fromHereUp:
             fromHereUp = True
             # we forgot to add the 1.43.2beta2 if clause in 1.43.2beta3
-            if not self.__config.has_option('Preferences', 'minimizetrayclose'):
-                self.__config.set('Preferences', 'minimizetrayclose', 0)
-            if not self.__config.has_option('Preferences', 'startminimized'):
-                self.__config.set('Preferences', 'startminimized', 0)
+            if not self._config.has_option('Preferences', 'minimizetrayclose'):
+                self._config.set('Preferences', 'minimizetrayclose', 0)
+            if not self._config.has_option('Preferences', 'startminimized'):
+                self._config.set('Preferences', 'startminimized', 0)
             # An earlier attempt that failed further down has already renamed some
             for option in ['Version', 'Type']:
-                if self.__config.has_option('General', option.lower()):
-                    self.__config.set('General', option, self.__config.get('General', option.lower()))
-                    self.__config.remove_option('General', option.lower())
+                if self._config.has_option('General', option.lower()):
+                    self._config.set('General', option, self._config.get('General', option.lower()))
+                    self._config.remove_option('General', option.lower())
             for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized',
                            'ShowNotifications', 'DontShowMe_OldVerWarn',
                            'DontShowMe_ClearLog', 'DontShowMe_NetConnectUnresponsive',
                            'pycronLoc', 'AlwaysShowDebug']:
-                if self.__config.has_option('Preferences', option.lower()):
-                    self.__config.set('Preferences', option, self.__config.get('Preferences', option.lower()))
-                    self.__config.remove_option('Preferences', option.lower())
+                if self._config.has_option('Preferences', option.lower()):
+                    self._config.set('Preferences', option, self._config.get('Preferences', option.lower()))
+                    self._config.remove_option('Preferences', option.lower())
             # --
-            self.__config.remove_option('Preferences', 'DontShowMe_NetConnectUnresponsive')
+            self._config.remove_option('Preferences', 'DontShowMe_NetConnectUnresponsive')
         # just do stuff below
         if oldVersion in ['1.43.2rc1', '1.43.2rc2', '1.43.2rc3', '1.43.2', '1.43.3rc1',
                           '1.43.3rc2', '1.43.3rc3', '1.43.3rc4'] or fromHereUp:
@@ -915,13 +730,13 @@ class PrefsConf:
                 self.__rescheduleSets(cron)
         if oldVersion in ['1.43.3rc6', '1.43.3', '1.43.4'] or fromHereUp:
             fromHereUp = True
-            self.__config.set("Preferences", "TempDir", "")
+            self._config.set("Preferences", "TempDir", "")
         if oldVersion in ['1.43.5', '1.43.6', '1.43.7'] or fromHereUp:
             fromHereUp = True
             for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized', 'pycronLoc']:
-                self.__config.remove_option('Preferences', option)
+                self._config.remove_option('Preferences', option)
 
-        self.__config.set("General", "Version", fwbackups.__version__)
+        self._config.set("General", "Version", fwbackups.__version__)
         return True
 
     def __rescheduleSets(self, cron):
@@ -958,44 +773,19 @@ class PrefsConf:
             cron.write(crontabLines)
             raise
 
-    def get(self, section, option):
-        """Returns the value of option in section."""
-        return self.__config.get(section, option)
-
     def getboolean(self, section, option):
-        """Returns the value of option in section."""
-        return self.__config.getboolean(section, option)
+        """Returns the value of option in section as True or False."""
+        return self._config.getboolean(section, option)
 
     def getPreferences(self):
         """Returns a dictionary of all options and their values"""
-        config = self.__config.generateDict(sections=["Preferences"])
-        return config["Preferences"]
+        return self.getOptions()
 
     def set(self, section, option, value):
         """Sets the value of option in section."""
-        return self.__config.set(section, option, str(value))
+        return self._config.set(section, option, str(value))
 
     def save(self, options, mergeDefaults=False):
-        """Saves a preferences configuration file from dict-dump object options. The
-           options passed in options will be validated and if validation fails, the
-           previous configuration is kept and an error is raised. If
-           mergeDefaults is True, then the values supplied in paths, options are
-           merged with the default values."""
-        # If anything fails, the current configuration is kept
-        with self.__config.transaction():
-            # Start from a blank configuration
-            self.__config.clear()
-            if mergeDefaults:
-                self.__initialize()
-            # Generate a new dictionary config dump, then import it
-            config = self.__config.generateDict()
-            for section in ["General", "Preferences"]:
-                if section not in list(config.keys()):
-                    config[section] = {}
-            config["General"] = {"Type": "Preferences", "Version": fwbackups.__version__}
-            # A loop is used instead of plain assignment in order to maintain expected
-            # behavior when mergeDefaults=True
-            for option, value in list(options.items()):
-                config["Preferences"][option] = value
-            self.__config.importDict(config)
-            self.__validate()
+        """Saves a preferences configuration file from the dictionary options. See
+           _save() for what happens to missing options and errors."""
+        self._save({'Preferences': options}, mergeDefaults)
