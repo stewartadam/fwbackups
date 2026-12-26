@@ -50,7 +50,7 @@ class SchedulingError(Exception):
         self.details = details
 
 
-def _parse_field(text, name, low, high):
+def _parse_field(text, name, low, high, *, custom=False):
     """Returns the values that a time field stands for, as a set"""
     # The names are not translated in the set window either
     error = ScheduleError(_("'{text}' is not a valid value for the {field} of the schedule").format(text=text, field=name))
@@ -61,13 +61,17 @@ def _parse_field(text, name, low, high):
             raise error
         first, last, step = match.groups()
         # Implementations of cron disagree on a step after a single number
-        if step is not None and (int(step) == 0 or (first is not None and last is None)):
+        if not custom and step is not None and first is not None and last is None:
             raise error
-        start = low if first is None else int(first)
-        end = high if first is None else int(last or first)
-        if not low <= start <= end <= high:
+        try:
+            start = low if first is None else int(first)
+            end = high if first is None else int(last or first)
+            stride = int(step or 1)
+        except ValueError as reason:  # too many digits
+            raise error from reason
+        if not low <= start <= end <= high or stride == 0:
             raise error
-        values.update(range(start, end + 1, int(step or 1)))
+        values.update(range(start, end + 1, stride))
     return values
 
 
@@ -172,6 +176,9 @@ def _cron_line(setName, entry):
         line = cron.crontabLine(*fields, command, constants.CRON_SIGNATURE)
     if line is None or not line.is_parsable():
         raise ScheduleError(_("'{entry}' is not a valid schedule").format(entry=entry))
+    # Preserve custom steps such as 5/10 on hosts that accept them.
+    for text, field in zip(fields, FIELDS):
+        _parse_field(text, *field, custom=True)
     return line
 
 
