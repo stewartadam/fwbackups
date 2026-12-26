@@ -218,7 +218,15 @@ class CommandLineTests(unittest.TestCase):
 
     def test_help_changes_nothing(self):
         for tool in ['fwbackups-run', 'fwbackups-runonce']:
-            self.assertIn('Exit status:', self.check(1, tool, '--help'))
+            output = self.check(1, tool, '--help')
+            self.assertIn('Usage: %s ' % tool, output)
+            self.assertIn('-v, --verbose ', output)
+            self.assertIn('Exit status:', output)
+        self.assertIn('-f, --force ', self.check(1, 'fwbackups-run', '-h'))
+        output = self.check(1, 'fwbackups-runonce', '-h', '--engine=tar')
+        for option in ['-e ENGINE, --engine ENGINE', '-x PATTERN, --exclude PATTERN', '--remote-password-file FILE',
+                       'FWBACKUPS_REMOTE_PASSWORD']:
+            self.assertIn(option, output)
         self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups')))
 
     def test_usage_errors(self):
