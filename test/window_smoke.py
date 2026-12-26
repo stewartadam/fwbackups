@@ -292,6 +292,29 @@ def manageSets():
     click('restoreCloseButton')
 
 
+def browseButtons():
+    """Chooses a folder or file with each button for that"""
+    for button, entry in (('backupset2FolderBrowseButton', 'backupset2LocalFolderEntry'),
+                          ('main3FolderBrowseButton', 'main3LocalFolderEntry'),
+                          ('preferencesCustomizeTempDirBrowseButton', 'preferencesCustomizeTempDirEntry'),
+                          ('restore1ArchiveBrowseButton', 'restore1ArchiveEntry'),
+                          ('restore1BrowseButton', 'restore1DestinationEntry'),
+                          ('restore1FolderBrowseButton', 'restore1FolderEntry')):
+        previous = getattr(app.ui, entry).get_text()
+        with choosePath('/chosen'):
+            getattr(app.ui, button).emit('clicked')
+        expect(getattr(app.ui, entry).get_text(), '/chosen')
+        getattr(app.ui, entry).set_text(previous)
+    for page, tree in (('backupset1', 'backupset1PathsTreeview'), ('main3', 'main3Treeview')):
+        rows = getattr(app.ui, tree).get_model()
+        rows.clear()
+        with choosePath('/chosen'):
+            for button in ('AddFolderButton', 'AddFileButton'):  # the same path is only added once
+                getattr(app.ui, page + button).emit('clicked')
+                expect([row[1] for row in rows], ['/chosen'])
+        rows.clear()
+
+
 def backUpOnce():
     activate('one_time_backup1')
     app.ui.main3Treeview.get_model().append(['', source])
@@ -496,7 +519,7 @@ def overview():
 
 def run():
     try:
-        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
+        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)
