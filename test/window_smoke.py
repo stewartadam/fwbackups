@@ -9,6 +9,8 @@ import contextlib
 import os
 import socket
 import sys
+import threading
+import time
 import traceback
 from unittest import mock
 
@@ -45,6 +47,19 @@ def activate(name):
     action = app.lookup_action(name)
     assert action.get_enabled(), name + ' is not enabled'
     action.activate(None)
+
+
+def handleEvents():
+    while GLib.MainContext.default().iteration(False):
+        pass
+
+
+def waitForThread():
+    """Handles events until nothing runs in the background"""
+    while threading.active_count() > 1:
+        handleEvents()
+        time.sleep(0.01)
+    handleEvents()
 
 
 def status():
@@ -201,6 +216,7 @@ def setWindow():
     app.ui.backupset2PortSpin.set_text('2222')
     with mock.patch.object(sftp, 'testConnection', return_value=True) as test, expectDialogs('Success!'):
         click('backupset2TestSettingsButton')
+        waitForThread()
     expect(tuple(str(argument) for argument in test.call_args.args), ('server', 'me', 'secret', '2222', '/backups'))
     app.ui.backupset2HidePasswordCheck.set_active(False)
     expect(app.ui.backupset2PasswordEntry.get_visibility(), True)
@@ -445,6 +461,9 @@ def restoreSources():
     connection = mock.Mock(), mock.Mock(**{'listdir.return_value': names})
     with mock.patch.object(sftp, 'connect', return_value=connection) as connect:
         app.ui.restore1SetNameCombobox.set_active(1)
+        expect(app.ui.restoreStartButton.is_sensitive(), False)
+        waitForThread()
+    expect(app.ui.restoreStartButton.is_sensitive(), True)
     expect(tuple(str(argument) for argument in connect.call_args.args), ('server', 'me', 'secret', '2222'))
     app.ui.restore1SetDateCombobox.set_active(1)  # the newest is first
     app.ui.restore1DestinationEntry.set_text(restored)
@@ -457,6 +476,7 @@ def restoreSources():
         activate('restore1')
         with mock.patch.object(sftp, 'connect', side_effect=error), expectDialogs(title):
             app.ui.restore1SetNameCombobox.set_active(1)
+            waitForThread()
         expect(app.ui.restore1SetDateCombobox.is_sensitive(), True)
         click('restoreCloseButton')
         expect(app.ui.restore.get_visible(), False)
@@ -494,11 +514,6 @@ def preferences():
     expect(app.ui.preferencesCustomizeTempDirEntry.is_sensitive(), False)
     click('preferencesCloseButton')
     expect(config.PrefsConf().get('Preferences', 'TempDir'), '')
-
-
-def handleEvents():
-    while GLib.MainContext.default().iteration(False):
-        pass
 
 
 def logText():
