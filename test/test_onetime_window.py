@@ -24,6 +24,8 @@ import threading
 import unittest
 from unittest import mock
 
+import main_loop
+
 from fwbackups import config, ui
 from fwbackups.operations import Progress, Result
 from fwbackups.operations.backup import BackupStatus
@@ -59,9 +61,10 @@ class CancelTests(unittest.TestCase):
         page.backupProgress = mock.Mock()
         page.saveConfiguration = mock.Mock()
 
-        with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup), \
-                mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=page.cancelBackup):
+        with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup):
             page.startBackup()
+        page.cancelBackup()
+        main_loop.runUntil(lambda: app.release.called)
 
         self.assertIs(app.operationInProgress, False)
         app.ui.main3FinishButton.set_sensitive.assert_called_with(True)

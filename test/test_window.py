@@ -79,6 +79,8 @@ class WindowTests(unittest.TestCase):
                                  self.path('source'), self.path('destination'), self.path('restored')],
                                 check=False, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
         self.assertIn('\nfinished\n', result.stdout, result.stdout)
+        # The backup that ran when the window was closed
+        self.assertIn('\nlast notification: BACKUP_CANCELLED\n', result.stdout)
         # A handler that is missing or fails is only printed: GTK ignores the exception
         self.assertNotIn('Traceback', result.stdout)
         self.assertNotIn('missing handler', result.stdout)

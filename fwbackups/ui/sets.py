@@ -200,6 +200,10 @@ class SetsPage(Page):
             self.ui.main2CancelBackupButton.show()
             self.ui.main2CancelBackupButton.set_sensitive(True)
 
+        def onFinished():
+            self.ui.main2CancelBackupButton.hide()
+            self.ui.main2FinishBackupButton.show()
+
         self.app.runner = BackupRunner(
             self.app, self.backupProgress,
             lambda: backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger='manual'),
@@ -217,9 +221,8 @@ class SetsPage(Page):
                                                'transfer.error'),
             },
             cancelAfterFailure=False)
-        self.app.runner.run(lock=lambda: self.app._toggleLocked(True, [self.ui.BackupSetsRadioTool]), onStarted=onStarted)
-        self.ui.main2CancelBackupButton.hide()
-        self.ui.main2FinishBackupButton.show()
+        self.app.runner.run(lock=lambda: self.app._toggleLocked(True, [self.ui.BackupSetsRadioTool]), onStarted=onStarted,
+                            onFinished=onFinished)
 
     def cancelBackup(self):
         self.app.runner.cancel()

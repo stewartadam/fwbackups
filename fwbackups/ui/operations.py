@@ -23,13 +23,14 @@ from dataclasses import dataclass
 
 from gi.repository import GLib
 
-import fwbackups
-from fwbackups import config, widgets
+from fwbackups import config
 from fwbackups.const import EventType
 from fwbackups.i18n import _
 from fwbackups.operations import Result
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
+
+from .background import runInBackground
 
 
 @dataclass(frozen=True)
@@ -90,58 +91,68 @@ class OperationRunner:
 
     # What is the same
 
-    def run(self, lock, onStarted=None):
-        """Runs the operation, and returns when it has ended. The window handles events
-        in the meantime: lock is called to disable what can't be used until then, and
-        onStarted once the operation has started. Returns False if the operation could
-        not be run."""
+    def run(self, lock, onFinished, onStarted=None):
+        """Starts the operation, and returns without waiting for its end. lock is called to
+        disable what can't be used until then, onStarted once the operation has started, and
+        onFinished when it has ended or could not be started."""
         app = self.app
+        self.onFinished = onFinished
         prefs = config.PrefsConf()
-        notify = prefs.getboolean('Preferences', 'ShowNotifications')
+        self.notify = prefs.getboolean('Preferences', 'ShowNotifications')
         app.operationInProgress = True
         app.setStatus(_('Initializing'))
-        if notify:
+        if self.notify:
             self._sendNotification(self.started)
         lock()
         self.progressBar.startPulse()
         self.progressBar.set_text(_('Please wait...'))
         try:
             self.operation = self.createOperation()
-            # In the main thread, because only that one may use the window
-            self.operation.onProgress = lambda _progress: GLib.idle_add(self._updateProgress)
-            thread = fwbackups.runFuncAsThread(self.operation.start)
-            if onStarted is not None:
-                onStarted()
-            app.setStatus(_('Working'))
-            self.followProgress = True
-            self.onRunning()
-            self._updateProgress()
-            while thread.retval is None:
-                widgets.doGtkEvents()
-                thread.join(0.01)  # without this, the loop keeps a CPU core busy
-            # thread returned
-            app.logger.logmsg('DEBUG', _('Thread returned with retval %s') % thread.retval)
-            if thread.retval == -1:
-                self.logCrash(thread.traceback)
         except Exception as error:
             tracebackText = traceback.format_exc()
             app.operationInProgress = False
             app.setStatus(_('<span color="Red">Error</span>'))
-            self.followProgress = False
             self.progressBar.stopPulse()
             app.logger.logmsg('ERROR', self.showInitError(error))
             app.logger.logmsg('ERROR', tracebackText)
-            return False
+            onFinished()
+            return
+        # In the main thread, because only that one may use the window
+        self.operation.onProgress = lambda _progress: GLib.idle_add(self._updateProgress)
+        app.hold()  # after quitting, until the operation has been cancelled
+        runInBackground(self.operation.start, onEnd=self._end)
+        if onStarted is not None:
+            onStarted()
+        app.setStatus(_('Working'))
+        self.followProgress = True
+        self.onRunning()
         self._updateProgress()
-        self.followProgress = False
-        self.onEnded()
-        self.progressBar.set_fraction(1.0)
-        result = thread.retval
+
+    def _end(self, thread):
+        """Shows the result of the operation, which ran in this thread"""
+        app = self.app
+        try:
+            app.logger.logmsg('DEBUG', _('Thread returned with retval %s') % thread.retval)
+            if thread.retval == -1:
+                self.logCrash(thread.traceback)
+            self._updateProgress()
+            self.followProgress = False
+            self.onEnded()
+            self.progressBar.set_fraction(1.0)
+            self._showResult(thread.retval)
+            app.operationInProgress = False
+            self.onFinished()
+        finally:
+            app.release()
+
+    def _showResult(self, result):
+        """Tells the user how the operation ended"""
+        app = self.app
         # -1 indicates a syntax error or other bug in the operation's code. After a
         # detectable problem, the error has already been logged.
         if result in (-1, Result.PARTIAL):
             result = Result.FAILED
-        if notify:
+        if self.notify:
             self._sendNotification(self.ended[result])
         if result is Result.SUCCESS:
             app.setStatus(_('<span color="dark green">Operation complete</span>'))
@@ -153,11 +164,9 @@ class OperationRunner:
         else:
             app.setStatus(_('<span color="red">Operation cancelled</span>'))
             self.progressBar.set_text(_('Operation cancelled'))
-        app.operationInProgress = False
-        return True
 
     def cancel(self):
-        """Asks the operation to stop. run() returns once it has."""
+        """Asks the operation to stop. onFinished is called once it has."""
         self.followProgress = False
         self.operation.cancelOperation()
         self.progressBar.set_text(_('Please wait...'))
