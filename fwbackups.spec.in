@@ -15,12 +15,13 @@ BuildRequires:     python3-devel
 BuildRequires:     desktop-file-utils
 BuildRequires:     gettext
 BuildRequires:     meson
+BuildRequires:     /usr/bin/gtk-update-icon-cache
 
 Requires:          /usr/bin/crontab
 Requires:          tar, rsync
-Requires:          gtk4, python3-gobject
-Requires:          python >= 3.9
-Requires:          python-paramiko
+Requires:          gtk4, libadwaita, gobject-introspection
+Requires:          python3 >= 3.13
+Requires:          python3-gobject, python3-paramiko
 Requires:          hicolor-icon-theme
 
 %description
