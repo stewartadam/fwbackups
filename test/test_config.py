@@ -363,7 +363,7 @@ class WrongTypeTest(ConfigTestCase):
                 write(path, read(path).replace('Type = ', 'Type = Other'))
                 with self.assertRaises(config.ValidationError) as caught:
                     conf(path)
-                self.assertEqual(caught.exception.value, f"'{path}' is not a {kind} configuration file.")
+                self.assertEqual(str(caught.exception), f"'{path}' is not a {kind} configuration file.")
 
 
 class FailedSaveTest(ConfigTestCase):

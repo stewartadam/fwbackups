@@ -35,12 +35,6 @@ __license__ = "GPL-2.0-or-later"
 class fwbackupsError(Exception):
     """A generic Exception for the program."""
 
-    def __init__(self, value):
-        self.value = value
-
-    def __str__(self):
-        return repr(self.value)
-
 
 def escapeQuotes(string, noQuotes):
     """Escapes quotes in string. noQuotes (1 or 2) defines which type of quote to

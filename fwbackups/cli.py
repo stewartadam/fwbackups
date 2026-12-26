@@ -41,7 +41,7 @@ def setupLogger(verbose=False, printToo=True):
     try:
         config._setupConf()
     except config.ConfigError as error:
-        print(_('Error: %s') % error.value, file=sys.stderr)
+        print(_('Error: %s') % error, file=sys.stderr)
         sys.exit(constants.EXIT_STATUS_FAILED)
     prefs = config.PrefsConf(create=True)
     if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
