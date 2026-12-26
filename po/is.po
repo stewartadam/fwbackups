@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Icelandic <https://hosted.weblate.org/projects/fwbackups/"
 "translations/is/>\n"
@@ -58,14 +58,17 @@ msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Veldu á milli beins afrits af skránum þínum og safnskrár, með valfrjálsri "
+"þjöppun"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Afrita aðeins skrár sem breyttust (stigvaxandi afritun) með beinni afritun"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Settu upp mörg afrit, hvert með sinni eigin áætlun"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -324,7 +327,7 @@ msgstr "Ógilt heiti setts"
 
 #: fwbackups/cli.py:292
 msgid "Requires at least one path to backup and a destination"
-msgstr ""
+msgstr "Krefst a.m.k. einnar slóðar til að taka afrit af og áfangastaðar"
 
 #: fwbackups/cli.py:295
 msgid "Destination type was not specified"
@@ -494,7 +497,7 @@ msgstr "%(type)s skráarkerfi, %(free)s laust af %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Útgáfa SSH-þjóns: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -669,6 +672,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Ekki tókst að takmarka heimildir `%(a)s' á þjóninum, þannig að aðrir "
+"notendur þar gætu lesið afritið: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -787,6 +792,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak hefur ekki aðgang að slóðinni `%s' á tölvunni þinni. Afritið verður "
+"ófullkomið."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -816,17 +823,18 @@ msgstr ""
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
-msgstr ""
+msgstr "Ekki tókst að fá pakkalistann. Skráin í afritinu hefur ástæðuna: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Ekki tókst að fá diskupplýsingarnar, þannig að afritið hefur þær ekki: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Afritið hefur ekki allar diskupplýsingar: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -1089,6 +1097,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Mappan `%s' er ekki endurheimt, því hún er aðeins til upplýsinga. Þú getur "
+"samt opnað hana í afritinu."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1097,6 +1107,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Ekki tókst að endurheimta heimildir eða dagsetningu %(count)i skráa eða "
+"mappa. Sú fyrsta: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1104,6 +1116,8 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Ekki er hægt að endurheimta í `%s', því Flatpak hefur ekki aðgang að þeirri "
+"möppu á tölvunni þinni. Veldu aðra, til dæmis möppu í heimamöppunni þinni."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1151,6 +1165,8 @@ msgid ""
 "Some files or folders could not be restored:\n"
 "%s"
 msgstr ""
+"Sumar skrár eða möppur var ekki hægt að endurheimta:\n"
+"%s"
 
 #: fwbackups/operations/restore.py:313
 #, python-format
@@ -1217,6 +1233,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Þjónninn sendi óöruggt skráarheiti `%(name)s' fyrir möppuna `%(folder)s'. "
+"Það var ekki endurheimt."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
@@ -1269,13 +1287,15 @@ msgstr "fwbackups er að vinna"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Aðeins %(a)s af %(b)s bætum bárust á þjóninn"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Lykill þjónsins er ekki sá sami og í known_hosts-skránni þinni. Einhver gæti "
+"verið að þykjast vera þjónninn, eða hann var settur upp aftur."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
@@ -1404,7 +1424,7 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:508
 msgid "Please wait... Regenerating crontab"
-msgstr ""
+msgstr "Vinsamlegast bíddu... Endurbý crontab"
 
 #. Only the kind of error is logged: its text can quote the settings
 #: fwbackups/ui/__init__.py:513 fwbackups/ui/__init__.py:514
@@ -1510,7 +1530,7 @@ msgstr "Vantar upplýsingar"
 
 #: fwbackups/ui/destination_form.py:87
 msgid "Please fill in the Host, Username and Folder fields."
-msgstr ""
+msgstr "Fylltu út í reitina fyrir Hýsil, Notandanafn og Möppu."
 
 #: fwbackups/ui/destination_form.py:150
 msgid "Please fill in the Folder field."
@@ -2226,7 +2246,7 @@ msgstr "[%(a)i/%(b)i] Tek öryggisafrit af skrám... Vinsamlegast bíðið"
 
 #: fwbackups/ui/operations.py:257
 msgid "There was an error while performing the restore!"
-msgstr ""
+msgstr "Villa kom upp við framkvæmd endurheimtarinnar!"
 
 #: fwbackups/ui/operations.py:261
 #, python-format
@@ -2417,12 +2437,12 @@ msgstr "fwbackups mun þá nota sjálfgefna tíma í staðinn."
 #: fwbackups/ui/set_configuration.py:312
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
-msgstr ""
+msgstr "Ekki tókst að vista settið '%(a)s': %(b)s"
 
 #: fwbackups/ui/set_configuration.py:313
 #, python-format
 msgid "Could not save set '%s'"
-msgstr ""
+msgstr "Ekki tókst að vista settið '%s'"
 
 #: fwbackups/ui/set_configuration.py:314
 #, python-format
@@ -2431,6 +2451,9 @@ msgid ""
 "following error occurred:\n"
 "%s"
 msgstr ""
+"Breytingar þínar voru ekki vistaðar og fyrri stillingar voru varðveittar. "
+"Eftirfarandi villa kom upp:\n"
+"%s"
 
 #: fwbackups/ui/set_configuration.py:324
 #, python-format
@@ -2657,10 +2680,12 @@ msgstr "Safn"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Sjálfvirkt"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Skildu eftir autt til að nota gáttina fyrir þennan hýsil úr ~/.ssh/config, "
+"eða 22 ef hún er ekki til staðar"
