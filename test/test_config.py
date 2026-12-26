@@ -43,6 +43,7 @@ import fwbackups
 from fwbackups import config, cron, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
+from fwbackups.ui.set_configuration import SetConfigurationWindow
 
 TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
 PASSWORD = 'pässwörd-密码-%'
@@ -476,19 +477,20 @@ class WindowTest(ConfigTestCase):
         # The user hears about each of the damaged ones
         self.assertEqual(self.app.displayError.call_count, len(damaged) + 1)
 
-    def applyRename(self, saveSetConfiguration):
+    def applyRename(self, saveConfiguration):
         """Renames the set `docs' to `papers' in the set window"""
         self.makeSet('docs')
-        self.app.action = 'editingSet;docs'
-        self.app._verifySetName.return_value = 'papers'
+        self.window = SetConfigurationWindow(self.app)
+        self.window.action = 'editingSet;docs'
+        self.app.ui.backupset1NameEntry.get_text.return_value = 'papers'
         self.app.ui.backupset2DestinationTypeCombobox.get_active.return_value = 0
-        self.app.saveSetConfiguration.side_effect = saveSetConfiguration
-        ui.fwbackupsApp.on_backupsetApplyButton_clicked(self.app, None)
+        with mock.patch.object(self.window, 'saveConfiguration', side_effect=saveConfiguration):
+            self.window.on_backupsetApplyButton_clicked(None)
 
     def test_failed_rename_keeps_the_old_set(self):
         self.applyRename(OSError('No space left on device'))
         self.assertEqual(os.listdir(constants.SETLOC), ['docs.conf'])
-        self.assertEqual(self.app.action, 'editingSet;docs')
+        self.assertEqual(self.window.action, 'editingSet;docs')
         self.app.displayError.assert_called_once()
         self.app.ui.backupset.hide.assert_not_called()
 

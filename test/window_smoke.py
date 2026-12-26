@@ -53,23 +53,243 @@ def expect(actual, expected):
     assert actual == expected, '%r is not %r' % (actual, expected)
 
 
+@contextlib.contextmanager
+def expectDialogs(*titles, answer=None):
+    """Fails unless these dialogs are shown, and no others. answer: to the questions"""
+    shown = []
+
+    def show(self, parent, primaryText, secondaryText, *args, **kwargs):
+        shown.append(primaryText)
+        return answer
+
+    with mock.patch.multiple(ui.fwbackupsApp, displayInfo=show, displayError=show, displayWarning=show,
+                             displayConfirm=show):
+        yield
+    expect(shown, list(titles))
+
+
 def makeSet():
     activate('new_set1')
     app.ui.backupset1NameEntry.set_text('docs')
-    app.backupset1PathView.add([source], [])
+    app.ui.backupset1PathsTreeview.get_model().append(['', source])
     app.ui.backupset2LocalFolderEntry.set_text(destination)
     click('backupsetApplyButton')
     expect(app.ui.backupset.get_visible(), False)
     expect(app.ui.TotalSetsLabel.get_text(), '1')
 
 
-def backUpSet():
+def selectSet(name):
     view = app.ui.main2Iconview
-    view.select_path(view.get_model().get_path(view.get_model().get_iter_first()))
+    view.unselect_all()
+    for row in view.get_model():
+        if row[0] == name:
+            view.select_path(row.path)
+            return
+    raise AssertionError('no set %s' % name)
+
+
+def backUpSet():
+    selectSet('docs')
     click('main2BackupSetNowButton')
     expect(status(), 'Operation complete')
     click('main2FinishBackupButton')
     expect(status(), 'Idle')
+
+
+def setPath(name):
+    return os.path.join(constants.SETLOC, name + '.conf')
+
+
+def setNames():
+    """Returns the names of the sets, after checking that all lists of sets agree"""
+    names = [row[0] for row in app.ui.main2Iconview.get_model()]
+    expect([row[0] for row in app.ui.restore1SetNameCombobox.get_model()], names)
+    expect(app.ui.TotalSetsLabel.get_text(), str(len(names)))
+    expect(sorted(os.listdir(constants.SETLOC)), sorted(name + '.conf' for name in names))
+    return names
+
+
+def read(path):
+    with open(path) as fh:
+        return fh.read()
+
+
+@contextlib.contextmanager
+def choosePath(path):
+    """Chooses this path when the user is asked for a file or folder"""
+    with mock.patch.object(widgets, 'PathDia') as dialog:
+        dialog.return_value.run.return_value = Gtk.ResponseType.ACCEPT
+        dialog.return_value.get_filename.return_value = path
+        dialog.return_value.get_filenames.return_value = [path]
+        yield
+
+
+def importSet(path):
+    with choosePath(path):
+        activate('import_sets1')
+
+
+def removeSet(name):
+    selectSet(name)
+    with expectDialogs("Delete backup set '%s'?" % name, answer=Gtk.ResponseType.YES):
+        activate('remove_set1')
+
+
+def unchangedSets():
+    """Opens and saves sets with all kinds of settings, which must not change them"""
+    options = config.BackupSetConf(setPath('docs')).getOptions()
+    remote = {'DestinationType': 'remote (ssh)', 'RemoteHost': 'server', 'RemotePort': '2222', 'RemoteUsername': 'me',
+              'RemotePassword': config.encodePassword('s\u00e9cret%'), 'RemoteFolder': '/backups'}
+    advanced = {'Nice': '5', 'CommandBefore': 'echo "1%"; true', 'CommandAfter': 'date', 'Excludes': '*.bak\n#*#'}
+    flipped = {name: '1' if options[name] == '0' else '0' for name in (
+        'Enabled', 'Recursive', 'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden', 'SingleFilesystem', 'Sparse',
+        'FollowLinks')}
+    for entry, custom, changes in (
+            ('30 5 * 3 2', False, {'Engine': 'tar', 'OldToKeep': '3.0'}),
+            ('* * * * *', False, {'Engine': 'tar.gz', **flipped}),
+            ('0 23 * 2-5 1-3', False, {'Engine': 'rsync', 'Incremental': '1', 'OldToKeep': '0.0'}),
+            ('0 0 * 1-2,11-12 0-1,5-7', False, {'Engine': 'rsync', 'OldToKeep': '2.0', **remote}),
+            ('*/5 1,2 3 4 5', True, {'Engine': 'tar.bz2', **advanced})):
+        path = os.path.join(restored, 'case.conf')
+        config.BackupSetConf(path, True).save([source, '/other'], {**options, **changes},
+                                              {'Custom': custom, 'Entry': entry})
+        original = read(path)
+        importSet(path)
+        expect(read(setPath('case')), original)
+        selectSet('case')
+        activate('edit_set1')
+        expect(app.ui.backupset1NameEntry.get_text(), 'case')
+        with expectDialogs("Overwrite settings for set 'case'?", answer=Gtk.ResponseType.YES):
+            click('backupsetApplyButton')
+        expect(app.ui.backupset.get_visible(), False)
+        expect(read(setPath('case')), original)
+        removeSet('case')
+        os.remove(path)
+
+
+def setWindow():
+    """Uses what reacts to the user in the window of a set"""
+    activate('new_set1')
+    expect(app.ui.main2Iconview.is_sensitive(), False)
+    expect(app.lookup_action('import_sets1').get_enabled(), False)
+
+    with choosePath('/chosen'):
+        click('backupset2FolderBrowseButton')
+    expect(app.ui.backupset2LocalFolderEntry.get_text(), '/chosen')
+    app.ui.backupset4EngineRadio2.set_active(True)
+    app.ui.backupset4IncrementalCheck.set_active(True)
+    expect(app.ui.backupset4OldToKeepSpin.is_sensitive(), False)
+    app.ui.backupset2DestinationTypeCombobox.set_active(1)
+    expect(app.ui.backupset2DestinationTypeNotebook.get_current_page(), 1)
+    expect(app.ui.backupset4IncrementalCheck.get_active(), False)
+    expect(app.ui.backupset4IncrementalCheck.is_sensitive(), False)
+    with expectDialogs('Missing information', 'Missing information'):
+        click('backupset2TestSettingsButton')
+        click('backupsetApplyButton')
+    app.ui.backupset2HostEntry.set_text('server')
+    app.ui.backupset2UsernameEntry.set_text('me')
+    app.ui.backupset2PasswordEntry.set_text('secret')
+    app.ui.backupset2RemoteFolderEntry.set_text('/backups')
+    app.ui.backupset2PortSpin.set_text('2222')
+    with mock.patch.object(sftp, 'testConnection', return_value=True) as test, expectDialogs('Success!'):
+        click('backupset2TestSettingsButton')
+    expect(tuple(str(argument) for argument in test.call_args.args), ('server', 'me', 'secret', '2222', '/backups'))
+    app.ui.backupset2HidePasswordCheck.set_active(False)
+    expect(app.ui.backupset2PasswordEntry.get_visibility(), True)
+
+    app.ui.MonthOnlyBox.set_active(4)
+    app.ui.DaysWeekFromBox1.set_active(1)
+    app.ui.DaysWeekFromBox2.set_active(5)
+    app.ui.MinutesAll.set_active(True)
+    app.ui.HoursAtBox.set_active(7)
+    app.ui.backupset4EngineRadio1.set_active(True)
+    app.ui.backupset4CompressCheck.set_active(True)
+    expect(app.ui.backupset4CompressCombo.get_active(), 0)
+    with expectDialogs('Invalid set name', 'Invalid set name'):
+        click('backupsetApplyButton')
+        app.ui.backupset1NameEntry.set_text('temporary_config')
+        click('backupsetApplyButton')
+    app.ui.backupset1NameEntry.set_text('docs')
+    before = read(setPath('docs'))
+    with expectDialogs("Overwrite settings for set 'docs'?", answer=Gtk.ResponseType.NO):
+        click('backupsetApplyButton')
+    expect(read(setPath('docs')), before)
+    app.ui.backupset1NameEntry.set_text('far')
+    click('backupsetApplyButton')
+    expect(setNames(), ['docs', 'far'])
+    far = config.BackupSetConf(setPath('far'))
+    expect(far.get('Times', 'Entry'), '* 7 * 5 1-5')
+    expect(far.getOptions()['Engine'], 'tar.gz')
+
+    # The manual schedule replaces the easy one
+    selectSet('far')
+    click('main2EditSetButton')
+    app.ui.backupset3ManualConfigExpander.emit('activate')
+    expect(app.ui.backupset3EasyConfigTable.get_sensitive(), False)
+    expect(app.ui.backupset3ManualConfigTable.get_sensitive(), True)
+    app.ui.backupset3EasyConfigExpander.emit('activate')
+    expect(app.ui.backupset3EasyConfigTable.get_sensitive(), True)
+    app.ui.backupset1NameEntry.set_text('away')
+    click('backupsetApplyButton')
+    expect(setNames(), ['away', 'docs'])
+    removeSet('away')
+
+    activate('new_set1')
+    click('backupsetCancelButton')
+    expect(app.ui.main2Iconview.is_sensitive(), True)
+    expect(setNames(), ['docs'])
+
+
+def manageSets():
+    original = read(setPath('docs'))
+    app.ui.main2Iconview.unselect_all()
+    for name in ('edit_set1', 'remove_set1', 'duplicate_set1'):
+        expect(app.lookup_action(name).get_enabled(), False)
+    for name in ('Edit', 'Remove', 'Restore'):
+        with expectDialogs('No set has been selected'):
+            click('main2%sSetButton' % name)
+    with expectDialogs('No set has been selected'):
+        click('main2BackupSetNowButton')
+
+    selectSet('docs')
+    activate('duplicate_set1')
+    expect(setNames(), ['docs', 'docs_copy'])
+    expect(read(setPath('docs_copy')), original)
+    importSet(setPath('docs'))
+    expect(setNames(), ['docs', 'docs1', 'docs_copy'])
+    assert "'docs1'" in read(os.path.expanduser('~/crontab'))
+
+    # A set from before version 1.43
+    old = os.path.join(restored, 'old.conf')
+    with open(old, 'w') as fh:
+        fh.write('[paths]\npath1 = /home\n[prefs]\nautotar = 1\nautorpm = 0\ntokeep = 4\nautodiskinfo = 1\n')
+    importSet(old)
+    conf = config.BackupSetConf(setPath('old'))
+    expect(conf.getPaths(), ['/etc', '/home'])
+    expect((conf.get('Options', 'OldToKeep'), conf.get('Options', 'PkgListsToFile')), ('4', '0'))
+
+    exported = os.path.join(restored, 'exported')
+    os.mkdir(exported)
+    with mock.patch.object(widgets, 'GenericDia') as dialog, choosePath(exported):
+        dialog.return_value.run.return_value = Gtk.ResponseType.OK
+        with expectDialogs('Sets exported'):
+            activate('export_sets1')
+        with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=Gtk.ResponseType.YES):
+            activate('export_sets1')
+    expect(sorted(os.listdir(exported)), ['docs.conf', 'docs1.conf', 'docs_copy.conf', 'old.conf'])
+    expect(read(os.path.join(exported, 'docs.conf')), original)
+
+    selectSet('old')
+    with expectDialogs("Delete backup set 'old'?", answer=Gtk.ResponseType.NO):
+        click('main2RemoveSetButton')
+    for name in ('old', 'docs1', 'docs_copy'):
+        assert name in setNames()
+        removeSet(name)
+    expect(setNames(), ['docs'])
+    selectSet('docs')
+    click('main2RestoreSetButton')
+    expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
+    click('restoreCloseButton')
 
 
 def backUpOnce():
@@ -125,19 +345,6 @@ def restoreSet():
     click('restoreFinishButton')
     expect(status(), 'Idle')
     expect(app.ui.restore.get_visible(), False)
-
-
-@contextlib.contextmanager
-def expectDialogs(*titles):
-    """Fails unless these dialogs are shown, and no others"""
-    shown = []
-
-    def show(self, parent, primaryText, secondaryText, *args, **kwargs):
-        shown.append(primaryText)
-
-    with mock.patch.multiple(ui.fwbackupsApp, displayInfo=show, displayError=show):
-        yield
-    expect(shown, list(titles))
 
 
 def savedRestore():
@@ -289,7 +496,7 @@ def overview():
 
 def run():
     try:
-        for step in (makeSet, backUpSet, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
+        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)
