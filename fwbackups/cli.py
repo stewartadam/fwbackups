@@ -45,14 +45,16 @@ def setupLogger(verbose=False, printToo=True):
     except config.ConfigError as error:
         print(_('Error: %s') % error, file=sys.stderr)
         sys.exit(constants.EXIT_STATUS_FAILED)
-    prefs = config.PrefsConf(create=True)
-    if verbose or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
+    prefs, error = config.readPreferences()
+    if verbose or str(prefs['AlwaysShowDebug']) == '1':
         level = fwlogger.L_DEBUG
     else:
         level = fwlogger.L_INFO
     logger = fwlogger.getLogger()
     logger.setLevel(level)
     logger.setPrintToo(printToo)
+    if error:
+        logger.logmsg('WARNING', _('The preferences could not be read, so the default preferences are used: %s') % error)
     return logger
 
 

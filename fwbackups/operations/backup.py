@@ -408,8 +408,8 @@ class BackupOperation(operations.Common):
     def getStagingFolder(self):
         """Returns the local temporary folder where archives are built before
         they are uploaded to a remote host. They are in OWN_TEMP_NAME in there."""
-        prefs = config.PrefsConf(create=True)
-        folder = prefs.get('Preferences', 'TempDir')
+        prefs, _error = config.readPreferences()  # the log has the error already
+        folder = prefs['TempDir']
         if folder:
             return folder
         folder = tempfile.gettempdir()

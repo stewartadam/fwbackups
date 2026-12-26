@@ -767,3 +767,14 @@ class PrefsConf(_SettingsFile):
         """Saves a preferences configuration file from the dictionary options. See
            _save() for what happens to missing options and errors."""
         self._save({'Preferences': options}, mergeDefaults)
+
+
+def readPreferences():
+    """For backups that must run even if the preferences can't be read: returns a
+       dictionary of all preferences and None, or if the file is damaged, the default
+       preferences and the error. The damaged file is left alone."""
+    defaults = PrefsConf.SECTIONS[PrefsConf.OPTIONS_SECTION]
+    try:
+        return {**defaults, **PrefsConf(create=True).getPreferences()}, None
+    except (ValidationError, OSError) as error:
+        return dict(defaults), error

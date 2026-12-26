@@ -157,7 +157,7 @@ class SSHFolderTests(unittest.TestCase):
         """Returns where archives are built if Python's own choice is /tmp"""
         operation = backup.BackupOperation()
         with mock.patch.dict(os.environ, environment), mock.patch.object(tempfile, 'tempdir', '/tmp'), \
-                mock.patch.object(config.PrefsConf, 'get', return_value=tempDir):
+                mock.patch.object(config, 'readPreferences', return_value=({'TempDir': tempDir}, None)):
             for name in {'TMPDIR', 'TEMP', 'TMP'} - set(environment):
                 os.environ.pop(name, None)
             return operation.getStagingFolder()

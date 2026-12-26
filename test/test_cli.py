@@ -320,6 +320,21 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn('Starting automatic backup', result.stdout)
         self.assertEqual(len(self.listing()), 1)
 
+    def test_damaged_preferences_do_not_stop_backups(self):
+        self.saveSet('docs', self.source)
+        path = os.path.join(self.home, '.fwbackups', 'fwbackups-prefs.conf')
+        for damaged in ('garbage\n', '[General]\nType = Prefer'):
+            for run in (lambda: self.check(OK, 'fwbackups-run', 'docs'), lambda: self.runOnce(OK, 'tar', self.source)):
+                with self.subTest(damaged=damaged):
+                    shutil.rmtree(self.destination, ignore_errors=True)
+                    with open(path, 'w') as fh:
+                        fh.write(damaged)
+                    output = run()
+                    self.assertEqual(len(self.listing()), 1)
+                    self.assertEqual(output.count('The preferences could not be read'), 1, output)
+                    with open(path) as fh:  # the window asks about it
+                        self.assertEqual(fh.read(), damaged)
+
     def test_partial_updated_in_place(self):
         """An incremental backup that is still partial may keep its name"""
         self.saveSet('docs', self.source, self.missing, Engine='rsync', Incremental=1)
