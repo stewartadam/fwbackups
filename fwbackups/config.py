@@ -280,8 +280,8 @@ class _SettingsFile:
     # after it. New steps have None instead of a pattern: every file that does not
     # record a number needs them.
     UPGRADES = ()
-    # The option with that number. It is in OPTIONS_SECTION because 1.43.8-rc4 and
-    # older refuse files with anything unknown in the General section.
+    # The option with that number. It is in OPTIONS_SECTION because 1.44.0 and
+    # older refuse files with anything unknown elsewhere.
     SCHEMA_OPTION = 'SchemaVersion'
 
     def __init__(self, path, create=False):
@@ -350,7 +350,7 @@ class _SettingsFile:
 
     def _errorMessage(self, problem, names=None):
         """Returns the message for a problem found by _validate(). This is
-           `sections' if there are missing or unknown sections, `type' if it is
+           `sections' if there are missing sections, `type' if it is
            another kind of file, or else the name of the section with a problem.
            names lists the options that are missing from OPTIONS_SECTION."""
         raise NotImplementedError
@@ -359,13 +359,14 @@ class _SettingsFile:
         """Validates the configuration file. Ensures all required sections and
            options are present, but does not validate their values."""
         config = self._config.generateDict()
-        # Ensure the configuration sections are present
-        if set(config) != {'General', *self.SECTIONS}:
+        # Ensure the configuration sections are present. Anything unknown is accepted
+        # here and in the General section, so that later versions can add to them.
+        if not {'General', *self.SECTIONS} <= set(config):
             raise ValidationError(self._errorMessage('sections'))
         # Ensure this is really the right kind of configuration file
         if self._config.get('General', 'Type') != self.TYPE:
             raise ValidationError(self._errorMessage('type'))
-        if set(config['General']) != {'Type', 'Version'}:
+        if not {'Type', 'Version'} <= set(config['General']):
             raise ValidationError(self._errorMessage('General'))
         for section, defaults in self.SECTIONS.items():
             if section == self.OPTIONS_SECTION:

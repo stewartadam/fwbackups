@@ -321,7 +321,7 @@ class SchemaVersionTest(ConfigTestCase):
                     self.assertEqual(conf.get('Options', 'Nice'), '5')
 
     def test_files_without_a_number(self):
-        """1.43.8-rc4 leaves out the number when it saves a set"""
+        """1.44.0 and older leave out the number when they save a set"""
         for number in ('', 'x', '-1'):
             with self.subTest(number=number):
                 self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
@@ -337,6 +337,12 @@ class SchemaVersionTest(ConfigTestCase):
         with mock.patch.object(config.os, 'replace', side_effect=AssertionError('written')):
             config.BackupSetConf(setPath('docs'))
             config.PrefsConf()
+
+    def test_additions_by_later_versions(self):
+        """They can add to the file without locking this version out"""
+        self.makeSet(Nice=5)
+        write(setPath('docs'), read(setPath('docs')).replace('Type = Set\n', 'Type = Set\nLater = 1\n') + '[Later]\nOption = 1\n')
+        self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Nice'), '5')
 
     def test_not_among_the_options(self):
         self.assertNotIn('SchemaVersion', self.makeSet().getOptions())
