@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Malay <https://hosted.weblate.org/projects/fwbackups/"
 "translations/ms/>\n"
@@ -50,25 +50,31 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups menyimpan salinan dokumen anda, sama ada sekali atau mengikut "
+"jadual, dan memulihkannya apabila anda memerlukannya."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Simpan sandaran pada komputer anda, pada pemacu lain atau pada hos jauh "
+"melalui SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Pilih antara salinan terus fail anda dan arkib, dengan pemampatan pilihan"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Salin hanya fail yang berubah (sandaran berperingkat) dengan salinan terus"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Konfigurasikan beberapa sandaran, setiap satu dengan jadualnya sendiri"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -159,6 +165,10 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Status keluar:\n"
+"  0  :  Semuanya telah disandarkan\n"
+"  1  :  Sandaran gagal atau dibatalkan, atau set tidak dijumpai\n"
+"  3  :  Sandaran selesai dengan ralat dan disimpan sebagai sandaran separa"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -211,6 +221,10 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Status keluar:\n"
+"  0  :  Semuanya telah disandarkan\n"
+"  1  :  Sandaran gagal atau dibatalkan\n"
+"  3  :  Sandaran selesai dengan ralat dan disimpan sebagai sandaran separa"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -486,16 +500,16 @@ msgstr "%(type)s sistem fail, %(free)s bebas daripada %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Versi pelayan SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups tidak dapat memperoleh maklumat ini daripada %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "tiada cakera dijumpai"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -505,11 +519,12 @@ msgstr "Tidak dapat pasang pengelog: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Tidak dapat menyemak fail yang boleh diakses oleh Flatpak: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
+"Flatpak tidak mempunyai akses kepada fail atau folder komputer anda ini."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -622,6 +637,7 @@ msgstr "Tidak dapat menamakan semula set '%(a)s' ke '%(b)s'"
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Dibuang `%(path)s' (%(size)s), ditinggalkan oleh sandaran yang terganggu"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -629,6 +645,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Tidak dapat membuang `%(path)s', yang ditinggalkan oleh sandaran yang "
+"terganggu: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -637,6 +655,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Folder sementara `%s' tidak boleh digunakan, kerana ia hanya kelihatan di "
+"dalam Flatpak. Pilih folder lain dalam keutamaan, seperti folder dalam "
+"folder rumah anda."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -644,6 +665,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Destinasi `%s' tidak boleh digunakan, kerana ia hanya kelihatan di dalam "
+"Flatpak. Pilih destinasi lain, seperti folder dalam folder rumah anda."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -651,6 +674,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Tidak dapat menyekat kebenaran `%(a)s' pada pelayan, jadi pengguna lain di "
+"sana mungkin dapat membaca sandaran: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -801,12 +826,12 @@ msgstr "Tidak memperoleh satu senarai sandar lama bagi set '%s'"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Tiada pengurus pakej yang disokong ditemui."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Ia tidak mencetak sebarang pakej (status keluar %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -825,7 +850,7 @@ msgstr "Tidak memperoleh satu senarai sandar lama bagi set '%s'"
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Sandaran tidak mempunyai semua maklumat cakera: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -933,6 +958,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Tidak dapat mengekalkan kebenaran atau tarikh %(count)i fail atau folder "
+"pada pelayan. Yang pertama: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
@@ -1095,6 +1122,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Tidak memulihkan folder `%s', kerana ia hanya untuk makluman. Anda masih "
+"boleh membukanya dalam sandaran."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1103,6 +1132,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Tidak dapat memulihkan kebenaran atau tarikh %(count)i fail atau folder. "
+"Yang pertama: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1110,6 +1141,9 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Tidak dapat memulihkan ke `%s', kerana Flatpak tidak mempunyai akses kepada "
+"folder komputer anda itu. Pilih folder lain, seperti folder dalam folder "
+"rumah anda."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1225,6 +1259,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Pelayan menghantar nama fail yang tidak selamat `%(name)s' untuk folder `%"
+"(folder)s'. Ia tidak dipulihkan."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
@@ -1277,13 +1313,15 @@ msgstr "fwbackups telah berjalan"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Hanya %(a)s daripada %(b)s bait sampai di pelayan"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Kunci pelayan bukan yang terdapat dalam fail known_hosts anda. Seseorang "
+"mungkin menyamar sebagai pelayan, atau ia telah dipasang semula."
 
 #: fwbackups/sshconfig.py:64
 #, fuzzy, python-format
