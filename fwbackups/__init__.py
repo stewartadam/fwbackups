@@ -134,6 +134,11 @@ def CheckPermsWrite(path, mustExist=False):
     return os.access(path, os.W_OK)
 
 
+class OperationCancelled(BaseException):
+    """Raised inside an operation to stop it, once it was asked to cancel. Not an
+    Exception, so that code which handles errors doesn't take it for one."""
+
+
 class FuncAsThread(Thread):
     """Run a function as a new thread."""
 
@@ -149,10 +154,7 @@ class FuncAsThread(Thread):
         try:
             retval = self.__functorun(*self.__args)
             self.retval = retval
-        except SystemExit:
-            # cancelled
-            self.retval = -2
-        except BaseException:  # catch all other (non-request-for-cancel) exceptions
+        except BaseException:
             # NOTE: Thread dies as soon as it gets the exception, so retval will be
             # None. Solution is to use "while thread.retval == None" rather than
             # "isAlive()" while checking for a return value.

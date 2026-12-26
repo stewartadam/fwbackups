@@ -21,10 +21,22 @@ __all__ = ['backup', 'restore']
 
 import os
 import shutil
+from enum import Enum
 
 import fwbackups
-from fwbackups import config
+from fwbackups import OperationCancelled, config
 from fwbackups.i18n import _
+
+
+class Result(Enum):
+    """How an operation ended. Only SUCCESS counts as true."""
+    SUCCESS = 'success'
+    PARTIAL = 'partial'  # a backup that ran to the end, but with errors
+    FAILED = 'failed'
+    CANCELLED = 'cancelled'
+
+    def __bool__(self):
+        return self is Result.SUCCESS
 
 
 class Common:
@@ -66,6 +78,18 @@ class Common:
             options[option] = int(float(options[option]))  # the window saves some as `5.0'
         return options
 
+    def start(self):
+        """Runs the operation and returns its Result. Anything unexpected is
+        raised, but cancelling isn't."""
+        try:
+            return self.run()
+        except OperationCancelled:
+            return Result.CANCELLED
+
+    def run(self):
+        """Does the work of start(). Must be subclassed."""
+        raise NotImplementedError(_('This function is designed to be subclassed'))
+
     def cancelOperation(self):
         """Requests the current operation stops as soon as possible"""
         self.logger.logmsg('INFO', _('Canceling the current operation!'))
@@ -86,7 +110,7 @@ class Common:
             self.logger.logmsg('INFO', _('The operation has been cancelled.'))
             if fh is not None:
                 fh.close()
-            raise SystemExit
+            raise OperationCancelled
 
     def getProgress(self):
         """Get the progress of the operation. Returns the path number that is

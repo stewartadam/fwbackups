@@ -33,6 +33,7 @@ from enum import Enum
 
 import fwbackups
 from fwbackups import (
+    OperationCancelled,
     config,
     diagnostics,
     diskinfo,
@@ -42,6 +43,7 @@ from fwbackups import (
     sshconfig,
 )
 from fwbackups.i18n import _
+from fwbackups.operations import Result
 
 from .. import const as constants
 
@@ -208,8 +210,6 @@ class BackupOperation(operations.Common):
         operations.Common.__init__(self, logger)
         # Set if the backup was cut off without anyone asking to cancel it
         self.interrupted = False
-        # Set once the backup was saved as a partial backup
-        self.partial = False
         self.hostFiles = hostfiles.HostFiles()
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
@@ -296,20 +296,20 @@ class BackupOperation(operations.Common):
             self.interrupted = True
 
     def finishBackup(self, retval):
-        """Gives a backup that ran to the end its final name. Returns True if
-        the backup was successful."""
+        """Gives a backup that ran to the end its final name. retval is True
+        if there were no errors. Returns the Result."""
         if self.interrupted:
             self.logger.logmsg('ERROR', _('The backup was interrupted before it finished.'))
             self.discardIncomplete()
-            return False
+            return Result.FAILED
         # It is complete from here on: don't delete it if the renaming fails
         self.incompleteExists = False
         finalName = os.path.basename(self.dest)
         if not retval:
             self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
+        result = Result.SUCCESS if retval else Result.PARTIAL
         if self.workDest == self.dest:  # updated in place
-            self.partial = not retval
-            return retval
+            return result
         if self.options['DestinationType'] == 'remote (ssh)':
             dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
             workDest = self.incompletePath(os.path.join(self.options['RemoteFolder'], finalName))
@@ -337,11 +337,10 @@ class BackupOperation(operations.Common):
                 os.replace(self.workDest, dest)
         if not found:
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
-            return False
+            return Result.FAILED
         if not retval:
-            self.partial = True
             self.logger.logmsg('WARNING', _('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
-        return retval
+        return result
 
     def syncFile(self, path):
         """Writes a file's data to disk, so that a power loss can't leave an
@@ -982,10 +981,6 @@ class BackupOperation(operations.Common):
         self.ifCancel()
         return (not wasAnError)
 
-    def start(self):
-        """This must be subclassed"""
-        raise NotImplementedError(_('This function is designed to be subclassed'))
-
 ######################
 ######################
 
@@ -1036,7 +1031,7 @@ class OneTimeBackupOperation(BackupOperation):
         except OSError:  # then it can't remove anything either
             self.releaseLock()
 
-    def start(self):
+    def run(self):
         """Start the one-time backup"""
         self.acquireLock()
         try:
@@ -1051,12 +1046,12 @@ class OneTimeBackupOperation(BackupOperation):
         paths = self.parsePaths(self.config)
         if not paths:
             self.logger.logmsg('WARNING', _('There are no paths to backup!'))
-            return False
+            return Result.FAILED
         pathsReadable = self.checkPaths(paths)
 
         # check if server settings are OK
         if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
-            return False
+            return Result.FAILED
 
         if self.options['PkgListsToFile']:
             pkgListfiles = self.createPkgLists()
@@ -1068,7 +1063,7 @@ class OneTimeBackupOperation(BackupOperation):
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
                 not self.prepareDestinationFolder(self.options['Destination']):
-            return False
+            return Result.FAILED
         self.ifCancel()
         self.logDestinationDiagnostics()
         self.ifCancel()
@@ -1076,7 +1071,7 @@ class OneTimeBackupOperation(BackupOperation):
         command = self.parseCommand()
         if self.incompleteInUse():
             self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
-            return False
+            return Result.FAILED
         self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
@@ -1085,10 +1080,10 @@ class OneTimeBackupOperation(BackupOperation):
 
             self.deleteListFiles(pkgListfiles)
             self.ifCancel()
-        except BaseException:  # including SystemExit, when cancelled
+        except BaseException:  # including when cancelled
             self.discardIncomplete()
             raise
-        retval = self.finishBackup(retval)
+        result = self.finishBackup(retval)
 
         if self.options['DestinationType'] == 'local':
             try:
@@ -1100,7 +1095,7 @@ class OneTimeBackupOperation(BackupOperation):
         # All done!
         self.logSummary(startTime)
         self.logger.logmsg('INFO', _('Finished one-time backup'))
-        return retval
+        return result
 
 ######################
 ######################
@@ -1319,8 +1314,8 @@ class SetBackupOperation(BackupOperation):
     def finishBackup(self, retval):
         """Gives the backup its final name, then removes the old backups that
         had to be kept until now"""
-        retval = BackupOperation.finishBackup(self, retval)
-        if retval:
+        result = BackupOperation.finishBackup(self, retval)
+        if result:
             try:
                 if not self.updatesInPlace():
                     self.removeSurplus(includingFull=True)
@@ -1331,46 +1326,46 @@ class SetBackupOperation(BackupOperation):
                 self.logger.logmsg('WARNING', _('Could not remove old backups: %s') % error)
         if not self.interrupted:
             self.logger.logmsg('INFO', _('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': self.removedCount, 'kept': len(self.oldBackups)})
-        return retval
+        return result
 
     def discardIncomplete(self):
         """Deletes an incomplete backup, unless the next run can continue it"""
         if not self.updatesInPlace():
             BackupOperation.discardIncomplete(self)
 
-    def start(self):
+    def run(self):
         """Start the backup process. Should be called after executing user command."""
         if not self.options['Enabled']:  # set is disabled
-            return True
+            return Result.SUCCESS
         if not self.acquireLock():
             self.logger.logmsg('WARNING', _('Another backup of set `%s\' is still running, so this one was skipped.') % self.config.getSetName())
-            return False
+            return Result.FAILED
         try:
             return self.runBackup()
         finally:
             self.releaseLock()
 
     def makeBackup(self):
-        """Makes the backup, without the user commands. Returns True if it was
-        successful. Raises SystemExit if it was cancelled."""
+        """Makes the backup, without the user commands. Returns the Result.
+        Raises OperationCancelled if it was cancelled."""
         # Get the list of paths...
         paths = self.parsePaths(self.config)
         if not paths:
             self.logger.logmsg('WARNING', _('There are no paths to backup!'))
-            return False
+            return Result.FAILED
         pathsReadable = self.checkPaths(paths)
 
         self.ifCancel()
 
         # check if server settings are OK
         if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
-            return False
+            return Result.FAILED
 
         self._status = BackupStatus.CLEANING_OLD
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
                 not self.prepareDestinationFolder(self.options['Destination']):
-            return False
+            return Result.FAILED
         self.ifCancel()
 
         # Remove old stuff
@@ -1398,7 +1393,7 @@ class SetBackupOperation(BackupOperation):
         # Now that the paths & commands are set up...
         retval = self.backupPaths(paths, command) and pathsReadable
         self.deleteListFiles(pkgListfiles)
-        retval = self.finishBackup(retval)
+        result = self.finishBackup(retval)
 
         if self.options['DestinationType'] == 'local':
             try:
@@ -1406,7 +1401,7 @@ class SetBackupOperation(BackupOperation):
                 os.chmod(self.dest, octal_permissions)
             except BaseException:
                 pass  # might be ntfs
-        return retval
+        return result
 
     def runBackup(self):
         """Back up the set, between its user commands"""
@@ -1421,15 +1416,13 @@ class SetBackupOperation(BackupOperation):
             self.execute_user_command(1, tokenized_command)
 
         try:
-            retval = self.makeBackup()
-
-        # Exception handlers in FuncAsThread() must return retval same values
-        except SystemExit:
-            # cancelled; the only time we skip the after command
+            result = self.makeBackup()
+        except OperationCancelled:
+            # the only time we skip the after command
             self.discardIncomplete()
-            return -2
+            raise
         except BaseException:
-            retval = False
+            result = Result.FAILED
             import traceback
             (etype, value, tb) = sys.exc_info()
             self.traceback = ''.join(traceback.format_exception(etype, value, tb))
@@ -1442,10 +1435,10 @@ class SetBackupOperation(BackupOperation):
         if self.options["CommandAfter"]:
             self._status = BackupStatus.EXECING_USER_COMMAND
             # Find tokens and substitute them
-            tokenized_command = self.tokens_replace(self.options["CommandAfter"], self.date, retval)
+            tokenized_command = self.tokens_replace(self.options["CommandAfter"], self.date, bool(result))
             self.execute_user_command(2, tokenized_command)
 
         # All done!
         self.logSummary(startTime)
         self.logger.logmsg('INFO', _("Finished automatic backup operation of set '%s'") % self.config.getSetName())
-        return retval
+        return result

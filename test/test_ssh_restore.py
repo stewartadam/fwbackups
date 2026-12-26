@@ -35,8 +35,8 @@ from unittest import mock
 
 import ssh_server
 
-from fwbackups import config, fwlogger, sftp
-from fwbackups.operations import restore
+from fwbackups import OperationCancelled, config, fwlogger, sftp
+from fwbackups.operations import Result, restore
 
 OLD = 1000000000  # 2001-09-09
 
@@ -323,7 +323,7 @@ class SSHRestoreTests(unittest.TestCase):
             ifCancel()
 
         with mock.patch.object(operation, 'ifCancel', cancelLater):
-            self.assertRaises(SystemExit, operation.start)
+            self.assertIs(operation.start(), Result.CANCELLED)
         self.assertEqual(self.messages, [])
 
     def test_cancel_a_folder(self):
@@ -340,7 +340,7 @@ class SSHRestoreTests(unittest.TestCase):
         opened = threading.Barrier(sftp.PARALLEL_TRANSFERS, operation.cancelOperation)
         with (mock.patch.object(sftp, 'receiveFile', lambda *args: (opened.wait(30), args[-1]())),
               self.assertLogs(operation.logger, 'INFO') as logs):
-            self.assertRaises(SystemExit, operation.start)
+            self.assertIs(operation.start(), Result.CANCELLED)
         self.assertEqual(sum('has been cancelled' in line for line in logs.output), 1, logs.output)
 
     def test_cancel_waits_for_running_downloads(self):
@@ -363,11 +363,11 @@ class SSHRestoreTests(unittest.TestCase):
             # Once a download runs, while the files of the backup are still being listed
             if sys._getframe(2).f_code.co_name == 'receiveContents' and started.wait(1):
                 cancelled.set()
-                raise SystemExit
+                raise OperationCancelled
 
         with (mock.patch.object(sftp, 'receiveFile', slowDownload),
               mock.patch.object(operation, 'ifCancel', cancelLater)):
-            self.assertRaises(SystemExit, operation.start)
+            self.assertIs(operation.start(), Result.CANCELLED)
             self.assertTrue(started.is_set())
             self.assertTrue(finished)
 

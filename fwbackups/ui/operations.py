@@ -21,7 +21,6 @@ progress and its result.
 import os
 import traceback
 from dataclasses import dataclass
-from enum import Enum, auto
 
 from gi.repository import GLib
 
@@ -29,27 +28,9 @@ import fwbackups
 from fwbackups import config, widgets
 from fwbackups.const import EventType
 from fwbackups.i18n import _
+from fwbackups.operations import Result
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
-
-
-class Outcome(Enum):
-    """How an operation ended"""
-    COMPLETE = auto()
-    FAILED = auto()
-    CANCELLED = auto()
-
-
-def getOutcome(retval):
-    """Converts the return value of an operation's thread"""
-    if retval is True:
-        return Outcome.COMPLETE
-    # -1 indicates a syntax error or other bug in the operation's code
-    # False indicates a detectable problem during the operation. In this case,
-    # the error has already been logged.
-    if retval == -1 or retval is False:
-        return Outcome.FAILED
-    return Outcome.CANCELLED
 
 
 @dataclass(frozen=True)
@@ -73,7 +54,8 @@ class OperationRunner:
         progressBar: The widgets.ProgressBar that shows the progress
         createOperation: Function that returns the operation to run
         started: The Notification to send at the start
-        ended: Dictionary with the Notification to send for each Outcome
+        ended: Dictionary with the Notification to send for each Result. PARTIAL is
+            shown as FAILED.
         cancelAfterFailure: Whether to stop what a failed operation may have left running
         """
         self.app = app
@@ -154,12 +136,16 @@ class OperationRunner:
         self.followProgress = False
         self.onEnded()
         self.progressBar.set_fraction(1.0)
-        outcome = getOutcome(thread.retval)
+        result = thread.retval
+        # -1 indicates a syntax error or other bug in the operation's code. After a
+        # detectable problem, the error has already been logged.
+        if result in (-1, Result.PARTIAL):
+            result = Result.FAILED
         if notify:
-            self._sendNotification(self.ended[outcome])
-        if outcome is Outcome.COMPLETE:
+            self._sendNotification(self.ended[result])
+        if result is Result.SUCCESS:
             app.setStatus(_('<span color="dark green">Operation complete</span>'))
-        elif outcome is Outcome.FAILED:
+        elif result is Result.FAILED:
             app.setStatus(_('<span color="Red">Error</span>'))
             if self.cancelAfterFailure:
                 # just incase we have leftover stuff running

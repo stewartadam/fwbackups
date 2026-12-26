@@ -22,9 +22,9 @@ from gi.repository import Gtk
 from fwbackups import config, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
-from fwbackups.operations import backup
+from fwbackups.operations import Result, backup
 
-from .operations import BackupRunner, Notification, Outcome
+from .operations import BackupRunner, Notification
 from .page import Page
 
 
@@ -262,12 +262,12 @@ class OneTimePage(Page):
             lambda: backup.OneTimeBackupOperation(constants.ONETIMELOC, self.app.logger),
             started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'), _('Starting a one-time backup operation')),
             ended={
-                Outcome.COMPLETE: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
-                                               _('Finished the one-time backup operation')),
-                Outcome.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
-                                             _('An error occured while performing the one-time backup operation'), 'transfer.error'),
-                Outcome.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
-                                                _('The one-time backup operation was cancelled'), 'transfer.error'),
+                Result.SUCCESS: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
+                                             _('Finished the one-time backup operation')),
+                Result.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
+                                            _('An error occured while performing the one-time backup operation'), 'transfer.error'),
+                Result.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
+                                               _('The one-time backup operation was cancelled'), 'transfer.error'),
             })
         self.app.runner.run(lock=lock)
         self.ui.main3FinishButton.show()

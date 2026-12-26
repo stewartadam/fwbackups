@@ -148,8 +148,8 @@ def copytree(src, dst, symlinks=False, attributeErrors=None, checkCancel=None, c
     is one, because the data is still there.
 
     checkCancel, if any, is called before each file or folder. It can raise
-    SystemExit to stop there. checkPath, if any, is called with the path that
-    each of them is copied to. It can raise an OSError to leave it out, or
+    OperationCancelled to stop there. checkPath, if any, is called with the path
+    that each of them is copied to. It can raise an OSError to leave it out, or
     return False if leaving it out is not an error.
 
     If the optional symlinks flag is true, symbolic links in the

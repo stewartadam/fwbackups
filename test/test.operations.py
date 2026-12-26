@@ -30,7 +30,7 @@ sys.path.append(os.path.join(os.getcwd(), '..'))
 from fwbackups.i18n import _
 from fwbackups.const import USER
 from fwbackups import config
-from fwbackups.operations import backup, restore
+from fwbackups.operations import Result, backup, restore
 from fwbackups import sftp
 
 TESTDIR = os.path.join(os.getcwd(), 'tests')
@@ -412,7 +412,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   sftpClient.close()
   client.close()
 
-  for put, expected in [(cut_off_put, False), (cancelled_put, -2)]:
+  for put, expected in [(cut_off_put, Result.FAILED), (cancelled_put, Result.CANCELLED)]:
     sftp.put = put
     operation = backup.SetBackupOperation(SETPATH)
     operation.logger.setPrintToo(True)
@@ -467,7 +467,7 @@ for engine in ["rsync", "tar"]:
     operation.logger.setPrintToo(True)
     retval = operation.start()
     sftp._upload = real_upload
-    if retval != (not errors):
+    if bool(retval) == errors:
       raise RuntimeError(_("Backup did not return the expected result"))
     expected = [os.path.basename(operation.dest)] + (fullBackups if errors else fullBackups[1:])
     if operation.dest.count("Partial-") != int(errors) or remote_listing() != sorted(expected):

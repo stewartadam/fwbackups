@@ -25,6 +25,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
+from fwbackups.operations import Result
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.ui.onetime import OneTimePage
 
@@ -42,7 +43,7 @@ class EndlessBackup:
     def start(self):
         if not self.cancelled.wait(30):
             raise AssertionError('the backup was not cancelled')
-        raise SystemExit  # as Operation.ifCancel() does
+        return Result.CANCELLED
 
     def cancelOperation(self):
         self.cancelled.set()

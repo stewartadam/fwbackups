@@ -25,6 +25,7 @@ import fwbackups
 from . import config, fwlogger
 from . import const as constants
 from .i18n import _
+from .operations import Result
 
 
 def exitWithUsageError(error):
@@ -96,9 +97,8 @@ class BackupRunner:
         return self._exitStatus(thread.retval)
 
     def _exitStatus(self, retval):
-        # Not just "if retval": it is negative after an error or a cancel
-        if retval is True:
+        if retval is Result.SUCCESS:
             return constants.EXIT_STATUS_OK
-        if self.operation.partial:
+        if retval is Result.PARTIAL:
             return constants.EXIT_STATUS_PARTIAL
         return constants.EXIT_STATUS_FAILED

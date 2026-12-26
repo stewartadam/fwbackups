@@ -31,7 +31,7 @@ import unittest
 import fwbackups
 from fwbackups import config, hostfiles
 from fwbackups import const as constants
-from fwbackups.operations import backup, restore
+from fwbackups.operations import Result, backup, restore
 
 
 def setUpModule():
@@ -139,7 +139,7 @@ class PrivateFolderTests(unittest.TestCase):
                 conf = config.BackupSetConf(path, create=True)
                 conf.save([source], {**conf.getOptions(), 'Destination': folder, 'Engine': engine, 'PkgListsToFile': 0},
                           {'Custom': False, 'Entry': '0 0 * * *'})
-                self.assertIs(backup.SetBackupOperation(path).start(), False)
+                self.assertIs(backup.SetBackupOperation(path).start(), Result.FAILED)
                 self.assertEqual(os.listdir(folder), [])
 
 
@@ -171,7 +171,7 @@ class HostFilesTests(unittest.TestCase):
             with self.subTest(destination=destination):
                 conf = config.RestoreConf(path, True)
                 conf.save({**conf.getOptions(), 'Source': source, 'Destination': destination, 'SourceType': 'local folder'})
-                self.assertIs(restore.RestoreOperation(path).start(), False)
+                self.assertIs(restore.RestoreOperation(path).start(), Result.FAILED)
                 self.assertFalse(os.path.exists(destination))
 
     def test_backup_of_etc_is_not_partial(self):
@@ -181,4 +181,4 @@ class HostFilesTests(unittest.TestCase):
         conf = config.BackupSetConf(path, create=True)
         conf.save(['/etc/passwd', '/usr/bin/env'], {**conf.getOptions(), 'Destination': destination, 'Engine': 'tar', 'PkgListsToFile': 0},
                   {'Custom': False, 'Entry': '0 0 * * *'})
-        self.assertIs(backup.SetBackupOperation(path).start(), True)
+        self.assertIs(backup.SetBackupOperation(path).start(), Result.SUCCESS)

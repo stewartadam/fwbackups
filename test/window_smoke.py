@@ -19,7 +19,7 @@ from gi.repository import GLib, Gtk
 
 from fwbackups import config, fwlogger, sftp, ui, widgets
 from fwbackups import const as constants
-from fwbackups.operations import restore
+from fwbackups.operations import Result, restore
 
 source, destination, restored = sys.argv[1:]
 
@@ -143,7 +143,7 @@ def expectDialogs(*titles):
 def savedRestore():
     """Starts a restore that does nothing, and returns the settings it was started with"""
     with mock.patch.object(restore, 'RestoreOperation') as operation:
-        operation.return_value.start.return_value = True
+        operation.return_value.start.return_value = Result.SUCCESS
         operation.return_value.getProgress.return_value = [0, 0, 0, '']
         click('restoreStartButton')
     expect(status(), 'Operation complete')

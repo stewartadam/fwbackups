@@ -26,7 +26,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, sftp, ui
-from fwbackups.operations import restore
+from fwbackups.operations import Result, restore
 from fwbackups.ui.onetime import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
 
@@ -41,6 +41,11 @@ def setUpModule():
 def finishLater(*args):
     time.sleep(DURATION)
     return True
+
+
+def succeedLater():
+    time.sleep(DURATION)
+    return Result.SUCCESS
 
 
 class WaitingTests(unittest.TestCase):
@@ -77,7 +82,7 @@ class WaitingTests(unittest.TestCase):
                     mock.patch.object(module, operation) as standIn, \
                     mock.patch.object(ui.GLib, 'timeout_add'):
                 self.doGtkEvents.reset_mock()
-                standIn.return_value.start = finishLater
+                standIn.return_value.start = succeedLater
                 standIn.return_value.getProgress.return_value = [0, 0, 0, '']
                 start(self.app)
                 self.app.setStatus.assert_called_with('<span color="dark green">Operation complete</span>')
