@@ -335,11 +335,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync \
-            xvfb xauth x11-utils libglib2.0-bin
+            xvfb xauth x11-utils libglib2.0-bin dbus-x11 openbox at-spi2-core \
+            cron python3-dogtail xdg-desktop-portal xdg-desktop-portal-gtk
           flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build and install
         run: flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse _build_flatpak com.diffingo.fwbackups.json
+
+      - name: Click through a real Flatpak backup and restore
+        env:
+          FWBACKUPS_GUI_TEST_DISPOSABLE_USER: "1"
+        run: test/flatpak-gui.sh
 
       - name: Back up, restore and open the window inside the Flatpak
         run: test/flatpak.sh

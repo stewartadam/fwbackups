@@ -1,0 +1,233 @@
+"""Black-box test of the installed Flatpak, including its native GTK file chooser.
+
+Runs from flatpak-gui.sh in a disposable Linux desktop. This script intentionally
+does not import fwbackups or emit GTK signals inside the application.
+"""
+
+import hashlib
+import pathlib
+import subprocess
+import sys
+import time
+
+from dogtail.config import config
+from gi.repository import GLib
+
+# We use a real accessibility bus; a missing/unreachable bus still fails the test.
+config.checkForA11y = False
+
+from dogtail import rawinput
+from dogtail.tree import root
+
+APP_ID = 'com.diffingo.fwbackups'
+BUTTON_ROLES = ('push button', 'toggle button', 'radio button', 'page tab', 'button')
+WINDOW_ROLES = ('frame', 'dialog', 'file chooser', 'window', 'alert')
+
+
+def nodes(parent):
+    """Traverse the current AT-SPI tree; dead remote nodes can disappear at any time."""
+    pending = [parent]
+    while pending:
+        node = pending.pop(0)
+        try:
+            yield node
+            pending.extend(node.children)
+        except (LookupError, RuntimeError, GLib.Error):
+            # An asynchronous dialog closed while its tree was being read.
+            continue
+
+
+def name_of(node):
+    return (node.name or '').replace('_', '').strip()
+
+
+def visible(node):
+    return node.showing and node.visible
+
+
+def find(parent, name=None, roles=None, contains=None, interactive=False):
+    for node in nodes(parent):
+        try:
+            if not visible(node):
+                continue
+            if name is not None and name_of(node) != name:
+                continue
+            if contains is not None and contains not in name_of(node):
+                continue
+            if roles is not None and node.roleName not in roles:
+                continue
+            if interactive and not node.sensitive:
+                continue
+            return node
+        except (LookupError, RuntimeError, GLib.Error):
+            continue
+    return None
+
+
+def wait_for(description, lookup, timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        result = lookup()
+        if result is not None:
+            return result
+        time.sleep(0.15)
+    raise AssertionError('Timed out waiting for ' + description)
+
+
+def window(name):
+    return wait_for(name + ' window', lambda: find(root, name, WINDOW_ROLES))
+
+
+def control(parent, name, roles=BUTTON_ROLES):
+    return wait_for(name + ' control', lambda: find(parent, name, roles, interactive=True))
+
+
+def click(parent, name, roles=BUTTON_ROLES):
+    control(parent, name, roles).click()
+
+
+def text_entry(parent):
+    return wait_for('visible text entry', lambda: find(parent, roles=('text', 'entry'), interactive=True))
+
+
+def enter_name(editor, name):
+    entry = text_entry(editor)
+    entry.click()
+    rawinput.typeText(name)
+    wait_for('name ' + name, lambda: entry if entry.text == name else None)
+
+
+def choose_folder(work, folder):
+    """Use the out-of-process GTK portal, navigating like a real user."""
+    chooser = wait_for('native GTK folder chooser', lambda: (
+        find(root, 'Choose folder(s)', WINDOW_ROLES) or
+        find(root, 'Select a Folder', WINDOW_ROLES)))
+    # A new portal session starts in Recent or Home. The disposable work
+    # directory is in the host user's Home, not the Flatpak's overridden HOME.
+    home = wait_for('Home in file chooser', lambda: find(chooser, 'Home', interactive=True))
+    home.click()
+    directory = wait_for(work.name, lambda: find(chooser, work.name, interactive=True))
+    directory.doubleClick()
+    selected = wait_for(folder, lambda: find(chooser, folder, interactive=True))
+    selected.click()
+    click(chooser, 'Open')
+    wait_for('file chooser closed', lambda: True if not (
+        find(root, 'Choose folder(s)', WINDOW_ROLES) or find(root, 'Select a Folder', WINDOW_ROLES)) else None)
+
+
+def wait_complete(parent):
+    wait_for('Operation complete', lambda: find(parent, 'Operation complete'), timeout=60)
+
+
+def nearby_restore(main):
+    """The backup-set Restore button is next to Backup now, not the toolbar."""
+    ancestor = control(main, 'Backup now').parent
+    while ancestor is not None:
+        restore = find(ancestor, 'Restore', BUTTON_ROLES, interactive=True)
+        if restore is not None:
+            restore.click()
+            return
+        ancestor = ancestor.parent
+    raise AssertionError('Could not find restore button near Backup now')
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_test(work, setname):
+    source, backups, restored = (work / name for name in ('gui-source', 'gui-backups', 'gui-restored'))
+    for directory in source, backups, restored:
+        directory.mkdir()
+    (source / 'nested').mkdir()
+    (source / 'notes.txt').write_text('fwbackups GUI smoke\n')
+    (source / 'nested/sample.txt').write_text('nested content\n')
+
+    main = window('fwbackups')
+    click(main, 'Backup Sets')
+    click(main, 'New set')
+    editor = window('Configure Set')
+    enter_name(editor, setname)
+    click(editor, 'Add folder')
+    choose_folder(work, source.name)
+    wait_for('chosen source', lambda: find(editor, str(source)))
+
+    click(editor, 'Destination', ('page tab', 'push button', 'toggle button', 'button'))
+    click(editor, 'Browse...')
+    choose_folder(work, backups.name)
+    # The folder entry is accessible as text; verify its value without
+    # modifying the internal configuration.
+    wait_for('chosen destination', lambda: next(
+        (n for n in nodes(editor) if visible(n) and n.roleName in ('text', 'entry') and n.text == str(backups)), None))
+    click(editor, 'Apply')
+    wait_for('saved set', lambda: find(main, setname))
+
+    wait_for('set icon', lambda: find(main, setname, interactive=True)).click()
+    click(main, 'Backup now')
+    wait_complete(main)
+    assert len(list(backups.glob(f'Backup-{setname}-*.tar'))) == 1, list(backups.iterdir())
+    click(main, 'Finish')
+
+    wait_for('saved set', lambda: find(main, setname, interactive=True)).click()
+    nearby_restore(main)
+    restore = window('Restore Files')
+    click(restore, 'Browse...')
+    choose_folder(work, restored.name)
+    wait_for('chosen restore destination', lambda: next(
+        (n for n in nodes(restore) if visible(n) and n.roleName in ('text', 'entry') and n.text == str(restored)), None))
+    click(restore, 'Start Restore')
+    wait_complete(restore)
+    for relative in ('notes.txt', 'nested/sample.txt'):
+        original = source / relative
+        result = restored / str(original).lstrip('/')
+        assert result.is_file(), f'Missing restored file: {result}'
+        assert digest(original) == digest(result), f'Restored file differs: {relative}'
+    click(restore, 'Finish')
+    print('PASS: GUI backup and restore (both SHA-256 hashes match)', flush=True)
+
+    cron = subprocess.check_output(['crontab', '-l'], text=True)
+    assert any(line.startswith('0 0 * * * ') and setname in line for line in cron.splitlines()), cron
+    print('PASS: GUI save generated a real cron entry', flush=True)
+
+    click(main, 'New set')
+    editor = window('Configure Set')
+    enter_name(editor, 'oNeTiMe')
+    click(editor, 'Apply')
+    wait_for('reserved OneTime name error', lambda: find(root, contains='reserved for one-time backups'))
+    click(root, 'OK')
+    click(editor, 'Cancel')
+    assert find(main, 'oNeTiMe') is None
+    assert 'oNeTiMe' not in subprocess.check_output(['crontab', '-l'], text=True)
+    print('PASS: mixed-case OneTime name rejected by GUI', flush=True)
+
+
+def main():
+    work, setname = pathlib.Path(sys.argv[1]), sys.argv[2]
+    with (work / 'app.log').open('w') as log:
+        app = subprocess.Popen([
+            'flatpak', 'run', f'--env=HOME={work / "gui-home"}',
+            '--env=GTK_A11Y=atspi', '--env=GDK_BACKEND=x11',
+            APP_ID, '-v',
+        ], stdout=log, stderr=subprocess.STDOUT)
+        try:
+            run_test(work, setname)
+        except BaseException:
+            print('Accessible desktop at failure:', flush=True)
+            try:
+                root.dump()
+            except (LookupError, RuntimeError, GLib.Error) as error:
+                print(f'Could not dump accessibility tree: {error}')
+            raise
+        finally:
+            subprocess.run(['gapplication', 'action', APP_ID, 'quit1'], check=False, timeout=10)
+            try:
+                app.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                app.terminate()
+                app.wait(timeout=10)
+    assert app.returncode == 0, f'Flatpak exit code: {app.returncode}'
+    assert 'Traceback' not in (work / 'app.log').read_text(), (work / 'app.log').read_text()
+
+
+if __name__ == '__main__':
+    main()

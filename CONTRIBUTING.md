@@ -22,6 +22,8 @@ This includes the command-line tools the tests start as separate processes. CI a
 
 `test/flatpak.sh` runs scheduled backups, also two at the same time, opens the window, and runs the tests of backups and restores, including those over SSH, inside the installed Flatpak, where `tar` and `rsync` run on the host. It needs `rsync`, `xvfb-run`, `xwininfo` and `gapplication`. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
 
+`test/flatpak-gui.sh` is a separate black-box GUI smoke test of the installed Flatpak: Dogtail drives the real GTK controls and desktop portal, creates a set, backs it up, restores two files and verifies their hashes, and checks the reserved OneTime name. CI runs it in its own Xvfb display and D-Bus session. It needs `python3-dogtail`, `at-spi2-core`, `openbox`, `xdg-desktop-portal` and `xdg-desktop-portal-gtk` in addition to the Flatpak test dependencies. Run it only in a **disposable Linux user account or VM**, because it exercises the actual crontab: `FWBACKUPS_GUI_TEST_DISPOSABLE_USER=1 test/flatpak-gui.sh`. It refuses an account with existing cron jobs.
+
 ## Checks
 
 Lint and file checks run as git hooks with [prek](https://prek.j178.dev) (a faster drop-in for pre-commit), from `.pre-commit-config.yaml`. Install the hooks once with `prek install`, or run them all with `prek run --all-files`. CI runs the same hooks, plus a build of the package, an import of every module, the tests above and the Docker SSH operations test (see `INSTALL.md`).
