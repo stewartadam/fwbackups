@@ -522,7 +522,7 @@ def put(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=True, re
     and dates are kept; call its finish() after the last upload. localRoot is a
     folder that stands for / in the excludes, if src is in there. checkPath, if
     any, is called with each path inside src. It can raise an OSError to leave it
-    out, which counts as an error."""
+    out, which counts as an error, or return False if that is not an error."""
     mkdir_p(sftp, dst)
     if not isFolder(sftp, dst):
         return False
@@ -590,8 +590,8 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
     def putItem(src, dst):
         if _isExcluded(src, symlinks, excludes):
             return
-        if checkPath is not None and (recursive or not os.path.isdir(src)):
-            checkPath(src)
+        if checkPath is not None and (recursive or not os.path.isdir(src)) and checkPath(src) is False:
+            return
         # at this point, excludes have been handled and we're ready to copy.
         if symlinks and os.path.islink(src):
             sftp.symlink(os.readlink(src), dst)
