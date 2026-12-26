@@ -111,7 +111,7 @@ class WriteTests(CrontabTestCase):
 
     def test_rejected_crontab_keeps_the_old_one(self):
         self.setEnv(INSTALL_ERROR='bad minute')
-        with self.assertRaisesRegex(cron.CronError, 'bad minute'):
+        with self.assertRaisesRegex(cron.CronError, '^Failure to install crontab.*bad minute'):
             cron.write([cron.rawCrontabLine(b'nonsense\n')])
         self.assertEqual(self.installed(), OWN_ENTRIES + FWBACKUPS_ENTRY)
 

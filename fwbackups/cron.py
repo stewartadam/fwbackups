@@ -41,9 +41,6 @@ class CronError(Exception):
         self.value = value
         self.crontab = crontab
 
-    def __str__(self):
-        return repr(self.value)
-
 
 class rawCrontabLine:
     """Represents a raw, unparsed line in the crontab"""

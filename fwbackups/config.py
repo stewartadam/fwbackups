@@ -33,24 +33,12 @@ from fwbackups.i18n import _
 from . import const as constants
 
 
-class ConfigError(Exception):
+class ConfigError(fwbackups.fwbackupsError):
     """Errors in the configuration file."""
 
-    def __init__(self, value):
-        self.value = value
 
-    def __str__(self):
-        return repr(self.value)
-
-
-class ValidationError(Exception):
+class ValidationError(fwbackups.fwbackupsError):
     """Validation errors in the configuration file."""
-
-    def __init__(self, value):
-        self.value = value
-
-    def __str__(self):
-        return repr(self.value)
 
 
 def encodePassword(password):
