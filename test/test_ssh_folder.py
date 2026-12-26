@@ -24,6 +24,7 @@ inside the test, on a free local port. Everything is written to a temporary
 folder.
 """
 import base64
+import itertools
 import os
 import shutil
 import stat
@@ -477,7 +478,7 @@ class SSHFolderTests(unittest.TestCase):
                 os.mkdir(self.remote)
 
     def test_progress(self):
-        paths = [self.source, os.path.join(self.source, 'sub')]
+        paths = [self.source, os.path.join(self.source, 'c.txt')]
         first, second = (BackupStatus.BACKING_UP, 1, 2), (BackupStatus.BACKING_UP, 2, 2)
         for changes, steps in [
                 ({'Engine': 'rsync'}, [first, second]),
@@ -487,10 +488,24 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 operation = self.prepare(paths, **changes)
                 events = []
-                operation.onProgress = lambda progress, events=events: events.append((progress.status, progress.current, progress.total))
+                operation.onProgress = lambda progress, events=events: events.append(progress)
                 self.assertTrue(operation.start())
                 before = [(BackupStatus.EXECING_USER_COMMAND, 0, 0)] if 'CommandBefore' in changes else []
-                self.assertEqual(events, [*before, (BackupStatus.CLEANING_OLD, 0, 0), (BackupStatus.INITIALIZING, 0, 0), *steps])
+                changed = [(progress.status, progress.current, progress.total) for progress in events]
+                changed = [step for step, _group in itertools.groupby(changed)]  # not each file
+                self.assertEqual(changed, [*before, (BackupStatus.CLEANING_OLD, 0, 0), (BackupStatus.INITIALIZING, 0, 0), *steps])
+
+    def test_current_file_is_reported(self):
+        """Also if the path is a file, but not for the package lists"""
+        paths = [self.source, os.path.join(self.source, 'c.txt')]
+        operation = self.prepare(paths, PkgListsToFile=1, Excludes='*.png')
+        events = []
+        operation.onProgress = events.append
+        self.assertTrue(operation.start())
+        names = [os.path.join(self.source, name) for name in tree(self.source) if not name.endswith('.png')]
+        # Several files are uploaded at once, so the order varies
+        self.assertEqual(sorted(progress.path for progress in events if progress.path), sorted([*paths, *names]))
+        self.assertEqual({progress.status for progress in events if progress.path}, {BackupStatus.BACKING_UP})
 
     def test_cancelled_upload_is_removed(self):
         upload = sftp._upload

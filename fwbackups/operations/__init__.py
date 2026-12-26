@@ -45,8 +45,8 @@ class Result(Enum):
 class Progress:
     """What an operation is doing. status is a BackupStatus or RestoreStatus, or None
     before it starts. While there are paths to back up, current is the number of the
-    one it is at, out of total. path is the file or folder that is restored now, if
-    that is known."""
+    one it is at, out of total. path is the file or folder that is copied now, if that
+    is known."""
     status: Enum = None
     current: int = 0
     total: int = 0
