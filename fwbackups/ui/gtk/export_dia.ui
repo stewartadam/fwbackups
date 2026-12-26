@@ -9,6 +9,7 @@
     <property name="icon-name">edit-copy-symbolic</property>
     <property name="title" translatable="yes">Export Sets</property>
     <signal name="close-request" handler="hide"/>
+    <signal name="response" handler="on_export_dia_response"/>
     <child internal-child="content_area">
       <object class="GtkBox" id="vbox10">
         <property name="orientation">vertical</property>

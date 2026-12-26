@@ -117,10 +117,7 @@ def read(path):
 @contextlib.contextmanager
 def choosePath(path):
     """Chooses this path when the user is asked for a file or folder"""
-    with mock.patch.object(widgets, 'PathDia') as dialog:
-        dialog.return_value.run.return_value = Gtk.ResponseType.ACCEPT
-        dialog.return_value.get_filename.return_value = path
-        dialog.return_value.get_filenames.return_value = [path]
+    with mock.patch.object(widgets, 'choosePaths', lambda parent, title, action, onChosen, **kwargs: onChosen([path])):
         yield
 
 
@@ -270,12 +267,19 @@ def manageSets():
 
     exported = os.path.join(restored, 'exported')
     os.mkdir(exported)
-    with mock.patch.object(widgets, 'GenericDia') as dialog, choosePath(exported):
-        dialog.return_value.run.return_value = Gtk.ResponseType.OK
+    dialog = app.ui.export_dia
+    with choosePath(exported):
+        activate('export_sets1')
+        expect(dialog.get_visible(), True)
         with expectDialogs('Sets exported'):
-            activate('export_sets1')
+            dialog.response(Gtk.ResponseType.OK)
+        expect(dialog.get_visible(), False)
+        activate('export_sets1')
         with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=Gtk.ResponseType.YES):
-            activate('export_sets1')
+            dialog.response(Gtk.ResponseType.OK)
+    activate('export_sets1')
+    dialog.response(Gtk.ResponseType.CANCEL)
+    expect(dialog.get_visible(), False)
     expect(sorted(os.listdir(exported)), ['docs.conf', 'docs1.conf', 'docs_copy.conf', 'old.conf'])
     expect(read(os.path.join(exported, 'docs.conf')), original)
 
@@ -290,6 +294,29 @@ def manageSets():
     click('main2RestoreSetButton')
     expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
     click('restoreCloseButton')
+
+
+def browseButtons():
+    """Chooses a folder or file with each button for that"""
+    for button, entry in (('backupset2FolderBrowseButton', 'backupset2LocalFolderEntry'),
+                          ('main3FolderBrowseButton', 'main3LocalFolderEntry'),
+                          ('preferencesCustomizeTempDirBrowseButton', 'preferencesCustomizeTempDirEntry'),
+                          ('restore1ArchiveBrowseButton', 'restore1ArchiveEntry'),
+                          ('restore1BrowseButton', 'restore1DestinationEntry'),
+                          ('restore1FolderBrowseButton', 'restore1FolderEntry')):
+        previous = getattr(app.ui, entry).get_text()
+        with choosePath('/chosen'):
+            getattr(app.ui, button).emit('clicked')
+        expect(getattr(app.ui, entry).get_text(), '/chosen')
+        getattr(app.ui, entry).set_text(previous)
+    for page, tree in (('backupset1', 'backupset1PathsTreeview'), ('main3', 'main3Treeview')):
+        rows = getattr(app.ui, tree).get_model()
+        rows.clear()
+        with choosePath('/chosen'):
+            for button in ('AddFolderButton', 'AddFileButton'):  # the same path is only added once
+                getattr(app.ui, page + button).emit('clicked')
+                expect([row[1] for row in rows], ['/chosen'])
+        rows.clear()
 
 
 def backUpOnce():
@@ -476,7 +503,7 @@ def log():
     assert 'a new message' in logText(), logText()
 
     saved = os.path.join(restored, 'saved.log')
-    with mock.patch.object(widgets, 'saveFilename', return_value=saved):
+    with choosePath(saved):
         click('LogViewerSaveToFileButton')
     with open(saved) as fh:
         assert 'a new message' in fh.read()
@@ -496,7 +523,7 @@ def overview():
 
 def run():
     try:
-        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
+        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)

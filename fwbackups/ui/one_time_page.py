@@ -173,17 +173,8 @@ class OneTimePage(Page):
 
     def on_main3FolderBrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Choose folder(s)'), self.ui.main,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.main,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.main3LocalFolderEntry.set_text(destination)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.main, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
+                            lambda paths: self.ui.main3LocalFolderEntry.set_text(paths[0]))
 
     def on_main3TestSettingsButton_clicked(self, widget):
         """Test the remote settings"""

@@ -231,59 +231,54 @@ class SetsPage(Page):
 
     def on_import_sets1_activate(self, widget, user_data):
         """Import Set entry in menu"""
-        widget = Gtk.FileChooserNative.new(_('Choose file(s)'), self.ui.main,
-                                           Gtk.FileChooserAction.OPEN,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose file(s)'), self.ui.main,
-                                     Gtk.FileChooserAction.OPEN, ffilter=['*.conf', _('Configuration files (*.conf)')],
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            oldSetPaths = [path for path in fileDialog.get_filenames()]
-            for oldSetPath in oldSetPaths:
-                # Attempt to use the original set name
-                oldSetName = os.path.basename(os.path.splitext(oldSetPath)[0])
-                setName = oldSetName
-                setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-                # If original set name exists, append a number
-                if os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % setName)):
-                    counter = 1
-                    while True:
-                        setName = "%s%s" % (oldSetName, counter)
-                        setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-                        if os.path.exists(setPath):
-                            counter += 1
-                        else:
-                            break
-                            os.path.join(constants.SETLOC, "%s.conf" % setName)
-                # Load the old set configuration
-                oldSetConf = config.ConfigFile(oldSetPath)
-                if "General" not in oldSetConf.sections():
-                    # Very old configuration file. New sections/structure will be created
-                    setConf = config.BackupSetConf(setPath, True)
-                    paths = []
-                    # Parse the paths section from the pre-1.43.0 config file
-                    for path in oldSetConf.options("paths"):
-                        paths.append(oldSetConf.get("paths", path))
-                    if oldSetConf.get("prefs", "autotar"):
-                        paths.append("/etc")
-                    options = {}
-                    options["PkgListsToFile"] = int(oldSetConf.get('prefs', 'autorpm'))
-                    options["OldToKeep"] = int(oldSetConf.get('prefs', 'tokeep'))
-                    if constants.UID == 0:  # this can only be done if the user is root
-                        options["DiskInfoToFile"] = int(oldSetConf.get('prefs', 'autodiskinfo'))
-                    # Save the options to the new/imported backup set configuration
-                    setConf.save(paths, options, {}, mergeDefaults=True)
-                else:
-                    # The new, post-1.43 config type. The below is in case .conf is in the
-                    # set name, as well as the filename
-                    filecopy.copy(oldSetPath, setPath)
-                    # This imports and validates the configuration automatically
-                    setConf = config.BackupSetConf(setPath)
-            # Now that all sets have been imported, regenerate the crontab to schedule
-            # the new backup sets.
-            self.app.regenerateCrontab()
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.main, _('Choose file(s)'), Gtk.FileChooserAction.OPEN, self._importSets,
+                            onCancelled=self.refresh, pattern=('*.conf', _('Configuration files (*.conf)')))
+
+    def _importSets(self, oldSetPaths):
+        """Imports sets from these files"""
+        for oldSetPath in oldSetPaths:
+            # Attempt to use the original set name
+            oldSetName = os.path.basename(os.path.splitext(oldSetPath)[0])
+            setName = oldSetName
+            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
+            # If original set name exists, append a number
+            if os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % setName)):
+                counter = 1
+                while True:
+                    setName = "%s%s" % (oldSetName, counter)
+                    setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
+                    if os.path.exists(setPath):
+                        counter += 1
+                    else:
+                        break
+                        os.path.join(constants.SETLOC, "%s.conf" % setName)
+            # Load the old set configuration
+            oldSetConf = config.ConfigFile(oldSetPath)
+            if "General" not in oldSetConf.sections():
+                # Very old configuration file. New sections/structure will be created
+                setConf = config.BackupSetConf(setPath, True)
+                paths = []
+                # Parse the paths section from the pre-1.43.0 config file
+                for path in oldSetConf.options("paths"):
+                    paths.append(oldSetConf.get("paths", path))
+                if oldSetConf.get("prefs", "autotar"):
+                    paths.append("/etc")
+                options = {}
+                options["PkgListsToFile"] = int(oldSetConf.get('prefs', 'autorpm'))
+                options["OldToKeep"] = int(oldSetConf.get('prefs', 'tokeep'))
+                if constants.UID == 0:  # this can only be done if the user is root
+                    options["DiskInfoToFile"] = int(oldSetConf.get('prefs', 'autodiskinfo'))
+                # Save the options to the new/imported backup set configuration
+                setConf.save(paths, options, {}, mergeDefaults=True)
+            else:
+                # The new, post-1.43 config type. The below is in case .conf is in the
+                # set name, as well as the filename
+                filecopy.copy(oldSetPath, setPath)
+                # This imports and validates the configuration automatically
+                setConf = config.BackupSetConf(setPath)
+        # Now that all sets have been imported, regenerate the crontab to schedule
+        # the new backup sets.
+        self.app.regenerateCrontab()
         self.refresh()
 
     def _exportSet(self, model, path, iter, dest):
@@ -308,26 +303,24 @@ class SetsPage(Page):
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""
         self.exportView.refresh()
-        exportDialog = widgets.GenericDia(self.ui.export_dia, _('Export Sets'), self.ui.main)
-        response = exportDialog.run()
+        self.ui.export_dia.set_transient_for(self.ui.main)
+        self.ui.export_dia.show()
+
+    def on_export_dia_response(self, dialog, response):
+        """A button in the export dialog, or the dialog was closed"""
+        if response == Gtk.ResponseType.OK:
+            widgets.choosePaths(dialog, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
+                                self._exportSets, onCancelled=dialog.hide)
+            return
         if response == Gtk.ResponseType.HELP:
             self.app.help()
-        elif response == Gtk.ResponseType.OK:
-            widget = Gtk.FileChooserNative.new(_('Choose folder(s)'), self.ui.export_dia,
-                                               Gtk.FileChooserAction.SELECT_FOLDER,
-                                               _("_Open"), _("_Cancel"))
-            fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.export_dia,
-                                         Gtk.FileChooserAction.SELECT_FOLDER,
-                                         multiple=False)
-            response = fileDialog.run()
-            if response == Gtk.ResponseType.ACCEPT:
-                destination = fileDialog.get_filename()
-                self.exportView.liststore.foreach(self._exportSet, destination)
-                self.app.displayInfo(self.ui.export_dia, _('Sets exported'), _('The selected sets were exported successfully.'))
-                fileDialog.destroy()
-            else:
-                fileDialog.destroy()
-        exportDialog.destroy()
+        dialog.hide()
+
+    def _exportSets(self, destinations):
+        """Exports the selected sets to a folder"""
+        self.exportView.liststore.foreach(self._exportSet, destinations[0])
+        self.app.displayInfo(self.ui.export_dia, _('Sets exported'), _('The selected sets were exported successfully.'))
+        self.ui.export_dia.hide()
 
     # EDIT MENU
     def on_edit_set1_activate(self, widget, user_data):
