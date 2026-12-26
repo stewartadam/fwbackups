@@ -247,7 +247,7 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
 
     def call(self, method):
         arguments = [mock.Mock()] if method == self.START else []
-        getattr(self.CLASS, method)(self.page, *arguments)
+        getattr(self.page, method)(*arguments)
 
     def assertFinished(self):
         self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)

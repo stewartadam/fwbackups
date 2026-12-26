@@ -607,11 +607,12 @@ class RestoreSettings:
 
     def __init__(self, options):
         """options is a dictionary with a value for each of the OPTIONS. As in a
-           set, RemotePassword is what encodePassword() returned."""
+           set, RemotePassword is what encodePassword() returned, and spaces around
+           a value don't count: they are easily copied along with a server's name."""
         missing = [option for option in self.OPTIONS if option not in options]
         if missing:
-            raise ValidationError(_("The restore settings lack these options: %s") % ', '.join(missing))
-        self._options = dict(options)
+            raise ValidationError(_("These settings are missing: %s") % ', '.join(missing))
+        self._options = {option: value.strip() if isinstance(value, str) else value for option, value in options.items()}
 
     def getOptions(self):
         """Returns a dictionary of all options and their values"""

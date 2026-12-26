@@ -252,10 +252,14 @@ class RestoreSettingsTest(ConfigTestCase):
         settings.getOptions()['RemotePort'] = 22
         self.assertEqual(settings.getOptions(), self.options)
 
+    def test_spaces_around_values(self):
+        settings = config.RestoreSettings({**self.options, 'RemoteHost': ' server\n', 'Source': '/my files '})
+        self.assertEqual(settings.getOptions(), {**self.options, 'RemoteHost': 'server', 'Source': '/my files'})
+
     def test_missing_options(self):
         with self.assertRaises(config.ValidationError) as caught:
             config.RestoreSettings({option: '' for option in self.options if option not in ('Source', 'RemotePort')})
-        self.assertEqual(caught.exception.value, 'The restore settings lack these options: Source, RemotePort')
+        self.assertEqual(str(caught.exception), 'These settings are missing: Source, RemotePort')
 
     def test_file_of_older_versions_is_deleted(self):
         write(constants.RESTORELOC, '[Options]\nRemotePassword = c2VjcmV0\n')
