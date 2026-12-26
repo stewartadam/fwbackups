@@ -88,6 +88,7 @@ class fwbackupsApp(Adw.Application):
         GLib.set_application_name(_("fwbackups"))
         GLib.set_prgname("fwbackups")
         self.verbose = False
+        self.notificationID = None
         self.setup_cli()
 
     def setup_cli(self):
@@ -443,10 +444,13 @@ class fwbackupsApp(Adw.Application):
         notification.set_title(title)
         notification.set_body(body)
         notification.set_category(category)
-        # The shared ID makes each notification replace the last one. Without it,
-        # GNOME queues them, and when animations are off (such as in a virtual
-        # machine) it only shows a queued one once another notification arrives.
-        self.send_notification('operation', notification)
+        # The notifications of one backup or restore share an ID, so that the one
+        # about its end replaces the one about its start. Otherwise GNOME queues it,
+        # and when animations are off (such as in a virtual machine), it stays
+        # hidden until another notification arrives.
+        if event_type in (constants.EventType.BACKUP_STARTED.name, constants.EventType.RESTORE_STARTED.name):
+            self.notificationID = GLib.uuid_string_random()
+        self.send_notification(self.notificationID, notification)
 
     def _toggleLocked(self, bool, keepSensitive=()):
         """Toggle locking in the UI"""
@@ -2249,7 +2253,7 @@ class fwbackupsApp(Adw.Application):
         self.operationInProgress = True
         self.setStatus(_('Initializing'))
         if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-            self.sendNotification('backup.started', _('Backup started'), _('Starting a set backup operation of \'%(a)s\'') % {'a': name})
+            self.sendNotification(constants.EventType.BACKUP_STARTED.name, _('Backup started'), _('Starting a set backup operation of \'%(a)s\'') % {'a': name})
         self._toggleLocked(True, [self.ui.BackupSetsRadioTool])
         self.main2BackupProgress.startPulse()
         self.main2BackupProgress.set_text(_('Please wait...'))
@@ -2555,7 +2559,7 @@ class fwbackupsApp(Adw.Application):
         self.restore2RestorationProgress.set_fraction(1.0)
         if self.restoreThread.retval is True:
             if int(prefs.get('Preferences', 'ShowNotifications')) == 1:
-                self.sendNotification(constants.EventType.RESTORE_STARTED.name, _('Restore finished'), _('Finished the restore operation'), category='transfer.error')
+                self.sendNotification(constants.EventType.RESTORE_COMPLETE.name, _('Restore finished'), _('Finished the restore operation'), category='transfer.error')
             self.setStatus(_('<span color="dark green">Operation complete</span>'))
             self.restore2RestorationProgress.set_text('')
         elif self.restoreThread.retval == -1 or self.restoreThread.retval is False:  # error
