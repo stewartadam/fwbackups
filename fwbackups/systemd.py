@@ -244,11 +244,17 @@ def schedule(sets):
         _systemctl('enable', '--now', *sorted(timers))
 
 
-def enable_lingering():
-    """Lets timers run while the user is logged out, also after a restart. This keeps the
-    user's other services running too. Users may do this for themselves without a
+def is_lingering():
+    """Returns True if timers run while the user is logged out. Raises SystemdError if
+    that is not known, such as on systems without logind."""
+    return _run('loginctl', 'show-user', str(constants.UID), '--property=Linger').strip() == 'Linger=yes'
+
+
+def set_lingering(enable):
+    """Sets if timers run while the user is logged out, also after a restart. This keeps
+    the user's other services running too. Users may do this for themselves without a
     password. Raises SystemdError."""
-    _run('loginctl', '--no-ask-password', 'enable-linger')
+    _run('loginctl', '--no-ask-password', 'enable-linger' if enable else 'disable-linger')
 
 
 def remove_units():

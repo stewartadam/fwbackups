@@ -19,7 +19,7 @@ The preferences window
 """
 from gi.repository import Gtk
 
-from fwbackups import config, fwlogger, widgets
+from fwbackups import config, fwlogger, systemd, widgets
 from fwbackups.i18n import _
 
 from .page import Page
@@ -34,6 +34,16 @@ class PreferencesWindow(Page):
         self.ui.preferences.show()
         self.ui.preferencesShowNotificationsCheck.set_active(prefs.getboolean('Preferences', 'ShowNotifications'))
         self.ui.preferencesAlwaysShowDebugCheck.set_active(prefs.getboolean('Preferences', 'AlwaysShowDebug'))
+        # Not stored in the preferences: it is a setting of the system. cron always runs
+        # backups while logged out.
+        try:
+            lingering = systemd.is_lingering() if systemd.is_available() else None
+        except systemd.SystemdError as error:
+            self.app.logger.logmsg('DEBUG', str(error))
+            lingering = None
+        self.ui.preferencesLingerCheck.set_visible(lingering is not None)
+        self.lingering = lingering
+        self.ui.preferencesLingerCheck.set_active(bool(lingering))
         tempDir = prefs.get('Preferences', 'TempDir')
         if (tempDir):
             self.ui.preferencesCustomizeTempDirCheck.set_active(True)
@@ -63,6 +73,19 @@ class PreferencesWindow(Page):
         else:
             prefs.set('Preferences', 'AlwaysShowDebug', 0)
             self.app.logger.setLevel(fwlogger.L_INFO)
+
+    def on_preferencesLingerCheck_toggled(self, widget):
+        """Run backups while logged out check"""
+        active = self.ui.preferencesLingerCheck.get_active()
+        if self.lingering is None or active == self.lingering:
+            return  # the window is being filled in
+        try:
+            systemd.set_lingering(active)
+            self.lingering = active
+        except systemd.SystemdError as error:
+            self.app.logger.logmsg('ERROR', str(error))
+            self.app.displayError(self.ui.preferences, _("Could not change if backups run while you are logged out"), str(error))
+            self.ui.preferencesLingerCheck.set_active(self.lingering)
 
     def on_preferencesResetDontShowMeButton_clicked(self, widget, event=None):
         """Resets all "Don't show me again" messages"""

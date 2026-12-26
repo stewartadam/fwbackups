@@ -231,7 +231,7 @@ def _leave_cron(isOurs):
         return
     # cron also runs backups while the user is logged out
     try:
-        systemd.enable_lingering()
+        systemd.set_lingering(True)
     except systemd.SystemdError as error:
         logger.logmsg('WARNING', _("Scheduled backups will not run while you are logged out: {error}").format(error=error))
     error = None
