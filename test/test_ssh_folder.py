@@ -39,7 +39,7 @@ import ssh_server
 import fwbackups
 from fwbackups import config, sftp
 from fwbackups import const as constants
-from fwbackups.operations import backup
+from fwbackups.operations import Result, backup
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 OLD = 1000000000  # 2001-09-09
@@ -108,7 +108,7 @@ class SSHFolderTests(unittest.TestCase):
         messages = []
         logmsg = operation.logger.logmsg
         operation.logger.logmsg = lambda level, message: (messages.append((level, message)), logmsg(level, message))
-        self.assertEqual(operation.start(), expected, messages)
+        self.assertEqual(bool(operation.start()), expected, messages)
         self.messages = messages
         return os.path.join(self.remote, os.path.basename(operation.dest))
 
@@ -307,7 +307,7 @@ class SSHFolderTests(unittest.TestCase):
         def wait():
             finish.set()
             thread.join()
-            self.assertEqual(results, [True])
+            self.assertEqual(results, [Result.SUCCESS])
             self.assertEqual(os.listdir(own), [])
         return wait
 

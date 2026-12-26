@@ -31,7 +31,7 @@ import ssh_server
 
 from fwbackups import config, fwlogger, sftp
 from fwbackups import const as constants
-from fwbackups.operations import backup, restore
+from fwbackups.operations import Result, backup, restore
 
 PASSWORD = 'Tr0ub4dor-&-3'
 
@@ -116,7 +116,7 @@ class CommandTests(SetTestCase):
             operation.ifCancel()
 
         with mock.patch.object(operation, 'backupPaths', cancel):
-            self.assertEqual(operation.start(), -2)
+            self.assertIs(operation.start(), Result.CANCELLED)
         self.assertIsNone(self.read())
 
     def test_failing_commands_are_reported(self):

@@ -26,7 +26,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
-from fwbackups.operations import restore
+from fwbackups.operations import Result, restore
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
 from fwbackups.ui.onetime import OneTimePage
@@ -78,7 +78,7 @@ class OperationTestCase:
     def call(self, method):
         getattr(self.CLASS, method)(self.page)
 
-    def runOperation(self, result=True, cancel=None, createError=None):
+    def runOperation(self, result=Result.SUCCESS, cancel=None, createError=None):
         """Runs the operation in the window and returns the stand-in for it. cancel is
         called while it runs."""
         operation = FakeOperation(result, self.PROGRESS)
@@ -121,11 +121,16 @@ class OperationTestCase:
         self.assertFalse(update(*args))
 
     def test_failed(self):
-        operation = self.runOperation(result=False)
+        operation = self.runOperation(result=Result.FAILED)
         self.assertEqual(self.statuses()[-1], ERROR)
         self.assertEqual(self.notifications(), [self.STARTED, self.FAILED])
         self.assertEqual(operation.cancelOperation.called, self.CANCELLED_AFTER_FAILURE)
         self.assertFinished()
+
+    def test_partial(self):
+        self.runOperation(result=Result.PARTIAL)
+        self.assertEqual(self.statuses()[-1], ERROR)
+        self.assertEqual(self.notifications(), [self.STARTED, self.FAILED])
 
     def test_crashed(self):
         self.runOperation(result=ValueError('broken'))
@@ -135,7 +140,7 @@ class OperationTestCase:
         self.assertFinished()
 
     def test_cancelled(self):
-        operation = self.runOperation(result=SystemExit(), cancel=lambda: self.call(self.CANCEL))
+        operation = self.runOperation(result=Result.CANCELLED, cancel=lambda: self.call(self.CANCEL))
         operation.cancelOperation.assert_called_once_with()
         self.assertEqual(self.statuses(), ['Initializing', 'Working', 'Cancelling...', CANCELLED])
         self.assertEqual(self.notifications(), [self.STARTED, self.WAS_CANCELLED])
@@ -146,7 +151,7 @@ class OperationTestCase:
         self.app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
         # The real sshclient.shutdown() would stop later tests from connecting
         with mock.patch.object(ui.fwlogger, 'shutdown'), mock.patch.object(ui, 'sshclient'):
-            operation = self.runOperation(result=SystemExit(), cancel=lambda: ui.fwbackupsApp.main_close(self.app))
+            operation = self.runOperation(result=Result.CANCELLED, cancel=lambda: ui.fwbackupsApp.main_close(self.app))
         operation.cancelOperation.assert_called_once_with()
         self.app.ui.main.destroy.assert_called_once_with()
 

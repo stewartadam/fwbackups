@@ -37,7 +37,7 @@ from fwbackups import (
 from fwbackups.i18n import _
 
 from .. import const as constants
-from ..operations import backup
+from ..operations import Result, backup
 from . import loader
 
 gi.require_version('Gtk', '4.0')
@@ -48,7 +48,7 @@ from gi.repository import Adw
 
 from .log import LogPage
 from .onetime import OneTimePage
-from .operations import BackupRunner, Notification, Outcome
+from .operations import BackupRunner, Notification
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
 
@@ -1618,15 +1618,15 @@ class fwbackupsApp(Adw.Application):
             started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'),
                                  _('Starting a set backup operation of \'%(a)s\'') % {'a': name}),
             ended={
-                Outcome.COMPLETE: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
-                                               _('Finished the automatic backup operation of set `%(a)s\'') % {'a': name},
-                                               'transfer.complete'),
-                Outcome.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
-                                             _('An error occured while performing the automatic backup operation of set `%(a)s\'') % {'a': name},
-                                             'transfer.error'),
-                Outcome.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
-                                                _('The automatic backup operation of set `%(a)s\' was cancelled') % {'a': name},
-                                                'transfer.error'),
+                Result.SUCCESS: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),
+                                             _('Finished the automatic backup operation of set `%(a)s\'') % {'a': name},
+                                             'transfer.complete'),
+                Result.FAILED: Notification(constants.EventType.BACKUP_ERROR, _('Error during backup'),
+                                            _('An error occured while performing the automatic backup operation of set `%(a)s\'') % {'a': name},
+                                            'transfer.error'),
+                Result.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
+                                               _('The automatic backup operation of set `%(a)s\' was cancelled') % {'a': name},
+                                               'transfer.error'),
             },
             cancelAfterFailure=False)
         self.runner.run(lock=lambda: self._toggleLocked(True, [self.ui.BackupSetsRadioTool]), onStarted=onStarted)

@@ -29,7 +29,7 @@ import weakref
 
 import asyncssh
 
-from fwbackups import sshconfig
+from fwbackups import OperationCancelled, sshconfig
 from fwbackups.i18n import _
 
 
@@ -109,8 +109,7 @@ def _translate(error):
 def _run(coroutine, checkCancel=None):
     """Runs the coroutine on the event loop and returns its result. While it
     runs, checkCancel is called in this thread, if there is one. If that raises an
-    exception, such as SystemExit, the coroutine is cancelled. The exception must
-    not be raised on the event loop, because SystemExit would end it."""
+    exception, such as OperationCancelled, the coroutine is cancelled."""
     try:
         loop = _getLoop()
     except SSHError:
@@ -236,8 +235,8 @@ class SFTPClient:
 
     def get(self, src, dst, checkCancel=None):
         """Downloads the file src to the local path dst, which can't be a folder.
-        checkCancel, if any, is called again and again, and can raise SystemExit
-        to stop. dst is cut off then, but not written to anymore."""
+        checkCancel, if any, is called again and again, and can raise
+        OperationCancelled to stop. dst is cut off then, but not written to anymore."""
         if os.path.isdir(dst):
             raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), dst)
         stopped = threading.Event()
@@ -250,7 +249,7 @@ class SFTPClient:
 
         try:
             _run(get(), checkCancel)
-        except SystemExit:
+        except OperationCancelled:
             stopped.wait(10)
             raise
 

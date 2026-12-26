@@ -27,9 +27,9 @@ import fwbackups
 from fwbackups import config, sftp, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
-from fwbackups.operations import backup, restore
+from fwbackups.operations import Result, backup, restore
 
-from .operations import Notification, Outcome, RestoreRunner
+from .operations import Notification, RestoreRunner
 from .page import Page
 
 
@@ -371,12 +371,12 @@ class RestoreWindow(Page):
             lambda: restore.RestoreOperation(constants.RESTORELOC, self.app.logger),
             started=Notification(constants.EventType.RESTORE_STARTED, _('Restore started'), _('Starting a restore operation')),
             ended={
-                Outcome.COMPLETE: Notification(constants.EventType.RESTORE_COMPLETE, _('Restore finished'),
-                                               _('Finished the restore operation'), 'transfer.error'),
-                Outcome.FAILED: Notification(constants.EventType.RESTORE_ERROR, _('Error during restore'),
-                                             _('An error occured while performing the restore operation'), 'transfer.error'),
-                Outcome.CANCELLED: Notification(constants.EventType.RESTORE_CANCELLED, _('Restore cancelled'),
-                                                _('The restore operation was cancelled'), 'transfer.error'),
+                Result.SUCCESS: Notification(constants.EventType.RESTORE_COMPLETE, _('Restore finished'),
+                                             _('Finished the restore operation'), 'transfer.error'),
+                Result.FAILED: Notification(constants.EventType.RESTORE_ERROR, _('Error during restore'),
+                                            _('An error occured while performing the restore operation'), 'transfer.error'),
+                Result.CANCELLED: Notification(constants.EventType.RESTORE_CANCELLED, _('Restore cancelled'),
+                                               _('The restore operation was cancelled'), 'transfer.error'),
             })
         self.app.runner.run(lock=lambda: self.app._toggleLocked(True, [self.ui.restore]),
                         onStarted=lambda: self.ui.restore2CancelRestoreButton.set_sensitive(True))

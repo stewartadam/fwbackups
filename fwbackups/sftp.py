@@ -22,7 +22,7 @@ import re
 import stat
 import threading
 
-from fwbackups import filecopy, sshclient
+from fwbackups import OperationCancelled, filecopy, sshclient
 from fwbackups.i18n import _
 
 # For the callers of the functions here
@@ -270,10 +270,11 @@ def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=No
     so that isn't an error: a message for each file or folder is added to the
     list attributeErrors, if there is one.
 
-    checkCancel, if any, is called again and again. It can raise SystemExit to
-    stop, and then the file that was being downloaded is removed. checkPath, if
-    any, is called with the local path of everything in a folder. It can raise an
-    OSError to leave that out, or return False if that is not an error."""
+    checkCancel, if any, is called again and again. It can raise
+    OperationCancelled to stop, and then the file that was being downloaded is
+    removed. checkPath, if any, is called with the local path of everything in a
+    folder. It can raise an OSError to leave that out, or return False if that is
+    not an error."""
     if not exists(sftp, src):
         return False
     if isFolder(sftp, src):
@@ -317,7 +318,7 @@ def receiveFile(sftp, src, dst, attributeErrors=None, mode=None, checkCancel=Non
         os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     try:
         sftp.get(src, dst, checkCancel)
-    except SystemExit:
+    except OperationCancelled:
         os.remove(dst)  # it is cut off
         raise
     if mode is not None:

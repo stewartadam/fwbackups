@@ -15,7 +15,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests how tar, rsync and the user's commands are run.
+Tests how tar, rsync and the user's commands are run, and the result of a backup.
 
 Needs tar and rsync, but no network and no SSH server.
 """
@@ -29,7 +29,7 @@ from unittest import mock
 
 from fwbackups import config
 from fwbackups import const as constants
-from fwbackups.operations import backup
+from fwbackups.operations import OperationCancelled, Result, backup
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 SOURCE = os.path.join(SCRATCH, 'source', "it's $HOME `x`")
@@ -88,10 +88,10 @@ class RunCommandTests(unittest.TestCase):
         thread.start()
         self.assertEqual(self.operation.runCommand(['sleep', '30']), (-9, ''))
         thread.join()
-        self.assertRaises(SystemExit, self.operation.ifCancel)
+        self.assertRaises(OperationCancelled, self.operation.ifCancel)
 
 
-class BackupCommandTests(unittest.TestCase):
+class BackupTests(unittest.TestCase):
     def setUp(self):
         self.destination = tempfile.mkdtemp(prefix="it's $HOME ", dir=SCRATCH)
 
@@ -130,3 +130,25 @@ class BackupCommandTests(unittest.TestCase):
         """That doesn't cost the backup"""
         self.assertTrue(self.operation('tar', before="printf 'a\\377b\\n' >&2").start())
         self.assertEqual(len(os.listdir(self.destination)), 1)
+
+    def test_partial(self):
+        operation = self.operation('tar')
+        operation.checkPaths = lambda paths: False
+        self.assertIs(operation.start(), Result.PARTIAL)
+
+    def test_cancelled(self):
+        """However far the backup is, cancelling isn't an error"""
+        for step in ['checkPaths', 'prepareDestination', 'parseCommand', 'backupPaths', 'deleteListFiles']:
+            with self.subTest(step=step):
+                operation = self.operation('tar', before='true')
+                original = getattr(operation, step)
+
+                def cancelDuring(*args, operation=operation, original=original):
+                    operation.cancelOperation()
+                    return original(*args)
+                with mock.patch.object(operation, step, cancelDuring):
+                    self.assertIs(operation.start(), Result.CANCELLED)
+                self.assertEqual(os.listdir(self.destination), [])
+
+    def test_only_success_is_true(self):
+        self.assertEqual([result for result in Result if result], [Result.SUCCESS])

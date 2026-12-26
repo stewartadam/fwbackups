@@ -32,7 +32,7 @@ import test_ssh_folder
 import fwbackups
 from fwbackups import config, fwlogger, hostfiles
 from fwbackups import const as constants
-from fwbackups.operations import backup, restore
+from fwbackups.operations import Result, backup, restore
 
 setUpModule = test_ssh_folder.setUpModule
 write, tree = test_ssh_folder.write, test_ssh_folder.tree
@@ -102,7 +102,7 @@ class HostFilesTests(unittest.TestCase):
                   {'Custom': False, 'Entry': '0 0 * * *'})
         operation = backup.SetBackupOperation(path)
         result, errors = self.run_(operation)
-        self.assertEqual(operation.partial, not result)
+        self.assertIs(result, Result.PARTIAL if errors else Result.SUCCESS)
         return errors, os.path.join(remote, os.path.basename(operation.dest))
 
     def restore(self, source, destination):
@@ -117,7 +117,7 @@ class HostFilesTests(unittest.TestCase):
         result = operation.start()
         self.messages = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'INFO']
         errors = [call.args[1] for call in operation.logger.logmsg.call_args_list if call.args[0] == 'ERROR']
-        self.assertEqual(result, not errors, errors)
+        self.assertEqual(bool(result), not errors, errors)
         return result, '\n'.join(errors)
 
     def test_hidden_folder_makes_the_backup_partial(self):

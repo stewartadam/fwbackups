@@ -27,7 +27,7 @@ import threading
 import unittest
 from unittest import mock
 
-from fwbackups import sftp
+from fwbackups import OperationCancelled, sftp
 
 
 class FakeAttributes:
@@ -164,11 +164,11 @@ class TasksTests(unittest.TestCase):
         def fail():
             for number in range(1000):
                 tasks.add(step, done.append, number)
-            raise SystemExit
+            raise OperationCancelled
 
         step = tasks.step(None, done.append, 'step')
         tasks.add(step, fail)
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(OperationCancelled):
             tasks.finish()
         self.assertNotIn('step', done)
 

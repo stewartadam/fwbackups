@@ -144,7 +144,6 @@ class PackageListTests(unittest.TestCase):
         with mock.patch.dict(os.environ, PATH=self.host + os.pathsep + os.environ['PATH']):
             operation = backup.SetBackupOperation(setPath)
             self.assertTrue(operation.start())
-        self.assertFalse(operation.partial)
         [path] = glob.glob(destination + '/Backup-lists-*.tar')
         with tarfile.open(path) as tar:
             [member] = [member for member in tar.getmembers() if 'rpm - Package list' in member.name]

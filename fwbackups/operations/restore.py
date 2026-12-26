@@ -24,8 +24,17 @@ import time
 from enum import Enum
 
 import fwbackups
-from fwbackups import config, diagnostics, filecopy, hostfiles, operations, sftp
+from fwbackups import (
+    OperationCancelled,
+    config,
+    diagnostics,
+    filecopy,
+    hostfiles,
+    operations,
+    sftp,
+)
 from fwbackups.i18n import _
+from fwbackups.operations import Result
 from fwbackups.operations.backup import LISTS_FOLDER
 
 
@@ -172,9 +181,9 @@ class RestoreOperation(operations.Common):
         self.logger.logmsg('ERROR', _("Can't restore to `%s', because the Flatpak has no access to that folder of your computer. Choose another one, such as a folder in your home folder.") % destination)
         return False
 
-    def start(self):
+    def run(self):
         """Restores a backup. If it is cancelled, what was restored until then
-        stays, and SystemExit is raised."""
+        stays."""
         wasErrors = False
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         if self.options['RemoteSource']:  # check if server settings are OK
@@ -194,32 +203,32 @@ class RestoreOperation(operations.Common):
                 self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
                                               'failed. Please verify the username and password ' +
                                               'and try again.'))
-                return False
+                return Result.FAILED
             elif isinstance(thread.exception, socket.timeout):
                 self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
                                               'Please verify your settings and try again.'))
-                return False
+                return Result.FAILED
             elif isinstance(thread.exception, (socket.gaierror, socket.error)):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
                                               'Error %(a)s: %(b)s' +
                                               '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-                return False
+                return Result.FAILED
             elif isinstance(thread.exception, sftp.SSHError):
                 self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
                                               'because an error occurred: %s' +
                                               '\nPlease verify your settings and try again.') % str(thread.exception))
-                return False
+                return Result.FAILED
         self.ifCancel()
         # source types:     'set' 'local archive' 'local folder'
         #                   'remote archive (SSH)', 'remote folder (SSH)'
 
         # We don't want to raise a hard error, that's already in the log.
-        # So we settle for a simple return false.
+        # So we settle for returning a failure.
         if not self.hostHasDestination():
-            return False
+            return Result.FAILED
         # don't need source type logic, /destination/ is always a folder
         if not self.prepareDestinationFolder(self.options['Destination']):
-            return False
+            return Result.FAILED
         self.logger.logmsg('INFO', _('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
         # Receive files from remote server
         if self.options['RemoteSource']:
@@ -245,7 +254,7 @@ class RestoreOperation(operations.Common):
                 # We are dealing with a remote folder - our job here is done
                 # Either that or an error was encountered above
                 self.logger.logmsg('INFO', _('Finished restore operation'))
-                return not wasErrors
+                return Result.FAILED if wasErrors else Result.SUCCESS
         self._status = RestoreStatus.RESTORING  # restoring
         try:
             if self.options['SourceType'] == 'set':  # we don't know the type
@@ -255,20 +264,20 @@ class RestoreOperation(operations.Common):
                     self.restoreFolder()
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not a file or folder!') % self.options['Source'])
-                    return False
+                    return Result.FAILED
 
             elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
                 if os.path.isfile(self.options['Source']):
                     self.restoreArchive()
                 else:  # oops, something is up
                     self.logger.logmsg('ERROR', _('Source `%s\' is not an archive!') % self.options['Source'])
-                    return False
+                    return Result.FAILED
             else:  # folders
                 if not os.path.isdir(self.options['Source']):
                     self.logger.logmsg('ERROR', _('Source `%s\' is not a folder') % self.options['Source'])
-                    return False
+                    return Result.FAILED
                 if not self.prepareDestinationFolder(self.options['Destination']):
-                    return False
+                    return Result.FAILED
                 self.restoreFolder()
 
             # Clean up transfered files from remote server
@@ -280,7 +289,7 @@ class RestoreOperation(operations.Common):
             reasons = os.fsencode(str(error)).decode('utf-8', 'replace')
             self.logger.logmsg('ERROR', _('Some files or folders could not be restored:\n%s') % reasons)
             wasErrors = True
-        except SystemExit:  # cancelled
+        except OperationCancelled:
             if self.options['RemoteSource']:
                 # The archive that was downloaded
                 try:
@@ -299,4 +308,4 @@ class RestoreOperation(operations.Common):
 
         # All done!
         self.logger.logmsg('INFO', _('Finished restore operation'))
-        return not wasErrors
+        return Result.FAILED if wasErrors else Result.SUCCESS

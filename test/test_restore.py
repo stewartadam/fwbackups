@@ -30,7 +30,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, filecopy, fwlogger
-from fwbackups.operations import restore
+from fwbackups.operations import Result, restore
 
 OLD = 1000000000  # 2001-09-09
 
@@ -365,7 +365,7 @@ class CancelTests(RestoreTestCase):
             ifCancel()
 
         with mock.patch.object(operation, 'ifCancel', cancelLater):
-            self.assertRaises(SystemExit, operation.start)
+            self.assertIs(operation.start(), Result.CANCELLED)
         self.assertEqual(self.errors, [])
         return sorted(os.listdir(self.destination))
 
