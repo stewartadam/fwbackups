@@ -232,7 +232,7 @@ class SSHFolderTests(unittest.TestCase):
         run.assert_not_called()
         staged = execute.call_args.args[0][-1]
         self.assertIn(('ERROR', "The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. "
-                       "Choose another one in the preferences, such as a folder in your home folder." % os.path.dirname(staged)), self.messages)
+                       "Choose another one in the preferences, such as a folder in your home folder." % os.path.dirname(os.path.dirname(staged))), self.messages)
         self.assertFalse(os.path.exists(staged))
         self.assertEqual(os.listdir(self.remote), [])
 
@@ -264,7 +264,8 @@ class SSHFolderTests(unittest.TestCase):
         # Inside the source, like /var/tmp in a backup of /var
         large = os.path.join(self.source, 'large')
         os.mkdir(large)
-        leftover = os.path.join(large, 'Incomplete-Backup-docs-2020-01-01_00-00.tar.gz')
+        own = backup.createOwnTempFolder(large)
+        leftover = os.path.join(own, 'Incomplete-Backup-docs-2020-01-01_00-00.tar.gz')
         staged = []
         upload = sftp._upload
 
@@ -279,8 +280,9 @@ class SSHFolderTests(unittest.TestCase):
                     mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
                     mock.patch.object(sftp, '_upload', recordingUpload):
                 archive = self.backup(Engine=engine)
-                self.assertEqual(staged.pop(), (large, 0o600))
-                self.assertEqual(os.listdir(large), [])
+                self.assertEqual(staged.pop(), (own, 0o600))
+                self.assertEqual(os.listdir(own), [])
+                self.assertEqual(stat.S_IMODE(os.stat(own).st_mode), 0o700)
                 with tarfile.open(archive) as fh:
                     self.assertEqual([name for name in fh.getnames() if 'Incomplete-' in name], [])
 
@@ -291,7 +293,7 @@ class SSHFolderTests(unittest.TestCase):
         executeSub = backup.fwbackups.executeSub
 
         def limitedExecuteSub(command, **options):
-            if "'%s/Incomplete-" % folder in command:
+            if "'%s/%s/Incomplete-" % (folder, backup.OWN_TEMP_NAME) in command:
                 command = "trap '' XFSZ; ulimit -f 100; " + command
             return executeSub(command, **options)
 
@@ -329,7 +331,7 @@ class SSHFolderTests(unittest.TestCase):
                 # Saved, but never as a complete backup
                 self.assertTrue(os.path.basename(archive).startswith('Partial-Backup-docs-'), archive)
                 self.assertEqual(os.listdir(self.remote), [os.path.basename(archive)])
-                self.assertEqual(os.listdir(staging), [])
+                self.assertEqual(os.listdir(os.path.join(staging, backup.OWN_TEMP_NAME)), [])
                 os.remove(archive)
 
     def test_backup_is_private_from_the_start(self):
@@ -352,6 +354,117 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertEqual(set(seen), {mode})
                 self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), mode)
                 self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
+
+    def startOther(self, kind, staging):
+        """Starts a backup of something else and stops in the middle of its upload.
+        Returns a function that lets it finish"""
+        uploading, finish = threading.Event(), threading.Event()
+        path = os.path.join(self.work, 'other-file')
+        write(path)
+        options = {'Engine': 'tar.gz', 'DestinationType': 'remote (ssh)', 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
+                   'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemotePort': listener.getsockname()[1],
+                   'RemoteUsername': 'user', 'PkgListsToFile': 0, 'DiskInfoToFile': 1, 'SingleFilesystem': 0}
+        if kind == 'one-time':
+            conf = config.OneTimeConf(constants.ONETIMELOC, True)
+            conf.save([path], {**conf.getOptions(), **options})
+            operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+        else:
+            setPath = os.path.join(constants.SETLOC, 'other.conf')
+            conf = config.BackupSetConf(setPath, create=True)
+            self.addCleanup(os.remove, setPath)
+            conf.save([path], {**conf.getOptions(), **options}, {'Custom': False, 'Entry': '0 0 * * *'})
+            operation = backup.SetBackupOperation(setPath)
+        createPrivateRemote = operation.createPrivateRemote
+
+        def waitingCreate(*args):
+            uploading.set()
+            finish.wait(60)
+            createPrivateRemote(*args)
+
+        operation.createPrivateRemote = waitingCreate
+        results = []
+        thread = threading.Thread(target=lambda: results.append(operation.start()))
+        thread.start()
+        self.assertTrue(uploading.wait(60))
+        own = os.path.join(staging, backup.OWN_TEMP_NAME)
+        self.assertEqual(sorted(name.split('-')[0] for name in os.listdir(own)), ['Incomplete', 'lists'])
+
+        def wait():
+            finish.set()
+            thread.join()
+            self.assertEqual(results, [True])
+            self.assertEqual(os.listdir(own), [])
+        return wait
+
+    def test_temporary_files_of_other_backups_are_left_out(self):
+        staging = os.path.join(self.source, 'cache [1]')
+        name = 'Incomplete-Backup-other-2026-01-01_10-00.tar.gz'
+        for folder in [staging, os.path.join(self.source, 'sub')]:
+            write(os.path.join(folder, name))  # there it is the user's own file
+        expected = tree(self.source)
+        local = os.path.join(self.work, 'local')
+        link = os.path.join(self.work, 'link')
+        os.symlink('home', link)
+        for kind in ['set', 'one-time']:
+            with mock.patch.object(tempfile, 'tempdir', staging):
+                finish = self.startOther(kind, staging)
+                try:
+                    for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2']:
+                        for place in [{}, {'DestinationType': 'local', 'Destination': local}]:
+                            source = os.path.join(link, 'docs') if place else self.source
+                            with self.subTest(other=kind, engine=engine, **place):
+                                result = self.backup(paths=[source], Engine=engine, DiskInfoToFile=1, **place)
+                                if place:
+                                    result = os.path.join(local, os.path.basename(result))
+                                if engine != 'rsync':
+                                    archive, result = result, tempfile.mkdtemp(dir=self.work)
+                                    with tarfile.open(archive) as fh:
+                                        fh.extractall(result, filter='data')
+                                    os.remove(archive)
+                                self.assertEqual(tree(result + source), expected)
+                                # Its own lists come from the same folder
+                                self.assertIn('Disk Information (lsblk).txt', os.listdir(os.path.join(result, backup.LISTS_FOLDER)))
+                                shutil.rmtree(result)
+                finally:
+                    finish()
+
+    def test_temporary_folder_with_a_backslash(self):
+        staging = os.path.join(self.source, 'a\\b')
+        write(os.path.join(staging, backup.OWN_TEMP_NAME, 'file'))
+        with mock.patch.object(tempfile, 'tempdir', staging):
+            for place in [{}, {'DestinationType': 'local', 'Destination': os.path.join(self.work, 'local')}]:
+                result = self.backup(**place)
+                if place:
+                    result = os.path.join(place['Destination'], os.path.basename(result))
+                self.assertEqual(os.listdir(result + staging), [])
+
+    def test_temporary_folder_of_another_user_is_refused(self):
+        staging = os.path.join(self.work, 'staging')
+        own = os.path.join(staging, backup.OWN_TEMP_NAME)
+        os.mkdir(staging)
+        os.symlink(self.source, own)
+        with mock.patch.object(tempfile, 'tempdir', staging):
+            self.backup(Engine='tar', expected=False)
+            os.remove(own)
+            os.mkdir(own)
+            with mock.patch.object(backup, 'isOwnFolder', return_value=False):
+                self.backup(Engine='tar', expected=False)
+        self.assertIn("The temporary folder `%s' can't be used" % staging, ''.join(message for level, message in self.messages if level == 'ERROR'))
+        self.assertEqual(os.listdir(own), [])
+        self.assertEqual(os.listdir(self.remote), [])
+
+    def test_incremental_backup_drops_temporary_files(self):
+        # Copied while the temporary folder was another one
+        name = os.path.join('tmp', backup.OWN_TEMP_NAME, 'Incomplete-Backup-other-2026-01-01_10-00.tar')
+        local = os.path.join(self.work, 'local')
+        os.mkdir(local)
+        write(os.path.join(self.source, name))
+        options = {'DestinationType': 'local', 'Destination': local, 'Incremental': 1}
+        folder = os.path.join(local, os.path.basename(self.backup(**options)))
+        self.assertIn(name, self.uploaded(folder))
+        with mock.patch.object(tempfile, 'tempdir', os.path.join(self.source, 'tmp')):
+            self.assertEqual(os.path.join(local, os.path.basename(self.backup(**options))), folder)
+        self.assertNotIn(name, self.uploaded(folder))
 
     def test_archive_does_not_contain_itself(self):
         # The temporary folder may be in a folder that is backed up

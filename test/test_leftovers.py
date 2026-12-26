@@ -37,12 +37,13 @@ class LeftoverTests(unittest.TestCase):
         config._setupConf()
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.folder = folder.name
-        self.other = os.path.join(self.folder, 'other')
-        os.mkdir(self.other)
-        for patcher in [mock.patch.object(backup.BackupOperation, 'getStagingFolder', return_value=self.folder),
-                        mock.patch.object(tempfile, 'tempdir', self.folder),
-                        mock.patch.object(backup, 'LARGE_TEMP_FOLDER', self.other)]:
+        otherFolder = os.path.join(folder.name, 'other')
+        os.mkdir(otherFolder)
+        self.folder = backup.createOwnTempFolder(folder.name)
+        self.other = backup.createOwnTempFolder(otherFolder)
+        for patcher in [mock.patch.object(backup.BackupOperation, 'getStagingFolder', return_value=folder.name),
+                        mock.patch.object(tempfile, 'tempdir', folder.name),
+                        mock.patch.object(backup, 'LARGE_TEMP_FOLDER', otherFolder)]:
             patcher.start()
             self.addCleanup(patcher.stop)
         self.logger = mock.MagicMock()
@@ -55,7 +56,7 @@ class LeftoverTests(unittest.TestCase):
     def clean(self):
         """Removes the leftovers and returns the names of the files that stay"""
         backup.removeLeftoverArchives(self.logger)
-        return sorted(name for name in os.listdir(self.folder) if name != 'other')
+        return sorted(os.listdir(self.folder))
 
     def levels(self):
         return [call.args[0] for call in self.logger.logmsg.call_args_list]
@@ -72,7 +73,7 @@ class LeftoverTests(unittest.TestCase):
         self.assertEqual(self.levels(), ['INFO'] * 3)
 
     def test_looks_in_every_folder_that_backups_use(self):
-        self.add('Incomplete-Backup-docs-%s.tar' % DATE, 'other/Incomplete-Backup-docs-%s.tar' % DATE)
+        self.add('Incomplete-Backup-docs-%s.tar' % DATE, os.path.join(self.other, 'Incomplete-Backup-docs-%s.tar' % DATE))
         self.assertEqual(self.clean(), [])
         self.assertEqual(os.listdir(self.other), [])
 
@@ -92,6 +93,18 @@ class LeftoverTests(unittest.TestCase):
         self.add(name)
         with mock.patch.object(constants, 'UID', constants.UID + 1):
             self.assertEqual(self.clean(), [name])
+
+    def test_keeps_files_outside_of_its_own_folder(self):
+        # They are the user's own, also if the folder is a link to them
+        name = 'Incomplete-Backup-docs-%s.tar' % DATE
+        documents = os.path.join(os.path.dirname(self.other), 'documents')
+        os.mkdir(documents)
+        paths = [os.path.join(folder, name) for folder in [os.path.dirname(self.folder), documents]]
+        self.add(*paths)
+        os.rmdir(self.other)
+        os.symlink(documents, self.other)
+        self.clean()
+        self.assertEqual([path for path in paths if not os.path.exists(path)], [])
 
     def test_keeps_archives_of_running_sets(self):
         running = 'Incomplete-Backup-docs-%s.tar' % DATE
