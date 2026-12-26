@@ -29,7 +29,7 @@ from typing import ClassVar
 from unittest import mock
 
 import fwbackups
-from fwbackups import config
+from fwbackups import cli, config, cron, scheduling
 from fwbackups import const as constants
 from fwbackups.operations import backup
 
@@ -118,29 +118,72 @@ class UpgradeTestCase(unittest.TestCase):
         self.assertFalse(prefs.getOptions().showNotifications)
         self.assertTrue(prefs.getOptions().dontShowMe_OldVerWarn)
 
+    def start(self):
+        """Does what the start of the program does. Returns the warnings in the log"""
+        with mock.patch.object(scheduling.fwlogger, 'getLogger') as getLogger:
+            scheduling.upgrade_crontab()
+        config.PrefsConf(create=True)
+        return [call.args[0] for call in getLogger.return_value.warning.call_args_list]
+
+    def test_opening_the_preferences_leaves_the_crontab_alone(self):
+        self.install('1.43.1', PREFS_1_43_1)
+        with mock.patch('fwbackups.cron.read') as read, mock.patch('fwbackups.cron.write') as write:
+            self.assertUpgraded()
+        read.assert_not_called()
+        write.assert_not_called()
+
     def test_schedule_is_upgraded_and_own_entries_are_kept(self):
         for version, prefs in (('1.43.1', PREFS_1_43_1), ('1.43.3rc2', PREFS_1_43_3RC2)):
             with self.subTest(version=version):
                 with open(CRONTAB, 'wb') as fh:
                     fh.write(OWN_ENTRIES + OLD_ENTRY)
                 self.install(version, prefs)
+                self.start()
                 self.assertUpgraded()
                 self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY)
 
-    def test_upgrade_can_be_retried_after_a_failure(self):
-        """Everyone who ran into a crash in the upgrade has half-upgraded preferences"""
+    def test_schedule_is_upgraded_once(self):
+        """Later, entries without the comment are the user's own"""
         self.install('1.43.1', PREFS_1_43_1)
-        with mock.patch('fwbackups.cron.read', side_effect=TypeError), self.assertRaises(TypeError):
-            config.PrefsConf(create=True)
-        self.assertUpgraded()
+        self.start()
+        with open(CRONTAB, 'ab') as fh:
+            fh.write(OLD_ENTRY)
+        self.start()
+        self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY + OLD_ENTRY)
+
+    def test_failure_is_in_the_log(self):
+        for failure in ({'return_value': False}, {'side_effect': cron.CronError('no')}):
+            with self.subTest(failure), mock.patch('fwbackups.cron.write', **failure):
+                self.install('1.43.3rc2', PREFS_1_43_3RC2)
+                self.assertEqual(len(self.start()), 1)
+                self.assertUpgraded()
+                self.assertEqual(self.crontab(), OWN_ENTRIES + OLD_ENTRY)
+
+    def test_command_line(self):
+        """A scheduled backup must run, also if the crontab can't be written"""
+        for written, entry in [(False, OLD_ENTRY), (True, NEW_ENTRY)]:
+            with self.subTest(written=written):
+                self.install('1.43.3rc2', PREFS_1_43_3RC2)
+                with mock.patch('fwbackups.cron.write', **({'wraps': cron.write} if written else {'return_value': False})):
+                    cli.setupLogger(printToo=False)
+                self.assertEqual(self.crontab(), OWN_ENTRIES + entry)
+
+    def test_set_that_cannot_be_scheduled_is_in_the_log(self):
+        self.install('1.43.1', PREFS_1_43_1)
+        constants.SETLOC.joinpath('broken.conf').write_text('broken')
+        self.addCleanup(constants.SETLOC.joinpath('broken.conf').unlink)
+        self.assertIn("'broken'", self.start()[0])
         self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY)
 
-    def test_upgrade_is_not_finished_when_the_crontab_cannot_be_written(self):
-        self.install('1.43.3rc2', PREFS_1_43_3RC2)
-        with mock.patch('fwbackups.cron.write', return_value=False), self.assertRaises(config.ConfigError):
-            config.PrefsConf(create=True)
-        self.assertUpgraded()
-        self.assertEqual(self.crontab(), OWN_ENTRIES + NEW_ENTRY)
+    def test_new_and_damaged_preferences(self):
+        for text in (None, 'damaged'):
+            with self.subTest(text):
+                if text:
+                    constants.PREFSLOC.write_text(text)
+                else:
+                    constants.PREFSLOC.unlink(missing_ok=True)
+                scheduling.upgrade_crontab()
+                self.assertEqual(self.crontab(), OWN_ENTRIES + OLD_ENTRY)
 
     def test_upgrade_without_cron(self):
         # Only sh is found, so not the real crontab either
@@ -149,6 +192,7 @@ class UpgradeTestCase(unittest.TestCase):
         os.symlink(shutil.which('sh'), os.path.join(path, 'sh'))
         self.setEnv(PATH=path)
         self.install('1.43.3rc2', PREFS_1_43_3RC2)
+        self.assertEqual(self.start(), [])
         self.assertUpgraded()
 
 

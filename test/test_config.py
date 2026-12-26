@@ -319,8 +319,7 @@ class OldFilesTest(ConfigTestCase):
         self.assertUpgraded('sets', os.path.join(HERE, 'configs'), setPath('old'), lambda: config.BackupSetConf(setPath('old')))
 
     def test_preferences(self):
-        with mock.patch.object(cron, 'is_available', return_value=False):
-            self.assertUpgraded('prefs', os.path.join(HERE, 'configs', 'prefs'), constants.PREFSLOC, config.PrefsConf)
+        self.assertUpgraded('prefs', os.path.join(HERE, 'configs', 'prefs'), constants.PREFSLOC, config.PrefsConf)
 
 
     def test_steps_start_at_the_version_of_the_file(self):

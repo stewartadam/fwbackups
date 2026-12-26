@@ -277,6 +277,7 @@ class fwbackupsApp(Adw.Application):
             return
 
         # Step 2: Setup the logger
+        scheduling.upgrade_crontab()
         try:
             prefs = config.PrefsConf(create=True)
         except config.ValidationError as error:

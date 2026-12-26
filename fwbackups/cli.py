@@ -25,7 +25,7 @@ import traceback
 
 import fwbackups
 
-from . import config, fwlogger
+from . import config, fwlogger, scheduling
 from . import const as constants
 from .i18n import _
 from .operations import Result, backup
@@ -46,6 +46,7 @@ def setupLogger(verbose=False, printToo=True):
     except config.ConfigError as error:
         print(_('Error: %s') % error, file=sys.stderr)
         sys.exit(constants.EXIT_STATUS_FAILED)
+    scheduling.upgrade_crontab()
     preferences, error = config.readPreferences()
     if verbose or preferences.alwaysShowDebug:
         level = logging.DEBUG
