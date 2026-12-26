@@ -10,6 +10,7 @@ fwbackups/ui/gtk/main.ui
 fwbackups/ui/gtk/menus.ui
 fwbackups/ui/gtk/restore.ui
 fwbackups/ui/__init__.py
+fwbackups/ui/background.py
 fwbackups/ui/loader.py
 fwbackups/ui/log.py
 fwbackups/ui/onetime.py

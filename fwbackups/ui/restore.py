@@ -18,22 +18,25 @@
 The restore window
 """
 import os
-import time
 
 from gi.repository import Gtk
 
-import fwbackups
 from fwbackups import config, sftp, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup, restore
 
+from .background import runInBackground
 from .operations import Notification, RestoreRunner
 from .page import Page
 
 
 class RestoreWindow(Page):
     """Asks which backup to restore and where to, and restores it"""
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.awaitedSet = None  # the name of the set whose backups the server was asked for
 
     def setup(self):
         """Prepares the widgets"""
@@ -105,43 +108,52 @@ class RestoreWindow(Page):
 
     def _populateDates(self, setName):
         """Populates restore1SetDateCombobox with the appropriate backup date entries"""
+        if setName == self.awaitedSet:
+            return
+        self.awaitedSet = None
+        self._lockSource(False)
         self.ui.restore1SetDateCombobox.remove_all()
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
         setConfig = config.BackupSetConf(setPath)
         if setConfig.get('Options', 'DestinationType') == 'remote (ssh)':
-            self.ui.restore1SourceTypeCombobox.set_sensitive(False)
-            self.ui.restore1SetDateCombobox.set_sensitive(False)
+            self.awaitedSet = setName
+            self._lockSource(True)
             self.ui.restore1SetDateCombobox.append_text("Connecting to server, please wait...")
             self.ui.restore1SetDateCombobox.set_active(0)
-            thread = fwbackups.runFuncAsThread(self.getRemoteBackupDates, setConfig)
-            while thread.retval is None:
-                widgets.doGtkEvents()
-                time.sleep(0.01)
-            self.ui.restore1SetDateCombobox.remove_all()
-            # Default to None (see 'if listing == None' check later)
-            listing = None
-            # Check return value
-            if isinstance(thread.retval, list):
-                listing = thread.retval
-            elif isinstance(thread.exception, FileNotFoundError):
-                self.app.displayInfo(self.ui.restore, _("Previous backups could not be found"),
+            runInBackground(self.getRemoteBackupDates, setConfig,
+                            onEnd=lambda thread: self._onRemoteBackupDates(setName, setConfig, thread))
+            return
+        try:
+            destination = setConfig.get('Options', 'Destination')
+            listing = os.listdir(destination)
+        except OSError as error:
+            self.app.logger.logmsg("WARNING", _("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
+            self.app.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
+            return
+        self._showDates(setName, listing)
+
+    def _lockSource(self, locked):
+        """Disables what can't be used until the server has sent the backups of the set"""
+        for widget in (self.ui.restore1SourceTypeCombobox, self.ui.restore1SetDateCombobox, self.ui.restoreStartButton):
+            widget.set_sensitive(not locked)
+
+    def _onRemoteBackupDates(self, setName, setConfig, thread):
+        """Called when getRemoteBackupDates() has ended"""
+        if setName != self.awaitedSet:  # another set was chosen in the meantime
+            return
+        self.awaitedSet = None
+        self.ui.restore1SetDateCombobox.remove_all()
+        self._lockSource(False)
+        if isinstance(thread.retval, list):
+            self._showDates(setName, thread.retval)
+        elif isinstance(thread.exception, FileNotFoundError):
+            self.app.displayInfo(self.ui.restore, _("Previous backups could not be found"),
                                  _("The destination folder for set '%s' was not found.") % setName)
-            else:
-                self.app.displayInfo(self.ui.restore, *sftp.describeError(thread.exception, setConfig.get('Options', 'RemoteHost')))
-            # Restore sensitivity to the widgets
-            self.ui.restore1SourceTypeCombobox.set_sensitive(True)
-            self.ui.restore1SetDateCombobox.set_sensitive(True)
-            # If an error occurred and a listing could not be obtained, return
-            if listing is None:
-                return
         else:
-            try:
-                destination = setConfig.get('Options', 'Destination')
-                listing = os.listdir(destination)
-            except OSError as error:
-                self.app.logger.logmsg("WARNING", _("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
-                self.app.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
-                return
+            self.app.displayInfo(self.ui.restore, *sftp.describeError(thread.exception, setConfig.get('Options', 'RemoteHost')))
+
+    def _showDates(self, setName, listing):
+        """Fills restore1SetDateCombobox with the backups of the set in a folder's listing"""
         # In the order of the combobox, newest first. The engine can change while we
         # still have the old engine's backups, so it comes from each backup's name.
         backups = backup.listBackups(listing, setName)

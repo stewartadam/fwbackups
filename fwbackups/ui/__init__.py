@@ -43,6 +43,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 gi.require_version('Adw', '1')
 from gi.repository import Adw
 
+from .background import runInBackground
 from .log import LogPage
 from .onetime import OneTimePage
 from .preferences import PreferencesWindow
@@ -577,25 +578,24 @@ class fwbackupsApp(Adw.Application):
     # FIXME: When this is run for restore, we should check for write permissions.
 
     def testConnection(self, parent, progress, host, username, password, port, path):
-        """Test connection settings"""
+        """Tests connection settings, and shows the result when it is known"""
         progress.set_pulse_step(0.02)
         progress.startPulse()
-        progress.set_text(_('Creating thread'))
+        progress.set_text(_('Attempting to connect'))
+
+        def onEnd(thread):
+            progress.stopPulse()
+            progress.set_text('')
+            self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s') % str(thread.retval))
+            if thread.retval is True:
+                self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
+            elif thread.retval is False:
+                self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
+            else:
+                self.displayInfo(parent, *sftp.describeError(thread.exception, host))
+
         self.logger.logmsg('DEBUG', _('testConnection(): Creating thread'))
-        thread = fwbackups.runFuncAsThread(sftp.testConnection, host, username, password, port, path)
-        while thread.retval is None:
-            progress.set_text(_('Attempting to connect'))
-            widgets.doGtkEvents()
-            thread.join(0.01)  # without this, the loop keeps a CPU core busy
-        progress.stopPulse()
-        progress.set_text('')
-        self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s') % str(thread.retval))
-        if thread.retval is True:
-            self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
-        elif thread.retval is False:
-            self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
-        else:
-            self.displayInfo(parent, *sftp.describeError(thread.exception, host))
+        runInBackground(sftp.testConnection, host, username, password, port, path, onEnd=onEnd)
 
     ###
     ### MENUS ###

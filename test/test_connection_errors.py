@@ -25,6 +25,7 @@ import socket
 import unittest
 from unittest import mock
 
+import main_loop
 import ssh_server
 
 import fwbackups
@@ -45,6 +46,7 @@ def listBackups(options, folder='/backups'):
               {'Custom': 'False', 'Entry': '0 0 * 1 0'})
     app = mock.MagicMock()
     RestoreWindow(app)._populateDates('docs')
+    main_loop.runUntil(lambda: app.displayInfo.called)
     return app
 
 
@@ -116,6 +118,7 @@ class UnreachableServerTests(unittest.TestCase):
     def test_test_button_in_the_window(self):
         app = mock.MagicMock()
         ui.fwbackupsApp.testConnection(app, None, mock.Mock(), '127.0.0.1', 'user', 'password', self.port, '/backups')
+        main_loop.runUntil(lambda: app.displayInfo.called)
         app.displayInfo.assert_called_once()
         self.assertIn('could not be established', app.displayInfo.call_args.args[1])
 
@@ -153,6 +156,7 @@ class TimeoutTests(unittest.TestCase):
     def test_test_button_in_the_window(self):
         app = mock.MagicMock()
         ui.fwbackupsApp.testConnection(app, None, mock.Mock(), 'nas', 'user', 'password', 22, '/backups')
+        main_loop.runUntil(lambda: app.displayInfo.called)
         app.displayInfo.assert_called_once()
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
 
