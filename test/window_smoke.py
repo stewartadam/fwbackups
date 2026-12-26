@@ -412,7 +412,7 @@ def restoreSources():
     expect(savedRestore(), {'SourceType': 'set', 'Source': os.path.join(restored, names[0]), 'Destination': restored,
                             'RemoteSource': '/backups/' + names[0], **server})
 
-    for error, title in ((OSError('missing'), 'Previous backups could not be found'),
+    for error, title in ((FileNotFoundError('missing'), 'Previous backups could not be found'),
                          (socket.gaierror('no such host'), 'Connection failed'),
                          (ValueError('odd'), 'Unexpected error')):
         activate('restore1')

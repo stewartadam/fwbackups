@@ -19,16 +19,33 @@ Tests that an error in a thread reaches the code that reports it.
 
 Needs GTK 4 and libadwaita, but no display and no SSH server.
 """
+import base64
 import os
 import socket
 import unittest
 from unittest import mock
+
+import ssh_server
 
 import fwbackups
 from fwbackups import config, sftp, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
 from fwbackups.ui.restore import RestoreWindow
+
+
+def listBackups(options, folder='/backups'):
+    """Chooses a set with these options in the restore window. Returns the stand-in for the app."""
+    path = os.path.join(constants.SETLOC, 'docs.conf')
+    if os.path.exists(path):
+        os.remove(path)
+    conf = config.BackupSetConf(path, create=True)
+    conf.save(['/etc'], {**conf.getOptions(), 'DestinationType': 'remote (ssh)', 'RemoteFolder': folder, **options,
+                         'RemotePassword': base64.b64encode(options['RemotePassword'].encode()).decode('ascii')},
+              {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+    app = mock.MagicMock()
+    RestoreWindow(app)._populateDates('docs')
+    return app
 
 
 class PickyError(Exception):
@@ -125,17 +142,21 @@ class TimeoutTests(unittest.TestCase):
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
 
     def test_list_of_backups_in_the_restore_window(self):
-        path = os.path.join(constants.SETLOC, 'docs.conf')
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
-                   'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'tar',
-                   'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
-                   'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '/backups', 'Sparse': 0,
-                   'SingleFilesystem': 0, **self.options, 'RemotePassword': 'cGFzc3dvcmQ='}
-        config.BackupSetConf(path, create=True).save(['/etc'], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
-        app = mock.MagicMock()
-        RestoreWindow(app)._populateDates('docs')
+        app = listBackups(self.options)
         app.displayInfo.assert_called_once()
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
+
+
+class MissingFolderTests(unittest.TestCase):
+    """The connection works, so the message must be about the folder"""
+
+    def test_list_of_backups_in_the_restore_window(self):
+        server = ssh_server.Server()
+        self.addCleanup(server.close)
+        app = listBackups({'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
+                           'RemotePassword': 'secret'}, '/missing')
+        app.displayInfo.assert_called_once()
+        self.assertEqual(app.displayInfo.call_args.args[1], 'Previous backups could not be found')
 
 
 if __name__ == '__main__':
