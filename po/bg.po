@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:51+0000\n"
+"PO-Revision-Date: 2026-12-27 00:15+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Bulgarian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/bg/>\n"
@@ -47,25 +47,33 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups запазва копия на вашите документи, еднократно или по график, и ги "
+"възстановява, когато имате нужда от тях."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Запазвайте архиви на компютъра си, на друг диск или на отдалечен хост чрез "
+"SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Изберете между директно копиране на файловете си и архив, с незадължително "
+"компресиране"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Копирайте само файловете, които са се променили (инкрементален архив) с "
+"директно копиране"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Настройте няколко архива, всеки със собствен график"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -495,7 +503,7 @@ msgstr "%(type)s файлова система, %(free)s свободни от %
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Версия на SSH сървъра: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -1100,6 +1108,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Папката „%s“ няма да бъде възстановена, защото е само информативна. Все пак "
+"можете да я отворите в архива."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1289,13 +1299,15 @@ msgstr "fwbackups работи"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Само %(a)s от %(b)s байта пристигнаха на сървъра"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Ключът на сървъра не съвпада с този във вашия файл known_hosts. Възможно е "
+"някой да се представя за сървъра или той да е инсталиран наново."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
