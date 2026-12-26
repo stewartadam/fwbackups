@@ -1,5 +1,86 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
+|| Version 1.45.0 changes ||
+  * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
+    Changes that may need your attention:
+    - In archives, * and ? in exclusions no longer match files in subfolders,
+      like in direct copies. Use ** for that, as in /home/me/**.log (#231)
+    - Building fwbackups from source now uses uv instead of meson; see
+      INSTALL.md (#160)
+
+    New features and improvements:
+    - Backups to a folder on an SSH server show which file is being uploaded
+      (#226)
+    - Backups are no longer slowed down when tar or rsync prints many warnings
+      (#102)
+    - The window shows which file is being restored (#222)
+    - Restoring archives with many small files is faster (#240)
+    - Include and ProxyJump in ~/.ssh/config now work for SSH backups and
+      restores (#93)
+    - Folder backups and restores over SSH are much faster for many small
+      files (#184)
+    - Messages about failed connections name the server and are the same
+      everywhere (#194)
+    - A backup to an SSH server or a restore from one logs in once, not once
+      for each step (#235)
+    - Manual schedule times are checked when you save a set, with a message
+      that names the wrong field (#122)
+    - fwbackups-runonce can read the SSH password from a file or an
+      environment variable (#203)
+    - fwbackups-runonce accepts --engine=copy for direct copies.
+      --engine=rsync still works (#209)
+    - The log says which sockets, pipes and devices a direct copy over SSH or
+      a restore left out (#232)
+    - The progress of a backup or restore is shown right away, not up to a
+      second later (#196)
+
+    Fixes:
+    - A command before or after a backup no longer makes it fail by printing
+      text that isn't valid UTF-8 (#102)
+    - Temporary package lists are deleted when a backup is cancelled or fails
+      (#195)
+    - One-time backups to a server no longer leave the SSH password in a file
+      in ~/.fwbackups, and a file left by an older version is deleted (#215)
+    - One-time backups that start at the same moment no longer get each
+      other's settings (#215)
+    - The restore window says when a set's folder on the server is missing,
+      instead of blaming the connection (#193)
+    - Restoring from a server no longer leaves the SSH password in a file in
+      ~/.fwbackups, and a file left by an older version is deleted (#212)
+    - Choosing another set while a server is still being asked for the backups
+      of the first one no longer mixes up the two lists (#227)
+    - Restoring a folder from a server no longer hangs if there is a pipe in
+      it (#232)
+    - A set with a damaged schedule can be opened and corrected (#122)
+    - finish saving changes to a set that has a semicolon in its name (#237)
+    - start normally after updating from 1.43.3rc5 or older, even if the
+      crontab can't be updated (#233)
+    - combined short options such as -lv work in fwbackups-run (#202)
+    - report an unknown `--destination-type` as a wrong argument, instead of
+      backing up to a local folder (#218)
+    - report a `--remote-port` that isn't a number as a wrong argument (#218)
+    - fwbackups-run and fwbackups-runonce exit with status 0 after --help
+      (#241)
+    - If the preferences file is damaged, fwbackups now says what is wrong and
+      offers to start with the default preferences, instead of showing no
+      window (#221)
+    - Scheduled backups and the command-line tools now run with the default
+      preferences if the preferences file is damaged, instead of stopping with
+      an error (#225)
+    - Error messages about settings and the crontab no longer appear in extra
+      quotes, with backslashes in them (#208)
+    - The error about a removed set's schedule shows the name of the set
+      (#211)
+    - Closing the window during a backup and answering "No" no longer quits
+      fwbackups (#220)
+    - Closing a message with its close button no longer keeps fwbackups
+      running after you quit (#220)
+
+    Other changes:
+    - Restores use the same code as backups to connect to a server and list
+      backups (#234)
+    - fwbackups now needs AsyncSSH 2.25.0 or later instead of Paramiko (#93)
+
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     - In the Flatpak, "Direct copy" backups of the home folder to a remote host
