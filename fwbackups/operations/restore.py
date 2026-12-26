@@ -114,6 +114,7 @@ class RestoreOperation(operations.Common):
             self.logger.logmsg('INFO', _("Not restoring the folder `%s', because it is only for information. You can still open it in the backup.") % LISTS_FOLDER)
             return False
         self.hostFiles.checkWrite(path)
+        self.setProgress(self.progress.status, path=path)
         return True
 
     def restoreArchive(self):
@@ -140,6 +141,7 @@ class RestoreOperation(operations.Common):
                 if not (member.isdir() and self.hostFiles.hasSharedFolders(target)):
                     errors.append('%s: %s' % (target, error))
                 return None
+            self.setProgress(RestoreStatus.RESTORING, path=target)
             return member
         with ArchiveFile.open(self.options['Source'], 'r') as archive:
             archive.extractall(self.options['Destination'], filter=cancelOrFilter)

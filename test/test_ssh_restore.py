@@ -130,6 +130,15 @@ class SSHRestoreTests(unittest.TestCase):
             self.assertEqual(fh.read(), 'home/docs/sub/secret')
         self.assertEqual(self.messages, [])
 
+    def test_current_file_is_reported(self):
+        operation = self.prepare()
+        paths = []
+        operation.onProgress = lambda progress: paths.append(progress.path)
+        self.assertTrue(operation.start(), self.messages)
+        self.assertEqual(paths[0], None)
+        # Several files are downloaded at once, so the order varies
+        self.assertEqual(sorted(paths[1:]), sorted(os.path.join(self.destination, name) for name in self.MODES))
+
     def test_unsupported_attributes_are_only_a_warning(self):
         # What the destination does support is still restored
         for function, supported in [('os.chmod', {'permissions': False}), ('os.utime', {'dates': False})]:
