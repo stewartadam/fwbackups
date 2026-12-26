@@ -22,7 +22,6 @@ Run with: uv run pytest test/test_cli.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
-import base64
 import json
 import os
 import shutil
@@ -44,21 +43,19 @@ from fwbackups import config, const
 name, changes, *paths = sys.argv[1:]
 config._setupConf()
 conf = config.BackupSetConf(str(const.SETLOC / (name + '.conf')), create=True)
-options = conf.getOptions()
-options.update(json.loads(changes))
-conf.save(paths, options, {'Custom': 'False', 'Entry': '0 0 * * *'})
+conf.save(paths, config.SetOptions(**json.loads(changes)), config.SetTimes())
 """
 
 
 # Runs bin/fwbackups-runonce.py, but only writes down the settings of the backup
 SAVE_ONE_TIME_SETTINGS = """
-import json, runpy, sys
+import dataclasses, json, runpy, sys
 from fwbackups.operations import Result, backup
 
 class Operation:
     def __init__(self, settings, logger):
         with open(output, 'w') as fh:
-            json.dump([settings.getPaths(), settings.getOptions()], fh)
+            json.dump(dataclasses.asdict(settings), fh)
 
     def start(self):
         return Result.SUCCESS
@@ -99,7 +96,7 @@ class CommandLineTests(unittest.TestCase):
                           '--recursive', *paths, self.destination)
 
     def saveSet(self, name, *paths, **options):
-        options = {'Destination': self.destination, 'PkgListsToFile': 0, **options}
+        options = {'destination': self.destination, 'pkgListsToFile': False, **options}
         subprocess.run([sys.executable, '-c', SAVE_SET, name, json.dumps(options), *paths],
                        env=self.env, check=True)
 
@@ -125,46 +122,44 @@ class CommandLineTests(unittest.TestCase):
 
     def test_runonce_options(self):
         """Every option of fwbackups-runonce ends up in the settings of the backup"""
-        defaults = {'DestinationType': 'local', 'Engine': 'tar', 'Recursive': '0', 'BackupHidden': '0',
-                    'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '0', 'SingleFilesystem': '0',
-                    'FollowLinks': '0', 'Incremental': '0', 'Nice': '0', 'Excludes': '', 'RemoteHost': '',
-                    'RemoteUsername': '', 'RemotePassword': '', 'RemotePort': ''}
+        defaults = {'destinationType': 'local', 'engine': 'tar', 'recursive': False, 'backupHidden': False,
+                    'pkgListsToFile': False, 'diskInfoToFile': False, 'sparse': False, 'singleFilesystem': False,
+                    'followLinks': False, 'incremental': False, 'nice': 0, 'excludes': [], 'remoteHost': '',
+                    'remoteUsername': '', 'remotePassword': '', 'remotePort': None}
         output = os.path.join(self.home, 'settings.json')
         # Only the first line counts, without its line ending but with its spaces
         passwordFile = os.path.join(self.home, 'password')
         with open(passwordFile, 'w', encoding='utf-8') as fh:
             fh.write(' pässword 1 \nsecond line\n')
-        fromFile = base64.b64encode(' pässword 1 '.encode()).decode()
-        fromEnvironment = base64.b64encode('pässword 2'.encode()).decode()
         for args, changes in [
                 ([], {}),
-                (['-r'], {'Recursive': '1'}),
-                (['--recursive'], {'Recursive': '1'}),
-                (['-i'], {'BackupHidden': '1'}),
-                (['--hidden'], {'BackupHidden': '1'}),
-                (['-p'], {'PkgListsToFile': '1'}),
-                (['--packages2file'], {'PkgListsToFile': '1'}),
-                (['-d'], {'DiskInfoToFile': '1'}),
-                (['--diskinfo2file'], {'DiskInfoToFile': '1'}),
-                (['-s'], {'Sparse': '1'}),
-                (['--sparse'], {'Sparse': '1'}),
-                (['-ris'], {'Recursive': '1', 'BackupHidden': '1', 'Sparse': '1'}),
-                (['-e', 'rsync'], {'Engine': 'rsync'}),
-                (['-e', 'copy'], {'Engine': 'rsync'}),
-                (['--engine=tar.gz'], {'Engine': 'tar.gz'}),
-                (['-n', '5'], {'Nice': '5'}),
-                (['--nice=19'], {'Nice': '19'}),
-                (['-x', '*.log', '--exclude=cache'], {'Excludes': '*.log\ncache'}),
+                (['-r'], {'recursive': True}),
+                (['--recursive'], {'recursive': True}),
+                (['-i'], {'backupHidden': True}),
+                (['--hidden'], {'backupHidden': True}),
+                (['-p'], {'pkgListsToFile': True}),
+                (['--packages2file'], {'pkgListsToFile': True}),
+                (['-d'], {'diskInfoToFile': True}),
+                (['--diskinfo2file'], {'diskInfoToFile': True}),
+                (['-s'], {'sparse': True}),
+                (['--sparse'], {'sparse': True}),
+                (['-ris'], {'recursive': True, 'backupHidden': True, 'sparse': True}),
+                (['-e', 'rsync'], {'engine': 'rsync'}),
+                (['-e', 'copy'], {'engine': 'rsync'}),
+                (['--engine=tar.gz'], {'engine': 'tar.gz'}),
+                (['-n', '5'], {'nice': 5}),
+                (['--nice=19'], {'nice': 19}),
+                (['-x', '*.log', '--exclude=cache'], {'excludes': ['*.log', 'cache']}),
                 (['--destination-type=remote (ssh)', '--remote-host=127.0.0.1', '--remote-port=1',
                   '--remote-username=me', '--remote-password=secret'],
-                 {'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemotePort': '1',
-                  'RemoteUsername': 'me', 'RemotePassword': 'c2VjcmV0'}),
-                (['--remote-password-file=' + passwordFile], {'RemotePassword': fromFile}),
+                 {'destinationType': 'remote (ssh)', 'remoteHost': '127.0.0.1', 'remotePort': 1,
+                  'remoteUsername': 'me', 'remotePassword': 'secret'}),
+                (['--remote-password-file=' + passwordFile], {'remotePassword': ' pässword 1 '}),
                 (['--remote-password-file=' + passwordFile, '--remote-password=secret'],
-                 {'RemotePassword': 'c2VjcmV0'}),
-                (['environment'], {'RemotePassword': fromEnvironment}),
-                (['environment', '--remote-password-file=' + passwordFile], {'RemotePassword': fromFile}),
-                (['environment', '--remote-password='], {'RemotePassword': ''})]:
+                 {'remotePassword': 'secret'}),
+                (['environment'], {'remotePassword': 'pässword 2'}),
+                (['environment', '--remote-password-file=' + passwordFile], {'remotePassword': ' pässword 1 '}),
+                (['environment', '--remote-password='], {'remotePassword': ''})]:
             with self.subTest(args=args):
                 env = self.env
                 if args[:1] == ['environment']:
@@ -175,10 +170,9 @@ class CommandLineTests(unittest.TestCase):
                 subprocess.run([sys.executable, '-c', SAVE_ONE_TIME_SETTINGS, output, *command], env=env, timeout=60,
                                stdout=subprocess.DEVNULL, check=True)
                 with open(output) as fh:
-                    paths, options = json.load(fh)
-                self.assertEqual({option: str(value) for option, value in options.items()},
-                                 {**defaults, 'Destination': self.destination, 'RemoteFolder': self.destination, **changes})
-                self.assertEqual(paths, [self.missing, self.source])
+                    settings = json.load(fh)
+                self.assertEqual(settings['options'], {**defaults, 'destination': self.destination, 'remoteFolder': self.destination, **changes})
+                self.assertEqual(settings['paths'], [self.source, self.missing])
                 self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups', 'fwbackups-OneTime.conf')))
 
     def test_password_warning(self):
@@ -256,6 +250,7 @@ class CommandLineTests(unittest.TestCase):
                 ('Requires at least one set name', 'fwbackups-run', '--silent'),
                 ('unrecognized arguments: --unknown', 'fwbackups-runonce', '--unknown', self.source, self.destination),
                 ('No such engine `zip\'', 'fwbackups-runonce', local, '--engine=zip', self.source, self.destination),
+                ("No such destination type `remote'", 'fwbackups-runonce', '--destination-type=remote', tar, self.source, self.destination),
                 ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=20', self.source, self.destination),
                 ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=low', self.source, self.destination),
                 ('expected one argument', 'fwbackups-runonce', local, self.source, self.destination, '--engine'),
@@ -315,7 +310,7 @@ class CommandLineTests(unittest.TestCase):
         self.saveSet('good', self.source)
         self.saveSet('partial', self.source, self.missing)
         self.saveSet('empty')
-        self.saveSet('disabled', self.source, Enabled=0)
+        self.saveSet('disabled', self.source, enabled=False)
         with open(os.path.join(self.home, '.fwbackups', 'Sets', 'damaged.conf'), 'w') as fh:
             fh.write('[General]\nVersion = 1\n')
         for status, names, expected in [
@@ -354,7 +349,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_partial_updated_in_place(self):
         """An incremental backup that is still partial may keep its name"""
-        self.saveSet('docs', self.source, self.missing, Engine='rsync', Incremental=1)
+        self.saveSet('docs', self.source, self.missing, engine='rsync', incremental=True)
         os.mkdir(self.destination)
         if time.localtime().tm_sec > 45:  # both runs must be in the same minute
             time.sleep(61 - time.localtime().tm_sec)
@@ -365,7 +360,7 @@ class CommandLineTests(unittest.TestCase):
     def test_cancelled(self):
         """Being told to stop isn't a success"""
         started = os.path.join(self.home, 'started')
-        self.saveSet('docs', self.source, CommandBefore='touch "%s"; sleep 2' % started)
+        self.saveSet('docs', self.source, commandBefore='touch "%s"; sleep 2' % started)
         for number in [signal.SIGINT, signal.SIGTERM]:
             with self.subTest(signal=number):
                 process = subprocess.Popen(self.command('fwbackups-run', '-l', 'docs'), env=self.env,
@@ -382,7 +377,7 @@ class CommandLineTests(unittest.TestCase):
     def test_terminated(self):
         """After being terminated, fwbackups-run leaves out the remaining sets"""
         started = os.path.join(self.home, 'started')
-        self.saveSet('docs', self.source, CommandBefore='touch "%s"; sleep 2' % started)
+        self.saveSet('docs', self.source, commandBefore='touch "%s"; sleep 2' % started)
         self.saveSet('good', self.source)
         for number, expected in [(signal.SIGINT, 1), (signal.SIGTERM, 0)]:
             with self.subTest(signal=number):

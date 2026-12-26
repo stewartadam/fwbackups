@@ -20,6 +20,7 @@ and symbolic links, and doesn't stop at the first error.
 
 The SSH server runs inside the test, on a free local port.
 """
+import dataclasses
 import io
 import os
 import shutil
@@ -93,12 +94,10 @@ class SSHRestoreTests(unittest.TestCase):
 
     def prepare(self, **changes):
         """Returns the operation for a restore"""
-        options = {
-            'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.destination,
-            'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
-            'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote}
-        settings = config.RestoreSettings({**options, **changes})
-        return restore.RestoreOperation(settings)
+        options = config.RestoreSettings(
+            sourceType=config.SourceType.REMOTE_FOLDER, source='', destination=self.destination, remoteHost='127.0.0.1',
+            remotePort=server.port, remoteUsername='user', remotePassword='secret', remoteSource=self.remote)
+        return restore.RestoreOperation(dataclasses.replace(options, **changes))
 
     def restore(self):
         """Runs a restore and returns whether it says that it succeeded"""
@@ -320,7 +319,7 @@ class SSHRestoreTests(unittest.TestCase):
             fh.add(os.path.join(self.remote, 'home', 'docs'), 'docs')
         os.chmod(archive, 0o644)
         local = os.path.join(self.destination, 'backup.tar')
-        operation = self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive)
+        operation = self.prepare(sourceType=config.SourceType.REMOTE_ARCHIVE, source=local, remoteSource=archive)
         modes = []
         extract = restore.ArchiveFile.open
 
@@ -407,7 +406,7 @@ class SSHRestoreTests(unittest.TestCase):
         local = os.path.join(self.destination, 'backup.tar')
         with mock.patch.object(ssh_server.FileServer, 'onOpen', onOpen):
             # The server answers once the restore has noticed that it is cancelled
-            operation = self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive)
+            operation = self.prepare(sourceType=config.SourceType.REMOTE_ARCHIVE, source=local, remoteSource=archive)
             thread = threading.Thread(target=self.cancel, args=(operation, opened.is_set))
             thread.start()
             self.assertTrue(opened.wait(30))
@@ -432,6 +431,6 @@ class SSHRestoreTests(unittest.TestCase):
                 (lambda: os.path.exists(local) and os.path.getsize(local) > 0, []),
                 (lambda: os.path.exists(os.path.join(self.destination, 'a')), ['a'])]:
             with self.subTest(left=left):
-                self.cancel(self.prepare(SourceType='remote archive (SSH)', Source=local, RemoteSource=archive), when)
+                self.cancel(self.prepare(sourceType=config.SourceType.REMOTE_ARCHIVE, source=local, remoteSource=archive), when)
                 self.assertEqual(os.listdir(self.destination), left)
                 self.assertTrue(os.path.exists(archive))

@@ -311,7 +311,7 @@ class fwbackupsApp(Adw.Application):
             if self.verbose >= 1:
                 # one -v used: print to console
                 fwlogger.setPrintToo(True)
-            if self.verbose >= 2 or int(prefs.get('Preferences', 'AlwaysShowDebug')) == 1:
+            if self.verbose >= 2 or prefs.getOptions().alwaysShowDebug:
                 # two -v used: use debug log level instead
                 level = logging.DEBUG
             self.logger.setLevel(level)
@@ -349,29 +349,29 @@ class fwbackupsApp(Adw.Application):
             crontab = fh.read()
         if not re.search('.*fwbackups.*', crontab):
             return
-        if int(prefs.get('Preferences', 'DontShowMe_OldVerWarn')) == 0:
+        if not prefs.getOptions().dontShowMe_OldVerWarn:
             self.displayInfo(self.ui.main, _("Previous installation of fwbackups 1.42.x or older detected"),
                              _("Because of certain major changes in fwbackups, your configuration must be imported manually. To do this, run fwbackups as the root user and select <i>File > Import</i> from the menu to import your old configuration.\nIf this action is not completed, the backups from version 1.42.x <b>will not run automatically</b>.\n<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."),
-                             onClosed=lambda dontShowMe: self._dontShowAgain('DontShowMe_OldVerWarn', dontShowMe),
+                             onClosed=lambda dontShowMe: self._dontShowAgain(dontShowMe, dontShowMe_OldVerWarn=True),
                              dontShowMe=True)
         if constants.UID == 0:
             self._cleanSystemCrontab(crontab)
 
-    def _dontShowAgain(self, preference, chosen):
-        """Saves whether the user chose not to see a message again"""
+    def _dontShowAgain(self, chosen, **preference):
+        """Saves preference if the user chose not to see a message again"""
         if chosen:
-            config.PrefsConf().set('Preferences', preference, 1)
+            config.PrefsConf().update(**preference)
 
     def _checkCronAvailable(self, prefs):
         """Warn if cron is not installed, as scheduled backups will not run"""
         if cron.is_available():
             return
         self.logger.warning(_('cron was not found on this system; scheduled backups will not run'))
-        if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
+        if prefs.getOptions().dontShowMe_CronMissing:
             return
         self.displayWarning(self.ui.main, _("Scheduled backups will not run"),
                             _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."),
-                            onClosed=lambda dontShowMe: self._dontShowAgain('DontShowMe_CronMissing', dontShowMe),
+                            onClosed=lambda dontShowMe: self._dontShowAgain(dontShowMe, dontShowMe_CronMissing=True),
                             dontShowMe=True)
 
     # These return at once. The functions they are given are called when the user has
@@ -415,8 +415,7 @@ class fwbackupsApp(Adw.Application):
         """
         Trigger an OS notification
         """
-        prefs = config.PrefsConf()
-        if not prefs.getboolean('Preferences', 'ShowNotifications'):
+        if not config.PrefsConf().getOptions().showNotifications:
             return
         notification = Gio.Notification()
         notification.set_title(title)

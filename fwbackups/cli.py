@@ -46,8 +46,8 @@ def setupLogger(verbose=False, printToo=True):
     except config.ConfigError as error:
         print(_('Error: %s') % error, file=sys.stderr)
         sys.exit(constants.EXIT_STATUS_FAILED)
-    prefs, error = config.readPreferences()
-    if verbose or str(prefs['AlwaysShowDebug']) == '1':
+    preferences, error = config.readPreferences()
+    if verbose or preferences.alwaysShowDebug:
         level = logging.DEBUG
     else:
         level = logging.INFO
@@ -207,21 +207,6 @@ def run(arguments=None):
 def runOnce(arguments=None):
     """fwbackups-runonce: backs up paths to a destination with the given options"""
     fwbackups.useSharedTempFolder()
-    # set the defaults
-    options = {}
-    options["Recursive"] = 0
-    options["BackupHidden"] = 0
-    options["PkgListsToFile"] = 0
-    options["DiskInfoToFile"] = 0
-    options["Sparse"] = 0
-    options["SingleFilesystem"] = 0
-    options["FollowLinks"] = 0
-    options["Incremental"] = 0
-    options["Nice"] = 0
-    options["RemoteHost"] = ''
-    options["RemoteUsername"] = ''
-    options["RemotePassword"] = ''
-    options["RemotePort"] = ''
     parser = ArgumentParser(
         'fwbackups-runonce', _('%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination'),
         _("""Path(s) is a space-separated list of the paths to back up.
@@ -259,18 +244,19 @@ the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n'
     arguments = parser.parse(arguments)
     verbose = arguments.verbose
     paths = arguments.rest
-    excludes = arguments.exclude
-    options["Recursive"] = int(arguments.recursive)
-    options["BackupHidden"] = int(arguments.hidden)
-    options["PkgListsToFile"] = int(arguments.packages2file)
-    options["DiskInfoToFile"] = int(arguments.diskinfo2file)
-    options["Sparse"] = int(arguments.sparse)
+    engine = destinationType = None
     if arguments.engine is not None:
-        if arguments.engine not in ['tar', 'tar.gz', 'tar.bz2', 'copy', 'rsync']:
+        try:
+            # The settings call a direct copy rsync. Older versions only know that name.
+            engine = config.Engine.RSYNC if arguments.engine == 'copy' else config.Engine(arguments.engine)
+        except ValueError:
             exitWithUsageError(_('No such engine `%s\'') % arguments.engine)
-        # The settings call a direct copy rsync, also when it is uploaded over
-        # SFTP. Older versions only know that name.
-        options["Engine"] = 'rsync' if arguments.engine == 'copy' else arguments.engine
+    if arguments.destination_type is not None:
+        try:
+            destinationType = config.DestinationType(arguments.destination_type)
+        except ValueError:
+            exitWithUsageError(_("No such destination type `%s'") % arguments.destination_type)
+    nice = 0
     if arguments.nice is not None:
         try:
             nice = int(arguments.nice)
@@ -280,13 +266,6 @@ the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n'
             exitWithUsageError(_('Nice value must be an integer between -20 and 19'))
         if constants.UID != 0 and nice < 0:
             exitWithUsageError(_('You must be root to set a niceness below 0'))
-        options["Nice"] = arguments.nice
-    if arguments.destination_type is not None:
-        options["DestinationType"] = arguments.destination_type
-    if arguments.remote_host is not None:
-        options["RemoteHost"] = arguments.remote_host
-    if arguments.remote_username is not None:
-        options["RemoteUsername"] = arguments.remote_username
     # The password on the command line wins, then the file, then the environment
     password = arguments.remote_password
     if password is not None:
@@ -301,20 +280,38 @@ the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n'
             exitWithUsageError(_('Could not read the password file: %s') % error)
     if password is None:
         password = os.environ.get('FWBACKUPS_REMOTE_PASSWORD')
-    if password is not None:
-        options["RemotePassword"] = config.encodePassword(password)
-    if arguments.remote_port is not None:
-        options["RemotePort"] = arguments.remote_port
-    options["Excludes"] = '\n'.join(excludes)
+    remotePort = None
+    if arguments.remote_port:
+        try:
+            remotePort = int(arguments.remote_port)
+        except ValueError:
+            exitWithUsageError(_('Invalid port: %s') % arguments.remote_port)
     if len(paths) < 2:
         exitWithUsageError(_('Requires at least one path to backup and a destination'))
     runner = BackupRunner(setupLogger(verbose))
-    # FIXME: Why both? Make RemoteDestination == Destination
-    options["Destination"] = paths[-1]
-    options["RemoteFolder"] = paths[-1]
-    if "DestinationType" not in options:
+    if destinationType is None:
         exitWithUsageError(_('Destination type was not specified'))
-    if "Engine" not in options:
+    if engine is None:
         exitWithUsageError(_('An engine was not specified'))
+    options = config.BackupOptions(
+        destinationType=destinationType,
+        # FIXME: Why both? Make remoteFolder == destination
+        destination=paths[-1],
+        remoteFolder=paths[-1],
+        recursive=arguments.recursive,
+        backupHidden=arguments.hidden,
+        pkgListsToFile=arguments.packages2file,
+        diskInfoToFile=arguments.diskinfo2file,
+        sparse=arguments.sparse,
+        singleFilesystem=False,
+        followLinks=False,
+        incremental=False,
+        engine=engine,
+        nice=nice,
+        excludes=arguments.exclude,
+        remoteHost=arguments.remote_host or '',
+        remoteUsername=arguments.remote_username or '',
+        remotePassword=password or '',
+        remotePort=remotePort)
     settings = config.OneTimeSettings(paths[:-1], options)
     sys.exit(runner.run(backup.OneTimeBackupOperation, settings))

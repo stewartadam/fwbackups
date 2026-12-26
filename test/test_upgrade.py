@@ -113,10 +113,10 @@ class UpgradeTestCase(unittest.TestCase):
 
     def assertUpgraded(self):
         prefs = config.PrefsConf(create=True)
-        self.assertEqual(prefs.get('General', 'Version'), fwbackups.__version__)
+        self.assertEqual(config.ConfigFile(constants.PREFSLOC).get('General', 'Version'), fwbackups.__version__)
         # The user's own choices are kept
-        self.assertFalse(prefs.getboolean('Preferences', 'ShowNotifications'))
-        self.assertTrue(prefs.getboolean('Preferences', 'DontShowMe_OldVerWarn'))
+        self.assertFalse(prefs.getOptions().showNotifications)
+        self.assertTrue(prefs.getOptions().dontShowMe_OldVerWarn)
 
     def test_schedule_is_upgraded_and_own_entries_are_kept(self):
         for version, prefs in (('1.43.1', PREFS_1_43_1), ('1.43.3rc2', PREFS_1_43_3RC2)):
@@ -192,17 +192,18 @@ class SetUpgradeTests(unittest.TestCase):
         for attempt in ['upgrade', 'reload']:
             with self.subTest(attempt):
                 conf = config.BackupSetConf(path)
-                self.assertEqual(conf.get('General', 'Version'), fwbackups.__version__)
+                saved = config.ConfigFile(path).generateDict()
+                self.assertEqual(saved['General']['Version'], fwbackups.__version__)
                 self.assertEqual(conf.getPaths(), self.PATHS)
-                self.assertEqual({name: conf.getOptions()[name] for name in options}, options)
-                self.assertEqual(conf.get('Times', 'Custom'), 'True')
-                self.assertEqual(' '.join(conf.get('Times', 'Entry').split(' ')[:5]), self.ENTRY)
+                self.assertEqual({name: saved['Options'][name] for name in options}, options)
+                self.assertTrue(conf.getTimes().custom)
+                self.assertEqual(' '.join(conf.getTimes().entry.split(' ')[:5]), self.ENTRY)
                 # Backups went into other filesystems until 1.43.8-rc3 added the option
-                self.assertEqual(conf.get('Options', 'SingleFilesystem'), '0')
+                self.assertFalse(conf.getOptions().singleFilesystem)
         # These are what a backup uses
         operation = backup.SetBackupOperation(path, logger=mock.Mock())
-        self.assertEqual(operation.options['RemotePassword'], password)
-        self.assertEqual(operation.options['OldToKeep'], int(float(options['OldToKeep'])))
+        self.assertEqual(operation.options.remotePassword, password)
+        self.assertEqual(operation.options.oldToKeep, int(float(options['OldToKeep'])))
 
     def test_1_43_1(self):
         # This had no remote backups yet

@@ -21,6 +21,7 @@ replaces a full one.
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder.
 """
+import dataclasses
 import errno
 import os
 import shutil
@@ -83,15 +84,12 @@ class InterruptedBackupTests(unittest.TestCase):
             pass
         process.wait()
 
-    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after='', excludes=''):
-        options = {'BackupHidden': 1, 'CommandAfter': after, 'CommandBefore': '',
-                   'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
-                   'Enabled': 1, 'Engine': engine, 'Excludes': excludes, 'FollowLinks': 0,
-                   'Incremental': incremental, 'Nice': 0, 'OldToKeep': keep, 'PkgListsToFile': 0,
-                   'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
-                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after='', excludes=()):
+        options = config.SetOptions(
+            commandAfter=after, destination=self.destination, engine=engine, excludes=list(excludes),
+            incremental=incremental, oldToKeep=keep, pkgListsToFile=False, singleFilesystem=False)
         setConf = config.BackupSetConf(os.path.join(constants.SETLOC, '%s.conf' % name), create=True)
-        setConf.save(list(paths), options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        setConf.save(list(paths), options, config.SetTimes(entry='0 0 * 1 0'))
 
     def addBackup(self, name, engine='tar'):
         """Creates a stand-in for a backup that an earlier run made"""
@@ -241,7 +239,7 @@ class InterruptedBackupTests(unittest.TestCase):
 
     def test_empty_backup_without_errors_is_kept(self):
         # Only / itself, so there is nothing in the backup folder
-        self.saveSet('rsync', paths=['/'], excludes='/?*')
+        self.saveSet('rsync', paths=['/'], excludes=['/?*'])
         operation = self.operation()
         self.assertTrue(operation.start())
         self.assertEqual(os.listdir(self.destination), [os.path.basename(operation.dest)])
@@ -427,7 +425,7 @@ class InterruptedBackupTests(unittest.TestCase):
         def createPkgLists():
             return [os.path.join(operation.createListsFolder(), 'gone')]
         with mock.patch.object(operation, 'createPkgLists', createPkgLists):
-            operation.options['PkgListsToFile'] = True
+            operation.options = dataclasses.replace(operation.options, pkgListsToFile=True)
             self.assertTrue(operation.start())
         self.assertEqual(len(self.listing('Backup-')), 1)
 
@@ -443,17 +441,14 @@ class InterruptedBackupTests(unittest.TestCase):
             operation = self.operation()
             with self.subTest(backupPaths=backupPaths), mock.patch.object(tempfile, 'tempdir', temp), \
                     mock.patch.object(operation, 'backupPaths', side_effect=backupPaths) as run:
-                operation.options['PkgListsToFile'] = operation.options['DiskInfoToFile'] = True
+                operation.options = dataclasses.replace(operation.options, pkgListsToFile=True, diskInfoToFile=True)
                 self.assertFalse(operation.start())
                 self.assertIn(operation.listsPath, run.call_args.args[0])
                 self.assertEqual(os.listdir(os.path.join(temp, backup.OWN_TEMP_NAME)), [])
 
     def test_one_time_same_minute(self):
         """A second one-time backup doesn't write to the first one's file"""
-        options = {'BackupHidden': 1, 'Destination': self.destination, 'DestinationType': 'local',
-                   'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
-                   'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
-                   'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        options = config.BackupOptions(destination=self.destination, pkgListsToFile=False)
         operation = backup.OneTimeBackupOperation(config.OneTimeSettings([SOURCE], options))
         open(operation.workDest, 'w').close()
         self.assertFalse(operation.start())
@@ -479,15 +474,15 @@ class InterruptedBackupTests(unittest.TestCase):
         with socket.create_server(('127.0.0.1', 0)) as unused:
             port = unused.getsockname()[1]
         for name, paths, changes in [
-                ('destination', [SOURCE], {'Destination': os.path.join(blocked, 'folder')}),
-                ('server', [SOURCE], {'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemotePort': port,
-                                      'RemoteUsername': 'user', 'RemoteFolder': '/backups'}),
+                ('destination', [SOURCE], {'destination': os.path.join(blocked, 'folder')}),
+                ('server', [SOURCE], {'destinationType': 'remote (ssh)', 'remoteHost': '127.0.0.1', 'remotePort': port,
+                                      'remoteUsername': 'user', 'remoteFolder': '/backups'}),
                 ('no paths', [], {})]:
             with self.subTest(name):
                 self.saveSet('tar', after=after)
                 path = os.path.join(constants.SETLOC, 'docs.conf')
                 conf = config.BackupSetConf(path)
-                conf.save(paths, {**conf.getOptions(), **changes}, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+                conf.save(paths, dataclasses.replace(conf.getOptions(), **changes), config.SetTimes(entry='0 0 * 1 0'))
                 self.assertFalse(backup.SetBackupOperation(path).start())
                 with open(output) as fh:
                     self.assertEqual(fh.read(), '0\n')

@@ -22,12 +22,12 @@ import time
 
 from gi.repository import Gtk
 
-import fwbackups
 from fwbackups import config, scheduling, sshconfig, widgets
 from fwbackups import const as constants
+from fwbackups.config import DestinationType, Engine
 from fwbackups.i18n import _
 
-from .page import Page, limitNiceScale
+from .page import COMPRESSED_ENGINES, DESTINATION_TYPES, Page, limitNiceScale
 
 
 class SetConfigurationWindow(Page):
@@ -108,7 +108,7 @@ class SetConfigurationWindow(Page):
         tables[active].set_sensitive(True)
 
         # disable incremental for remote
-        if active == 1:
+        if DESTINATION_TYPES[active] == DestinationType.REMOTE:
             self.ui.backupset4IncrementalCheck.set_active(False)
             self.ui.backupset4IncrementalCheck.set_sensitive(False)
         else:
@@ -192,7 +192,7 @@ class SetConfigurationWindow(Page):
     def on_backupset4EngineRadio2_toggled(self, widget):
         """Set the sensibility of Incremental"""
         if self.ui.backupset4EngineRadio2.get_active() and \
-           self.ui.backupset2DestinationTypeCombobox.get_active() != 1:
+           DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
         else:
             self.ui.backupset4IncrementalCheck.set_sensitive(False)
@@ -342,42 +342,37 @@ class SetConfigurationWindow(Page):
         self.ui.backupset1NameEntry.set_text(setConf.getSetName())
         self._setDefaults()
         self.pathView.refresh(setConf)
+        times = setConf.getTimes()
         try:
-            self._showSchedule(setConf.get('Times', 'Entry'), setConf.get('Times', 'Custom').strip() != 'False')
+            self._showSchedule(times.entry, times.custom)
         except scheduling.ScheduleError:
             self.app.displayInfo(self.ui.backupset,
                                  _("Error parsing configuration file"),
                                  _("fwbackups will use the default times instead."))
             self._setDefaultTimes()
         # Restore destination
-        cron_is_custom = setConf.get('Options', 'DestinationType')
-        if cron_is_custom == 'local':
-            # stupid hack because the combobox may not change but
-            # the notebook is reset in setdefaults
-            self.ui.backupset2DestinationTypeCombobox.set_active(1)
-            self.ui.backupset2DestinationTypeCombobox.set_active(0)
-        elif cron_is_custom == 'remote (ssh)':
-            self.ui.backupset2DestinationTypeCombobox.set_active(0)
-            self.ui.backupset2DestinationTypeCombobox.set_active(1)
-        else:
-            raise fwbackups.fwbackupsError(_('Unknown destination type `%s\'') % cron_is_custom)
-        self.ui.backupset2HostEntry.set_text(setConf.get('Options', 'RemoteHost'))
-        self.port.set(setConf.get('Options', 'RemotePort'))
-        self.ui.backupset2UsernameEntry.set_text(setConf.get('Options', 'RemoteUsername'))
-        self.ui.backupset2PasswordEntry.set_text(config.decodePassword(setConf.get('Options', 'RemotePassword')))
-        self.ui.backupset2RemoteFolderEntry.set_text(setConf.get('Options', 'RemoteFolder'))
-        cron_is_custom = setConf.get('Options', 'Destination')
-        self.ui.backupset2LocalFolderEntry.set_text(cron_is_custom)
+        options = setConf.getOptions()
+        # Choose another row first: the notebook was reset in setdefaults, and it
+        # only follows if the combobox changes
+        row = DESTINATION_TYPES.index(options.destinationType)
+        self.ui.backupset2DestinationTypeCombobox.set_active(1 - row)
+        self.ui.backupset2DestinationTypeCombobox.set_active(row)
+        self.ui.backupset2HostEntry.set_text(options.remoteHost)
+        self.port.set(options.remotePort)
+        self.ui.backupset2UsernameEntry.set_text(options.remoteUsername)
+        self.ui.backupset2PasswordEntry.set_text(options.remotePassword)
+        self.ui.backupset2RemoteFolderEntry.set_text(options.remoteFolder)
+        self.ui.backupset2LocalFolderEntry.set_text(options.destination)
 
         # Restore options
-        self.ui.backupset4EnableCheck.set_active(setConf.get('Options', 'Enabled') == '1')
-        self.ui.backupset4RecursiveCheck.set_active(setConf.get('Options', 'Recursive') == '1')
-        self.ui.backupset4PkgListsToFileCheck.set_active(setConf.get('Options', 'PkgListsToFile') == '1')
-        self.ui.backupset4DiskInfoToFileCheck.set_active(setConf.get('Options', 'DiskInfoToFile') == '1')
-        self.ui.backupset4BackupHiddenCheck.set_active(setConf.get('Options', 'BackupHidden') == '1')
-        self.ui.backupset4SingleFilesystemCheck.set_active(setConf.get('Options', 'SingleFilesystem') == '1')
-        self.ui.backupset4SparseCheck.set_active(setConf.get('Options', 'Sparse') == '1')
-        self.ui.backupset4FollowLinksCheck.set_active(setConf.get('Options', 'FollowLinks') == '1')
+        self.ui.backupset4EnableCheck.set_active(options.enabled)
+        self.ui.backupset4RecursiveCheck.set_active(options.recursive)
+        self.ui.backupset4PkgListsToFileCheck.set_active(options.pkgListsToFile)
+        self.ui.backupset4DiskInfoToFileCheck.set_active(options.diskInfoToFile)
+        self.ui.backupset4BackupHiddenCheck.set_active(options.backupHidden)
+        self.ui.backupset4SingleFilesystemCheck.set_active(options.singleFilesystem)
+        self.ui.backupset4SparseCheck.set_active(options.sparse)
+        self.ui.backupset4FollowLinksCheck.set_active(options.followLinks)
 
         # The following options may be enabled depending on the engine selection
         # We don't want any UI leftovers from the last time we opened a set, so
@@ -386,31 +381,24 @@ class SetConfigurationWindow(Page):
         self.ui.backupset4CompressCheck.set_active(False)
         self.ui.backupset4CompressCheck.emit('toggled')  # unsets the combobox
         # Check the engine types
-        cron_is_custom = setConf.get('Options', 'Engine')
-        if cron_is_custom == "tar":
-            self.ui.backupset4EngineRadio1.set_active(True)
-        elif cron_is_custom == "rsync":
+        if options.engine == Engine.RSYNC:
             self.ui.backupset4EngineRadio2.set_active(True)
-            y = setConf.get('Options', 'Incremental')
-            if y == '1':
+            if options.incremental:
                 self.ui.backupset4IncrementalCheck.set_active(True)
-        elif cron_is_custom == "tar.gz":
+        else:
             self.ui.backupset4EngineRadio1.set_active(True)
-            self.ui.backupset4CompressCheck.set_active(True)
-            self.ui.backupset4CompressCombo.set_active(0)
-        elif cron_is_custom == "tar.bz2":
-            self.ui.backupset4EngineRadio1.set_active(True)
-            self.ui.backupset4CompressCheck.set_active(True)
-            self.ui.backupset4CompressCombo.set_active(1)
+            if options.engine in COMPRESSED_ENGINES:
+                self.ui.backupset4CompressCheck.set_active(True)
+                self.ui.backupset4CompressCombo.set_active(COMPRESSED_ENGINES.index(options.engine))
         # This ensures that incremental is at the proper sensitivity even if rsync
         # wasn't clicked on/off
         self.ui.backupset4EngineRadio2.emit('toggled')
-        self.ui.backupset4OldToKeepSpin.set_value(float(setConf.get('Options', 'OldToKeep')))
+        self.ui.backupset4OldToKeepSpin.set_value(options.oldToKeep)
         # Advanced entries
-        self.ui.backupset5NiceScale.set_value(float(setConf.get('Options', 'Nice')))
-        self.ui.backupset5CommandBeforeEntry.set_text(setConf.get('Options', 'CommandBefore'))
-        self.ui.backupset5CommandAfterEntry.set_text(setConf.get('Options', 'CommandAfter'))
-        self.ui.backupset5ExcludesTextview.get_buffer().set_text(setConf.get('Options', 'Excludes'))
+        self.ui.backupset5NiceScale.set_value(options.nice)
+        self.ui.backupset5CommandBeforeEntry.set_text(options.commandBefore)
+        self.ui.backupset5CommandAfterEntry.set_text(options.commandAfter)
+        self.ui.backupset5ExcludesTextview.get_buffer().set_text('\n'.join(options.excludes))
 
     def saveConfiguration(self, setConf):
         """Save all the information to a .conf file, add to crontab"""
@@ -422,67 +410,55 @@ class SetConfigurationWindow(Page):
             path = self.pathView.liststore.get_value(treeiter, 1)
             paths.append(path)
             treeiter = self.pathView.liststore.iter_next(treeiter)
-        times = {"Custom": not self.ui.backupset3EasyConfigExpander.get_expanded(),
-                 "Entry": str(self._enteredSchedule())}
-        # Configure the Options dict
-        options = {}
+        times = config.SetTimes(custom=not self.ui.backupset3EasyConfigExpander.get_expanded(),
+                                entry=str(self._enteredSchedule()))
         # Destination
-        t = self.ui.backupset2DestinationTypeCombobox.get_active()
-        if t == 0:
-            dtype = 'local'
-        elif t == 1:
-            dtype = 'remote (ssh)'
-        options["DestinationType"] = dtype
-        options["RemoteHost"] = self.ui.backupset2HostEntry.get_text()
-        options["RemoteUsername"] = self.ui.backupset2UsernameEntry.get_text()
-        options["RemotePassword"] = config.encodePassword(self.ui.backupset2PasswordEntry.get_text())
-        options["RemotePort"] = self.port.get()
-        options["RemoteFolder"] = self.ui.backupset2RemoteFolderEntry.get_text()
-        options["Destination"] = self.ui.backupset2LocalFolderEntry.get_text()
-        # Save options
-        options["Enabled"] = int(self.ui.backupset4EnableCheck.get_active())
-        options["Recursive"] = int(self.ui.backupset4RecursiveCheck.get_active())
-        options["PkgListsToFile"] = int(self.ui.backupset4PkgListsToFileCheck.get_active())
-        options["DiskInfoToFile"] = int(self.ui.backupset4DiskInfoToFileCheck.get_active())
-        options["BackupHidden"] = int(self.ui.backupset4BackupHiddenCheck.get_active())
-        options["SingleFilesystem"] = int(self.ui.backupset4SingleFilesystemCheck.get_active())
-        options["Sparse"] = int(self.ui.backupset4SparseCheck.get_active())
-        options["FollowLinks"] = int(self.ui.backupset4FollowLinksCheck.get_active())
-        options["Incremental"] = int(self.ui.backupset4IncrementalCheck.get_active())
-        if self.ui.backupset4EngineRadio1.get_active():
-            engine = 'tar'
-            # did we enable compression?
-            if self.ui.backupset4CompressCheck.get_active():
-                active = self.ui.backupset4CompressCombo.get_active()
-                if active == 0:
-                    engine += '.gz'
-                elif active == 1:
-                    engine += '.bz2'
-        elif self.ui.backupset4EngineRadio2.get_active():
-            engine = 'rsync'
-        options["Engine"] = engine
-        options["CommandBefore"] = self.ui.backupset5CommandBeforeEntry.get_text()
-        options["CommandAfter"] = self.ui.backupset5CommandAfterEntry.get_text()
-        options["OldToKeep"] = self.ui.backupset4OldToKeepSpin.get_value()
+        dtype = DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()]
+        if self.ui.backupset4EngineRadio2.get_active():
+            engine = Engine.RSYNC
+        elif self.ui.backupset4CompressCheck.get_active():
+            engine = COMPRESSED_ENGINES[self.ui.backupset4CompressCombo.get_active()]
+        else:
+            engine = Engine.TAR
         start, end = self.ui.backupset5ExcludesTextview.get_buffer().get_bounds()
-        options["Excludes"] = self.ui.backupset5ExcludesTextview.get_buffer().get_text(start, end, False)
         nice = int(self.ui.backupset5NiceScale.get_value())
-        options["Nice"] = nice
         # Incase they copied configs with a niceness preset, reset it to 0
         # so the backup doesn't fail before it starts.
         if constants.UID != 0 and nice < 0:
-            options["Nice"] = 0
+            nice = 0
+        options = config.SetOptions(
+            destinationType=dtype,
+            remoteHost=self.ui.backupset2HostEntry.get_text(),
+            remoteUsername=self.ui.backupset2UsernameEntry.get_text(),
+            remotePassword=self.ui.backupset2PasswordEntry.get_text(),
+            remotePort=self.port.get(),
+            remoteFolder=self.ui.backupset2RemoteFolderEntry.get_text(),
+            destination=self.ui.backupset2LocalFolderEntry.get_text(),
+            enabled=self.ui.backupset4EnableCheck.get_active(),
+            recursive=self.ui.backupset4RecursiveCheck.get_active(),
+            pkgListsToFile=self.ui.backupset4PkgListsToFileCheck.get_active(),
+            diskInfoToFile=self.ui.backupset4DiskInfoToFileCheck.get_active(),
+            backupHidden=self.ui.backupset4BackupHiddenCheck.get_active(),
+            singleFilesystem=self.ui.backupset4SingleFilesystemCheck.get_active(),
+            sparse=self.ui.backupset4SparseCheck.get_active(),
+            followLinks=self.ui.backupset4FollowLinksCheck.get_active(),
+            incremental=self.ui.backupset4IncrementalCheck.get_active(),
+            engine=engine,
+            commandBefore=self.ui.backupset5CommandBeforeEntry.get_text(),
+            commandAfter=self.ui.backupset5CommandAfterEntry.get_text(),
+            oldToKeep=int(self.ui.backupset4OldToKeepSpin.get_value()),
+            excludes=self.ui.backupset5ExcludesTextview.get_buffer().get_text(start, end, False).split('\n'),
+            nice=nice)
         # Finally, save all the information
         setConf.save(paths, options, times)
 
     def on_backupsetApplyButton_clicked(self, widget):
         """Apply changes to backupset"""
-        active = self.ui.backupset2DestinationTypeCombobox.get_active()
-        if active == 0:  # local
+        if DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
             if not self.ui.backupset2LocalFolderEntry.get_text():
                 self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
                 return
-        elif active == 1:  # remote
+        else:
             host = self.ui.backupset2HostEntry.get_text()
             if not host or not (self.ui.backupset2UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
                     or not self.ui.backupset2RemoteFolderEntry.get_text():

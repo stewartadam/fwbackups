@@ -53,7 +53,7 @@ def test_settings_of_1_43_8_keep_their_values(tmp_path):
     # fwbackups 1.43.8 wrote 1.43.8-rc4 in its settings
     setPath = str(tmp_path / 'docs.conf')
     for path, load in ((setPath, lambda: config.BackupSetConf(setPath, create=True).getOptions()),
-                       (constants.PREFSLOC, lambda: config.PrefsConf(create=True).getPreferences())):
+                       (constants.PREFSLOC, lambda: config.PrefsConf(create=True).getOptions())):
         values = load()
         current = readText(path)
         line = f'Version = {fwbackups.__version__}\n'

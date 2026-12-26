@@ -21,11 +21,12 @@ from gi.repository import Gtk
 
 from fwbackups import config, sshconfig, widgets
 from fwbackups import const as constants
+from fwbackups.config import DestinationType, Engine
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
-from .page import Page, limitNiceScale
+from .page import COMPRESSED_ENGINES, DESTINATION_TYPES, Page, limitNiceScale
 
 
 class OneTimePage(Page):
@@ -95,12 +96,11 @@ class OneTimePage(Page):
         """Next button on One Time backup"""
         currentPage = self.ui.main3ControlNotebook.get_current_page()
         if currentPage == 1:  # switching 3rd > 4th (last configurable page)
-            active = self.ui.main3DestinationTypeCombobox.get_active()
-            if active == 0:  # local
+            if DESTINATION_TYPES[self.ui.main3DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
                 if not self.ui.main3LocalFolderEntry.get_text():
                     self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
                     return
-            elif active == 1:  # remote
+            else:
                 host = self.ui.main3HostEntry.get_text()
                 if not host or not (self.ui.main3UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
                         or not self.ui.main3RemoteFolderEntry.get_text():
@@ -137,7 +137,7 @@ class OneTimePage(Page):
         self.ui.main3HidePasswordCheck.set_active(True)
         self.ui.main3PkgListsToFileCheck.set_active(False)
         self.ui.main3DiskInfoToFileCheck.set_active(False)
-        self.port.set('')
+        self.port.set(None)
         self.app._toggleLocked(False)
         self.app.setStatus(_('Idle'))
 
@@ -198,50 +198,39 @@ class OneTimePage(Page):
             path = self.pathView.liststore.get_value(treeiter, 1)
             paths.append(path)
             treeiter = self.pathView.liststore.iter_next(treeiter)
-        # Configure the Options dict
-        options = {}
         # Destination
-        t = self.ui.main3DestinationTypeCombobox.get_active()
-        if t == 0:
-            dtype = 'local'
-        elif t == 1:
-            dtype = 'remote (ssh)'
-        options["DestinationType"] = dtype
-        options["RemoteHost"] = self.ui.main3HostEntry.get_text()
-        options["RemoteUsername"] = self.ui.main3UsernameEntry.get_text()
-        options["RemotePassword"] = config.encodePassword(self.ui.main3PasswordEntry.get_text())
-        options["RemotePort"] = self.port.get()
-        options["RemoteFolder"] = self.ui.main3RemoteFolderEntry.get_text()
-        options["Destination"] = self.ui.main3LocalFolderEntry.get_text()
-        options["Recursive"] = int(self.ui.main3RecursiveCheck.get_active())
-        options["PkgListsToFile"] = int(self.ui.main3PkgListsToFileCheck.get_active())
-        options["DiskInfoToFile"] = int(self.ui.main3DiskInfoToFileCheck.get_active())
-        options["BackupHidden"] = int(self.ui.main3BackupHiddenCheck.get_active())
-        options["SingleFilesystem"] = int(self.ui.main3SingleFilesystemCheck.get_active())
-        options["Sparse"] = int(self.ui.main3SparseCheck.get_active())
-        options["FollowLinks"] = int(self.ui.main3FollowLinksCheck.get_active())
-        # no incremental for one-time
-        options["Incremental"] = 0
-        if self.ui.main3EngineRadio1.get_active():
-            engine = 'tar'
-            # did we enable compression?
-            if self.ui.main3CompressCheck.get_active():
-                active = self.ui.main3CompressCombo.get_active()
-                if active == 0:
-                    engine += '.gz'
-                elif active == 1:
-                    engine += '.bz2'
-        elif self.ui.main3EngineRadio2.get_active():
-            engine = 'rsync'
-        options["Engine"] = engine
+        dtype = DESTINATION_TYPES[self.ui.main3DestinationTypeCombobox.get_active()]
+        if self.ui.main3EngineRadio2.get_active():
+            engine = Engine.RSYNC
+        elif self.ui.main3CompressCheck.get_active():
+            engine = COMPRESSED_ENGINES[self.ui.main3CompressCombo.get_active()]
+        else:
+            engine = Engine.TAR
         start, end = self.ui.main3ExcludesTextview.get_buffer().get_bounds()
-        options["Excludes"] = self.ui.main3ExcludesTextview.get_buffer().get_text(start, end, False)
         nice = int(self.ui.main3NiceScale.get_value())
-        options["Nice"] = nice
         # Incase they copied configs with a niceness preset, reset it to 0
         # so the backup doesn't fail before it starts.
         if constants.UID != 0 and nice < 0:
-            options["Nice"] = 0
+            nice = 0
+        options = config.BackupOptions(
+            destinationType=dtype,
+            remoteHost=self.ui.main3HostEntry.get_text(),
+            remoteUsername=self.ui.main3UsernameEntry.get_text(),
+            remotePassword=self.ui.main3PasswordEntry.get_text(),
+            remotePort=self.port.get(),
+            remoteFolder=self.ui.main3RemoteFolderEntry.get_text(),
+            destination=self.ui.main3LocalFolderEntry.get_text(),
+            recursive=self.ui.main3RecursiveCheck.get_active(),
+            pkgListsToFile=self.ui.main3PkgListsToFileCheck.get_active(),
+            diskInfoToFile=self.ui.main3DiskInfoToFileCheck.get_active(),
+            backupHidden=self.ui.main3BackupHiddenCheck.get_active(),
+            singleFilesystem=self.ui.main3SingleFilesystemCheck.get_active(),
+            sparse=self.ui.main3SparseCheck.get_active(),
+            followLinks=self.ui.main3FollowLinksCheck.get_active(),
+            incremental=False,  # not for one-time backups
+            engine=engine,
+            excludes=self.ui.main3ExcludesTextview.get_buffer().get_text(start, end, False).split('\n'),
+            nice=nice)
         return config.OneTimeSettings(paths, options)
 
     def startBackup(self):

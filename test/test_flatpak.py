@@ -20,6 +20,7 @@ of the sandbox. Skipped everywhere else.
 
 Needs pgrep on the host.
 """
+import dataclasses
 import os
 import shutil
 import subprocess
@@ -101,8 +102,8 @@ class CancelTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 path = os.path.join(constants.SETLOC, engine + '.conf')
                 conf = config.BackupSetConf(path, create=True)
-                conf.save([self.source], {**conf.getOptions(), 'Destination': self.destination, 'Engine': engine, 'PkgListsToFile': 0},
-                          {'Custom': False, 'Entry': '0 0 * * *'})
+                conf.save([self.source], dataclasses.replace(conf.getOptions(), destination=self.destination, engine=engine, pkgListsToFile=False),
+                          config.SetTimes())
                 operation = backup.SetBackupOperation(path)
                 thread = threading.Thread(target=operation.start)
                 thread.start()
@@ -138,8 +139,8 @@ class PrivateFolderTests(unittest.TestCase):
                 if os.path.exists(path):
                     os.remove(path)
                 conf = config.BackupSetConf(path, create=True)
-                conf.save([source], {**conf.getOptions(), 'Destination': folder, 'Engine': engine, 'PkgListsToFile': 0},
-                          {'Custom': False, 'Entry': '0 0 * * *'})
+                conf.save([source], dataclasses.replace(conf.getOptions(), destination=folder, engine=engine, pkgListsToFile=False),
+                          config.SetTimes())
                 self.assertIs(backup.SetBackupOperation(path).start(), Result.FAILED)
                 self.assertEqual(os.listdir(folder), [])
 
@@ -180,8 +181,7 @@ class HostFilesTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, source)
         for destination in ['/etc/restored', '/usr/restored', '/app/restored']:
             with self.subTest(destination=destination):
-                settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), 'Source': source,
-                                                   'Destination': destination, 'SourceType': 'local folder'})
+                settings = config.RestoreSettings(source=source, destination=destination, sourceType=config.SourceType.LOCAL_FOLDER)
                 self.assertIs(restore.RestoreOperation(settings).start(), Result.FAILED)
                 self.assertFalse(os.path.exists(destination))
 
@@ -190,6 +190,6 @@ class HostFilesTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, destination)
         path = os.path.join(constants.SETLOC, 'etc.conf')
         conf = config.BackupSetConf(path, create=True)
-        conf.save(['/etc/passwd', '/usr/bin/env'], {**conf.getOptions(), 'Destination': destination, 'Engine': 'tar', 'PkgListsToFile': 0},
-                  {'Custom': False, 'Entry': '0 0 * * *'})
+        conf.save(['/etc/passwd', '/usr/bin/env'], dataclasses.replace(conf.getOptions(), destination=destination, engine='tar', pkgListsToFile=False),
+                  config.SetTimes())
         self.assertIs(backup.SetBackupOperation(path).start(), Result.SUCCESS)

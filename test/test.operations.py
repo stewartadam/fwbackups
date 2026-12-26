@@ -118,48 +118,45 @@ except ValueError:
   print(_("The port field can only contain numbers. Please try again."))
   sys.exit(1)
 username = prompt_or_env('FWBACKUPS_TEST_SSH_USER', _("Username [%s]: ") % USER, USER)
-raw_password = os.environ.get('FWBACKUPS_TEST_SSH_PASSWORD')
-if raw_password is None:
-  raw_password = getpass(prompt=_("Password: "))
-password = base64.b64encode(raw_password.encode('ascii')).decode('ascii')
+password = os.environ.get('FWBACKUPS_TEST_SSH_PASSWORD')
+if password is None:
+  password = getpass(prompt=_("Password: "))
 remotefolder = prompt_or_env('FWBACKUPS_TEST_REMOTE_FOLDER', _("Remote folder [%s]: ") % DESTDIR_RESTORE, DESTDIR_RESTORE)
 
 options = {}
-options["BackupHidden"] = 1
-options["CommandAfter"] = ""
-options["CommandBefore"] = ""
-options["Destination"] = DESTDIR_BACKUP
-options["DiskInfoToFile"] = 0
-options["Enabled"] = 1
-options["Excludes"] = ""
-options["FollowLinks"] = 0
-options["Incremental"] = 0
-options["Nice"] = 0
-options["OldToKeep"] = 99
-options["PkgListsToFile"] = 1
-options["Recursive"] = 1
-options["RemoteFolder"] = remotefolder
-options["RemoteHost"] = hostname
-options["RemotePassword"] = password
-options["RemotePort"] = port
-options["RemoteUsername"] = username
-options["Sparse"] = "0"
-options["SingleFilesystem"] = 0
-times = {}
-times["Custom"] = "False"
-times["Entry"] = "0 0 * 1 0"
+options["backupHidden"] = True
+options["commandAfter"] = ""
+options["commandBefore"] = ""
+options["destination"] = DESTDIR_BACKUP
+options["diskInfoToFile"] = False
+options["enabled"] = True
+options["excludes"] = []
+options["followLinks"] = False
+options["incremental"] = False
+options["nice"] = 0
+options["oldToKeep"] = 99
+options["pkgListsToFile"] = True
+options["recursive"] = True
+options["remoteFolder"] = remotefolder
+options["remoteHost"] = hostname
+options["remotePassword"] = password
+options["remotePort"] = int(port)
+options["remoteUsername"] = username
+options["sparse"] = False
+options["singleFilesystem"] = False
+times = config.SetTimes(entry="0 0 * 1 0")
 backupOptions = options
 
 for destType in ["remote (ssh)", "local"]:
   for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
     print(_("*** Running %(a)s backup with engine %(b)s") % {'a': destType, 'b': engine})
-    options["DestinationType"] = destType
-    options["Engine"] = engine
+    options["destinationType"] = destType
+    options["engine"] = engine
     SETPATH = os.path.join(TESTDIR, "backup-%s-%s.conf" % (destType, engine))
     if os.path.exists(SETPATH):
       os.remove(SETPATH)
     setConf = config.BackupSetConf(SETPATH, create=True)
-    setConf.save(paths, options, times)
+    setConf.save(paths, config.SetOptions(**options), times)
     operation = backup.SetBackupOperation(SETPATH)
     fwlogger.setPrintToo(True)
     if not operation.start():
@@ -172,32 +169,32 @@ for destType in ["remote (ssh)", "local"]:
 
 # Remote set backups
 options = {}
-options["RemoteHost"] = hostname
-options["RemotePassword"] = password
-options["RemotePort"] = 22
-options["RemoteUsername"] = username
-options["SourceType"] = "set"
+options["remoteHost"] = hostname
+options["remotePassword"] = password
+options["remotePort"] = 22
+options["remoteUsername"] = username
+options["sourceType"] = config.SourceType.SET
 
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-remote (ssh)-%s" % engine
   print(_("*** Running restore of remote test backup %s") % setName)
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
   setConfig = config.BackupSetConf(SETPATH)
-  remoteFolder = setConfig.get("Options", "RemoteFolder")
-  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  remoteFolder = setConfig.getOptions().remoteFolder
+  client, sftpClient = sftp.connect(hostname, username, password, port)
   listing = sftpClient.listdir(remoteFolder)
   sftpClient.close()
   client.close()
   for backupName in listing:
     if backupName.startswith("%s-%s" % ('Backup', setName)):
-      options["RemoteSource"] = os.path.join(remoteFolder, backupName)
+      options["remoteSource"] = os.path.join(remoteFolder, backupName)
       # Restore into a subdir with backup name
       restoreDestination = os.path.join(DESTDIR_RESTORE, setName)
       os.mkdir(restoreDestination)
-      options["Destination"] = restoreDestination
-      options["Source"] = os.path.join(restoreDestination, backupName)
+      options["destination"] = restoreDestination
+      options["source"] = os.path.join(restoreDestination, backupName)
       break
-  operation = restore.RestoreOperation(config.RestoreSettings(options))
+  operation = restore.RestoreOperation(config.RestoreSettings(**options))
   fwlogger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
@@ -205,12 +202,12 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
 
 # Local set backups
 options = {}
-options["RemoteHost"] = ''
-options["RemotePassword"] = ''
-options["RemotePort"] = 22
-options["RemoteUsername"] = ''
-options["RemoteSource"] = ''
-options["SourceType"] = "set"
+options["remoteHost"] = ''
+options["remotePassword"] = ''
+options["remotePort"] = 22
+options["remoteUsername"] = ''
+options["remoteSource"] = ''
+options["sourceType"] = config.SourceType.SET
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   setName = "backup-local-%s" % engine
   print(_("*** Running restore of local test backup %s") % setName)
@@ -220,10 +217,10 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
       # Restore into a subdir with backup name
       restoreDestination = os.path.join(DESTDIR_RESTORE, setName)
       os.mkdir(restoreDestination)
-      options["Destination"] = restoreDestination
-      options["Source"] = os.path.join(DESTDIR_BACKUP, backupName)
+      options["destination"] = restoreDestination
+      options["source"] = os.path.join(DESTDIR_BACKUP, backupName)
       break
-  operation = restore.RestoreOperation(config.RestoreSettings(options))
+  operation = restore.RestoreOperation(config.RestoreSettings(**options))
   fwlogger.setPrintToo(True)
   if not operation.start():
     raise RuntimeError(_("Restore failed!"))
@@ -234,18 +231,18 @@ print(_("*** Running restore of a local archive"))
 name = "restore-local-archive"
 restoreDestination = os.path.join(DESTDIR_RESTORE, name)
 options = {}
-options["Destination"] = restoreDestination
-options["RemoteHost"] = ''
-options["RemotePassword"] = ''
-options["RemotePort"] = 22
-options["RemoteUsername"] = ''
-options["RemoteSource"] = ''
+options["destination"] = restoreDestination
+options["remoteHost"] = ''
+options["remotePassword"] = ''
+options["remotePort"] = 22
+options["remoteUsername"] = ''
+options["remoteSource"] = ''
 for item in os.listdir(DESTDIR_BACKUP):
   if item.endswith('.tar'):
-    options["Source"] = os.path.join(DESTDIR_BACKUP, item)
-    options["SourceType"] = "local archive"
+    options["source"] = os.path.join(DESTDIR_BACKUP, item)
+    options["sourceType"] = config.SourceType.LOCAL_ARCHIVE
     break
-operation = restore.RestoreOperation(config.RestoreSettings(options))
+operation = restore.RestoreOperation(config.RestoreSettings(**options))
 fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -256,18 +253,18 @@ print(_("*** Running restore of a local folder"))
 name = "restore-local-folder"
 restoreDestination = os.path.join(DESTDIR_RESTORE, name)
 options = {}
-options["Destination"] = restoreDestination
-options["RemoteHost"] = ''
-options["RemotePassword"] = ''
-options["RemotePort"] = 22
-options["RemoteUsername"] = ''
-options["RemoteSource"] = ''
+options["destination"] = restoreDestination
+options["remoteHost"] = ''
+options["remotePassword"] = ''
+options["remotePort"] = 22
+options["remoteUsername"] = ''
+options["remoteSource"] = ''
 for item in os.listdir(DESTDIR_BACKUP):
   if not item.endswith('.tar') and  not item.endswith('.tar.gz') and not item.endswith('.tar.bz2'):
-    options["Source"] = os.path.join(DESTDIR_BACKUP, item)
-    options["SourceType"] = "local folder"
+    options["source"] = os.path.join(DESTDIR_BACKUP, item)
+    options["sourceType"] = config.SourceType.LOCAL_FOLDER
     break
-operation = restore.RestoreOperation(config.RestoreSettings(options))
+operation = restore.RestoreOperation(config.RestoreSettings(**options))
 fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -278,12 +275,12 @@ print(_("*** Running restore of a remote archive (SSH)"))
 name = "restore-remote-archive (SSH)"
 restoreDestination = os.path.join(DESTDIR_RESTORE, name)
 options = {}
-options["Destination"] = restoreDestination
-options["RemoteHost"] = hostname
-options["RemotePassword"] = password
-options["RemotePort"] = 22
-options["RemoteUsername"] = username
-client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+options["destination"] = restoreDestination
+options["remoteHost"] = hostname
+options["remotePassword"] = password
+options["remotePort"] = 22
+options["remoteUsername"] = username
+client, sftpClient = sftp.connect(hostname, username, password, port)
 try:
   listing = sftpClient.listdir(remotefolder)
 finally:
@@ -291,11 +288,11 @@ finally:
   client.close()
 for item in listing:
   if item.endswith('.tar'):
-    options["RemoteSource"] = os.path.join(remotefolder, item)
-    options["Source"] = os.path.join(restoreDestination, item)
-    options["SourceType"] = "remote archive (SSH)"
+    options["remoteSource"] = os.path.join(remotefolder, item)
+    options["source"] = os.path.join(restoreDestination, item)
+    options["sourceType"] = config.SourceType.REMOTE_ARCHIVE
     break
-operation = restore.RestoreOperation(config.RestoreSettings(options))
+operation = restore.RestoreOperation(config.RestoreSettings(**options))
 fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -306,24 +303,24 @@ print(_("*** Running restore of a remote folder (SSH)"))
 name = "restore-remote-folder (SSH)"
 restoreDestination = os.path.join(DESTDIR_RESTORE, name)
 options = {}
-options["Destination"] = restoreDestination
-options["RemoteHost"] = hostname
-options["RemotePassword"] = password
-options["RemotePort"] = 22
-options["RemoteUsername"] = username
-client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+options["destination"] = restoreDestination
+options["remoteHost"] = hostname
+options["remotePassword"] = password
+options["remotePort"] = 22
+options["remoteUsername"] = username
+client, sftpClient = sftp.connect(hostname, username, password, port)
 try:
   listing = sftpClient.listdir(remotefolder)
   for item in listing:
     if sftp.isFolder(sftpClient, os.path.join(remotefolder, item)):
-      options["RemoteSource"] = os.path.join(remotefolder, item)
-      options["Source"] = os.path.join(restoreDestination, item)
-      options["SourceType"] = "remote archive (SSH)"
+      options["remoteSource"] = os.path.join(remotefolder, item)
+      options["source"] = os.path.join(restoreDestination, item)
+      options["sourceType"] = config.SourceType.REMOTE_ARCHIVE
       break
 finally:
   sftpClient.close()
   client.close()
-operation = restore.RestoreOperation(config.RestoreSettings(options))
+operation = restore.RestoreOperation(config.RestoreSettings(**options))
 fwlogger.setPrintToo(True)
 if not operation.start():
   raise RuntimeError(_("Restore failed!"))
@@ -333,11 +330,11 @@ print('\n')
 for destType in ["local", "remote (ssh)"]:
   for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
     print(_("*** Running %(a)s backup of a missing path with engine %(b)s") % {'a': destType, 'b': engine})
-    backupOptions["DestinationType"] = destType
-    backupOptions["Engine"] = engine
+    backupOptions["destinationType"] = destType
+    backupOptions["engine"] = engine
     SETPATH = os.path.join(TESTDIR, "backup-missing-path-%s-%s.conf" % (destType, engine))
     setConf = config.BackupSetConf(SETPATH, create=True)
-    setConf.save(paths + [os.path.join(TESTDIR, "missing")], backupOptions, times)
+    setConf.save(paths + [os.path.join(TESTDIR, "missing")], config.SetOptions(**backupOptions), times)
     operation = backup.SetBackupOperation(SETPATH)
     fwlogger.setPrintToo(True)
     if operation.start():
@@ -346,7 +343,7 @@ for destType in ["local", "remote (ssh)"]:
 
 # Remote backups that are cut off must not count as finished ones
 def remote_listing():
-  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  client, sftpClient = sftp.connect(hostname, username, password, port)
   try:
     return sorted(sftpClient.listdir(interruptedFolder))
   finally:
@@ -358,7 +355,7 @@ def cut_off_put(sftpClient, src, dst, **kwargs):
   """Uploads, but loses the connection before it is done"""
   sent = real_put(sftpClient, src, dst, **kwargs)
   sftpClient._sftp.exit()
-  if backupOptions["Engine"] != "rsync":  # else sftp.put() doesn't raise an error
+  if backupOptions["engine"] != "rsync":  # else sftp.put() doesn't raise an error
     raise EOFError("connection lost")
   return sent
 
@@ -372,20 +369,20 @@ def cancelled_put(sftpClient, src, dst, **kwargs):
 
 real_put = sftp.put
 interruptedFolder = os.path.join(remotefolder, "interrupted")
-backupOptions["DestinationType"] = "remote (ssh)"
-backupOptions["RemoteFolder"] = interruptedFolder
-backupOptions["OldToKeep"] = 0
+backupOptions["destinationType"] = "remote (ssh)"
+backupOptions["remoteFolder"] = interruptedFolder
+backupOptions["oldToKeep"] = 0
 for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   print(_("*** Running interrupted remote backups with engine %s") % engine)
-  backupOptions["Engine"] = engine
+  backupOptions["engine"] = engine
   setName = "backup-interrupted-%s" % engine
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
   setConf = config.BackupSetConf(SETPATH, create=True)
-  setConf.save(paths, backupOptions, times)
+  setConf.save(paths, config.SetOptions(**backupOptions), times)
   extension = "" if engine == "rsync" else ".%s" % engine
   good = "%s-%s-2026-01-01_10-00%s" % ('Backup', setName, extension)
   leftover = "Incomplete-%s-%s-2026-01-02_10-00%s" % ('Backup', setName, extension)
-  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  client, sftpClient = sftp.connect(hostname, username, password, port)
   if sftp.exists(sftpClient, interruptedFolder):
     sftp.rmtree(sftpClient, interruptedFolder)
   sftp.mkdir_p(sftpClient, interruptedFolder)
@@ -423,14 +420,14 @@ def failing_upload(sftpClient, src, dst, stats=None):
 
 
 real_upload = sftp._upload
-backupOptions["OldToKeep"] = 1
+backupOptions["oldToKeep"] = 1
 for engine in ["rsync", "tar"]:
   print(_("*** Running remote backups with errors with engine %s") % engine)
-  backupOptions["Engine"] = engine
+  backupOptions["engine"] = engine
   extension = "" if engine == "rsync" else ".%s" % engine
   setName = "backup-partial-%s" % engine
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
-  client, sftpClient = sftp.connect(hostname, username, raw_password, port)
+  client, sftpClient = sftp.connect(hostname, username, password, port)
   sftp.rmtree(sftpClient, interruptedFolder)
   sftp.mkdir_p(sftpClient, interruptedFolder)
   prefix = "%s-%s-2026-01-" % ('Backup', setName)
@@ -444,7 +441,7 @@ for engine in ["rsync", "tar"]:
     missing = [os.path.join(TESTDIR, "missing")] if errors and engine == "tar" else []
     sftp._upload = failing_upload if errors and engine == "rsync" else real_upload
     setConf = config.BackupSetConf(SETPATH, create=True)
-    setConf.save(paths + missing, backupOptions, times)
+    setConf.save(paths + missing, config.SetOptions(**backupOptions), times)
     operation = backup.SetBackupOperation(SETPATH)
     fwlogger.setPrintToo(True)
     retval = operation.start()

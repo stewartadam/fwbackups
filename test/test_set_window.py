@@ -23,6 +23,7 @@ import collections
 import unittest
 from unittest import mock
 
+from fwbackups import config
 from fwbackups.scheduling import ScheduleError
 from fwbackups.ui.set_configuration import SetConfigurationWindow
 
@@ -114,11 +115,11 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(self.entered(), '0 5 * * *')
 
     def test_damaged_schedule_shows_the_default(self):
-        for entry, custom in (('daily', 'False'), ('daily', 'True'), ('0 0 1,5 * *', 'False')):
+        for entry, custom in (('daily', False), ('daily', True), ('0 0 1,5 * *', False)):
             with self.subTest(entry=entry, custom=custom):
-                settings = {'Entry': entry, 'Custom': custom, 'DestinationType': 'local', 'Engine': 'tar',
-                            'OldToKeep': '1', 'Nice': '0'}
-                conf = mock.Mock(**{'get.side_effect': lambda section, option, settings=settings: settings.get(option, '')})
+                conf = mock.Mock()
+                conf.getTimes.return_value = config.SetTimes(entry=entry, custom=custom)
+                conf.getOptions.return_value = config.SetOptions()
                 for name in ('backupset4CompressCheck', 'backupset4EngineRadio2', 'backupset4OldToKeepSpin',
                              'backupset5ExcludesTextview'):
                     self.ui[name] = mock.Mock()

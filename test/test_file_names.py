@@ -22,6 +22,7 @@ Run with: uv run pytest test/test_file_names.py
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder.
 """
+import dataclasses
 import os
 import shutil
 import subprocess
@@ -113,13 +114,11 @@ class FileNameTests(unittest.TestCase):
         destination, restored = os.path.join(folder, 'backups'), os.path.join(folder, 'restored')
         path = os.path.join(constants.SETLOC, 'names.conf')
         conf = config.BackupSetConf(path, create=True)
-        conf.save([source], {**conf.getOptions(), 'Destination': destination, 'Engine': engine, 'Recursive': recursive,
-                             'PkgListsToFile': 0, 'DiskInfoToFile': 0}, {'Custom': 'False', 'Entry': '0 0 * * *'})
+        conf.save([source], dataclasses.replace(conf.getOptions(), destination=destination, engine=engine, recursive=recursive,
+                             pkgListsToFile=False, diskInfoToFile=False), config.SetTimes())
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(destination)
-        settings = config.RestoreSettings({
-            'SourceType': 'set', 'Source': os.path.join(destination, name), 'Destination': restored,
-            'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
+        settings = config.RestoreSettings(sourceType=config.SourceType.SET, source=os.path.join(destination, name), destination=restored)
         self.assertTrue(restore.RestoreOperation(settings).start())
         return self.contents(os.path.join(restored, source.lstrip('/')))
 

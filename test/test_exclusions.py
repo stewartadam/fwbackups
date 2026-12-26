@@ -54,14 +54,11 @@ class ExclusionTests(unittest.TestCase):
     def backUp(self, engine, excludes):
         """Runs a backup of SOURCE. Returns the names of the files in it"""
         destination = tempfile.mkdtemp(dir=SCRATCH)
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
-                   'Destination': destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
-                   'Enabled': 1, 'Engine': engine, 'Excludes': excludes, 'FollowLinks': 0,
-                   'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
-                   'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
-                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        options = config.SetOptions(
+            destination=destination, engine=engine, excludes=excludes.split('\n'), oldToKeep=0, pkgListsToFile=False,
+            singleFilesystem=False)
         path = os.path.join(constants.SETLOC, 'docs.conf')
-        config.BackupSetConf(path, create=True).save([SOURCE], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        config.BackupSetConf(path, create=True).save([SOURCE], options, config.SetTimes(entry='0 0 * 1 0'))
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(destination)
         self.assertTrue(name.startswith('Backup-docs-'), name)

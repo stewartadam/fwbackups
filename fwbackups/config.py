@@ -20,12 +20,14 @@ Configuration classes for fwbackups
 import base64
 import configparser
 import contextlib
+import dataclasses
 import os
 import re
 import shutil
 import sys
 import tempfile
-from typing import ClassVar
+from enum import Enum, StrEnum, auto
+from typing import ClassVar, NewType
 
 import fwbackups
 from fwbackups.i18n import _
@@ -254,19 +256,195 @@ class ConfigFile(configparser.ConfigParser):
         return True
 
 
+class Engine(StrEnum):
+    """How a backup is stored. The values are in the settings, and those of archives are
+       also the extensions of their names, so they can't be changed."""
+    TAR = 'tar'
+    TAR_GZ = 'tar.gz'
+    TAR_BZ2 = 'tar.bz2'
+    RSYNC = 'rsync'  # a direct copy, also when it is uploaded over SFTP
+
+    @property
+    def isArchive(self):
+        """Whether the backup is a single file, instead of a folder"""
+        return self is not Engine.RSYNC
+
+
+class DestinationType(StrEnum):
+    """Where a backup goes. The values are in the settings, so they can't be changed."""
+    LOCAL = 'local'
+    REMOTE = 'remote (ssh)'
+
+
+class SourceType(Enum):
+    """What to restore"""
+    SET = auto()  # a backup of a set, wherever it is
+    LOCAL_ARCHIVE = auto()
+    LOCAL_FOLDER = auto()
+    REMOTE_ARCHIVE = auto()
+    REMOTE_FOLDER = auto()
+
+
+# A password, which files store in the form that encodePassword() returns
+Password = NewType('Password', str)
+
+# How the value of a field is read from the text in a file, and written to it, by
+# the type of the field
+_CONVERSIONS = {
+    str: (str, str),
+    # Older versions only understand 1 and 0
+    bool: (lambda text: text.lower() in ('1', 'true', 'yes', 'on'), lambda value: str(int(value))),
+    # The set window saved whole numbers as `5.0' until 1.45.0
+    int: (lambda text: int(float(text)), str),
+    int | None: (lambda text: int(text) if text else None, lambda value: '' if value is None else str(value)),
+    # One per line
+    list[str]: (lambda text: text.split('\n') if text else [], '\n'.join),
+    Password: (decodePassword, encodePassword),
+    Engine: (Engine, str),
+    DestinationType: (DestinationType, str),
+}
+
+
+def _fileName(field):
+    """Returns the name in files of a field: remoteHost is stored as RemoteHost"""
+    return field.name[0].upper() + field.name[1:]
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class Settings:
+    """A group of settings, such as a section of a configuration file. Subclasses
+       declare each setting as a field, with its type and its default value;
+       nothing else lists them. To add one to the files that people already have,
+       also add a step to UPGRADES. To change some, use dataclasses.replace()."""
+
+    def __post_init__(self):
+        """Removes the spaces around each line of text, as reading a file does:
+           they are easily copied along with a server's name"""
+        for field in dataclasses.fields(self):
+            value = getattr(self, field.name)
+            if field.type is str:
+                value = '\n'.join(line.strip() for line in value.strip().split('\n'))
+            elif field.type == list[str]:
+                value = [line.strip() for line in value]
+            elif isinstance(field.type, type) and issubclass(field.type, Enum):
+                value = field.type(value)  # raises ValueError for text that isn't a choice
+            object.__setattr__(self, field.name, value)
+
+    @classmethod
+    def fromFile(cls, section):
+        """Returns the settings in section, a dictionary with the text of each
+           option of a file. Options that this version doesn't know are ignored."""
+        values = {}
+        for field in dataclasses.fields(cls):
+            name = _fileName(field)
+            if name in section:
+                fromText, _toText = _CONVERSIONS[field.type]
+                try:
+                    values[field.name] = fromText(section[name])
+                except ValueError as error:
+                    raise ValidationError(_("The value of `%(a)s' is not valid: %(b)s") % {'a': name, 'b': error}) from error
+        return cls(**values)
+
+    def toFile(self):
+        """Returns a dictionary with the text to store in a file for each option"""
+        section = {}
+        for field in dataclasses.fields(self):
+            _fromText, toText = _CONVERSIONS[field.type]
+            section[_fileName(field)] = field.metadata.get('toText', toText)(getattr(self, field.name))
+        return section
+
+    @classmethod
+    def requiredOptions(cls):
+        """Returns the names of the options that a file must have"""
+        return {_fileName(field) for field in dataclasses.fields(cls) if field.metadata.get('required', True)}
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class BackupOptions(Settings):
+    """Where a backup goes and how it is made"""
+    destinationType: DestinationType = DestinationType.LOCAL
+    destination: str = str(constants.USERHOME)
+    recursive: bool = True
+    pkgListsToFile: bool = True
+    diskInfoToFile: bool = False
+    backupHidden: bool = True
+    incremental: bool = False
+    engine: Engine = Engine.TAR
+    sparse: bool = False
+    nice: int = 0
+    excludes: list[str] = dataclasses.field(default_factory=list)
+    followLinks: bool = False
+    remoteHost: str = ''
+    remotePort: int | None = None  # None: it comes from the SSH configuration
+    remoteUsername: str = ''
+    remotePassword: Password = Password('')
+    remoteFolder: str = ''
+    singleFilesystem: bool = dataclasses.field(default=True, metadata={'required': False})
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class SetOptions(BackupOptions):
+    """The options of a set"""
+    enabled: bool = True
+    commandBefore: str = ''
+    commandAfter: str = ''
+    oldToKeep: int = 1
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class SetTimes(Settings):
+    """When a set runs"""
+    # Whether entry was typed in, instead of chosen in the easy configuration. Older
+    # versions look for the word False.
+    custom: bool = dataclasses.field(default=False, metadata={'toText': str})
+    # As in a crontab: 12AM daily
+    entry: str = '0 0 * * *'
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class Preferences(Settings):
+    """The preferences of the user"""
+    showNotifications: bool = True
+    dontShowMe_OldVerWarn: bool = False
+    dontShowMe_ClearLog: bool = False
+    dontShowMe_CronMissing: bool = False
+    tempDir: str = dataclasses.field(default='', metadata={'required': False})
+    alwaysShowDebug: bool = False
+
+
+@dataclasses.dataclass(frozen=True)
+class OneTimeSettings:
+    """What to back up in a one-time backup, where to and how. This and the settings
+       of a restore are only kept in memory, so that the password of a server isn't
+       left on the disk."""
+    paths: list[str]
+    options: BackupOptions
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class RestoreSettings(Settings):
+    """What to restore, from where and to which folder"""
+    sourceType: SourceType
+    source: str
+    destination: str
+    remoteHost: str = ''
+    remotePort: int | None = None
+    remoteUsername: str = ''
+    remotePassword: Password = Password('')
+    remoteSource: str = ''
+
+
 class _SettingsFile:
     """What the configuration files have in common. Each kind of file is a
-       subclass that declares what is in it; nothing else lists the options."""
+       subclass that declares what is in it."""
 
     # The value of `Type' in the General section
     TYPE = None
     # The sections besides General, in the order in which they are written, with
-    # the options that each must have and their values in a new file
+    # the Settings that each holds, or None if it can hold anything
     SECTIONS: ClassVar = {}
     # The section that getOptions() returns
     OPTIONS_SECTION = 'Options'
-    # Options that a file may lack, as files from before the option was added do
-    NOT_REQUIRED = ()
     # The steps that bring a file from an older version up to date, oldest first.
     # A file records how many of them it has had, so only add steps at the end.
     # Each is the method that makes the change, after a pattern for the versions
@@ -305,7 +483,7 @@ class _SettingsFile:
     def _initialize(self):
         """Initializes a basic configuration file with default values"""
         config = {'General': {'Version': fwbackups.__version__, 'Type': self.TYPE}}
-        config.update(self.SECTIONS)
+        config.update({section: kind().toFile() if kind else {} for section, kind in self.SECTIONS.items()})
         self._config.importDict(self._withSchemaVersion(config))
 
     def _upgrade(self):
@@ -368,84 +546,28 @@ class _SettingsFile:
             raise ValidationError(self._errorMessage('type'))
         if not {'Type', 'Version'} <= set(config['General']):
             raise ValidationError(self._errorMessage('General'))
-        for section, defaults in self.SECTIONS.items():
+        for section, kind in self.SECTIONS.items():
             if section == self.OPTIONS_SECTION:
                 # Unknown options are accepted
-                missing = sorted(set(defaults) - set(config[section]) - set(self.NOT_REQUIRED))
+                missing = sorted(kind.requiredOptions() - set(config[section]))
                 if missing:
                     raise ValidationError(self._errorMessage(section, ', '.join(missing)))
-            # A section without defaults can hold anything, such as the paths
-            elif defaults and set(config[section]) != set(defaults):
+            elif kind and set(config[section]) != kind.requiredOptions():
                 raise ValidationError(self._errorMessage(section))
 
-    def _save(self, sections, mergeDefaults):
-        """Replaces the configuration by the options in sections. If that fails or
-           the result is not valid, the previous configuration is kept and an error
-           is raised. If mergeDefaults is True, options that are not in sections
-           get their default value."""
-        with self._config.transaction():
-            # Start from a blank configuration
-            self._config.clear()
-            if mergeDefaults:
-                self._initialize()
-            general = {'Type': self.TYPE, 'Version': fwbackups.__version__}
-            self._config.importDict(self._withSchemaVersion({'General': general, **sections}))
-            self._validate()
-
-    def get(self, section, option):
-        """Returns value stored in option of section."""
-        return self._config.get(section, option)
+    def _read(self, section):
+        """Returns the Settings that section holds"""
+        return self.SECTIONS[section].fromFile(self._config.generateDict(sections=[section])[section])
 
     def getOptions(self):
-        """Returns a dictionary of all options and their values"""
-        options = self._config.generateDict(sections=[self.OPTIONS_SECTION])[self.OPTIONS_SECTION]
-        # Not a setting
-        options.pop(self.SCHEMA_OPTION, None)
-        return options
-
-
-# The options of a set that one-time backups have too
-_BACKUP_OPTIONS = {
-    'DestinationType': 'local',
-    'Destination': constants.USERHOME,
-    'Recursive': 1,
-    'PkgListsToFile': 1,
-    'DiskInfoToFile': 0,
-    'BackupHidden': 1,
-    'Incremental': 0,
-    'Engine': 'tar',
-    'Sparse': 0,
-    'Nice': 0,
-    'Excludes': '',
-    'FollowLinks': 0,
-    'RemoteHost': '',
-    'RemotePort': '',
-    'RemoteUsername': '',
-    'RemotePassword': '',
-    'RemoteFolder': '',
-}
+        """Returns the settings in OPTIONS_SECTION"""
+        return self._read(self.OPTIONS_SECTION)
 
 
 class BackupSetConf(_SettingsFile):
     """Easy way to read and write a backup set configuration file"""
     TYPE = 'Set'
-    SECTIONS: ClassVar = {
-        'Paths': {},
-        # 12AM daily
-        'Times': {
-            'Custom': False,
-            'Entry': '0 0 * * *',
-        },
-        'Options': {
-            'Enabled': 1,
-            'CommandBefore': '',
-            'CommandAfter': '',
-            'OldToKeep': 1,
-            **_BACKUP_OPTIONS,
-            'SingleFilesystem': 1,
-        },
-    }
-    NOT_REQUIRED = ('SingleFilesystem',)
+    SECTIONS: ClassVar = {'Paths': None, 'Times': SetTimes, 'Options': SetOptions}
 
     def _errorMessage(self, problem, names=None):
         return {
@@ -523,6 +645,7 @@ class BackupSetConf(_SettingsFile):
         (r'1\.43\.[3-7].*|1\.43\.8-rc[12]', _addSingleFilesystem),
     )
 
+
     def getPaths(self):
         """Return all the paths, sorted alphabetically, in the configuration"""
         return sorted(self._config.get('Paths', name) for name in self._config.options('Paths'))
@@ -532,70 +655,26 @@ class BackupSetConf(_SettingsFile):
         """Returns the options of the Paths section for a list of paths"""
         return {f'Path{number}': path for number, path in enumerate(sorted(paths))}
 
-    def save(self, paths, options, times, mergeDefaults=False):
-        """Saves a set configuration file from the dictionaries options and times,
-           as well as paths which is a list of paths to backup. See _save() for
-           what happens to missing options and errors."""
-        self._save({'Paths': self._pathOptions(paths), 'Options': options, 'Times': times}, mergeDefaults)
+    def getTimes(self):
+        """Returns the SetTimes"""
+        return self._read('Times')
 
-
-class _Settings:
-    """The settings of an operation that is only run once. They are only kept in
-       memory, so that the password of a server isn't left on the disk."""
-    # The options that there must be
-    OPTIONS = ()
-
-    def __init__(self, options):
-        """options is a dictionary with a value for each of the OPTIONS. As in a
-           set, RemotePassword is what encodePassword() returned, and spaces around
-           each line of a value don't count: they are easily copied along with a
-           server's name."""
-        missing = [option for option in self.OPTIONS if option not in options]
-        if missing:
-            raise ValidationError(_("These settings are missing: %s") % ', '.join(missing))
-        self._options = {option: '\n'.join(line.strip() for line in value.strip().split('\n')) if isinstance(value, str) else value
-                         for option, value in options.items()}
-
-    def getOptions(self):
-        """Returns a dictionary of all options and their values"""
-        return dict(self._options)
-
-
-class OneTimeSettings(_Settings):
-    """What to back up in a one-time backup, where to and how"""
-    OPTIONS = (*_BACKUP_OPTIONS, 'SingleFilesystem')
-
-    def __init__(self, paths, options):
-        """paths is a list of the paths to back up. See _Settings for options."""
-        super().__init__(options)
-        self._paths = sorted(paths)
-
-    def getPaths(self):
-        """Returns all the paths, sorted alphabetically"""
-        return list(self._paths)
-
-
-class RestoreSettings(_Settings):
-    """What to restore, from where and to which folder"""
-    OPTIONS = ('SourceType', 'Source', 'Destination', 'RemoteHost', 'RemotePort',
-               'RemoteUsername', 'RemotePassword', 'RemoteSource')
+    def save(self, paths, options, times):
+        """Replaces the configuration by paths, a list of paths to back up, the
+           SetOptions and the SetTimes. If that fails, the previous configuration
+           is kept and an error is raised."""
+        with self._config.transaction():
+            self._config.clear()
+            self._config.importDict(self._withSchemaVersion({
+                'General': {'Type': self.TYPE, 'Version': fwbackups.__version__},
+                'Paths': self._pathOptions(paths), 'Options': options.toFile(), 'Times': times.toFile()}))
 
 
 class PrefsConf(_SettingsFile):
     """Easy way to read and write a preference configuration file"""
     TYPE = 'Preferences'
-    SECTIONS: ClassVar = {
-        'Preferences': {
-            'ShowNotifications': 1,
-            'DontShowMe_OldVerWarn': 0,
-            'DontShowMe_ClearLog': 0,
-            'DontShowMe_CronMissing': 0,
-            'TempDir': '',
-            'AlwaysShowDebug': 0,
-        },
-    }
+    SECTIONS: ClassVar = {'Preferences': Preferences}
     OPTIONS_SECTION = 'Preferences'
-    NOT_REQUIRED = ('TempDir',)
 
     def __init__(self, create=False):
         """Opens the user preferences file (at PREFSLOC) and ensures that it is
@@ -679,30 +758,16 @@ class PrefsConf(_SettingsFile):
         (None, _addCronMissing),
     )
 
-    def getboolean(self, section, option):
-        """Returns the value of option in section as True or False."""
-        return self._config.getboolean(section, option)
-
-    def getPreferences(self):
-        """Returns a dictionary of all options and their values"""
-        return self.getOptions()
-
-    def set(self, section, option, value):
-        """Sets the value of option in section."""
-        return self._config.set(section, option, str(value))
-
-    def save(self, options, mergeDefaults=False):
-        """Saves a preferences configuration file from the dictionary options. See
-           _save() for what happens to missing options and errors."""
-        self._save({'Preferences': options}, mergeDefaults)
+    def update(self, **changes):
+        """Saves changes to the preferences, by their names in Preferences"""
+        self._config.importDict({'Preferences': dataclasses.replace(self.getOptions(), **changes).toFile()})
 
 
 def readPreferences():
-    """For backups that must run even if the preferences can't be read: returns a
-       dictionary of all preferences and None, or if the file is damaged, the default
-       preferences and the error. The damaged file is left alone."""
-    defaults = PrefsConf.SECTIONS[PrefsConf.OPTIONS_SECTION]
+    """For backups that must run even if the preferences can't be read: returns the
+       Preferences and None, or if the file is damaged, the default Preferences and
+       the error. The damaged file is left alone."""
     try:
-        return {**defaults, **PrefsConf(create=True).getPreferences()}, None
+        return PrefsConf(create=True).getOptions(), None
     except (ValidationError, OSError) as error:
-        return dict(defaults), error
+        return Preferences(), error

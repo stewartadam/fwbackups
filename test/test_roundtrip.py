@@ -22,6 +22,7 @@ finish says so, and that no restore changes the backup it reads.
 Needs tar and rsync. The SSH server runs inside the test, on a free local port.
 Everything is written to a temporary folder.
 """
+import dataclasses
 import os
 import shutil
 import socket
@@ -122,14 +123,12 @@ class RoundTripTestCase(unittest.TestCase):
             self.errors.append(record.getMessage())
 
     def login(self):
-        return {'RemoteHost': '127.0.0.1', 'RemotePort': server.port,
-                'RemoteUsername': 'user', 'RemotePassword': config.encodePassword('secret')}
+        return {'remoteHost': '127.0.0.1', 'remotePort': server.port,
+                'remoteUsername': 'user', 'remotePassword': 'secret'}
 
     def restore(self, **options):
         """Runs a restore and returns whether it says that it succeeded"""
-        settings = config.RestoreSettings({
-            'Destination': self.destination, 'RemoteHost': '', 'RemotePort': '', 'RemoteUsername': '',
-            'RemotePassword': '', 'RemoteSource': '', **options})
+        settings = config.RestoreSettings(destination=self.destination, **options)
         return restore.RestoreOperation(settings).start()
 
 
@@ -142,11 +141,11 @@ class LocalTests(RoundTripTestCase):
         if os.path.exists(path):
             os.remove(path)
         conf = config.BackupSetConf(path, create=True)
-        place = {'Destination': self.backups}
+        place = {'destination': self.backups}
         if self.remote:
-            place = {'DestinationType': 'remote (ssh)', 'RemoteFolder': self.backups, **self.login()}
-        conf.save([self.source], {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, **place, **options},
-                  {'Custom': False, 'Entry': '0 0 * * *'})
+            place = {'destinationType': 'remote (ssh)', 'remoteFolder': self.backups, **self.login()}
+        conf.save([self.source], dataclasses.replace(conf.getOptions(), engine=engine, pkgListsToFile=False, **place, **options),
+                  config.SetTimes())
         operation = backup.SetBackupOperation(path)
         self.assertTrue(operation.start(), self.errors)
         self.assertEqual(os.listdir(self.backups), [os.path.basename(operation.dest)])
@@ -155,9 +154,9 @@ class LocalTests(RoundTripTestCase):
     def restoreSet(self, path):
         """Restores a backup like the window does for a set"""
         if self.remote:
-            return self.restore(SourceType='set', RemoteSource=path, **self.login(),
-                                Source=os.path.join(self.destination, os.path.basename(path)))
-        return self.restore(SourceType='set', Source=path)
+            return self.restore(sourceType=config.SourceType.SET, remoteSource=path, **self.login(),
+                                source=os.path.join(self.destination, os.path.basename(path)))
+        return self.restore(sourceType=config.SourceType.SET, source=path)
 
     def assertRoundTrip(self, engine):
         expected = snapshot(self.source)
@@ -178,7 +177,7 @@ class LocalTests(RoundTripTestCase):
 
     def assertListsAreOnlyRestoredToOtherFolders(self, engine):
         lists = os.path.join(self.destination, backup.LISTS_FOLDER)
-        path = self.backup(engine, DiskInfoToFile=1)
+        path = self.backup(engine, diskInfoToFile=True)
         realpath = os.path.realpath
         # A stand-in for /, which the tests must not write to
         with mock.patch.object(os.path, 'realpath', lambda path, **options: '/' if path == self.destination else realpath(path, **options)):
@@ -228,8 +227,8 @@ class FailedRestoreTests(RoundTripTestCase):
         return path
 
     def remoteArchive(self, path):
-        return {'SourceType': 'remote archive (SSH)', 'RemoteSource': path, **self.login(),
-                'Source': os.path.join(self.destination, os.path.basename(path))}
+        return {'sourceType': config.SourceType.REMOTE_ARCHIVE, 'remoteSource': path, **self.login(),
+                'source': os.path.join(self.destination, os.path.basename(path))}
 
     def test_truncated_archive(self):
         with open(os.path.join(self.source, 'big'), 'wb') as fh:
@@ -237,9 +236,9 @@ class FailedRestoreTests(RoundTripTestCase):
         for engine in ['tar', 'tar.gz', 'tar.bz2']:
             path = self.makeArchive(engine)
             os.truncate(path, os.path.getsize(path) // 2)
-            for options in [{'SourceType': 'set', 'Source': path}, {'SourceType': 'local archive', 'Source': path},
+            for options in [{'sourceType': config.SourceType.SET, 'source': path}, {'sourceType': config.SourceType.LOCAL_ARCHIVE, 'source': path},
                             self.remoteArchive(path)]:
-                with self.subTest(engine=engine, sourceType=options['SourceType']):
+                with self.subTest(engine=engine, sourceType=options['sourceType']):
                     self.assertFails(path, **options)
 
     def test_not_an_archive(self):
@@ -247,16 +246,16 @@ class FailedRestoreTests(RoundTripTestCase):
         for content in [b'', b'not an archive']:
             with open(path, 'wb') as fh:
                 fh.write(content)
-            for options in [{'SourceType': 'local archive', 'Source': path}, self.remoteArchive(path)]:
-                with self.subTest(content=content, sourceType=options['SourceType']):
+            for options in [{'sourceType': config.SourceType.LOCAL_ARCHIVE, 'source': path}, self.remoteArchive(path)]:
+                with self.subTest(content=content, sourceType=options['sourceType']):
                     self.assertFails(path, **options)
 
     def test_missing_source(self):
         missing = os.path.join(self.backups, 'missing')
-        for options in [{'SourceType': 'set', 'Source': missing}, {'SourceType': 'local archive', 'Source': missing},
-                        {'SourceType': 'local folder', 'Source': missing}, self.remoteArchive(missing),
-                        {**self.remoteArchive(missing), 'SourceType': 'remote folder (SSH)'}]:
-            with self.subTest(sourceType=options['SourceType']):
+        for options in [{'sourceType': config.SourceType.SET, 'source': missing}, {'sourceType': config.SourceType.LOCAL_ARCHIVE, 'source': missing},
+                        {'sourceType': config.SourceType.LOCAL_FOLDER, 'source': missing}, self.remoteArchive(missing),
+                        {**self.remoteArchive(missing), 'sourceType': config.SourceType.REMOTE_FOLDER}]:
+            with self.subTest(sourceType=options['sourceType']):
                 self.assertFails(self.backups, **options)
                 self.assertEqual(os.listdir(self.destination) if os.path.exists(self.destination) else [], [])
 
@@ -271,9 +270,9 @@ class FailedRestoreTests(RoundTripTestCase):
     def test_lost_connection(self):
         archive = self.makeArchive('tar')
         for name, path, options in [
-                ('plain', self.source, {**self.remoteArchive(self.source), 'SourceType': 'remote folder (SSH)'}),
+                ('plain', self.source, {**self.remoteArchive(self.source), 'sourceType': config.SourceType.REMOTE_FOLDER}),
                 ('backup.tar', archive, self.remoteArchive(archive))]:
-            with self.subTest(sourceType=options['SourceType']):
+            with self.subTest(sourceType=options['sourceType']):
                 with self.loseConnection(name):
                     self.assertFails(path, **options)
                 self.assertIn('Could not receive file from server', ''.join(self.errors))
@@ -282,4 +281,4 @@ class FailedRestoreTests(RoundTripTestCase):
         with socket.create_server(('127.0.0.1', 0)) as unused:
             port = unused.getsockname()[1]
         path = self.makeArchive('tar')
-        self.assertFails(path, **{**self.remoteArchive(path), 'RemotePort': port})
+        self.assertFails(path, **{**self.remoteArchive(path), 'remotePort': port})

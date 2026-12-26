@@ -38,6 +38,7 @@ import sys
 import fwbackups
 
 from . import const as constants
+from .config import Engine
 from .i18n import _
 
 # How long a version or disk space command may take before we give up on it
@@ -53,10 +54,10 @@ MOUNTINFO = '/proc/self/mountinfo'
 # bzip2 has no clean --version: it prints its banner and then starts compressing
 # stdin, so --help is used instead.
 ENGINE_TOOLS = {
-    'tar': ['tar'],
-    'tar.gz': ['tar', 'gzip'],
-    'tar.bz2': ['tar', 'bzip2'],
-    'rsync': ['rsync'],
+    Engine.TAR: ['tar'],
+    Engine.TAR_GZ: ['tar', 'gzip'],
+    Engine.TAR_BZ2: ['tar', 'bzip2'],
+    Engine.RSYNC: ['rsync'],
 }
 VERSION_ARGUMENTS = {'bzip2': '--help'}
 

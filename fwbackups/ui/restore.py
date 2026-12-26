@@ -24,6 +24,7 @@ from gi.repository import Gtk
 
 from fwbackups import config, sftp, sshconfig, widgets
 from fwbackups import const as constants
+from fwbackups.config import DestinationType, SourceType
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup, restore
 from fwbackups.operations.destination import fromOptions
@@ -31,6 +32,10 @@ from fwbackups.operations.destination import fromOptions
 from .background import runInBackground
 from .operations import Notification, RestoreRunner
 from .page import Page
+
+# In the order of the combobox
+SOURCE_TYPES = (SourceType.SET, SourceType.LOCAL_ARCHIVE, SourceType.LOCAL_FOLDER,
+                SourceType.REMOTE_ARCHIVE, SourceType.REMOTE_FOLDER)
 
 
 class RestoreWindow(Page):
@@ -62,7 +67,7 @@ class RestoreWindow(Page):
         self.ui.restore1HostEntry.set_text('')
         self.ui.restore1UsernameEntry.set_text('')
         self.ui.restore1PasswordEntry.set_text('')
-        self.port.set('')
+        self.port.set(None)
         self.ui.restore1PathEntry.set_text('')
         self.ui.restore.show()
         self.ui.restore1SetNameCombobox.set_active(0)
@@ -70,9 +75,8 @@ class RestoreWindow(Page):
 
     def on_restore1SourceTypeCombobox_changed(self, widget):
         """Source type changed: Change sensitivity"""
-        active = widget.get_active()
-        if active == 4:
-            active = 3
+        # Archives and folders on a server have the same page
+        active = min(widget.get_active(), SOURCE_TYPES.index(SourceType.REMOTE_ARCHIVE))
         self.ui.restore1SourceTypeNotebook.set_current_page(active)
         tables = [self.ui.restore1SourceTypeTable0, self.ui.restore1SourceTypeTable1,
                   self.ui.restore1SourceTypeTable2, self.ui.restore1SourceTypeTable3]
@@ -95,10 +99,8 @@ class RestoreWindow(Page):
 
     @staticmethod
     def listDestination(options):
-        """Returns the names of all files and folders where the set with these
-        options, as they are in its configuration file, keeps its backups"""
-        if options['DestinationType'] == 'remote (ssh)':
-            options = {**options, 'RemotePassword': config.decodePassword(options['RemotePassword'])}
+        """Returns the names of all files and folders where a set with these
+        config.SetOptions keeps its backups"""
         with contextlib.closing(fromOptions(options)) as destination, destination.connect() as folder:
             return folder.listNames()
 
@@ -111,18 +113,18 @@ class RestoreWindow(Page):
         self.ui.restore1SetDateCombobox.remove_all()
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
         options = config.BackupSetConf(setPath).getOptions()
-        if options['DestinationType'] == 'remote (ssh)':
+        if options.destinationType == DestinationType.REMOTE:
             self.awaitedSet = setName
             self._lockSource(True)
             self.ui.restore1SetDateCombobox.append_text("Connecting to server, please wait...")
             self.ui.restore1SetDateCombobox.set_active(0)
             runInBackground(self.listDestination, options,
-                            onEnd=lambda thread: self._onRemoteBackupDates(setName, options['RemoteHost'], thread))
+                            onEnd=lambda thread: self._onRemoteBackupDates(setName, options.remoteHost, thread))
             return
         try:
             listing = self.listDestination(options)
         except OSError as error:
-            self.app.logger.warning(_("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': options['Destination'], 'b': error})
+            self.app.logger.warning(_("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': options.destination, 'b': error})
             self.app.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
             return
         self._showDates(setName, listing)
@@ -179,67 +181,49 @@ class RestoreWindow(Page):
         if not (host and (username or sshconfig.configuredUsername(host)) and path):
             self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
             return False
-        if self.ui.restore1SourceTypeCombobox.get_active() == 3:
-            self.app.testConnection(self.ui.restore, self.testSettingsProgress, host, username, password, port, path)
-        else:
-            self.app.testConnection(self.ui.restore, self.testSettingsProgress, host, username, password, port, path)
+        self.app.testConnection(self.ui.restore, self.testSettingsProgress, host, username, password, port, path)
 
-    def makeSettings(self, setConfig=None):
-        """Returns the config.RestoreSettings for what is filled in. setConfig is
-        the configuration of the set, when restoring a backup of one."""
-        # Generate the options dictionary
-        options = {}
-        active = self.ui.restore1SourceTypeCombobox.get_active()
-        options["Destination"] = self.ui.restore1DestinationEntry.get_text()
-        # Default remote settings
-        options["RemoteHost"] = ''
-        options["RemotePort"] = ''
-        options["RemoteUsername"] = ''
-        options["RemotePassword"] = ''
-        options["RemoteSource"] = ''
-        if active == 0:  # set backup
-            sourceType = 'set'
+    def makeSettings(self, setOptions=None):
+        """Returns the config.RestoreSettings for what is filled in. setOptions are
+        the config.SetOptions of the set, when restoring a backup of one."""
+        sourceType = SOURCE_TYPES[self.ui.restore1SourceTypeCombobox.get_active()]
+        destination = self.ui.restore1DestinationEntry.get_text()
+        if sourceType == SourceType.SET:
             backupName = self.backupNames[self.ui.restore1SetDateCombobox.get_active()]
-            if setConfig.get('Options', 'DestinationType') == 'remote (ssh)':
-                options["RemoteHost"] = setConfig.get('Options', 'RemoteHost')
-                options["RemoteUsername"] = setConfig.get('Options', 'RemoteUsername')
-                options["RemotePassword"] = setConfig.get('Options', 'RemotePassword')
-                options["RemotePort"] = setConfig.get('Options', 'RemotePort')
-                remoteDestination = setConfig.get('Options', 'RemoteFolder')
-                options["RemoteSource"] = os.path.join(remoteDestination, backupName)
-                # RemoteSource is transferred to Destination before restoring begins
-                options["Source"] = os.path.join(options["Destination"], backupName)
-            else:
-                localDestination = setConfig.get('Options', 'Destination')
-                options["Source"] = os.path.join(localDestination, backupName)
-        elif active == 1:  # local archive
-            sourceType = 'local archive'
-            options["Source"] = self.ui.restore1ArchiveEntry.get_text()
-        elif active == 2:  # local folder
-            sourceType = 'local folder'
-            options["Source"] = self.ui.restore1FolderEntry.get_text()
-        elif active in [3, 4]:  # remote archive or remote folder
-            if active == 3:
-                sourceType = 'remote archive (SSH)'
-            elif active == 4:
-                sourceType = 'remote folder (SSH)'
-            else:
-                raise ValueError("Unknown restore source type")
-            options["RemoteHost"] = self.ui.restore1HostEntry.get_text()
-            options["RemoteUsername"] = self.ui.restore1UsernameEntry.get_text()
-            options["RemotePassword"] = config.encodePassword(self.ui.restore1PasswordEntry.get_text())
-            options["RemotePort"] = self.port.get()
-            options["RemoteSource"] = self.ui.restore1PathEntry.get_text()
-            # RemoteSource is transferred to Destination before restoring begins
-            # Source is ignored for remote folders, as transfering the folder to local finishes the backup
-            options["Source"] = os.path.join(options["Destination"], os.path.basename(options["RemoteSource"]))
-        options["SourceType"] = sourceType
-        return config.RestoreSettings(options)
+            if setOptions.destinationType == DestinationType.REMOTE:
+                return config.RestoreSettings(
+                    sourceType=sourceType,
+                    # remoteSource is transferred to destination before restoring begins
+                    source=os.path.join(destination, backupName),
+                    destination=destination,
+                    remoteHost=setOptions.remoteHost,
+                    remoteUsername=setOptions.remoteUsername,
+                    remotePassword=setOptions.remotePassword,
+                    remotePort=setOptions.remotePort,
+                    remoteSource=os.path.join(setOptions.remoteFolder, backupName))
+            return config.RestoreSettings(sourceType=sourceType, source=os.path.join(setOptions.destination, backupName), destination=destination)
+        if sourceType == SourceType.LOCAL_ARCHIVE:
+            return config.RestoreSettings(sourceType=sourceType, source=self.ui.restore1ArchiveEntry.get_text(), destination=destination)
+        if sourceType == SourceType.LOCAL_FOLDER:
+            return config.RestoreSettings(sourceType=sourceType, source=self.ui.restore1FolderEntry.get_text(), destination=destination)
+        # Remote archive or remote folder
+        remoteSource = self.ui.restore1PathEntry.get_text()
+        return config.RestoreSettings(
+            sourceType=sourceType,
+            # remoteSource is transferred to destination before restoring begins
+            # source is ignored for remote folders, as transfering the folder to local finishes the backup
+            source=os.path.join(destination, os.path.basename(remoteSource)),
+            destination=destination,
+            remoteHost=self.ui.restore1HostEntry.get_text(),
+            remoteUsername=self.ui.restore1UsernameEntry.get_text(),
+            remotePassword=self.ui.restore1PasswordEntry.get_text(),
+            remotePort=self.port.get(),
+            remoteSource=remoteSource)
 
     def on_restoreStartButton_clicked(self, widget):
-        active = self.ui.restore1SourceTypeCombobox.get_active()
-        setConfig = None
-        if active == 0:  # set backup
+        sourceType = SOURCE_TYPES[self.ui.restore1SourceTypeCombobox.get_active()]
+        setOptions = None
+        if sourceType == SourceType.SET:
             if self.ui.restore1SetDateCombobox.get_active() is None:
                 self.app.displayInfo(self.ui.restore, _('Missing information'), _('Please select a backup date.'))
                 return False
@@ -247,12 +231,12 @@ class RestoreWindow(Page):
             setActiveIter = self.ui.restore1SetNameCombobox.get_active_iter()
             setName = setModel.get_value(setActiveIter, 0)
             setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-            setConfig = config.BackupSetConf(setPath)
+            setOptions = config.BackupSetConf(setPath).getOptions()
             # We can't start a restore if there are no set dates
             if widgets.get_active_text(self.ui.restore1SetDateCombobox) == _("No backups found"):
                 self.app.displayError(self.ui.restore, _("No backups found"), _("The backup set '%s' does not have any stored backups yet! Choose another set, or alternatively choose a different restore source.") % setName)
                 return False
-        elif active == 1:  # local archive
+        elif sourceType == SourceType.LOCAL_ARCHIVE:
             filename = self.ui.restore1ArchiveEntry.get_text()
             if not filename:
                 self.app.displayInfo(self.ui.main, _('Restore source'), _('Please enter the location of the local archive.'))
@@ -262,11 +246,11 @@ class RestoreWindow(Page):
                                  _('The file you selected is not a supported archive.\n' +
                                  'Supported archives types are tar with no, gzip or bzip2 compression.'))
                 return False
-        elif active == 2:  # local folder
+        elif sourceType == SourceType.LOCAL_FOLDER:
             if not self.ui.restore1FolderEntry.get_text():
                 self.app.displayInfo(self.ui.main, _('Restore source'), _('Please enter the location of the local folder.'))
                 return False
-        elif active in [3, 4]:  # remote archive or remote folder
+        else:  # remote archive or remote folder
             host = self.ui.restore1HostEntry.get_text()
             username = self.ui.restore1UsernameEntry.get_text()
             path = self.ui.restore1PathEntry.get_text()
@@ -274,7 +258,7 @@ class RestoreWindow(Page):
                 self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                 return False
 
-        settings = self.makeSettings(setConfig)
+        settings = self.makeSettings(setOptions)
         # finally...
         self.ui.restoreFinishButton.set_sensitive(False)
         self.ui.restoreFinishButton.show()

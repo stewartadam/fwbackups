@@ -19,6 +19,11 @@ What the pages of the main window and the other windows have in common
 """
 
 from fwbackups import const as constants
+from fwbackups.config import DestinationType, Engine
+
+# In the order of the comboboxes
+DESTINATION_TYPES = (DestinationType.LOCAL, DestinationType.REMOTE)
+COMPRESSED_ENGINES = (Engine.TAR_GZ, Engine.TAR_BZ2)
 
 
 def limitNiceScale(scale):

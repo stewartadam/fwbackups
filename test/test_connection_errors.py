@@ -19,7 +19,7 @@ Tests that an error in a thread reaches the code that reports it.
 
 Needs GTK 4 and libadwaita, but no display and no SSH server.
 """
-import base64
+import dataclasses
 import os
 import socket
 import unittest
@@ -41,9 +41,8 @@ def listBackups(options, folder='/backups'):
     if os.path.exists(path):
         os.remove(path)
     conf = config.BackupSetConf(path, create=True)
-    conf.save(['/etc'], {**conf.getOptions(), 'DestinationType': 'remote (ssh)', 'RemoteFolder': folder, **options,
-                         'RemotePassword': base64.b64encode(options['RemotePassword'].encode()).decode('ascii')},
-              {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+    conf.save(['/etc'], dataclasses.replace(conf.getOptions(), destinationType='remote (ssh)', remoteFolder=folder, **options),
+              config.SetTimes(entry='0 0 * 1 0'))
     app = mock.MagicMock()
     RestoreWindow(app)._populateDates('docs')
     main_loop.runUntil(lambda: app.displayInfo.called)
@@ -92,8 +91,8 @@ class UnreachableServerTests(unittest.TestCase):
         self.addCleanup(unused.close)
         unused.bind(('127.0.0.1', 0))
         self.port = unused.getsockname()[1]
-        self.options = {'RemoteHost': '127.0.0.1', 'RemotePort': self.port,
-                        'RemoteUsername': 'user', 'RemotePassword': 'password'}
+        self.options = {'remoteHost': '127.0.0.1', 'remotePort': self.port,
+                        'remoteUsername': 'user', 'remotePassword': 'password'}
 
     def assertConnectionError(self, logger):
         errors = [call.args[0] for call in logger.error.call_args_list]
@@ -103,15 +102,16 @@ class UnreachableServerTests(unittest.TestCase):
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)
         operation.logger = mock.Mock()
-        operation.options = dict(self.options, RemoteFolder='/backups', Engine='rsync',
-                                 DestinationType='remote (ssh)')
+        operation.options = config.SetOptions(**self.options, remoteFolder='/backups', engine='rsync', destinationType='remote (ssh)')
         self.assertFalse(operation.checkRemoteServer())
         self.assertConnectionError(operation.logger)
 
     def test_restore(self):
         operation = restore.RestoreOperation.__new__(restore.RestoreOperation)
         operation.logger = mock.Mock()
-        operation.options = dict(self.options, RemoteSource='/backups/set')
+        operation.options = dataclasses.replace(config.RestoreSettings(
+            sourceType=config.SourceType.SET, source='/restored/set', destination='/restored', remoteSource='/backups/set'),
+            **self.options)
         self.assertFalse(operation.start())
         self.assertConnectionError(operation.logger)
 
@@ -132,7 +132,7 @@ class TimeoutTests(unittest.TestCase):
             patcher = mock.patch.object(sftp, function, side_effect=TimeoutError('timed out'))
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.options = {'RemoteHost': 'nas', 'RemotePort': 22, 'RemoteUsername': 'user', 'RemotePassword': 'password'}
+        self.options = {'remoteHost': 'nas', 'remotePort': 22, 'remoteUsername': 'user', 'remotePassword': 'password'}
 
     def assertTimeout(self, logger):
         errors = [call.args[0] for call in logger.error.call_args_list]
@@ -142,14 +142,16 @@ class TimeoutTests(unittest.TestCase):
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)
         operation.logger = mock.Mock()
-        operation.options = dict(self.options, RemoteFolder='/backups', DestinationType='remote (ssh)')
+        operation.options = config.SetOptions(**self.options, remoteFolder='/backups', destinationType='remote (ssh)')
         self.assertFalse(operation.checkRemoteServer())
         self.assertTimeout(operation.logger)
 
     def test_restore(self):
         operation = restore.RestoreOperation.__new__(restore.RestoreOperation)
         operation.logger = mock.Mock()
-        operation.options = dict(self.options, RemoteSource='/backups/set')
+        operation.options = dataclasses.replace(config.RestoreSettings(
+            sourceType=config.SourceType.SET, source='/restored/set', destination='/restored', remoteSource='/backups/set'),
+            **self.options)
         self.assertFalse(operation.start())
         self.assertTimeout(operation.logger)
 
@@ -172,8 +174,8 @@ class MissingFolderTests(unittest.TestCase):
     def test_list_of_backups_in_the_restore_window(self):
         server = ssh_server.Server()
         self.addCleanup(server.close)
-        app = listBackups({'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
-                           'RemotePassword': 'secret'}, '/missing')
+        app = listBackups({'remoteHost': '127.0.0.1', 'remotePort': server.port, 'remoteUsername': 'user',
+                           'remotePassword': 'secret'}, '/missing')
         app.displayInfo.assert_called_once()
         self.assertEqual(app.displayInfo.call_args.args[1], 'Previous backups could not be found')
 
