@@ -188,8 +188,8 @@ class OneTimePage(Page):
             return False
         self.app.testConnection(self.ui.main, self.testSettingsProgress, host, username, password, port, folder)
 
-    def saveConfiguration(self, oneTimeConf):
-        """Save all the information to a .conf file"""
+    def makeSettings(self):
+        """Returns the config.OneTimeSettings for what is filled in"""
         # Generate a list of paths
         paths = []
         treeiter = self.pathView.liststore.get_iter_first()
@@ -242,12 +242,11 @@ class OneTimePage(Page):
         # so the backup doesn't fail before it starts.
         if constants.UID != 0 and nice < 0:
             options["Nice"] = 0
-        oneTimeConf.save(paths, options)
+        return config.OneTimeSettings(paths, options)
 
     def startBackup(self):
         """Start a one-time backup"""
-        oneTimeConfig = config.OneTimeConf(constants.ONETIMELOC, True)
-        self.saveConfiguration(oneTimeConfig)
+        settings = self.makeSettings()
         self.ui.main3ControlNotebook.set_current_page(3)
         self.ui.OneTimeRadioTool.set_active(True)
 
@@ -262,7 +261,7 @@ class OneTimePage(Page):
 
         self.app.runner = BackupRunner(
             self.app, self.backupProgress,
-            lambda: backup.OneTimeBackupOperation(constants.ONETIMELOC, self.app.logger),
+            lambda: backup.OneTimeBackupOperation(settings, self.app.logger),
             started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'), _('Starting a one-time backup operation')),
             ended={
                 Result.SUCCESS: Notification(constants.EventType.BACKUP_COMPLETE, _('Backup complete'),

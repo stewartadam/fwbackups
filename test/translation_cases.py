@@ -117,8 +117,7 @@ class FixedNamesTestCase(unittest.TestCase):
                    'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
                    'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
                    'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
-        config.OneTimeConf(constants.ONETIMELOC, True).save([SCRATCH], options)
-        operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+        operation = backup.OneTimeBackupOperation(config.OneTimeSettings([SCRATCH], options))
         self.assertRegex(os.path.basename(operation.dest), r'^Backup-OneTime-\d{4}-')
         with mock.patch('fwbackups.diskinfo.save', return_value=([], [], True)):
             operation.createDiskInfo()

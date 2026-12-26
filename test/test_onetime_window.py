@@ -59,7 +59,7 @@ class CancelTests(unittest.TestCase):
         app = mock.MagicMock()
         page = OneTimePage(app)
         page.backupProgress = mock.Mock()
-        page.saveConfiguration = mock.Mock()
+        page.makeSettings = mock.Mock()
 
         with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup):
             page.startBackup()

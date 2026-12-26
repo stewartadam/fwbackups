@@ -237,7 +237,7 @@ class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
 
     def makePage(self):
         page = super().makePage()
-        page.saveConfiguration = mock.Mock()
+        page.makeSettings = mock.Mock()
         return page
 
     def assertFinished(self):

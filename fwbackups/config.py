@@ -66,10 +66,12 @@ def _setupConf():
         if not fwbackups.CheckPerms(directory):
             raise ConfigError(_("You do not have read and write permissions on folder `%s'.") % directory)
             sys.exit(1)
-    # Can have a password in it. Versions before 1.45.0 left it behind after a restore.
-    # The folder is writable, so if this fails it isn't worth refusing to start.
-    with contextlib.suppress(OSError):
-        os.remove(constants.RESTORELOC)
+    # They can have a password in them. Versions before 1.45.0 left them behind after a
+    # one-time backup or a restore. The folder is writable, so if this fails it isn't
+    # worth refusing to start.
+    for path in [constants.ONETIMELOC, constants.RESTORELOC]:
+        with contextlib.suppress(OSError):
+            os.remove(path)
 
 
 class _PercentInterpolation(configparser.BasicInterpolation):
@@ -319,14 +321,12 @@ class _SettingsFile:
             self._config.set('General', 'Version', fwbackups.__version__)
         # A file from a newer version keeps its higher number. If the section is
         # missing, _validate() says so.
-        if self.UPGRADES and (not number.isdecimal() or done < len(self.UPGRADES)) and self._config.has_section(self.OPTIONS_SECTION):
+        if (not number.isdecimal() or done < len(self.UPGRADES)) and self._config.has_section(self.OPTIONS_SECTION):
             self._config.set(self.OPTIONS_SECTION, self.SCHEMA_OPTION, len(self.UPGRADES))
 
     def _withSchemaVersion(self, sections):
         """Returns sections with the number of steps in UPGRADES, for a file that
-           needs none of them. Kinds of files without steps have no number."""
-        if not self.UPGRADES:
-            return sections
+           needs none of them"""
         options = {**sections[self.OPTIONS_SECTION], self.SCHEMA_OPTION: len(self.UPGRADES)}
         return {**sections, self.OPTIONS_SECTION: options}
 
@@ -404,38 +404,6 @@ class _SettingsFile:
         return options
 
 
-class _TemporarySettingsFile(_SettingsFile):
-    """A configuration file that only hands settings to the next operation"""
-
-    def __init__(self, path, create=False):
-        """Opens the configuration file at path and ensures that it is valid. If
-           create is True or the file is empty, it is replaced by a new one."""
-        self.path = path
-        self._config = ConfigFile(path, create)
-        if not self._config.sections() or create:
-            # Remove existing config if it exists
-            if os.path.exists(path):
-                os.remove(path)
-                self._config = ConfigFile(path, True)
-            # Initialize the defaults from our now-clean config
-            self._initialize()
-        # Validates the configuration according to the current specification
-        self._validate()
-
-
-class _PathsMixin:
-    """For configuration files with a list of paths to backup"""
-
-    def getPaths(self):
-        """Return all the paths, sorted alphabetically, in the configuration"""
-        return sorted(self._config.get('Paths', name) for name in self._config.options('Paths'))
-
-    @staticmethod
-    def _pathOptions(paths):
-        """Returns the options of the Paths section for a list of paths"""
-        return {f'Path{number}': path for number, path in enumerate(sorted(paths))}
-
-
 # The options of a set that one-time backups have too
 _BACKUP_OPTIONS = {
     'DestinationType': 'local',
@@ -458,7 +426,7 @@ _BACKUP_OPTIONS = {
 }
 
 
-class BackupSetConf(_PathsMixin, _SettingsFile):
+class BackupSetConf(_SettingsFile):
     """Easy way to read and write a backup set configuration file"""
     TYPE = 'Set'
     SECTIONS: ClassVar = {
@@ -569,6 +537,15 @@ class BackupSetConf(_PathsMixin, _SettingsFile):
         except Exception:
             return None
 
+    def getPaths(self):
+        """Return all the paths, sorted alphabetically, in the configuration"""
+        return sorted(self._config.get('Paths', name) for name in self._config.options('Paths'))
+
+    @staticmethod
+    def _pathOptions(paths):
+        """Returns the options of the Paths section for a list of paths"""
+        return {f'Path{number}': path for number, path in enumerate(sorted(paths))}
+
     def save(self, paths, options, times, mergeDefaults=False):
         """Saves a set configuration file from the dictionaries options and times,
            as well as paths which is a list of paths to backup. See _save() for
@@ -576,47 +553,46 @@ class BackupSetConf(_PathsMixin, _SettingsFile):
         self._save({'Paths': self._pathOptions(paths), 'Options': options, 'Times': times}, mergeDefaults)
 
 
-class OneTimeConf(_PathsMixin, _TemporarySettingsFile):
-    """Easy way to read and write a one-time backup configuration file"""
-    TYPE = 'OneTime'
-    SECTIONS: ClassVar = {
-        'Paths': {},
-        'Options': _BACKUP_OPTIONS,
-    }
-
-    def _errorMessage(self, problem, names=None):
-        return {
-            'sections': _("One-time configuration failed to pass section validation"),
-            'type': _("'%(a)s' is not a one-time configuration file.") % {'a': self.path},
-            'General': _("Configuration section 'General' in the one-time configuration file failed to validate"),
-            'Options': _("Configuration section 'Options' in the one-time backup configuration file failed to validate: Missing options '%s'") % names,
-        }[problem]
-
-    def save(self, paths, options, mergeDefaults=False):
-        """Saves a one-time configuration file from the dictionary options as well
-           as paths which is a list of paths to backup. See _save() for what
-           happens to missing options and errors."""
-        self._save({'Paths': self._pathOptions(paths), 'Options': options}, mergeDefaults)
-
-
-class RestoreSettings:
-    """What to restore, from where and to which folder. This is only kept in
+class _Settings:
+    """The settings of an operation that is only run once. They are only kept in
        memory, so that the password of a server isn't left on the disk."""
-    OPTIONS = ('SourceType', 'Source', 'Destination', 'RemoteHost', 'RemotePort',
-               'RemoteUsername', 'RemotePassword', 'RemoteSource')
+    # The options that there must be
+    OPTIONS = ()
 
     def __init__(self, options):
         """options is a dictionary with a value for each of the OPTIONS. As in a
            set, RemotePassword is what encodePassword() returned, and spaces around
-           a value don't count: they are easily copied along with a server's name."""
+           each line of a value don't count: they are easily copied along with a
+           server's name."""
         missing = [option for option in self.OPTIONS if option not in options]
         if missing:
             raise ValidationError(_("These settings are missing: %s") % ', '.join(missing))
-        self._options = {option: value.strip() if isinstance(value, str) else value for option, value in options.items()}
+        self._options = {option: '\n'.join(line.strip() for line in value.strip().split('\n')) if isinstance(value, str) else value
+                         for option, value in options.items()}
 
     def getOptions(self):
         """Returns a dictionary of all options and their values"""
         return dict(self._options)
+
+
+class OneTimeSettings(_Settings):
+    """What to back up in a one-time backup, where to and how"""
+    OPTIONS = (*_BACKUP_OPTIONS, 'SingleFilesystem')
+
+    def __init__(self, paths, options):
+        """paths is a list of the paths to back up. See _Settings for options."""
+        super().__init__(options)
+        self._paths = sorted(paths)
+
+    def getPaths(self):
+        """Returns all the paths, sorted alphabetically"""
+        return list(self._paths)
+
+
+class RestoreSettings(_Settings):
+    """What to restore, from where and to which folder"""
+    OPTIONS = ('SourceType', 'Source', 'Destination', 'RemoteHost', 'RemotePort',
+               'RemoteUsername', 'RemotePassword', 'RemoteSource')
 
 
 class PrefsConf(_SettingsFile):

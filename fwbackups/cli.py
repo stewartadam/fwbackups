@@ -316,6 +316,5 @@ the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n'
         exitWithUsageError(_('Destination type was not specified'))
     if "Engine" not in options:
         exitWithUsageError(_('An engine was not specified'))
-    onetime = config.OneTimeConf(constants.ONETIMELOC, True)
-    onetime.save(paths[:-1], options)
-    sys.exit(runner.run(backup.OneTimeBackupOperation, constants.ONETIMELOC))
+    settings = config.OneTimeSettings(paths[:-1], options)
+    sys.exit(runner.run(backup.OneTimeBackupOperation, settings))

@@ -83,11 +83,10 @@ class ConfigTestCase(unittest.TestCase):
         """Saves a set, a one-time backup and a restore with the options, and
         returns the operation for each"""
         self.makeSet(**options)
-        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
-        onetime.save(['/original'], dict(onetime.getOptions(), SingleFilesystem=0, **options))
+        onetime = config.OneTimeSettings(['/original'], {**config._BACKUP_OPTIONS, 'SingleFilesystem': 0, **options})
         settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), **options})
         return [backup.SetBackupOperation(setPath('docs'), logger=mock.Mock()),
-                backup.OneTimeBackupOperation(constants.ONETIMELOC, logger=mock.Mock()),
+                backup.OneTimeBackupOperation(onetime, logger=mock.Mock()),
                 restore.RestoreOperation(settings, logger=mock.Mock())]
 
     def assertNoLeftovers(self):
@@ -109,11 +108,6 @@ class SpecialCharactersTest(ConfigTestCase):
         conf.save(conf.getPaths(), options, TIMES)
         self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), options)
 
-    def test_other_configuration_files(self):
-        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
-        onetime.save(['/100%'], onetime.getOptions())
-        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getPaths(), ['/100%'])
-
     def test_existing_files_load_with_the_same_values(self):
         self.makeSet(CommandBefore='BEFORE', CommandAfter='AFTER')
         # `%%' was the only way to save a `%' until now. A single one is found in
@@ -132,9 +126,6 @@ class SpecialCharactersTest(ConfigTestCase):
         # Also when there is nothing on the first line
         self.makeSet(Excludes='\n#*#')
         self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Excludes'), '\n#*#')
-        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
-        onetime.save(['/original'], dict(onetime.getOptions(), Excludes=excludes))
-        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getOptions()['Excludes'], excludes)
 
     def test_existing_file_with_comments(self):
         # fwbackups writes no comments, but they can be added by hand
@@ -221,51 +212,47 @@ RemoteFolder =
                         '[Options]\nEnabled = 1\nCommandBefore = \nCommandAfter = \nOldToKeep = 1\n' +
                         self.BACKUP_OPTIONS + 'SingleFilesystem = 1\nSchemaVersion = 7\n')
 
-    def test_onetime(self):
-        config.OneTimeConf(constants.ONETIMELOC, True)
-        self.assertFile(constants.ONETIMELOC, 'OneTime', '[Paths]\n\n[Options]\n' + self.BACKUP_OPTIONS)
-
     def test_preferences(self):
         config.PrefsConf(create=True)
         self.assertFile(constants.PREFSLOC, 'Preferences', '[Preferences]\nShowNotifications = 1\nDontShowMe_OldVerWarn = 0\n'
                         'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\nSchemaVersion = 6\n')
 
-    def test_onetime_is_replaced(self):
-        """Each new one-time backup starts from the default values"""
-        conf = config.OneTimeConf(constants.ONETIMELOC, True)
-        defaults = conf.getOptions()
-        changed = dict(defaults, Destination='/elsewhere', RemotePort='2222')
-        conf.save(['/b', '/a'], changed)
-        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getOptions(), changed)
-        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC, True).getOptions(), defaults)
-        self.assertNotIn('/a', read(constants.ONETIMELOC).split())
 
-
-class RestoreSettingsTest(ConfigTestCase):
-    def setUp(self):
-        super().setUp()
-        self.options = dict(dict.fromkeys(config.RestoreSettings.OPTIONS, ''), Source='/100%', RemotePort='2222')
+class SettingsInMemoryTest(ConfigTestCase):
+    def makeSettings(self, **changes):
+        """Returns (settings, options) for a one-time backup and for a restore"""
+        onetime, restored = ({**dict.fromkeys(kind.OPTIONS, ''), **changes}
+                             for kind in (config.OneTimeSettings, config.RestoreSettings))
+        return [(config.OneTimeSettings(['/b', '/a'], onetime), onetime), (config.RestoreSettings(restored), restored)]
 
     def test_options(self):
-        settings = config.RestoreSettings(self.options)
-        self.assertEqual(settings.getOptions(), self.options)
-        # Operations convert the options that they get
-        settings.getOptions()['RemotePort'] = 22
-        self.assertEqual(settings.getOptions(), self.options)
+        for settings, options in self.makeSettings(Destination='/100%', RemotePort='2222', RemoteFolder='/#1'):
+            self.assertEqual(settings.getOptions(), options)
+            # Operations convert the options that they get
+            settings.getOptions()['RemotePort'] = 22
+            self.assertEqual(settings.getOptions(), options)
 
     def test_spaces_around_values(self):
-        settings = config.RestoreSettings({**self.options, 'RemoteHost': ' server\n', 'Source': '/my files '})
-        self.assertEqual(settings.getOptions(), {**self.options, 'RemoteHost': 'server', 'Source': '/my files'})
+        for settings, options in self.makeSettings(RemoteHost=' server\n', Destination='/my files ', Excludes=' #a \n\n*.b \n'):
+            self.assertEqual(settings.getOptions(), {**options, 'RemoteHost': 'server', 'Destination': '/my files',
+                                                     'Excludes': '#a\n\n*.b'})
+
+    def test_paths(self):
+        self.assertEqual(config.OneTimeSettings(['/b', '/a'], dict.fromkeys(config.OneTimeSettings.OPTIONS, '')).getPaths(), ['/a', '/b'])
 
     def test_missing_options(self):
-        with self.assertRaises(config.ValidationError) as caught:
-            config.RestoreSettings({option: '' for option in self.options if option not in ('Source', 'RemotePort')})
-        self.assertEqual(str(caught.exception), 'These settings are missing: Source, RemotePort')
+        (_settings, onetime), (_settings, restored) = self.makeSettings()
+        for make, options in ((lambda options: config.OneTimeSettings(['/a'], options), onetime), (config.RestoreSettings, restored)):
+            del options['Destination'], options['RemotePort']
+            with self.assertRaises(config.ValidationError) as caught:
+                make(options)
+            self.assertEqual(str(caught.exception), 'These settings are missing: Destination, RemotePort')
 
-    def test_file_of_older_versions_is_deleted(self):
-        write(constants.RESTORELOC, '[Options]\nRemotePassword = c2VjcmV0\n')
+    def test_files_of_older_versions_are_deleted(self):
+        for path in (constants.ONETIMELOC, constants.RESTORELOC):
+            write(path, '[Options]\nRemotePassword = c2VjcmV0\n')
         config._setupConf()
-        self.assertFalse(os.path.exists(constants.RESTORELOC))
+        self.assertEqual(sorted(os.listdir(constants.LOC)), ['Sets'])
 
 
 class OldFilesTest(ConfigTestCase):
@@ -362,21 +349,16 @@ class SchemaVersionTest(ConfigTestCase):
     def test_not_among_the_options(self):
         self.assertNotIn('SchemaVersion', self.makeSet().getOptions())
         self.assertNotIn('SchemaVersion', config.PrefsConf(create=True).getPreferences())
-        # Files that only pass on settings are never upgraded
-        config.OneTimeConf(constants.ONETIMELOC, True)
-        self.assertNotIn('SchemaVersion', read(constants.ONETIMELOC))
 
 
 class WrongTypeTest(ConfigTestCase):
     def test_error_names_the_file(self):
-        for conf, path, kind in ((config.BackupSetConf, setPath('docs'), 'set'),
-                                 (config.OneTimeConf, constants.ONETIMELOC, 'one-time')):
-            with self.subTest(kind):
-                conf(path, True)
-                write(path, read(path).replace('Type = ', 'Type = Other'))
-                with self.assertRaises(config.ValidationError) as caught:
-                    conf(path)
-                self.assertEqual(str(caught.exception), f"'{path}' is not a {kind} configuration file.")
+        path = setPath('docs')
+        self.makeSet()
+        write(path, read(path).replace('Type = ', 'Type = Other'))
+        with self.assertRaises(config.ValidationError) as caught:
+            config.BackupSetConf(path)
+        self.assertEqual(str(caught.exception), f"'{path}' is not a set configuration file.")
 
 
 class DamagedPreferencesTest(ConfigTestCase):
