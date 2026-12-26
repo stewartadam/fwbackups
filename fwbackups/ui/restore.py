@@ -41,6 +41,12 @@ class RestoreWindow(Page):
         self.testSettingsProgress = widgets.ProgressBar(self.ui.restore1TestSettingsProgress)
         self.port = widgets.PortSpin(self.ui.restore1PortSpin)
         self.progress = widgets.ProgressBar(self.ui.restore2RestorationProgress)
+        self.progress.progressbar.set_text(_('Click \'Start Restore\' to begin'))
+        self.ui.restoreControlNotebook.set_current_page(0)
+        self.ui.restoreControlNotebook.set_show_tabs(False)
+        self.ui.restore1SourceTypeNotebook.set_current_page(0)
+        self.ui.restore1SourceTypeNotebook.set_show_tabs(False)
+        self.ui.restore1SourceTypeCombobox.set_active(0)
 
     def open(self):
         """Shows the window, to restore any backup"""

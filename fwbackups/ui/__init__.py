@@ -237,57 +237,14 @@ class fwbackupsApp(Adw.Application):
 
     def _setDefaults(self):
         """Setup default values"""
-        if constants.USER != 'root':
-            adjustment = self.ui.backupset5NiceScale.get_adjustment()
-            adjustment.set_value(0)
-            adjustment.set_lower(0)
-            adjustment.set_upper(19)
-            adjustment.set_step_increment(1)
-            adjustment.set_page_increment(5)
-            adjustment.set_page_size(0)
-
-            adjustment = self.ui.main3NiceScale.get_adjustment()
-            adjustment.set_value(0)
-            adjustment.set_lower(0)
-            adjustment.set_upper(19)
-            adjustment.set_step_increment(1)
-            adjustment.set_page_increment(5)
-            adjustment.set_page_size(0)
-
-        # Default to page 0..
         self.ui.mainControlNotebook.set_current_page(0)
-        self.ui.backupsetControlNotebook.set_current_page(0)
-        self.ui.main3ControlNotebook.set_current_page(0)
-        self.ui.restoreControlNotebook.set_current_page(0)
-        self.ui.main3DestinationTypeNotebook.set_current_page(0)
-        self.ui.restore1SourceTypeNotebook.set_current_page(0)
-        # Don't show tabs...
         self.ui.mainControlNotebook.set_show_tabs(False)
-        self.ui.mainControlNotebook.set_show_tabs(False)
-        self.ui.main3ControlNotebook.set_show_tabs(False)
-        self.ui.restoreControlNotebook.set_show_tabs(False)
-        self.ui.backupset2DestinationTypeNotebook.set_show_tabs(False)
-        self.ui.main3DestinationTypeNotebook.set_show_tabs(False)
-        self.ui.restore1SourceTypeNotebook.set_show_tabs(False)
-        # Default fields...
-        self.ui.backupset4IncrementalCheck.set_active(False)
-        self.ui.restore1SourceTypeCombobox.set_active(0)
-        self.ui.backupset2DestinationTypeCombobox.set_active(0)
-        self.ui.backupset2HidePasswordCheck.set_active(True)
-        self.ui.main3HidePasswordCheck.set_active(True)
         self.ui.WelcomeLabel.set_markup(_('<b>Welcome</b>, %s') % constants.USER)
-        # done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
-        # Default Labels...
         self.setStatus(_('Idle'))
         self.setConfigurationWindow.setup()
         self.setsPage.setup()
         self.oneTimePage.setup()
         self.restoreWindow.setup()
-        # Default progressbars...
-        self.setsPage.backupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
-        self.oneTimePage.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
-        self.ui.restore2RestorationProgress.set_text(_('Click \'Start Restore\' to begin'))
-        self.oneTimePage.refresh()
 
     def setStatus(self, status):
         """Set all status labels and tray icon"""
