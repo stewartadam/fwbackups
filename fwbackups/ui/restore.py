@@ -118,7 +118,7 @@ class RestoreWindow(Page):
             # Check return value
             if isinstance(thread.retval, list):
                 listing = thread.retval
-            elif type(thread.exception) in [IOError, OSError]:
+            elif isinstance(thread.exception, FileNotFoundError):
                 self.app.displayInfo(self.ui.restore, _("Previous backups could not be found"),
                                  _("The destination folder for set '%s' was not found.") % setName)
             elif isinstance(thread.exception, sftp.AuthenticationError):
