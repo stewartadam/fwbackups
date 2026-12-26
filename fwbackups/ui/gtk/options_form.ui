@@ -48,6 +48,9 @@
                       <item>gzip: fast, lightweight</item>
                       <item>bzip2: slower, more efficient</item>
                     </items>
+                    <accessibility>
+                      <property name="label" translatable="yes">Compression format</property>
+                    </accessibility>
                   </object>
                 </child>
                 <layout>

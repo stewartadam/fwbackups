@@ -103,6 +103,9 @@
                         <property name="focusable">1</property>
                         <property name="left-margin">4</property>
                         <property name="right-margin">4</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Bug report details</property>
+                        </accessibility>
                       </object>
                     </property>
                     <property name="focusable">1</property>

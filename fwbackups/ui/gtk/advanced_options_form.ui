@@ -6,7 +6,7 @@
     <property name="row-spacing">6</property>
     <!-- The rows above are for what only one of the windows asks for -->
     <child>
-      <object class="GtkLabel">
+      <object class="GtkLabel" id="niceLabel">
         <property name="label" translatable="yes">Nice value of backup process:</property>
         <property name="xalign">0</property>
         <layout>
@@ -31,10 +31,13 @@
           <property name="column">1</property>
           <property name="row">4</property>
         </layout>
+        <accessibility>
+          <relation name="labelled-by">niceLabel</relation>
+        </accessibility>
       </object>
     </child>
     <child>
-      <object class="GtkLabel">
+      <object class="GtkLabel" id="excludesLabel">
         <property name="label" translatable="yes">Exclude from backup:
  (newline separated)</property>
         <property name="xalign">0</property>
@@ -57,6 +60,9 @@
             <property name="pixels-above-lines">6</property>
             <property name="pixels-below-lines">6</property>
             <property name="right-margin">2</property>
+            <accessibility>
+              <relation name="labelled-by">excludesLabel</relation>
+            </accessibility>
           </object>
         </property>
         <layout>
