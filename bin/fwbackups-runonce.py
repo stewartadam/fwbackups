@@ -139,6 +139,10 @@ if __name__ == "__main__":
         options["RemoteUsername"] = arguments.remote_username
     # The password on the command line wins, then the file, then the environment
     password = arguments.remote_password
+    if password is not None:
+        print(_('Warning: other users of this computer can see a password given with --remote-password. '
+                'Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD environment variable instead.'),
+              file=sys.stderr)
     if password is None and arguments.remote_password_file is not None:
         try:
             with open(arguments.remote_password_file, encoding='utf-8') as fh:

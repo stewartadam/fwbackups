@@ -162,6 +162,33 @@ class CommandLineTests(unittest.TestCase):
                                  {**defaults, 'Destination': destination, 'RemoteFolder': destination, **changes})
                 self.assertEqual(sorted(settings['Paths'].values()), [self.missing, self.source])
 
+    def test_password_warning(self):
+        """A password on the command line gets a warning that names the private ways"""
+        passwordFile = os.path.join(self.home, 'password')
+        with open(passwordFile, 'w') as fh:
+            fh.write('secret\n')
+        warning = 'Warning: other users of this computer can see a password given with --remote-password.'
+        for expected, args, variable in [
+                (True, ['--remote-password=secret'], None),
+                (True, ['--remote-password='], None),
+                (False, ['--remote-password-file=' + passwordFile], None),
+                (False, [], 'secret'),
+                (False, [], None)]:
+            with self.subTest(args=args, variable=variable):
+                env = self.env if variable is None else dict(self.env, FWBACKUPS_REMOTE_PASSWORD=variable)
+                command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
+                                       self.source, self.destination)
+                result = subprocess.run(command, env=env, text=True, timeout=60, check=False,
+                                        stdin=subprocess.DEVNULL, capture_output=True)
+                self.assertEqual(result.returncode, OK, result.stdout + result.stderr)
+                self.assertEqual(warning in result.stderr, expected, result.stderr)
+                self.assertNotIn(warning, result.stdout)
+                self.assertNotIn('secret', result.stdout + result.stderr)
+                if expected:
+                    self.assertIn('--remote-password-file', result.stderr)
+                    self.assertIn('FWBACKUPS_REMOTE_PASSWORD', result.stderr)
+                shutil.rmtree(self.destination)
+
     def test_runonce_verbose(self):
         for args, expected in [([], False), (['-v'], True), (['--verbose'], True)]:
             with self.subTest(args=args):
