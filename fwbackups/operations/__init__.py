@@ -104,14 +104,14 @@ class Common:
 
     def cancelOperation(self):
         """Requests the current operation stops as soon as possible"""
-        self.logger.logmsg('INFO', _('Canceling the current operation!'))
+        self.logger.info(_('Canceling the current operation!'))
         if self.pids:
             for process in self.pids:
                 try:
-                    self.logger.logmsg('DEBUG', _('Stopping process with ID %s') % process)
+                    self.logger.debug(_('Stopping process with ID %s') % process)
                     fwbackups.kill(process, 9)
                 except Exception as error:
-                    self.logger.logmsg('WARNING', _('Could not stop process %s: %s') % (process, error))
+                    self.logger.warning(_('Could not stop process %s: %s') % (process, error))
                     continue
         self.toCancel = True
 
@@ -119,7 +119,7 @@ class Common:
         """Checks if another thread requested the operation be cancelled via
         cancelOperation(). If a file-handle 'fh' is given, it will be closed."""
         if self.toCancel:
-            self.logger.logmsg('INFO', _('The operation has been cancelled.'))
+            self.logger.info(_('The operation has been cancelled.'))
             if fh is not None:
                 fh.close()
             raise OperationCancelled
@@ -132,8 +132,8 @@ class Common:
 
     def onError(self, func, path, error):
         """Handles errors when performing file operations. May be subclassed."""
-        self.logger.logmsg('WARNING', _('Error handling file `%s\'') % path)
-        self.logger.logmsg('DEBUG', _('Output:\n%s') % ('func:%s\nerror:%r' % (func, error)))
+        self.logger.warning(_('Error handling file `%s\'') % path)
+        self.logger.debug(_('Output:\n%s') % ('func:%s\nerror:%r' % (func, error)))
 
     def removePath(self, path):
         """Deletes a local file or link, or a folder with everything in it.
@@ -150,30 +150,30 @@ class Common:
         """Connects to the server in the options. Returns whether path is a folder
         there. If there is no connection, logs an error and returns None."""
         host = self.options['RemoteHost']
-        self.logger.logmsg('DEBUG', _('Attempting to connect to SFTP server %s...') % host)
+        self.logger.debug(_('Attempting to connect to SFTP server %s...') % host)
         try:
             isFolder = sftp.testConnection(host, self.options['RemoteUsername'], self.options['RemotePassword'],
                                            self.options['RemotePort'], path)
         except Exception as error:
-            self.logger.logmsg('ERROR', '\n'.join(sftp.describeError(error, host)))
-            self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())
+            self.logger.error('\n'.join(sftp.describeError(error, host)))
+            self.logger.debug(_('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())
             return None
-        self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=host))
+        self.logger.debug(_('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=host))
         return isFolder
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""
         if os.path.exists(folder):
-            self.logger.logmsg('DEBUG', _('Destination folder `%s\' exists') % folder)
+            self.logger.debug(_('Destination folder `%s\' exists') % folder)
         # folder doesn't exist; try to create if specified
         elif createNonExistant:
             try:
                 os.mkdir(folder, 0o755)
-                self.logger.logmsg('DEBUG', _("Created destination folder `%s'") % folder)
+                self.logger.debug(_("Created destination folder `%s'") % folder)
             except OSError as error:
-                self.logger.logmsg('ERROR', _("The destination folder `%(a)s' could not be created: %(b)s") % {'a': folder, 'b': error})
+                self.logger.error(_("The destination folder `%(a)s' could not be created: %(b)s") % {'a': folder, 'b': error})
                 return False
         # make sure the folder is writable
         if not fwbackups.CheckPerms(folder):
-            self.logger.logmsg('WARNING', _("You do not have read and write permissions on the destination `%s' - if you backed up system files, this operation may fail.") % folder)
+            self.logger.warning(_("You do not have read and write permissions on the destination `%s' - if you backed up system files, this operation may fail.") % folder)
         return True

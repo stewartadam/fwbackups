@@ -532,7 +532,7 @@ def logText():
 
 def log():
     activate('log1')
-    app.logger.logmsg('INFO', 'a new message')
+    app.logger.info('a new message')
     assert 'a new message' in logText(), logText()
     click('LogViewerRefreshButton')
     assert 'a new message' in logText(), logText()

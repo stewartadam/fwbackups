@@ -72,7 +72,7 @@ class PreferencesWindow(Page):
         for option in list(prefs.getPreferences().keys()):
             if option.lower().startswith('dontshowme_'):
                 prefs.set('Preferences', option, 0)
-                self.app.logger.logmsg('DEBUG', _('Resetting preference \'%(a)s\' to 0') % {'a': option})
+                self.app.logger.debug(_('Resetting preference \'%(a)s\' to 0') % {'a': option})
 
     def on_preferencesCustomizeTempDirCheck_toggled(self, widget):
         active = self.ui.preferencesCustomizeTempDirCheck.get_active()

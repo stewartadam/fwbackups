@@ -159,7 +159,7 @@ def removeLeftoverArchives(logger):
         except FileNotFoundError:
             continue
         except OSError as error:
-            logger.logmsg('DEBUG', _('Could not look for leftover archives in `%(folder)s\': %(error)s') % {'folder': folder, 'error': error})
+            logger.debug(_('Could not look for leftover archives in `%(folder)s\': %(error)s') % {'folder': folder, 'error': error})
             continue
         _removeLeftovers(logger, folder, names)
 
@@ -184,10 +184,10 @@ def _removeLeftovers(logger, folder, names):
             if None in locks:
                 continue
             os.remove(path)
-            logger.logmsg('INFO', _('Removed `%(path)s\' (%(size)s), left behind by a backup that was interrupted') % {
+            logger.info(_('Removed `%(path)s\' (%(size)s), left behind by a backup that was interrupted') % {
                 'path': path, 'size': diagnostics.format_size(info.st_size)})
         except OSError as error:
-            logger.logmsg('WARNING', _('Could not remove `%(path)s\', left behind by a backup that was interrupted: %(error)s') % {
+            logger.warning(_('Could not remove `%(path)s\', left behind by a backup that was interrupted: %(error)s') % {
                 'path': path, 'error': error})
         finally:
             for lockFile in locks:
@@ -285,7 +285,7 @@ class BackupOperation(operations.Common):
             message = _("The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. Choose another one in the preferences, such as a folder in your home folder.")
         else:
             message = _("The destination `%s' can't be used, because it is only visible inside the Flatpak. Choose another one, such as a folder in your home folder.")
-        self.logger.logmsg('ERROR', message % folder)
+        self.logger.error(message % folder)
         return False
 
     def createPrivateRemote(self, create, sftpClient, path):
@@ -296,7 +296,7 @@ class BackupOperation(operations.Common):
         try:
             create(sftpClient, path)
         except OSError as error:
-            self.logger.logmsg('WARNING', _('Could not restrict the permissions of `%(a)s\' on the server, so other users there may be able to read the backup: %(b)s') % {'a': path, 'b': error})
+            self.logger.warning(_('Could not restrict the permissions of `%(a)s\' on the server, so other users there may be able to read the backup: %(b)s') % {'a': path, 'b': error})
 
     def checkInterrupted(self, status):
         """Takes note if a subprocess exit status means that it was stopped
@@ -311,7 +311,7 @@ class BackupOperation(operations.Common):
         """Gives a backup that ran to the end its final name. retval is True
         if there were no errors. Returns the Result."""
         if self.interrupted:
-            self.logger.logmsg('ERROR', _('The backup was interrupted before it finished.'))
+            self.logger.error(_('The backup was interrupted before it finished.'))
             self.discardIncomplete()
             return Result.FAILED
         # It is complete from here on: don't delete it if the renaming fails
@@ -331,13 +331,13 @@ class BackupOperation(operations.Common):
                 if not destination.remote and os.path.isfile(self.workDest):
                     self.syncFile(self.workDest)
                 if folder.exists(name):
-                    self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % dest)
+                    self.logger.warning(_('`%s\' exists and will be overwritten.') % dest)
                 folder.replace(workName, name)
         if not found:
-            self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
+            self.logger.error(_('No backup was created at `%s\'.') % dest)
             return Result.FAILED
         if not retval:
-            self.logger.logmsg('WARNING', _('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
+            self.logger.warning(_('The backup finished with errors. It was saved as partial backup `%s\'.') % dest)
         return result
 
     def syncFile(self, path):
@@ -347,7 +347,7 @@ class BackupOperation(operations.Common):
             with open(path, 'rb+') as fh:
                 os.fsync(fh.fileno())
         except OSError as error:  # not supported by every filesystem
-            self.logger.logmsg('DEBUG', _('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
+            self.logger.debug(_('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
 
     def discardIncomplete(self):
         """Deletes what a cancelled or interrupted backup has written so far.
@@ -358,17 +358,17 @@ class BackupOperation(operations.Common):
         try:
             # A local backup, or an archive that was going to be uploaded
             if os.path.exists(self.workDest):
-                self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % self.workDest)
+                self.logger.debug(_('Removing incomplete backup `%s\'') % self.workDest)
                 self.removePath(self.workDest)
             destination = self.destination
             if destination.remote:
                 name = os.path.basename(self.workDest)
                 with destination.connect(timeout=30) as folder:
                     if folder.exists(name):
-                        self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % destination.path(name))
+                        self.logger.debug(_('Removing incomplete backup `%s\'') % destination.path(name))
                         folder.remove(name)
         except Exception as error:
-            self.logger.logmsg('WARNING', _('Could not remove the incomplete backup: %s') % error)
+            self.logger.warning(_('Could not remove the incomplete backup: %s') % error)
 
     def parsePaths(self, config):
         """Get the list of paths in the configuration file. Returns a list of paths to backup"""
@@ -379,15 +379,15 @@ class BackupOperation(operations.Common):
         none of this can fail the backup, and none of it includes paths."""
         try:
             remote = self.destination.remote
-            self.logger.logmsg('INFO', diagnostics.runtime_summary())
-            self.logger.logmsg('INFO', diagnostics.run_context(trigger))
+            self.logger.info(diagnostics.runtime_summary())
+            self.logger.info(diagnostics.run_context(trigger))
             # The rsync engine uploads over SFTP itself when the destination is remote
             engine = None if (remote and self.options['Engine'] == 'rsync') else self.options['Engine']
             tools = diagnostics.tool_versions(engine, self.environment, remote=remote)
             if tools:
-                self.logger.logmsg('INFO', tools)
+                self.logger.info(tools)
         except Exception as error:
-            self.logger.logmsg('DEBUG', _('Could not collect environment diagnostics: %s') % error)
+            self.logger.debug(_('Could not collect environment diagnostics: %s') % error)
         try:
             summary = ['%s=%s' % (option, self.options[option]) for option in
                        ['Engine', 'DestinationType', 'Incremental', 'Recursive', 'BackupHidden',
@@ -397,9 +397,9 @@ class BackupOperation(operations.Common):
             summary.append('Excludes=%i' % len(parseExcludes(self.options.get('Excludes'))))
             summary.append('CommandBefore=%s' % bool(self.options.get('CommandBefore')))
             summary.append('CommandAfter=%s' % bool(self.options.get('CommandAfter')))
-            self.logger.logmsg('DEBUG', _('Set options: %s') % ', '.join(summary))
+            self.logger.debug(_('Set options: %s') % ', '.join(summary))
         except Exception as error:
-            self.logger.logmsg('DEBUG', _('Could not summarize the set options: %s') % error)
+            self.logger.debug(_('Could not summarize the set options: %s') % error)
 
     def usesStagingFolder(self):
         """Returns True if the backup is first written to a local temporary
@@ -447,22 +447,22 @@ class BackupOperation(operations.Common):
         written to. Never fails the backup."""
         try:
             if not self.destination.remote:
-                self.logger.logmsg('INFO', _('Destination: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
+                self.logger.info(_('Destination: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
                 return
             if self.usesStagingFolder():
                 # The whole archive is written here first, so it needs the room
-                self.logger.logmsg('INFO', _('Staging folder: local folder on %s') % diagnostics.describe_filesystem(self.getStagingFolder(), self.environment))
+                self.logger.info(_('Staging folder: local folder on %s') % diagnostics.describe_filesystem(self.getStagingFolder(), self.environment))
             with self.destination.connect(timeout=30) as folder:
                 session = diagnostics.describe_ssh_session(folder.client)
                 if session:
-                    self.logger.logmsg('DEBUG', session)
+                    self.logger.debug(session)
                 description = diagnostics.describe_remote_filesystem(folder.client, folder.folder)
                 if description:
-                    self.logger.logmsg('INFO', _('Destination: remote folder (SSH) on %s') % description)
+                    self.logger.info(_('Destination: remote folder (SSH) on %s') % description)
                 else:
-                    self.logger.logmsg('INFO', _('Destination: remote folder (SSH); the server did not report its filesystem or free space'))
+                    self.logger.info(_('Destination: remote folder (SSH); the server did not report its filesystem or free space'))
         except Exception as error:
-            self.logger.logmsg('DEBUG', _('Could not collect destination diagnostics: %s') % error)
+            self.logger.debug(_('Could not collect destination diagnostics: %s') % error)
 
     def logSummary(self, startTime):
         """Logs how long the backup took and, where it is cheap to tell, how
@@ -476,9 +476,9 @@ class BackupOperation(operations.Common):
                 free = diagnostics.free_space(self.options['Destination'], self.environment)
                 if free:
                     parts.append(_('%s free at the destination') % free)
-            self.logger.logmsg('INFO', '; '.join(parts))
+            self.logger.info('; '.join(parts))
         except Exception as error:
-            self.logger.logmsg('DEBUG', _('Could not summarize the backup: %s') % error)
+            self.logger.debug(_('Could not summarize the backup: %s') % error)
 
     def checkPaths(self, paths):
         """Logs an error for each path that is missing or cannot be read.
@@ -495,10 +495,10 @@ class BackupOperation(operations.Common):
         for path, isReadable in zip(paths, readable):
             if not isReadable:
                 allReadable = False
-                self.logger.logmsg('ERROR', _("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
+                self.logger.error(_("Path `%s' is missing or cannot be read. The backup will be incomplete.") % path)
             elif looksInside and self.hostFiles.find(path) is None:
                 allReadable = False
-                self.logger.logmsg('ERROR', _("The Flatpak has no access to path `%s' of your computer. The backup will be incomplete.") % path)
+                self.logger.error(_("The Flatpak has no access to path `%s' of your computer. The backup will be incomplete.") % path)
         return allReadable
 
     def checkUpload(self, path):
@@ -509,7 +509,7 @@ class BackupOperation(operations.Common):
         except hostfiles.HidingError:
             if not self.hostFiles.isInstalledApps(path):
                 raise
-            self.logger.logmsg('INFO', _("Left out `%s', because it only has installed Flatpak apps and the Flatpak has no access to it.") % path)
+            self.logger.info(_("Left out `%s', because it only has installed Flatpak apps and the Flatpak has no access to it.") % path)
             return False
         # Without the folder where the Flatpak sees files of the host
         self.setProgress(BackupStatus.BACKING_UP, path=path.removeprefix(hostfiles.HOST_FOLDER))
@@ -541,7 +541,7 @@ class BackupOperation(operations.Common):
         try:
             self.writePkgLists(pkgListFiles)
         except OSError as error:  # such as a full disk: the backup can do without
-            self.logger.logmsg('WARNING', _('Could not save the package list, so the backup may not have all of it: %s') % error)
+            self.logger.warning(_('Could not save the package list, so the backup may not have all of it: %s') % error)
         return pkgListFiles
 
     def writePkgLists(self, pkgListFiles):
@@ -593,9 +593,9 @@ class BackupOperation(operations.Common):
         except OSError as error:  # such as a full disk: the backup can do without
             paths, problems, saved = [], [str(error)], False
         if not saved:
-            self.logger.logmsg('WARNING', _('Could not get the disk information, so the backup does not have it: %s') % '; '.join(problems))
+            self.logger.warning(_('Could not get the disk information, so the backup does not have it: %s') % '; '.join(problems))
         elif problems:
-            self.logger.logmsg('INFO', _('The backup does not have all disk information: %s') % '; '.join(problems))
+            self.logger.info(_('The backup does not have all disk information: %s') % '; '.join(problems))
         return paths
 
     def parseCommand(self):
@@ -642,7 +642,7 @@ class BackupOperation(operations.Common):
                 command.append('-h')
             if self.options['SingleFilesystem']:
                 if constants.DARWIN:
-                    self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
+                    self.logger.error(_('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command.append('--one-file-system')
             command += ['--exclude=' + pattern for pattern in self.ownTempPatterns()]
@@ -655,7 +655,7 @@ class BackupOperation(operations.Common):
             try:
                 os.remove(file)
             except OSError as error:  # no reason to give up a finished backup
-                self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
+                self.logger.warning(_('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
         if self.listsPath:
             shutil.rmtree(self.listsPath.split('/./')[0], ignore_errors=True)
 
@@ -663,7 +663,7 @@ class BackupOperation(operations.Common):
         """Checks if the server can be reached and has the destination folder"""
         isFolder = self.testServer(self.options['RemoteFolder'])
         if isFolder is False:
-            self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
+            self.logger.error(_('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
         return bool(isFolder)
 
     def pathsToArchive(self, paths):
@@ -708,7 +708,7 @@ class BackupOperation(operations.Common):
         fwbackups.executeSub() for the command and the other arguments."""
         sub = fwbackups.executeSub(command, env=self.environment, text=False, **kwargs)
         self.pids.append(sub.pid)
-        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
+        self.logger.debug(_('Starting subprocess with PID %s') % sub.pid)
         errors = b''
         stderr = sub.stderr.fileno()
         # Don't wait for the end of stderr: something that the command left
@@ -726,7 +726,7 @@ class BackupOperation(operations.Common):
             time.sleep(0.01)
         self.pids.remove(sub.pid)
         sub.stderr.close()
-        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s') % {'a': sub.pid, 'b': sub.returncode})
+        self.logger.debug(_('Subprocess with PID %(a)s exited with status %(b)s') % {'a': sub.pid, 'b': sub.returncode})
         # It can have file names in it that aren't valid text
         return sub.returncode, errors.decode('utf-8', 'replace')
 
@@ -735,7 +735,7 @@ class BackupOperation(operations.Common):
         its exit status and anything it printed to stderr. Returns True if it
         exited successfully. The text in stdin, if any, is sent to the command."""
         command = ['nice', '-n', str(self.options['Nice']), *command]
-        self.logger.logmsg('DEBUG', _('Running command: %s') % shlex.join(command))
+        self.logger.debug(_('Running command: %s') % shlex.join(command))
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
@@ -750,12 +750,12 @@ class BackupOperation(operations.Common):
         output = ''.join(line for line in errors.splitlines(True) if 'Removing leading' not in line).strip()
         if retval != constants.EXIT_STATUS_OK:
             self.checkInterrupted(retval)
-            self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
-            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': output})
+            self.logger.error('An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
+            self.logger.error(_('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': output})
             return False
         if output:
             # e.g. tar: "file changed as we read it", "socket ignored"
-            self.logger.logmsg('INFO', _('The backup command succeeded, but printed these messages:\n%s') % output)
+            self.logger.info(_('The backup command succeeded, but printed these messages:\n%s') % output)
         return True
 
     def logCommandStatuses(self):
@@ -768,13 +768,13 @@ class BackupOperation(operations.Common):
         summary = ', '.join(_('%(status)s (%(count)i times)') % {'status': status, 'count': count} if count > 1 else str(status)
                             for status, count in sorted(counts.items(), key=lambda item: str(item[0])))
         tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
-        self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
+        self.logger.info(_('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
 
     def startPath(self, number, total, path, shownPath=None):
         """Says which path is backed up now. shownPath is for the window, if each file
         in there is reported too."""
         self.setProgress(BackupStatus.BACKING_UP, current=number, total=total, path=shownPath)
-        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': number, 'b': total, 'c': path})
+        self.logger.debug(_('Backing up path %(a)i/%(b)i: %(c)s') % {'a': number, 'b': total, 'c': path})
 
     def uploadPaths(self, paths):
         """Copies the paths to a folder on the server, like rsync does to a local one.
@@ -782,7 +782,7 @@ class BackupOperation(operations.Common):
         wasAnError = False
         with self.destination.connect() as folder:
             sftpClient = folder.sftpClient
-            self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
+            self.logger.debug(_('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
             uploaded = {}
             remoteDest = folder.path(os.path.basename(self.workDest))
             excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
@@ -801,7 +801,7 @@ class BackupOperation(operations.Common):
                                  attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]))
                     except OSError as error:
                         wasAnError = True
-                        self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                        self.logger.error(_("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
                     continue
                 place = self.hostFiles.find(path)
                 if place is None:  # already reported by checkPaths()
@@ -822,7 +822,7 @@ class BackupOperation(operations.Common):
                 except OSError as error:
                     # Carry on with the other paths, but the backup is incomplete
                     wasAnError = True
-                    self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                    self.logger.error(_("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
                 if os.path.exists(place):
                     attributes.addParents(path, remoteDest, localRoot)
             if not self.toCancel:
@@ -835,9 +835,9 @@ class BackupOperation(operations.Common):
                 sftpClient.stat(folder.folder)
             if attributes.errors:
                 # Not an error: some servers don't support it, and no data is missing
-                self.logger.logmsg('WARNING', _('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
+                self.logger.warning(_('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
                     'count': len(attributes.errors), 'error': attributes.errors[0]})
-            self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
+            self.logger.info(_('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
                 'files': uploaded.get('files', 0),
                 'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
                 'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
@@ -851,14 +851,14 @@ class BackupOperation(operations.Common):
                 self.createPrivateRemote(sftp.createPrivateFile, folder.sftpClient, folder.path(os.path.basename(self.workDest)))
                 if not sftp.put(folder.sftpClient, self.workDest, folder.folder, stats=uploaded):
                     raise OSError(_('The destination folder on the server could not be used.'))
-                self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
+                self.logger.info(_('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
                     'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
                     'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
                 os.remove(self.workDest)
             except BaseException as error:
                 self.interrupted = True  # the uploaded file is cut off
-                self.logger.logmsg('ERROR', _('Could not upload the archive to the server: %s') % error)
-                self.logger.logmsg('DEBUG', ''.join(traceback.format_exception(error)))
+                self.logger.error(_('Could not upload the archive to the server: %s') % error)
+                self.logger.debug(''.join(traceback.format_exception(error)))
                 return False
         return True
 
@@ -873,7 +873,7 @@ class BackupOperation(operations.Common):
             try:
                 createOwnTempFolder(self.getStagingFolder())
             except OSError as error:
-                self.logger.logmsg('ERROR', _("The temporary folder `%(folder)s' can't be used: %(error)s") % {'folder': self.getStagingFolder(), 'error': error})
+                self.logger.error(_("The temporary folder `%(folder)s' can't be used: %(error)s") % {'folder': self.getStagingFolder(), 'error': error})
                 return False
         # An rsync backup to a server doesn't write anything on this computer
         created = (self.options['Engine'] != 'rsync' or not self.destination.remote) and \
@@ -893,7 +893,7 @@ class BackupOperation(operations.Common):
         elif self.options['Engine'] in ('tar.gz', 'tar.bz2'):
             path = ' '.join(paths)
             arguments, stdin = self.tarArguments(paths)
-            self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
+            self.logger.info(_('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
             self.startPath(1, 1, path)
             if not self.runBackupCommand(command + arguments, path, stdin):
                 wasAnError = True
@@ -930,7 +930,7 @@ class BackupOperation(operations.Common):
                 self.logger.log(logging.WARNING if wasAnError else logging.ERROR, _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.workDest))
                 wasAnError = True
             else:
-                self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))
+                self.logger.debug(_('Sending files to server via SFTP'))
                 self.setProgress(BackupStatus.SENDING_TO_REMOTE)
                 if not self.uploadArchive():
                     wasAnError = True
@@ -948,7 +948,7 @@ class BackupOperation(operations.Common):
         as OperationCancelled, discardIncomplete() has to be called."""
         paths = self.parsePaths(self.config)
         if not paths:
-            self.logger.logmsg('WARNING', _('There are no paths to backup!'))
+            self.logger.warning(_('There are no paths to backup!'))
             return Result.FAILED
         pathsReadable = self.checkPaths(paths)
         self.ifCancel()
@@ -1003,7 +1003,7 @@ class OneTimeBackupOperation(BackupOperation):
         """Initializes a one-time backup operation with a config.OneTimeSettings. If
         no logger is specified, a new one will be created."""
         BackupOperation.__init__(self, logger)
-        self.logger.logmsg('INFO', _('Starting one-time backup operation'))
+        self.logger.info(_('Starting one-time backup operation'))
         self.config = settings
         self.options = self.getOptions(self.config)
         # Parse backup folder format
@@ -1034,7 +1034,7 @@ class OneTimeBackupOperation(BackupOperation):
     def prepare(self):
         """Checks that no other backup is using the same name"""
         if self.incompleteInUse():
-            self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
+            self.logger.error(_('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
             return False
         return True
 
@@ -1051,7 +1051,7 @@ class OneTimeBackupOperation(BackupOperation):
         finally:
             self.releaseLock()
         self.logSummary(startTime)
-        self.logger.logmsg('INFO', _('Finished one-time backup'))
+        self.logger.info(_('Finished one-time backup'))
         return result
 
 ######################
@@ -1134,12 +1134,12 @@ class SetBackupOperation(BackupOperation):
         else:
             raise ValueError('Unknown command type value "%s"' % cmd_type)
         # Execute the command
-        self.logger.logmsg('INFO', _("Executing '%s' command") % cmd_type_str)
+        self.logger.info(_("Executing '%s' command") % cmd_type_str)
         retval, errors = self.runCommand(command, shell=True)
         # Something wrong?
         if retval != constants.EXIT_STATUS_OK:
-            self.logger.logmsg('ERROR', _('Command returned with a non-zero exit status!'))
-            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': errors})
+            self.logger.error(_('Command returned with a non-zero exit status!'))
+            self.logger.error(_('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': errors})
 
     def acquireLock(self):
         """Marks this set as being backed up until releaseLock() is called.
@@ -1157,7 +1157,7 @@ class SetBackupOperation(BackupOperation):
             return False
         except OSError as error:  # not supported by every filesystem
             self.releaseLock()
-            self.logger.logmsg('WARNING', _('Could not check if another backup of this set is running, so incomplete backups will not be cleaned up: %s') % error)
+            self.logger.warning(_('Could not check if another backup of this set is running, so incomplete backups will not be cleaned up: %s') % error)
         return True
 
     def updatesInPlace(self):
@@ -1176,7 +1176,7 @@ class SetBackupOperation(BackupOperation):
             return
         with (destination or self.destination).connect() as folder:
             for name in names:
-                self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % folder.path(name))
+                self.logger.debug(_('Removing old backup `%s\'') % folder.path(name))
                 folder.remove(name)
 
     def findLeftovers(self, listing):
@@ -1243,11 +1243,11 @@ class SetBackupOperation(BackupOperation):
             # it is still there to restore from and for the next run to update.
             self.oldBackups.remove(previous[0])
             self.workDest = os.path.join(folder, previous[0][0])
-            self.logger.logmsg('DEBUG', _('Updating the previous backup `%s\'') % self.workDest)
+            self.logger.debug(_('Updating the previous backup `%s\'') % self.workDest)
         elif leftovers:
             # The first backup was cut off: continue instead of starting over
             leftover = os.path.join(folder, leftovers[0])
-            self.logger.logmsg('DEBUG', _('Continuing the incomplete backup `%s\'') % leftover)
+            self.logger.debug(_('Continuing the incomplete backup `%s\'') % leftover)
             os.rename(leftover, self.workDest)
 
     def finishBackup(self, retval):
@@ -1262,9 +1262,9 @@ class SetBackupOperation(BackupOperation):
                     self.removeOld([backup[0] for backup in self.oldBackups])
                     self.removeBackups(self.findLeftovers(self.listDestination()))
             except Exception as error:  # the backup itself is fine
-                self.logger.logmsg('WARNING', _('Could not remove old backups: %s') % error)
+                self.logger.warning(_('Could not remove old backups: %s') % error)
         if not self.interrupted:
-            self.logger.logmsg('INFO', _('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': self.removedCount, 'kept': len(self.oldBackups)})
+            self.logger.info(_('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': self.removedCount, 'kept': len(self.oldBackups)})
         return result
 
     def discardIncomplete(self):
@@ -1277,7 +1277,7 @@ class SetBackupOperation(BackupOperation):
         if not self.options['Enabled']:  # set is disabled
             return Result.SUCCESS
         if not self.acquireLock():
-            self.logger.logmsg('WARNING', _('Another backup of set `%s\' is still running, so this one was skipped.') % self.config.getSetName())
+            self.logger.warning(_('Another backup of set `%s\' is still running, so this one was skipped.') % self.config.getSetName())
             return Result.FAILED
         try:
             return self.runBackup()
@@ -1286,7 +1286,7 @@ class SetBackupOperation(BackupOperation):
 
     def runBackup(self):
         """Back up the set, between its user commands"""
-        self.logger.logmsg('INFO', _('Starting automatic backup operation of set `%s\'') % self.config.getSetName())
+        self.logger.info(_('Starting automatic backup operation of set `%s\'') % self.config.getSetName())
         startTime = time.time()
         self.logDiagnostics(self.trigger)
 
@@ -1306,8 +1306,8 @@ class SetBackupOperation(BackupOperation):
             result = Result.FAILED
             (etype, value, tb) = sys.exc_info()
             self.traceback = ''.join(traceback.format_exception(etype, value, tb))
-            self.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
-            self.logger.logmsg('ERROR', self.traceback)
+            self.logger.warning(_('There was an error while performing the backup!'))
+            self.logger.error(self.traceback)
             # just incase we have leftover stuff running
             self.cancelOperation()
             self.discardIncomplete()
@@ -1320,5 +1320,5 @@ class SetBackupOperation(BackupOperation):
 
         # All done!
         self.logSummary(startTime)
-        self.logger.logmsg('INFO', _("Finished automatic backup operation of set '%s'") % self.config.getSetName())
+        self.logger.info(_("Finished automatic backup operation of set '%s'") % self.config.getSetName())
         return result

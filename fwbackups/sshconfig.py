@@ -61,7 +61,7 @@ def _loadUsable(host, username='', port=''):
         try:
             return path, _load(path, host, username, port)
         except (OSError, ValueError, asyncssh.Error) as error:
-            fwlogger.getLogger().logmsg('WARNING', _('Ignoring the SSH configuration %(a)s, it could not be read: %(b)s') % {'a': path, 'b': error})
+            fwlogger.getLogger().warning(_('Ignoring the SSH configuration %(a)s, it could not be read: %(b)s') % {'a': path, 'b': error})
     return None, _load(None, host, username, port)
 
 
@@ -111,5 +111,5 @@ def resolve(host, username, password, port):
         arguments['client_keys'] = None
         options = asyncssh.SSHClientConnectionOptions(host=host, **arguments)
     if config:
-        fwlogger.getLogger().logmsg('DEBUG', _('SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s') % {'a': host, 'b': options.host, 'c': options.port})
+        fwlogger.getLogger().debug(_('SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s') % {'a': host, 'b': options.host, 'c': options.port})
     return options, arguments

@@ -332,8 +332,8 @@ class fwbackupsApp(Adw.Application):
         self._setDefaults()
         # Welcome...
         self.operationInProgress = False
-        self.logger.logmsg('INFO', _('fwbackups administrator started'))
-        self.logger.logmsg('INFO', diagnostics.runtime_summary())
+        self.logger.info(_('fwbackups administrator started'))
+        self.logger.info(diagnostics.runtime_summary())
         self.ui.main.show()
         backup.removeLeftoverArchives(self.logger)
         # These may show a message or ask something, on top of the window
@@ -366,7 +366,7 @@ class fwbackupsApp(Adw.Application):
         """Warn if cron is not installed, as scheduled backups will not run"""
         if cron.is_available():
             return
-        self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
+        self.logger.warning(_('cron was not found on this system; scheduled backups will not run'))
         if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
             return
         self.displayWarning(self.ui.main, _("Scheduled backups will not run"),
@@ -483,9 +483,9 @@ class fwbackupsApp(Adw.Application):
             filecopy.copy(SYSTEM_CRONTAB, backupPath)
         except Exception as error:  # else the window would not open
             self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
-            self.logger.logmsg('ERROR', _("Could not create a backup of /etc/crontab; refusing to clean up.") + ' (%s)' % error)
+            self.logger.error(_("Could not create a backup of /etc/crontab; refusing to clean up.") + ' (%s)' % error)
             return
-        self.logger.logmsg('INFO', _('Cleaning up /etc/crontab from previous installation of fwbackups'))
+        self.logger.info(_('Cleaning up /etc/crontab from previous installation of fwbackups'))
         try:
             with open(SYSTEM_CRONTAB, 'w') as fh:
                 fh.write(re.sub('.*fwbackups.*', '', crontab))
@@ -494,28 +494,28 @@ class fwbackupsApp(Adw.Application):
             os.remove(backupPath)
             message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error
             self.displayInfo(self.ui.main, _("Cleanup of the system crontab failed"), message)
-            self.logger.logmsg('ERROR', message)
+            self.logger.error(message)
 
     def regenerateCrontab(self):
         """Regenerates the crontab"""
-        self.logger.logmsg('DEBUG', _('Regenerating crontab'))
+        self.logger.debug(_('Regenerating crontab'))
         self.statusbar.newmessage(_('Please wait... Regenerating crontab'), 10)
         widgets.doGtkEvents()
         sets, errors = scheduling.load_sets()
         for setName, error in errors.items():
             # Only the kind of error is logged: its text can quote the settings
-            self.logger.logmsg('WARNING', _("Could not parse the configuration for set '%s'") % setName + ' (%s)' % type(error).__name__)
+            self.logger.warning(_("Could not parse the configuration for set '%s'") % setName + ' (%s)' % type(error).__name__)
             self.displayError(self.ui.main, _("Could not parse the configuration for set '%s'") % setName,
                               _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error.") % (setName + '.conf'))
         try:
             errors = scheduling.apply(sets)
         except scheduling.SchedulingError as error:
-            self.logger.logmsg('ERROR', _("Could not update the backup schedule: {error}").format(error=error))
+            self.logger.error(_("Could not update the backup schedule: {error}").format(error=error))
             self.displayError(self.ui.main, _("Could not update the backup schedule"),
                               _("The previous backup schedule was kept.") + '\n\n' + str(error), error.details)
             return False
         for setName, error in errors.items():
-            self.logger.logmsg('WARNING', _("Could not schedule automated backups for set '%s'") % setName)
+            self.logger.warning(_("Could not schedule automated backups for set '%s'") % setName)
             self.displayError(self.ui.main, _("Could not schedule automated backups for set '%s'") % setName, str(error))
         return True
 
@@ -547,11 +547,11 @@ class fwbackupsApp(Adw.Application):
         sshclient.shutdown()
         import threading
         if len(threading.enumerate()) > 1:
-            self.logger.logmsg('INFO', _('fwbackups detected more than one alive threads!'))
+            self.logger.info(_('fwbackups detected more than one alive threads!'))
         for thread in threading.enumerate()[1:]:
             # FIXME: Figure out how to kill other thread types. For now, just log.
-            self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
-            self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
+            self.logger.critical(_('Could not close thread %s!') % str(thread))
+            self.logger.critical(_('Please submit a bug report and include this message.'))
         # Save set configurations schedule
         self.messages.closeAll()
         try:
@@ -562,7 +562,7 @@ class fwbackupsApp(Adw.Application):
 
     def _closeWindow(self):
         """Shutdown logging & quit the GTK mainloop"""
-        self.logger.logmsg('INFO', _('fwbackups administrator closed'))
+        self.logger.info(_('fwbackups administrator closed'))
         fwlogger.shutdown()
         self.ui.main.destroy()
 
@@ -577,7 +577,7 @@ class fwbackupsApp(Adw.Application):
         def onEnd(thread):
             progress.stopPulse()
             progress.set_text('')
-            self.logger.logmsg('DEBUG', _('testConnection(): Thread returning with retval %s') % str(thread.retval))
+            self.logger.debug(_('testConnection(): Thread returning with retval %s') % str(thread.retval))
             if thread.retval is True:
                 self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
             elif thread.retval is False:
@@ -585,7 +585,7 @@ class fwbackupsApp(Adw.Application):
             else:
                 self.displayInfo(parent, *sftp.describeError(thread.exception, host))
 
-        self.logger.logmsg('DEBUG', _('testConnection(): Creating thread'))
+        self.logger.debug(_('testConnection(): Creating thread'))
         runInBackground(sftp.testConnection, host, username, password, port, path, onEnd=onEnd)
 
     ###

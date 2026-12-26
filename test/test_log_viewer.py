@@ -140,7 +140,7 @@ def test_own_messages_are_shown_once(console):
     logger.addHandler(handler)
     try:
         for i in range(3):
-            logger.logmsg('INFO', 'mine %d.' % i)
+            logger.info('mine %d.' % i)
     finally:
         logger.removeHandler(handler)
     waitFor(lambda: 'mine 2.' in shown(console))

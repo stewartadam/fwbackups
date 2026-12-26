@@ -51,7 +51,7 @@ class LogPage(Page):
         with open(constants.LOGLOC, 'w'):
             pass
         self.logconsole.clear()
-        self.app.logger.logmsg('INFO', _('Log cleared'))
+        self.app.logger.info(_('Log cleared'))
 
     def onLogMessage(self, record):
         """Show a message that was just written to the log file"""
@@ -91,4 +91,4 @@ class LogPage(Page):
         saveto.write(readfrom.read())
         readfrom.close()
         saveto.close()
-        self.app.logger.logmsg('DEBUG', _("Log saved to file `%s'") % saveFilename)
+        self.app.logger.debug(_("Log saved to file `%s'") % saveFilename)
