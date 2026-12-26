@@ -16,6 +16,14 @@ dependencies = [
     "PyGObject>=3.42.2,<4",
 ]
 
+# The files in bin/ start the same functions from a source tree
+[project.scripts]
+fwbackups-run = "fwbackups.cli:run"
+fwbackups-runonce = "fwbackups.cli:runOnce"
+
+[project.gui-scripts]
+fwbackups = "fwbackups.__main__:run"
+
 [project.urls]
 Homepage = "https://diffingo.com/oss/fwbackups"
 Repository = "https://github.com/stewartadam/fwbackups"
@@ -40,12 +48,6 @@ pattern = "(?P<version>.+)"
 # The wheel is what gets installed, also in the Flatpak and the RPM. hatch_build.py adds
 # the compiled translations, and the desktop file and AppStream metadata in every language.
 [tool.hatch.build.targets.wheel.hooks.custom]
-
-# Sources carry a .py extension so xgettext parses them as Python
-[tool.hatch.build.targets.wheel.shared-scripts]
-"bin/fwbackups.py" = "fwbackups"
-"bin/fwbackups-run.py" = "fwbackups-run"
-"bin/fwbackups-runonce.py" = "fwbackups-runonce"
 
 [tool.hatch.build.targets.wheel.shared-data]
 "data/icons" = "share/icons"

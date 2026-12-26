@@ -16,7 +16,16 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 import sys
 
+import fwbackups
+
 from .ui import main
 
-if __name__ == "__main__":
+
+def run():
+    """Starts the window. This is the fwbackups command."""
+    fwbackups.useSharedTempFolder()
     sys.exit(main(sys.argv))
+
+
+if __name__ == "__main__":
+    run()
