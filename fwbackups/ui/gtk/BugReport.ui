@@ -5,6 +5,7 @@
   <requires lib="gtk" version="4.0"/>
   <requires lib="libadwaita" version="1.1"/>
   <object class="GtkDialog" id="bugreport">
+    <property name="default-width">500</property>
     <property name="icon-name">emblem-important-symbolic</property>
     <property name="title">Bug Report</property>
     <child type="action">
