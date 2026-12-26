@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/fwbackups/"
 "translations/oc/>\n"
@@ -53,20 +53,26 @@ msgstr ""
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Enregistratz las salvagardas sus vòstre ordenador, sus un autre disc o sus "
+"un òste distant via SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Causissètz entre una còpia dirècta de vòstres fichièrs e un archiu, amb "
+"compression opcionala"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Copiatz pas que los fichièrs qu'an cambiat (salvagarda incrementala) amb "
+"còpia dirècta"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Configuratz mantuna salvagarda, cadascuna amb son pròpri planificacion"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -486,7 +492,7 @@ msgstr "Sistèma de fichièrs %(type)s, %(free)s liure sus %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Version del servidor SSH : %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -1095,6 +1101,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Lo dossièr `%s' es pas restaurat, perque es sonque informatiu. Podètz "
+"totjorn lo dobrir dins la salvagarda."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1285,13 +1293,15 @@ msgstr "fwbackups fonciona"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Sonque %(a)s octets sus %(b)s son arribats sul servidor"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"La clau del servidor es pas la meteissa que dins vòstre fichièr known_hosts. "
+"Qualqu'un se fa benlèu passar pel servidor, o foguèt installat tornamai."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
