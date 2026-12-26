@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/fwbackups/"
 "translations/de/>\n"
@@ -809,7 +809,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Es wurden keine Pakete ausgegeben (Exit-Status %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -817,6 +817,8 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Die Paketliste konnte nicht abgerufen werden. Die Datei in der Sicherung "
+"enthält folgenden Grund: %s"
 
 #: fwbackups/operations/backup.py:619
 #, fuzzy, python-format
@@ -828,7 +830,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Die Sicherung enthält nicht alle Festplatteninformationen: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -2093,7 +2095,7 @@ msgstr "Benutzername:"
 
 #: fwbackups/ui/gtk/server_form.ui:69
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "Optional, falls in ~/.ssh/config festgelegt"
 
 #: fwbackups/ui/gtk/server_form.ui:82
 msgid "Password:"
@@ -2101,7 +2103,7 @@ msgstr "Passwort:"
 
 #: fwbackups/ui/gtk/server_form.ui:92
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Passwort oder Passphrase Ihres SSH-Schlüssels"
 
 #: fwbackups/ui/gtk/server_form.ui:107
 msgid "Hide password"
@@ -2490,6 +2492,9 @@ msgid ""
 "following error occurred:\n"
 "%s"
 msgstr ""
+"Ihre Änderungen wurden nicht gespeichert und die vorherigen Einstellungen "
+"wurden beibehalten. Folgender Fehler ist aufgetreten:\n"
+"%s"
 
 #: fwbackups/ui/set_configuration.py:324
 #, python-format
@@ -2726,10 +2731,12 @@ msgstr "Satz"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Automatisch"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Leer lassen, um den Port für diesen Host aus ~/.ssh/config zu verwenden, "
+"oder 22, falls keiner angegeben ist"
