@@ -22,12 +22,12 @@ Needs GTK 4 and libadwaita, but no display: the window's widgets and the operati
 themselves are stand-ins.
 """
 import functools
+import os
 import threading
 import unittest
 from unittest import mock
 
 import main_loop
-from gi.repository import GLib
 
 from fwbackups import config, ui
 from fwbackups.operations import Progress, Result, restore
@@ -127,8 +127,22 @@ class OperationTestCase:
         self.assertEqual(threads, {threading.main_thread()})
         self.bar.set_text.reset_mock()
         operation.onProgress(self.PROGRESS)
-        main_loop.runUntil(lambda: not GLib.MainContext.default().pending())
+        self.assertTrue(self.app.runner.updatePending)
+        main_loop.runUntil(lambda: not self.app.runner.updatePending)
         self.bar.set_text.assert_not_called()
+
+    def test_many_changes_are_shown_at_once(self):
+        """A restore reports each file, which must not keep the window busy"""
+        self.runOperation()
+        runner = self.app.runner
+        with mock.patch.object(ui.GLib, 'timeout_add') as later:
+            runner._updateProgress()
+            for _number in range(100):
+                runner._onProgress(self.PROGRESS)
+            later.assert_called_once()
+            runner._updateProgress()
+            runner._onProgress(self.PROGRESS)
+            self.assertEqual(later.call_count, 2)
 
     def test_failed(self):
         operation = self.runOperation(result=Result.FAILED)
@@ -263,6 +277,16 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
     def assertFinished(self):
         self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)
         self.app.ui.restore2CancelRestoreButton.set_sensitive.assert_called_with(False)
+
+    def test_current_file(self):
+        for path, text in (('/home/me/letter.txt', 'Restoring: letter.txt'),
+                           (os.fsdecode(b'/home/me/\xff.txt'), 'Restoring: \ufffd.txt')):
+            for status in RestoreStatus.RECEIVING_FROM_REMOTE, RestoreStatus.RESTORING:
+                with self.subTest(text=text, status=status):
+                    self.setUp()
+                    self.PROGRESS = Progress(status, path=path)
+                    self.runOperation()
+                    self.bar.set_text.assert_any_call(text)
 
 
 if __name__ == '__main__':

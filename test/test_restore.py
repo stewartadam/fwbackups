@@ -62,6 +62,7 @@ class RestoreTestCase(unittest.TestCase):
         os.mkdir(self.destination)
         self.errors = []
         self.warnings = []
+        self.paths = []  # reported while restoring
         logger = fwlogger.getLogger()
         logger.connect(self.onLog)
         self.addCleanup(logger.unconnect, self.onLog)
@@ -85,7 +86,9 @@ class RestoreTestCase(unittest.TestCase):
         settings = config.RestoreSettings({
             'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
             'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
-        return restore.RestoreOperation(settings).start()
+        operation = restore.RestoreOperation(settings)
+        operation.onProgress = lambda progress: self.paths.append(progress.path)
+        return operation.start()
 
 
 class FolderTests(RestoreTestCase):
@@ -220,6 +223,12 @@ class FolderTests(RestoreTestCase):
         for name, mode in modes.items():
             self.assertEqual((name, oct(stat.S_IMODE(os.stat(self.restored(name)).st_mode))), (name, oct(mode)))
 
+    def testReportsTheCurrentFile(self):
+        os.mkdir(os.path.join(self.source, 'folder'))
+        write(os.path.join(self.source, 'folder', 'file'))
+        self.assertTrue(self.restore('local folder', self.source))
+        self.assertEqual(self.paths, [None, self.restored('folder'), self.restored('folder', 'file')])
+
     def testReportsWhatCannotBeRestored(self):
         # Folders are in the way of these, which also fails when run as root
         os.mkdir(os.path.join(self.source, 'folder'))
@@ -262,6 +271,14 @@ class ArchiveTests(RestoreTestCase):
             member.size = len(content)
             content = io.BytesIO(content)
         fh.addfile(member, content)
+
+    def testReportsTheCurrentFile(self):
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            self.addMember(fh, 'folder', type=tarfile.DIRTYPE, mode=0o755)
+            self.addMember(fh, 'folder/file', b'new')
+        self.assertTrue(self.restore('local archive', self.archive))
+        # Python may come back to the folders at the end, to set their dates
+        self.assertEqual(self.paths[:3], [None, self.restored('folder'), self.restored('folder', 'file')])
 
     def testLinksAndPermissions(self):
         links = {'absolute': '/usr', 'outside': '../../elsewhere', 'broken': 'missing'}

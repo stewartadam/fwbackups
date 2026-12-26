@@ -18,6 +18,7 @@
 Runs a backup or restore operation from the window: starts it in a thread, shows its
 progress and its result.
 """
+import os
 import traceback
 from dataclasses import dataclass
 
@@ -31,6 +32,8 @@ from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
 
 from .background import runInBackground
+
+PROGRESS_INTERVAL = 100  # milliseconds between two updates of the progress
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,7 @@ class OperationRunner:
         self.cancelAfterFailure = cancelAfterFailure
         self.operation = None
         self.followProgress = False
+        self.updatePending = False
 
     # What differs between backups and restores
 
@@ -118,7 +122,7 @@ class OperationRunner:
             onFinished()
             return
         # In the main thread, because only that one may use the window
-        self.operation.onProgress = lambda _progress: GLib.idle_add(self._updateProgress)
+        self.operation.onProgress = self._onProgress
         app.hold()  # after quitting, until the operation has been cancelled
         runInBackground(self.operation.start, onEnd=self._end)
         if onStarted is not None:
@@ -176,8 +180,16 @@ class OperationRunner:
         self.app.sendNotification(notification.event.name, notification.title, notification.body,
                                   category=notification.category)
 
+    def _onProgress(self, _progress):
+        """Called in the thread of the operation when its progress changes. That can
+        be thousands of times per second, so the window only shows the latest one."""
+        if not self.updatePending:
+            self.updatePending = True
+            GLib.timeout_add(PROGRESS_INTERVAL, self._updateProgress)
+
     def _updateProgress(self):
         """Shows the latest progress"""
+        self.updatePending = False  # first, so that no later change is missed
         if self.followProgress:
             self.showProgress(self.operation.progress)
         return GLib.SOURCE_REMOVE
@@ -223,7 +235,11 @@ class RestoreRunner(OperationRunner):
         self.progressBar.startPulse()
 
     def showProgress(self, progress):
-        if progress.status == RestoreStatus.RECEIVING_FROM_REMOTE:
+        if progress.path is not None:
+            # The name may not be valid UTF-8, which GTK needs
+            name = os.fsencode(os.path.basename(progress.path)).decode('utf-8', 'replace')
+            self.progressBar.set_text(_('Restoring: %s') % name)
+        elif progress.status == RestoreStatus.RECEIVING_FROM_REMOTE:
             self.progressBar.set_text(_('Receiving files from remote server'))
         elif progress.status == RestoreStatus.RESTORING:
             self.progressBar.set_text(_('Restoring files... Please wait'))
