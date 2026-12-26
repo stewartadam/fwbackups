@@ -343,6 +343,30 @@ class InterruptedBackupTests(unittest.TestCase):
         self.assertIn('Error handling file `%s\'' % os.path.join(self.destination, GOOD), self.log())
         self.assertIn("PermissionError(1, 'Operation not permitted')", self.log())
 
+    def test_sync_error_keeps_last_backup(self):
+        self.saveSet('tar', keep=0)
+        for code, sameMinute in [(errno.EIO, False), (errno.ENOSPC, True)]:
+            with self.subTest(code=code):
+                operation = self.operation()
+                old = os.path.basename(operation.dest) if sameMinute else GOOD + '.tar'
+                self.addBackup(old[:-4])
+                with mock.patch.object(backup, 'os', wraps=os) as system:
+                    system.fsync.side_effect = OSError(code, os.strerror(code))
+                    self.assertEqual(operation.start(), backup.Result.FAILED)
+                system.fsync.assert_called_once()
+                self.assertEqual(self.listing('Backup-'), [old])
+                with open(os.path.join(self.destination, old)) as fh:
+                    self.assertEqual(fh.read(), 'old')
+                os.remove(os.path.join(self.destination, old))
+
+    def test_unsupported_sync(self):
+        self.saveSet('tar')
+        operation = self.operation()
+        with mock.patch.object(backup, 'os', wraps=os) as system:
+            system.fsync.side_effect = OSError(errno.ENOTSUP, 'unsupported')
+            self.assertTrue(operation.start())
+        system.fsync.assert_called_once()
+
     def test_same_minute(self):
         """A second run in the same minute replaces the first, and only that"""
         self.saveSet('tar')

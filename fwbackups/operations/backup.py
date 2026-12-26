@@ -348,7 +348,11 @@ class BackupOperation(operations.Common):
             found = folder.exists(workName)
             if found:
                 if not destination.remote and os.path.isfile(self.workDest):
-                    self.syncFile(self.workDest)
+                    try:
+                        self.syncFile(self.workDest)
+                    except OSError as error:
+                        self.logger.error(_('Could not sync `%(a)s\' to disk: %(b)s') % {'a': self.workDest, 'b': error})
+                        return Result.FAILED
                 if folder.exists(name):
                     self.logger.warning(_('`%s\' exists and will be overwritten.') % dest)
                 folder.replace(workName, name)
@@ -362,11 +366,14 @@ class BackupOperation(operations.Common):
     def syncFile(self, path):
         """Writes a file's data to disk, so that a power loss can't leave an
         empty file under the name of a finished backup"""
-        try:
-            with open(path, 'rb+') as fh:
+        with open(path, 'rb+') as fh:
+            try:
                 os.fsync(fh.fileno())
-        except OSError as error:  # not supported by every filesystem
-            self.logger.debug(_('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
+            except OSError as error:
+                # Some filesystems lack fsync. Other errors can be delayed writes.
+                if error.errno not in (errno.EINVAL, errno.ENOTSUP, errno.ENOSYS):
+                    raise
+                self.logger.debug(_('Could not sync `%(a)s\' to disk: %(b)s') % {'a': path, 'b': error})
 
     def discardIncomplete(self):
         """Deletes what a cancelled or interrupted backup has written so far.
