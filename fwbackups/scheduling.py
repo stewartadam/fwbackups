@@ -28,6 +28,7 @@ from fwbackups.i18n import _
 
 from . import const as constants
 
+DAYS_OF_WEEK = ('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat')
 # The name and the lowest and highest value of each time field, in cron's order
 FIELDS = (('minute', 0, 59), ('hour', 0, 23), ('day of month', 1, 31),
           ('month', 1, 12), ('day of week', 0, 7))
@@ -137,6 +138,24 @@ class Schedule:
     def _values(self):
         """Returns the values that each field stands for, as sets"""
         return [_parse_field(text, *field) for text, field in zip(astuple(self), FIELDS)]
+
+    def calendar_events(self):
+        """Returns the schedule as a list of systemd calendar events. systemd runs once
+        when several of them fall on the same time."""
+        minutes, hours, days, months, weekdays = self._values()
+        weekdays = {day % 7 for day in weekdays}  # both 0 and 7 are Sunday
+
+        def join(values, count):
+            return '*' if len(values) == count else ','.join('%02d' % value for value in sorted(values))
+
+        def event(days, weekdays):
+            prefix = '' if len(weekdays) == 7 else ','.join(DAYS_OF_WEEK[day] for day in sorted(weekdays)) + ' '
+            return f'{prefix}*-{join(months, 12)}-{join(days, 31)} {join(hours, 24)}:{join(minutes, 60)}:00'
+
+        if self.dayOfMonth.startswith('*') or self.dayOfWeek.startswith('*'):
+            return [event(days, weekdays)]
+        # With both days limited, cron runs when either of them matches
+        return [event(days, range(7)), event(range(1, 32), weekdays)]
 
 
 def load_sets():
