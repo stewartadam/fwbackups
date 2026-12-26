@@ -22,7 +22,7 @@ import os
 
 from gi.repository import Gtk
 
-from fwbackups import config, sftp, sshconfig, widgets
+from fwbackups import config, sets, sftp, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, SourceType
 from fwbackups.i18n import _
@@ -111,7 +111,7 @@ class RestoreWindow(Page):
         self.awaitedSet = None
         self._lockSource(False)
         self.ui.restore1SetDateCombobox.remove_all()
-        setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
+        setPath = sets.getPath(setName)
         options = config.BackupSetConf(setPath).getOptions()
         if options.destinationType == DestinationType.REMOTE:
             self.awaitedSet = setName
@@ -230,7 +230,7 @@ class RestoreWindow(Page):
             setModel = self.ui.restore1SetNameCombobox.get_model()
             setActiveIter = self.ui.restore1SetNameCombobox.get_active_iter()
             setName = setModel.get_value(setActiveIter, 0)
-            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
+            setPath = sets.getPath(setName)
             setOptions = config.BackupSetConf(setPath).getOptions()
             # We can't start a restore if there are no set dates
             if widgets.get_active_text(self.ui.restore1SetDateCombobox) == _("No backups found"):
