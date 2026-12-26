@@ -224,7 +224,8 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn('Exit status:', output)
         self.assertIn('-f, --force ', self.check(1, 'fwbackups-run', '-h'))
         output = self.check(1, 'fwbackups-runonce', '-h', '--engine=tar')
-        for option in ['-e ENGINE, --engine ENGINE', '-x PATTERN, --exclude PATTERN', '--remote-password-file FILE',
+        # Python 3.12 and older repeat the value: -e ENGINE, --engine ENGINE
+        for option in ['--engine ENGINE', '--exclude PATTERN', '--remote-password-file FILE',
                        'FWBACKUPS_REMOTE_PASSWORD']:
             self.assertIn(option, output)
         self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups')))
