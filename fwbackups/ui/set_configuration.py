@@ -101,13 +101,6 @@ class SetConfigurationWindow(Page):
             table.set_sensitive(False)
         tables[active].set_sensitive(True)
 
-        # disable incremental for remote
-        if DESTINATION_TYPES[active] == DestinationType.REMOTE:
-            self.ui.backupset4IncrementalCheck.set_active(False)
-            self.ui.backupset4IncrementalCheck.set_sensitive(False)
-        else:
-            self.ui.backupset4IncrementalCheck.set_sensitive(True)
-
     def on_backupset2FolderBrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
         widgets.choosePaths(self.ui.backupset, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
@@ -185,8 +178,7 @@ class SetConfigurationWindow(Page):
 
     def on_backupset4EngineRadio2_toggled(self, widget):
         """Set the sensibility of Incremental"""
-        if self.ui.backupset4EngineRadio2.get_active() and \
-           DESTINATION_TYPES[self.ui.backupset2DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
+        if self.ui.backupset4EngineRadio2.get_active():
             self.ui.backupset4IncrementalCheck.set_sensitive(True)
         else:
             self.ui.backupset4IncrementalCheck.set_sensitive(False)

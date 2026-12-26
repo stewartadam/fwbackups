@@ -38,7 +38,7 @@ import asyncssh
 import ssh_server
 
 import fwbackups
-from fwbackups import config, fwlogger, sftp
+from fwbackups import config, fwlogger, sftp, sshclient
 from fwbackups import const as constants
 from fwbackups.operations import Result, backup, destination
 from fwbackups.operations.backup import BackupStatus
@@ -157,6 +157,138 @@ class SSHFolderTests(unittest.TestCase):
         fourth = connected()
         place.close()
         self.assertTrue(fourth.client.isClosed)
+
+    def update(self, sent, unchanged, **options):
+        """Runs an incremental backup, and checks which files it sends and how many it
+        finds unchanged. Returns the same folder as backup()."""
+        uploads = []
+        put = sshclient.SFTPClient.put
+
+        def record(client, src, dst):
+            uploads.append(os.path.relpath(src, self.source))
+            return put(client, src, dst)
+
+        with mock.patch.object(sshclient.SFTPClient, 'put', record):
+            folder = self.backup(incremental=True, **options)
+        self.assertEqual(sorted(uploads), sorted(sent))
+        self.assertIn(('INFO', '%i files were on the server already and have not changed' % unchanged), self.messages)
+        self.assertEqual(os.listdir(self.remote), [os.path.basename(folder)])
+        return folder
+
+    def test_incremental_sends_only_changed_files(self):
+        everything = [name for name in tree(self.source) if os.path.isfile(os.path.join(self.source, name)) and name != 'link']
+        first = self.update(everything, 0)
+        # As if it was from another day
+        os.rename(first, os.path.join(self.remote, 'Backup-docs-2026-01-01_10-00'))
+        folder = self.update([], len(everything))
+        self.assertEqual(self.uploaded(folder), tree(self.source))
+
+        write(os.path.join(self.source, 'new.txt'))
+        with open(os.path.join(self.source, 'c.txt'), 'a') as fh:
+            fh.write('longer')
+        os.utime(os.path.join(self.source, 'c.txt'), (OLD, OLD))  # only the size is different
+        os.utime(os.path.join(self.source, 'sub/d.txt'), (OLD, OLD + 1))
+        os.chmod(os.path.join(self.source, 'a.png'), 0o600)
+        self.update(['c.txt', 'new.txt', 'sub/d.txt'], len(everything) - 2)
+        for name in tree(self.source):
+            with self.subTest(name=name):
+                local, remote = (os.lstat(root + os.path.join(self.source, name)) for root in ('', folder))
+                self.assertEqual(oct(remote.st_mode), oct(local.st_mode))
+                self.assertEqual(remote.st_size, local.st_size)
+                if name != 'link':
+                    self.assertEqual(int(remote.st_mtime), int(local.st_mtime))
+
+    def test_incremental_follows_what_was_deleted_or_replaced(self):
+        for name in ['sub/old/file', 'sub/old/keep.bak', 'was-folder/file', 'was-file', 'was-link', 'keep.bak']:
+            write(os.path.join(self.source, name))
+        os.symlink('c.txt', os.path.join(self.source, 'gone-link'))
+        os.symlink('missing', os.path.join(self.source, 'broken-link'))
+        os.remove(os.path.join(self.source, 'was-link'))
+        os.symlink('c.txt', os.path.join(self.source, 'was-link'))
+        folder = self.backup(incremental=True)
+
+        for name in ['a.png', 'gone-link', 'broken-link', 'was-link', 'was-file', '.hidden', 'keep.bak', 'link']:
+            os.remove(os.path.join(self.source, name))
+        for name in ['was-folder', 'sub/deep']:
+            shutil.rmtree(os.path.join(self.source, name))
+        write(os.path.join(self.source, 'was-folder'))
+        write(os.path.join(self.source, 'was-link'))
+        write(os.path.join(self.source, 'was-file', 'inside'))
+        os.symlink('sub/old', os.path.join(self.source, 'link'))
+        self.assertEqual(self.backup(incremental=True, backupHidden=False, excludes=['*.bak']), folder)
+        # Like with rsync, what is left out now stays as it was
+        self.assertEqual(self.uploaded(folder), sorted([*tree(self.source), '.hidden', 'keep.bak']))
+        self.assertEqual(os.readlink(folder + os.path.join(self.source, 'link')), 'sub/old')
+        for name in ['was-link', 'was-folder']:
+            self.assertFalse(os.path.islink(folder + os.path.join(self.source, name)))
+        with open(folder + os.path.join(self.source, 'c.txt')) as fh:  # was-link pointed there
+            self.assertEqual(fh.read(), os.path.join(self.source, 'c.txt'))
+
+    def test_incremental_matches_rsync(self):
+        """The same changes give the same result as in a local incremental backup"""
+        for options in [{}, {'excludes': ['a.png', '/**/deep/']}, {'recursive': False}, {'backupHidden': False}, {'followLinks': True}]:
+            with self.subTest(options=options):
+                shutil.rmtree(self.work)
+                self.setUp()
+                local = os.path.join(self.work, 'local')
+                os.mkdir(local)
+                places = {}
+                for isUpdate, changes in enumerate([{}, options]):
+                    for place, where in [(self.remote, {}), (local, {'destinationType': 'local', 'destination': local})]:
+                        places[place] = os.path.join(place, os.path.basename(self.backup(incremental=True, **where, **changes)))
+                    if not isUpdate:
+                        for name in ['a.png', 'c.txt', '.hidden', 'sub/a.png', 'sub/deep/e.txt', 'link']:
+                            os.remove(os.path.join(self.source, name))
+                        os.rmdir(os.path.join(self.source, 'sub/deep'))
+                self.assertEqual(self.uploaded(places[self.remote]), self.uploaded(places[local]))
+
+    def test_incremental_into_read_only_folders(self):
+        folders = [os.path.join(self.source, name) for name in ('sub/deep', 'sub', '')]
+        self.addCleanup(lambda: [os.chmod(folder, 0o755) for folder in reversed(folders)])
+        for name in ['', 'more']:
+            for folder in reversed(folders):
+                os.chmod(folder, 0o755)
+            if name:
+                write(os.path.join(self.source, 'sub', name))
+                os.remove(os.path.join(self.source, 'sub/deep/e.txt'))
+            for folder in folders:
+                os.chmod(folder, 0o555)
+            remote = self.backup(incremental=True)
+        self.assertEqual(self.uploaded(remote), tree(self.source))
+        for folder in folders:
+            self.assertEqual(stat.S_IMODE(os.stat(remote + folder).st_mode), 0o555)
+
+    def test_incremental_backup_that_is_cut_off(self):
+        first = self.backup(incremental=True)
+        write(os.path.join(self.source, 'new.txt'))
+        old = os.path.join(self.remote, 'Backup-docs-2026-01-01_10-00')
+        os.rename(first, old)
+        with mock.patch.object(sshclient.SFTPClient, 'put', side_effect=sshclient.SSHError('Connection lost')):
+            self.backup(incremental=True, expected=False)
+        # It can still be restored, and the next backup goes on with it
+        self.assertEqual(os.listdir(self.remote), [os.path.basename(old)])
+        self.assertIn('c.txt', self.uploaded(old))
+        self.update(['new.txt'], 8)
+
+        shutil.rmtree(self.remote)
+        os.makedirs(os.path.join(self.remote, 'Incomplete-Backup-docs-2026-01-01_10-00'))
+        self.assertEqual(self.uploaded(self.backup(incremental=True)), tree(self.source))
+        self.assertEqual(len(os.listdir(self.remote)), 1)
+
+    def test_file_that_changes_during_the_upload(self):
+        path = os.path.join(self.source, 'c.txt')
+        put = sshclient.SFTPClient.put
+
+        def change(client, src, dst):
+            attributes = put(client, src, dst)
+            if src == path:
+                with open(path, 'r+') as fh:
+                    fh.write('X')  # the same size
+            return attributes
+
+        with mock.patch.object(sshclient.SFTPClient, 'put', change):
+            self.backup(incremental=True)
+        self.update(['c.txt'], 7)
 
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
