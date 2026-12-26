@@ -14,6 +14,14 @@ h1 {
 	background: #800 url(../images/h1-bg.png) top left repeat;
 }
 
+/* Not when printing, which usually leaves out the banner's background. */
+@media screen {
+	div.producttitle {
+		color: white;
+		padding-bottom: 12px;
+	}
+}
+
 .section h1.title {
 	color:#494949;
 }
