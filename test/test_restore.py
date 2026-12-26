@@ -82,11 +82,10 @@ class RestoreTestCase(unittest.TestCase):
 
     def restore(self, sourceType, source):
         """Runs a restore and returns whether it says that it succeeded"""
-        path = os.path.join(self.folder, 'restore.conf')
-        config.RestoreConf(path, create=True).save({
+        settings = config.RestoreSettings({
             'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
             'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
-        return restore.RestoreOperation(path).start()
+        return restore.RestoreOperation(settings).start()
 
 
 class FolderTests(RestoreTestCase):
@@ -350,11 +349,10 @@ class CancelTests(RestoreTestCase):
     def cancelAt(self, sourceType, source, call):
         """Runs a restore that is cancelled when it checks for that the given
         number of times. Returns the names that were restored"""
-        path = os.path.join(self.folder, 'restore.conf')
-        config.RestoreConf(path, create=True).save({
+        settings = config.RestoreSettings({
             'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
             'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
-        operation = restore.RestoreOperation(path)
+        operation = restore.RestoreOperation(settings)
         ifCancel = operation.ifCancel
         calls = []
 

@@ -78,7 +78,7 @@ class WaitingTests(unittest.TestCase):
     def startRestore(app):
         window = RestoreWindow(app)
         window.progress = mock.Mock()
-        window.startRestore()
+        window.startRestore(mock.Mock())
 
     def test_operations(self):
         for module, operation, start in (

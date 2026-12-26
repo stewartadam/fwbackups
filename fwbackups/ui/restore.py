@@ -177,8 +177,9 @@ class RestoreWindow(Page):
         else:
             self.app.testConnection(self.ui.restore, self.testSettingsProgress, host, username, password, port, path)
 
-    def saveConfiguration(self, restoreConf, setConfig=None):
-        """Save all the information to a .conf file"""
+    def makeSettings(self, setConfig=None):
+        """Returns the config.RestoreSettings for what is filled in. setConfig is
+        the configuration of the set, when restoring a backup of one."""
         # Generate the options dictionary
         options = {}
         active = self.ui.restore1SourceTypeCombobox.get_active()
@@ -225,14 +226,12 @@ class RestoreWindow(Page):
             # RemoteSource is transferred to Destination before restoring begins
             # Source is ignored for remote folders, as transfering the folder to local finishes the backup
             options["Source"] = os.path.join(options["Destination"], os.path.basename(options["RemoteSource"]))
-        # Finally, save all information
         options["SourceType"] = sourceType
-        restoreConf.save(options)
-        return True
+        return config.RestoreSettings(options)
 
     def on_restoreStartButton_clicked(self, widget):
         active = self.ui.restore1SourceTypeCombobox.get_active()
-        restoreConfig = config.RestoreConf(constants.RESTORELOC, True)
+        setConfig = None
         if active == 0:  # set backup
             if self.ui.restore1SetDateCombobox.get_active() is None:
                 self.app.displayInfo(self.ui.restore, _('Missing information'), _('Please select a backup date.'))
@@ -246,8 +245,6 @@ class RestoreWindow(Page):
             if widgets.get_active_text(self.ui.restore1SetDateCombobox) == _("No backups found"):
                 self.app.displayError(self.ui.restore, _("No backups found"), _("The backup set '%s' does not have any stored backups yet! Choose another set, or alternatively choose a different restore source.") % setName)
                 return False
-            if not self.saveConfiguration(restoreConfig, setConfig):
-                return False
         elif active == 1:  # local archive
             filename = self.ui.restore1ArchiveEntry.get_text()
             if not filename:
@@ -258,13 +255,9 @@ class RestoreWindow(Page):
                                  _('The file you selected is not a supported archive.\n' +
                                  'Supported archives types are tar with no, gzip or bzip2 compression.'))
                 return False
-            if not self.saveConfiguration(restoreConfig):
-                return False
         elif active == 2:  # local folder
             if not self.ui.restore1FolderEntry.get_text():
                 self.app.displayInfo(self.ui.main, _('Restore source'), _('Please enter the location of the local folder.'))
-                return False
-            if not self.saveConfiguration(restoreConfig):
                 return False
         elif active in [3, 4]:  # remote archive or remote folder
             host = self.ui.restore1HostEntry.get_text()
@@ -273,15 +266,14 @@ class RestoreWindow(Page):
             if not (host and (username or sshconfig.configuredUsername(host)) and path):
                 self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                 return False
-            if not self.saveConfiguration(restoreConfig):
-                return False
 
+        settings = self.makeSettings(setConfig)
         # finally...
         self.ui.restoreFinishButton.set_sensitive(False)
         self.ui.restoreFinishButton.show()
         self.ui.restoreStartButton.hide()
         self.ui.restoreCloseButton.hide()
-        self.startRestore()
+        self.startRestore(settings)
 
     def on_restore2CancelRestoreButton_clicked(self, widget):
         """Cancel set backup button in restore"""
@@ -356,12 +348,12 @@ class RestoreWindow(Page):
             self.ui.restore1FolderEntry.set_text(destination)
         fileDialog.destroy()
 
-    def startRestore(self):
-        """Start a restore"""
+    def startRestore(self, settings):
+        """Start a restore with a config.RestoreSettings"""
         self.ui.restoreControlNotebook.set_current_page(1)
         self.app.runner = RestoreRunner(
             self.app, self.progress,
-            lambda: restore.RestoreOperation(constants.RESTORELOC, self.app.logger),
+            lambda: restore.RestoreOperation(settings, self.app.logger),
             started=Notification(constants.EventType.RESTORE_STARTED, _('Restore started'), _('Starting a restore operation')),
             ended={
                 Result.SUCCESS: Notification(constants.EventType.RESTORE_COMPLETE, _('Restore finished'),

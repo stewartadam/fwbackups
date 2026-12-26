@@ -178,12 +178,11 @@ class HostFilesTests(unittest.TestCase):
     def test_restore_to_a_folder_of_the_sandbox_fails(self):
         source = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, source)
-        path = os.path.join(constants.LOC, 'restore.conf')
         for destination in ['/etc/restored', '/usr/restored', '/app/restored']:
             with self.subTest(destination=destination):
-                conf = config.RestoreConf(path, True)
-                conf.save({**conf.getOptions(), 'Source': source, 'Destination': destination, 'SourceType': 'local folder'})
-                self.assertIs(restore.RestoreOperation(path).start(), Result.FAILED)
+                settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), 'Source': source,
+                                                   'Destination': destination, 'SourceType': 'local folder'})
+                self.assertIs(restore.RestoreOperation(settings).start(), Result.FAILED)
                 self.assertFalse(os.path.exists(destination))
 
     def test_backup_of_etc_is_not_partial(self):

@@ -84,11 +84,10 @@ class ConfigTestCase(unittest.TestCase):
         self.makeSet(**options)
         onetime = config.OneTimeConf(constants.ONETIMELOC, True)
         onetime.save(['/original'], dict(onetime.getOptions(), SingleFilesystem=0, **options))
-        conf = config.RestoreConf(constants.RESTORELOC, True)
-        conf.save(dict(conf.getOptions(), **options))
+        settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), **options})
         return [backup.SetBackupOperation(setPath('docs'), logger=mock.Mock()),
                 backup.OneTimeBackupOperation(constants.ONETIMELOC, logger=mock.Mock()),
-                restore.RestoreOperation(constants.RESTORELOC, logger=mock.Mock())]
+                restore.RestoreOperation(settings, logger=mock.Mock())]
 
     def assertNoLeftovers(self):
         self.assertEqual([name for name in os.listdir(constants.SETLOC) if not name.endswith('.conf')], [])
@@ -113,9 +112,6 @@ class SpecialCharactersTest(ConfigTestCase):
         onetime = config.OneTimeConf(constants.ONETIMELOC, True)
         onetime.save(['/100%'], onetime.getOptions())
         self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getPaths(), ['/100%'])
-        restore = config.RestoreConf(constants.RESTORELOC, True)
-        restore.save(dict(restore.getOptions(), Source='/100%'))
-        self.assertEqual(config.RestoreConf(constants.RESTORELOC).getOptions()['Source'], '/100%')
 
     def test_existing_files_load_with_the_same_values(self):
         self.makeSet(CommandBefore='BEFORE', CommandAfter='AFTER')
@@ -228,30 +224,43 @@ RemoteFolder =
         config.OneTimeConf(constants.ONETIMELOC, True)
         self.assertFile(constants.ONETIMELOC, 'OneTime', '[Paths]\n\n[Options]\n' + self.BACKUP_OPTIONS)
 
-    def test_restore(self):
-        config.RestoreConf(constants.RESTORELOC, True)
-        self.assertFile(constants.RESTORELOC, 'Restore', f'[Options]\nSourceType = local\nSource = {constants.USERHOME}\n'
-                        f'Destination = {constants.USERHOME}\nRemoteHost = \nRemotePort = \nRemoteUsername = \n'
-                        'RemotePassword = \nRemoteSource = \n')
-
     def test_preferences(self):
         config.PrefsConf(create=True)
         self.assertFile(constants.PREFSLOC, 'Preferences', '[Preferences]\nShowNotifications = 1\nDontShowMe_OldVerWarn = 0\n'
                         'DontShowMe_ClearLog = 0\nDontShowMe_CronMissing = 0\nTempDir = \nAlwaysShowDebug = 0\nSchemaVersion = 6\n')
 
-    def test_onetime_and_restore_are_replaced(self):
-        """Each new one-time backup or restore starts from the default values"""
-        for path, make, save in (
-                (constants.ONETIMELOC, config.OneTimeConf, lambda conf, options: conf.save(['/b', '/a'], options)),
-                (constants.RESTORELOC, config.RestoreConf, lambda conf, options: conf.save(options))):
-            with self.subTest(make.__name__):
-                conf = make(path, True)
-                defaults = conf.getOptions()
-                changed = dict(defaults, Destination='/elsewhere', RemotePort='2222')
-                save(conf, changed)
-                self.assertEqual(make(path).getOptions(), changed)
-                self.assertEqual(make(path, True).getOptions(), defaults)
-                self.assertNotIn('/a', read(path).split())
+    def test_onetime_is_replaced(self):
+        """Each new one-time backup starts from the default values"""
+        conf = config.OneTimeConf(constants.ONETIMELOC, True)
+        defaults = conf.getOptions()
+        changed = dict(defaults, Destination='/elsewhere', RemotePort='2222')
+        conf.save(['/b', '/a'], changed)
+        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC).getOptions(), changed)
+        self.assertEqual(config.OneTimeConf(constants.ONETIMELOC, True).getOptions(), defaults)
+        self.assertNotIn('/a', read(constants.ONETIMELOC).split())
+
+
+class RestoreSettingsTest(ConfigTestCase):
+    def setUp(self):
+        super().setUp()
+        self.options = dict(dict.fromkeys(config.RestoreSettings.OPTIONS, ''), Source='/100%', RemotePort='2222')
+
+    def test_options(self):
+        settings = config.RestoreSettings(self.options)
+        self.assertEqual(settings.getOptions(), self.options)
+        # Operations convert the options that they get
+        settings.getOptions()['RemotePort'] = 22
+        self.assertEqual(settings.getOptions(), self.options)
+
+    def test_missing_options(self):
+        with self.assertRaises(config.ValidationError) as caught:
+            config.RestoreSettings({option: '' for option in self.options if option not in ('Source', 'RemotePort')})
+        self.assertEqual(caught.exception.value, 'The restore settings lack these options: Source, RemotePort')
+
+    def test_file_of_older_versions_is_deleted(self):
+        write(constants.RESTORELOC, '[Options]\nRemotePassword = c2VjcmV0\n')
+        config._setupConf()
+        self.assertFalse(os.path.exists(constants.RESTORELOC))
 
 
 class OldFilesTest(ConfigTestCase):
@@ -356,8 +365,7 @@ class SchemaVersionTest(ConfigTestCase):
 class WrongTypeTest(ConfigTestCase):
     def test_error_names_the_file(self):
         for conf, path, kind in ((config.BackupSetConf, setPath('docs'), 'set'),
-                                 (config.OneTimeConf, constants.ONETIMELOC, 'one-time'),
-                                 (config.RestoreConf, constants.RESTORELOC, 'restore')):
+                                 (config.OneTimeConf, constants.ONETIMELOC, 'one-time')):
             with self.subTest(kind):
                 conf(path, True)
                 write(path, read(path).replace('Type = ', 'Type = Other'))

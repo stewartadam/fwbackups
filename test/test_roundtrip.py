@@ -126,11 +126,10 @@ class RoundTripTestCase(unittest.TestCase):
 
     def restore(self, **options):
         """Runs a restore and returns whether it says that it succeeded"""
-        path = os.path.join(self.work, 'restore.conf')
-        config.RestoreConf(path, create=True).save({
+        settings = config.RestoreSettings({
             'Destination': self.destination, 'RemoteHost': '', 'RemotePort': '', 'RemoteUsername': '',
             'RemotePassword': '', 'RemoteSource': '', **options})
-        return restore.RestoreOperation(path).start()
+        return restore.RestoreOperation(settings).start()
 
 
 class LocalTests(RoundTripTestCase):

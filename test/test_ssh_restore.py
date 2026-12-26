@@ -91,14 +91,13 @@ class SSHRestoreTests(unittest.TestCase):
             self.messages.append((severity, message))
 
     def prepare(self, **changes):
-        """Saves the settings of a restore and returns the operation for it"""
-        path = os.path.join(self.work, 'restore.conf')
+        """Returns the operation for a restore"""
         options = {
             'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.destination,
             'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
             'RemotePassword': 'c2VjcmV0', 'RemoteSource': self.remote}
-        config.RestoreConf(path, create=True).save({**options, **changes})
-        return restore.RestoreOperation(path)
+        settings = config.RestoreSettings({**options, **changes})
+        return restore.RestoreOperation(settings)
 
     def restore(self):
         """Runs a restore and returns whether it says that it succeeded"""

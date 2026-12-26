@@ -117,11 +117,10 @@ class FileNameTests(unittest.TestCase):
                              'PkgListsToFile': 0, 'DiskInfoToFile': 0}, {'Custom': 'False', 'Entry': '0 0 * * *'})
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(destination)
-        path = os.path.join(folder, 'restore.conf')
-        config.RestoreConf(path, create=True).save({
+        settings = config.RestoreSettings({
             'SourceType': 'set', 'Source': os.path.join(destination, name), 'Destination': restored,
             'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
-        self.assertTrue(restore.RestoreOperation(path).start())
+        self.assertTrue(restore.RestoreOperation(settings).start())
         return self.contents(os.path.join(restored, source.lstrip('/')))
 
 

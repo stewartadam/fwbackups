@@ -245,6 +245,10 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
     FAILED, WAS_CANCELLED = 'Error during restore', 'Restore cancelled'
     CANCELLED_AFTER_FAILURE = True
 
+    def call(self, method):
+        arguments = [mock.Mock()] if method == self.START else []
+        getattr(self.CLASS, method)(self.page, *arguments)
+
     def assertFinished(self):
         self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)
         self.app.ui.restore2CancelRestoreButton.set_sensitive.assert_called_with(False)
