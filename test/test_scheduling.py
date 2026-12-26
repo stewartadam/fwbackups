@@ -42,5 +42,27 @@ class ScheduleTests(unittest.TestCase):
                 Schedule('0', hour, '*', '*', '*')
 
 
+class SimpleTests(unittest.TestCase):
+    def test_simple_choices(self):
+        for choices, entry in (
+                ((0, 0, None, None), '0 0 * * *'),
+                ((None, None, None, None), '* * * * *'),
+                ((59, 23, 12, 6), '59 23 * 12 6'),
+                ((30, None, 1, 0), '30 * * 1 0'),
+                ((0, 0, (3, 6), (1, 5)), '0 0 * 3-6 1-5'),
+                ((0, 0, (5, 5), (2, 2)), '0 0 * 5-5 2-2'),
+                # Ranges that continue into the next year or week
+                ((0, 0, (11, 2), (5, 1)), '0 0 * 1-2,11-12 0-1,5-7'),
+                ((0, 0, (12, 1), (6, 0)), '0 0 * 1-1,12-12 0-0,6-7')):
+            with self.subTest(entry=entry):
+                self.assertEqual(str(Schedule.simple(*choices)), entry)
+                self.assertEqual(Schedule.parse(entry).simple_choices(), choices)
+
+    def test_not_a_simple_choice(self):
+        for entry in ('*/5 0 * * *', '0 0-5 * * *', '0-9 0 * * *', '0 0 1 * *', '0 0 * 1,5 *', '0 0 * * 1,3'):
+            with self.subTest(entry=entry), self.assertRaises(ScheduleError):
+                Schedule.parse(entry).simple_choices()
+
+
 if __name__ == "__main__":
     unittest.main()

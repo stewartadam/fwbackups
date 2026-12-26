@@ -120,7 +120,7 @@
 						*	 *	 *	 *	 *	command
 </literallayout>
 			<para>
-				Simply enter the same values you would into a crontab, as outlined above, into the designated entry boxes. Please note that you cannot enter all five fields onto one line; they are divided among five different entry boxes. As well, it is important to note that in manual configuration mode <emphasis>no validation is performed on user input</emphasis> and you must supply valid values for the first five fields. The sixth field, used for the command, is generated automatically by fwbackups.
+				Simply enter the same values you would into a crontab, as outlined above, into the designated entry boxes. Please note that you cannot enter all five fields onto one line; the five fields are divided among five different entry boxes. They are checked when you save the set. Names of months and days, such as <literal>jan</literal> or <literal>mon</literal>, are not supported. The sixth field, used for the command, is generated automatically by fwbackups.
 			</para>
 			<itemizedlist>
 				<listitem>
@@ -164,7 +164,7 @@
 				</listitem>
 				<listitem>
 					<para>
-						Most variants of cron support the forward slash (/) to designate a skip
+						Use a forward slash (/) after an asterisk or a range to designate a skip
 					</para>
 					<example id="exam-fwbackups-User_Guide-Times-Using_a_forward_slash">
 						<title>Using a forward slash</title>

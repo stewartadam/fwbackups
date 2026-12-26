@@ -619,7 +619,7 @@
                                   <object class="GtkLabel" id="label140">
                                     <property name="css-classes">dim-label</property>
                                     <property name="hexpand">1</property>
-                                    <property name="label" translatable="yes">No field verification is performed on a manual field to test if the input is valid. Please make sure there are no errors.</property>
+                                    <property name="label" translatable="yes">The fields are checked when you save the set.</property>
                                     <property name="use-markup">1</property>
                                     <property name="wrap">True</property>
                                     <property name="xalign">0</property>
