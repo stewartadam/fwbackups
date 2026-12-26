@@ -195,8 +195,10 @@ def select_test_set(main, work, setname):
         focused = False
     if not focused:
         click_node(grid)
+    # Home selects the first (and only) item in GtkIconView. Space is
+    # intentionally not sent; a misplaced focus could activate a button.
     rawinput.pressKey('Home')
-    rawinput.pressKey('space')
+    assert not find(root, 'Configure Set', WINDOW_ROLES), 'Selection unexpectedly reopened the set editor'
 
 
 def digest(path):
@@ -228,6 +230,7 @@ def run_test(work, setname):
     wait_for('chosen destination', lambda: next(
         (n for n in nodes(editor) if visible(n) and n.roleName in ('text', 'entry') and n.text == str(backups)), None))
     click(editor, 'Apply')
+    wait_for('set editor hidden', lambda: True if not find(root, 'Configure Set', WINDOW_ROLES) else None)
     select_test_set(main, work, setname)
     click(main, 'Backup now')
     wait_complete(main)
