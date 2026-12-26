@@ -136,7 +136,7 @@ class ConfigFile(configparser.ConfigParser):
     def read(self):
         """Read and parse the configuration file's data."""
         with open(self.__conffile, 'r', encoding="UTF-8") as fh:
-            configparser.ConfigParser.read_file(self, _withoutComments(fh))
+            configparser.ConfigParser.read_file(self, _withoutComments(fh), str(self.__conffile))
 
     def generateDict(self, sections=None):
         """Dumps the configuration settings into a multi-level dictionary object.
@@ -644,8 +644,11 @@ class PrefsConf(_SettingsFile):
     def __init__(self, create=False):
         """Opens the user preferences file (at PREFSLOC) and ensures that it is
            valid. If create is True, then a new configuration file will be created
-           if none already exists."""
-        super().__init__(constants.PREFSLOC, create)
+           if none already exists. Raises ValidationError if it is damaged."""
+        try:
+            super().__init__(constants.PREFSLOC, create)
+        except (configparser.Error, UnicodeDecodeError) as error:
+            raise ValidationError(str(error)) from error
 
     def _errorMessage(self, problem, names=None):
         return {

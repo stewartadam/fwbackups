@@ -29,6 +29,7 @@ import stat
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 # Use a throwaway home so the real configuration and log are left alone. This
@@ -364,6 +365,49 @@ class WrongTypeTest(ConfigTestCase):
                 with self.assertRaises(config.ValidationError) as caught:
                     conf(path)
                 self.assertEqual(str(caught.exception), f"'{path}' is not a {kind} configuration file.")
+
+
+class DamagedPreferencesTest(ConfigTestCase):
+    GOOD = '[General]\nType = Preferences\nVersion = 1.44.0\n\n[Preferences]\nShowNotifications = 1\n'
+    DAMAGED: ClassVar = {
+        'no sections': b'garbage\n',
+        'cut off': b'[General]\nType = Prefer',
+        'no version': GOOD.replace('Version = 1.44.0\n', '').encode(),
+        'no type': GOOD.replace('Type = Preferences\n', '').encode(),
+        'an option twice': (GOOD + 'ShowNotifications = 1\n').encode(),
+        'missing options': GOOD.encode(),
+        'binary': b'\xff\xfe\x00',
+    }
+
+    def damage(self, content):
+        with open(constants.PREFSLOC, 'wb') as fh:
+            fh.write(content)
+
+    def test_reported_and_left_alone(self):
+        for name, content in self.DAMAGED.items():
+            with self.subTest(name):
+                self.damage(content)
+                with self.assertRaises(config.ValidationError):
+                    config.PrefsConf(create=True)
+                with open(constants.PREFSLOC, 'rb') as fh:
+                    self.assertEqual(fh.read(), content)
+
+    def test_window_asks_and_keeps_the_file(self):
+        app = mock.MagicMock()
+        app._damagedPreferencesPath = ui.fwbackupsApp._damagedPreferencesPath
+        for name in ('.bak', '.bak2'):
+            with self.subTest(name):
+                self.damage(name.encode())
+                self.addCleanup(os.remove, f'{constants.PREFSLOC}{name}')
+                app.reset_mock()
+                ui.fwbackupsApp.runSetup(app)
+                app._finishSetup.assert_not_called()
+                self.assertIn(f'{constants.PREFSLOC}{name}', app.displayConfirm.call_args.args[2])
+                self.assertEqual(read(constants.PREFSLOC), name)
+                ui.fwbackupsApp._resetPreferences(app)
+                app._finishSetup.assert_called_once()
+                self.assertEqual(read(f'{constants.PREFSLOC}{name}'), name)
+                self.assertEqual(config.PrefsConf().get('Preferences', 'ShowNotifications'), '1')
 
 
 class FailedSaveTest(ConfigTestCase):

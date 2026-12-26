@@ -279,17 +279,24 @@ class fwbackupsApp(Adw.Application):
         except config.ValidationError as error:
             print(_("Validation error: %s") % error)
             self.displayConfirm(None, _("Preferences could not be read"),
-                                _("The preferences file may be corrupted and could not be read by fwbackups. Would you like to initialize a new one from the default values? If not, fwbackups will exit."),
+                                _("The preferences file is damaged: %(error)s\n\nWould you like to start with the default preferences? If so, the damaged file will be kept as '%(path)s'. If not, fwbackups will exit and leave the file as it is.") % {'error': error, 'path': self._damagedPreferencesPath()},
                                 onYes=self._resetPreferences, onNo=lambda: sys.exit(0))
             return
         self._finishSetup(prefs)
 
+    @staticmethod
+    def _damagedPreferencesPath():
+        """Returns where to keep a damaged preferences file. Doesn't replace an earlier one."""
+        path = '%s.bak' % constants.PREFSLOC
+        number = 2
+        while os.path.exists(path):
+            path = '%s.bak%i' % (constants.PREFSLOC, number)
+            number += 1
+        return path
+
     def _resetPreferences(self):
         """Sets the preferences file aside, and starts with the default preferences"""
-        prefsBack = '%s.bak' % constants.PREFSLOC
-        if os.path.isfile(prefsBack):
-            os.remove(prefsBack)
-        os.rename(constants.PREFSLOC, prefsBack)
+        os.rename(constants.PREFSLOC, self._damagedPreferencesPath())
         self._finishSetup(config.PrefsConf(create=True))
 
     def _finishSetup(self, prefs):
