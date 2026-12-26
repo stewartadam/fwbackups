@@ -34,7 +34,7 @@ class SelectionTests(unittest.TestCase):
         app.ui.main2Iconview.get_selected_items.return_value = []
         ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
         app.displayWarning.assert_called_once()
-        app.ui.backupset.show.assert_not_called()
+        app.setWindow.editSet.assert_not_called()
 
     def test_editing_does_not_blame_the_selection_for_other_errors(self):
         app = mock.MagicMock()
