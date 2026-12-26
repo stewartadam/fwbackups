@@ -89,7 +89,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_runonce_engines(self):
         """fwbackups-runonce makes a backup, starting without any settings"""
-        for engine in ['tar', 'tar.gz', 'tar.bz2', 'rsync']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'copy', 'rsync']:
             with self.subTest(engine=engine):
                 for folder in [self.destination, os.path.join(self.home, '.fwbackups')]:
                     shutil.rmtree(folder, ignore_errors=True)
@@ -97,7 +97,7 @@ class CommandLineTests(unittest.TestCase):
                 [name] = self.listing()
                 self.assertTrue(name.startswith('Backup-OneTime-'), name)
                 path = os.path.join(self.destination, name)
-                if engine != 'rsync':
+                if engine not in ('copy', 'rsync'):
                     unpacked = tempfile.mkdtemp(dir=self.home)
                     subprocess.run(['tar', 'xf', path, '-C', unpacked], check=True)
                     path = unpacked
@@ -132,6 +132,7 @@ class CommandLineTests(unittest.TestCase):
                 (['--sparse'], {'Sparse': '1'}),
                 (['-ris'], {'Recursive': '1', 'BackupHidden': '1', 'Sparse': '1'}),
                 (['-e', 'rsync'], {'Engine': 'rsync'}),
+                (['-e', 'copy'], {'Engine': 'rsync'}),
                 (['--engine=tar.gz'], {'Engine': 'tar.gz'}),
                 (['-n', '5'], {'Nice': '5'}),
                 (['--nice=19'], {'Nice': '19'}),

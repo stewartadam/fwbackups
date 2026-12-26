@@ -665,7 +665,7 @@ specificname.txt
 						<term>Local folder</term>
 						<listitem>
 							<para>
-								Use this option to restore <guilabel>Direct copy</guilabel>/rsync format one-time backups available on local storage (such as hard disks or removable media). Click <guibutton>Browse...</guibutton> to select the backup folder to restore.
+								Use this option to restore <guilabel>Direct copy</guilabel> one-time backups available on local storage (such as hard disks or removable media). Click <guibutton>Browse...</guibutton> to select the backup folder to restore.
 							</para>
 
 						</listitem>
