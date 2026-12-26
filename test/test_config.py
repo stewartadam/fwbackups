@@ -278,6 +278,23 @@ class OldFilesTest(ConfigTestCase):
             self.assertUpgraded('prefs', os.path.join(HERE, 'configs', 'prefs'), constants.PREFSLOC, config.PrefsConf)
 
 
+    def test_steps_start_at_the_version_of_the_file(self):
+        """A new pattern must not catch versions that an earlier step handles"""
+        expected = {
+            config.BackupSetConf: {
+                '1.43': 0, '1.43.0beta1': 0, '1.43.1': 1, '1.43.2beta3': 2, '1.43.2': 2, '1.43.2rc1': 3,
+                '1.43.2rc3': 4, '1.43.3rc1': 5, '1.43.3rc2': 5, '1.43.3rc3': 6, '1.43.3': 6, '1.43.7': 6,
+                '1.43.8-rc2': 6, '1.43.8-rc3': 7, '2.0.0': 7},
+            config.PrefsConf: {
+                '1.43.0': 0, '1.43.1': 0, '1.43.2beta1': 1, '1.43.2beta3': 1, '1.43.2rc1': 2, '1.43.2': 2,
+                '1.43.3rc5': 2, '1.43.3rc6': 3, '1.43.3': 3, '1.43.4': 3, '1.43.5': 4, '1.43.7': 4,
+                '1.43.8-rc1': 5, '2.0.0': 5}}
+        for conf, versions in expected.items():
+            for version, first in versions.items():
+                with self.subTest(conf=conf.__name__, version=version):
+                    self.assertEqual(conf._firstUpgrade(version), first)
+
+
 class WrongTypeTest(ConfigTestCase):
     def test_error_names_the_file(self):
         for conf, path, kind in ((config.BackupSetConf, setPath('docs'), 'set'),
