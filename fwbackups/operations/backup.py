@@ -86,6 +86,19 @@ def parseExcludes(text):
     return [line for line in (text or '').split('\n') if line.strip()]
 
 
+def tarExcludes(patterns):
+    """Returns the arguments that make tar leave out the same files as rsync does.
+    In tar, `*' and `?' also match slashes, unless it is told not to. rsync has `**'
+    for that. The option applies to the patterns after it. The tar of macOS lacks it."""
+    arguments = []
+    for pattern in patterns:
+        if constants.DARWIN:
+            arguments.append('--exclude=' + pattern)
+            continue
+        arguments += ['--wildcards-match-slash' if '**' in pattern else '--no-wildcards-match-slash', '--exclude=' + pattern]
+    return arguments
+
+
 def parseBackupName(name, setName, prefix=''):
     """Returns (date, engine) if name is a backup of the set setName with the
     given prefix, or None if it isn't"""
@@ -646,7 +659,9 @@ class BackupOperation(operations.Common):
                     raise ValueError
                 command.append('--one-file-system')
             command += ['--exclude=' + pattern for pattern in self.ownTempPatterns()]
-        command += ['--exclude=' + pattern for pattern in parseExcludes(self.options['Excludes'])]
+            command += tarExcludes(parseExcludes(self.options['Excludes']))
+        else:
+            command += ['--exclude=' + pattern for pattern in parseExcludes(self.options['Excludes'])]
         return command
 
     def deleteListFiles(self, pkgListfiles):
