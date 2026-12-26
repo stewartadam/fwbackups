@@ -43,6 +43,7 @@ class RestoreWindow(Page):
 
     def __init__(self, app):
         super().__init__(app)
+        self.dateRequest = 0
         self.awaitedSet = None  # the name of the set whose backups the server was asked for
 
     def setup(self):
@@ -103,18 +104,20 @@ class RestoreWindow(Page):
         """Populates restore1SetDateCombobox with the appropriate backup date entries"""
         if setName == self.awaitedSet:
             return
+        self.dateRequest += 1
         self.awaitedSet = None
         self._lockSource(False)
         self.ui.restore1SetDateCombobox.remove_all()
         setPath = sets.getPath(setName)
         options = config.BackupSetConf(setPath).getOptions()
         if options.destinationType == DestinationType.REMOTE:
+            request = self.dateRequest
             self.awaitedSet = setName
             self._lockSource(True)
             self.ui.restore1SetDateCombobox.append_text("Connecting to server, please wait...")
             self.ui.restore1SetDateCombobox.set_active(0)
             runInBackground(self.listDestination, options,
-                            onEnd=lambda thread: self._onRemoteBackupDates(setName, options.remoteHost, thread))
+                            onEnd=lambda thread: self._onRemoteBackupDates(request, setName, options.remoteHost, thread))
             return
         try:
             listing = self.listDestination(options)
@@ -129,9 +132,9 @@ class RestoreWindow(Page):
         for widget in (self.ui.restore1SourceTypeCombobox, self.ui.restore1SetDateCombobox, self.ui.restoreStartButton):
             widget.set_sensitive(not locked)
 
-    def _onRemoteBackupDates(self, setName, host, thread):
+    def _onRemoteBackupDates(self, request, setName, host, thread):
         """Called when the server has sent the backups of the set, or an error"""
-        if setName != self.awaitedSet:  # another set was chosen in the meantime
+        if request != self.dateRequest:  # the same set may have been chosen again
             return
         self.awaitedSet = None
         self.ui.restore1SetDateCombobox.remove_all()
