@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Slovak <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sk/>\n"
@@ -17,8 +17,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n "
-">= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && "
+"n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
@@ -48,25 +48,29 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups ukladá kópie vašich dokumentov, buď jednorazovo, alebo podľa "
+"plánu, a obnovuje ich, keď ich potrebujete."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Ukladajte zálohy do počítača, na iný disk alebo na vzdialený hostiteľ cez SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Vyberte si medzi priamou kópiou súborov a archívom s voliteľnou kompresiou"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
-msgstr ""
+msgstr "Kopírujte iba zmenené súbory (prírastková záloha) pri priamej kópii"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Nakonfigurujte viacero záloh, každú s vlastným plánom"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -484,7 +488,7 @@ msgstr "%(type)s súborový systém, voľné %(free)s z %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Verzia servera SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -507,7 +511,7 @@ msgstr ""
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak nemá prístup k tomuto súboru alebo priečinku vo vašom počítači."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -600,18 +604,19 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:163
 msgid "It is not a folder, or it belongs to another user"
-msgstr ""
+msgstr "Nie je to priečinok, alebo patrí inému používateľovi"
 
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "Nepodarilo sa vyhľadať zvyškové archívy v `%(folder)s': %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Odstránený `%(path)s' (%(size)s), ponechaný po zálohe, ktorá bola prerušená"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -619,6 +624,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Nepodarilo sa odstrániť „%(path)s“, ktoré zostalo po prerušenej zálohe: %"
+"(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -627,6 +634,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Dočasný priečinok „%s“ nemožno použiť, pretože je viditeľný iba vnútri "
+"Flatpaku. Zvoľte v nastaveniach iný, naprekláad priečinok vo vašom domovskom "
+"priečinku."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -634,6 +644,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Cieľ „%s“ nemožno použiť, pretože je viditeľný iba vnútri Flatpaku. Zvoľte "
+"iný, napríklad priečinok vo vašom domovskom priečinku."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -641,6 +653,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Nepodarilo sa obmedziť oprávnenia `%(a)s' na serveri, takže iní používatelia "
+"tam môžu mať možnosť čítať zálohu: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -757,6 +771,7 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak nemá prístup k ceste `%s' vo vašom počítači. Záloha bude neúplná."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -771,27 +786,30 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Nepodarilo sa uložiť zoznam balíkov, takže záloha ho nemusí obsahovať celý: "
+"%s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Nenašiel sa žiadny podporovaný správca balíkov."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Nevypísal žiadne balíky (návratový kód %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
-msgstr ""
+msgstr "Nepodarilo sa získať zoznam balíkov. Súbor v zálohe obsahuje dôvod: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Nepodarilo sa získať informácie o disku, takže ich záloha neobsahuje: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
@@ -1051,6 +1069,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Priečinok `%s' sa neobnovuje, pretože slúži iba na informačné účely. Stále "
+"ho môžete otvoriť v zálohe."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1236,13 +1256,15 @@ msgstr "fwbackups pracuje"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Na server prišlo iba %(a)s z %(b)s bajtov"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Kľúč servera sa nezhoduje s tým v súbore known_hosts. Niekto sa môže vydávať "
+"za server, alebo bol nainštalovaný znova."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
@@ -2639,10 +2661,12 @@ msgstr "Sada"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Automaticky"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Ponechajte prázdne, ak chcete použiť port pre tohto hostiteľa zo súboru ~/"
+".ssh/config, alebo 22, ak tam žiadny nie je"
