@@ -161,7 +161,7 @@
 				<term>Log Viewer</term>
 				<listitem>
 					<para>
-						Displays the log file, showing information about <application>fwbackups</application>'s activities.
+						Displays the log file, showing information about <application>fwbackups</application>'s activities. New messages appear as they are written, including those of scheduled backups.
 					</para>
 					<note>
 						<itemizedlist>

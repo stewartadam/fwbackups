@@ -1407,9 +1407,9 @@ class fwbackupsApp(Adw.Application):
     # TAB 4: LOGGER
 
     def updateLogViewer(self, severity, message):
-        """Add a message to the log viewer"""
+        """Show a message that was just written to the log file"""
         # idle_add because this is called from logger, in ANOTHER THREAD.
-        GLib.idle_add(self.logconsole.write_log_line, message)
+        GLib.idle_add(self.logconsole.loadNewMessages)
 
     def on_LogViewerRefreshButton_clicked(self, widget):
         """Refresh log viewer"""

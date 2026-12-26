@@ -44,7 +44,6 @@ class TextViewConsole:
         self.buffer = self.textview.get_buffer()
         self.endMark = self.buffer.create_mark("End", self.buffer.get_end_iter(), False)
         self.startMark = self.buffer.create_mark("Start", self.buffer.get_start_iter(), False)
-        self.scrollSource = None  # the pending goBottom(), if any
 
         # setup styles
         self.style_banner = Gtk.TextTag.new("banner")
@@ -102,8 +101,38 @@ class TextViewConsole:
         else:
             self.default_style = self.style_out
 
+        # Whether to keep the end in view: not while the user has scrolled up to read
+        self.following = True
+        self.lastValue = self.lastUpper = 0
+        self.adjustment = self.textview.get_vadjustment()
+        self.adjustment.connect('changed', self.on_resized)
+        self.adjustment.connect('value-changed', self.on_scrolled)
+
         # fill it with content
         self.history()
+
+        # load what other processes write, such as scheduled backups
+        try:
+            self.monitor = Gio.File.new_for_path(str(constants.LOGLOC)).monitor_file(Gio.FileMonitorFlags.NONE, None)
+            self.monitor.connect('changed', lambda *args: self.loadNewMessages())
+        except GLib.Error as error:
+            fwlogger.getLogger().logmsg('WARNING', _('Could not watch the log file for changes: %s') % error.message)
+
+    def on_resized(self, adjustment):
+        """The text or the view changed size. GTK measures long text in steps, so this
+        can happen several times after text is added."""
+        if self.following:
+            self.goBottom()
+
+    def on_scrolled(self, adjustment):
+        """Stop following when the user scrolls up, and start again at the end"""
+        value, upper = adjustment.get_value(), adjustment.get_upper()
+        if value >= upper - adjustment.get_page_size() - 20:  # about a line
+            self.following = True
+        elif value < self.lastValue and upper == self.lastUpper:
+            # GTK also moves the view itself, but only while the text changes size
+            self.following = False
+        self.lastValue, self.lastUpper = value, upper
 
     def changeStyle(self, color, font, style=None):
         """Change the text style"""
@@ -116,7 +145,7 @@ class TextViewConsole:
 
     def write_line(self, txt, style=None):
         """
-        Write a line to the bottom of textview and scoll to end.
+        Write a line to the bottom of textview.
           txt: Text to write
           style: (optional) Predefinded pango style to use.
         """
@@ -125,9 +154,10 @@ class TextViewConsole:
             self.buffer.insert_with_tags(end, txt, self.default_style)
         else:
             self.buffer.insert_with_tags(end, txt, style)
-        self.goBottom()
 
     def clear(self):
+        """Empty the view and load the log file again"""
+        self.goBottom()
         self.buffer.set_text('')
         self.history()
 
@@ -135,15 +165,9 @@ class TextViewConsole:
         self.textview.scroll_to_iter(self.buffer.get_start_iter(), 0.0, False, 0, 0)
 
     def goBottom(self):
-        """Scroll to the end, once GTK has worked out the height of the new lines"""
-        # Scrolling right away uses the old or estimated heights and stops short of the end.
-        if self.scrollSource is None:
-            self.scrollSource = GLib.idle_add(self._scrollToEnd, priority=GLib.PRIORITY_LOW)
-
-    def _scrollToEnd(self):
-        self.scrollSource = None
-        self.textview.scroll_to_mark(self.endMark, 0.0, False, 0, 0)
-        return GLib.SOURCE_REMOVE
+        """Scroll to the end and stay there when messages are added"""
+        self.following = True
+        self.adjustment.set_value(self.adjustment.get_upper() - self.adjustment.get_page_size())
 
     def write_log_line(self, i):
         """Wrapper for write_line for log messages"""
@@ -160,16 +184,25 @@ class TextViewConsole:
 
     def history(self):
         """Get + print all old log messages stored in the log file"""
-        stream = open(constants.LOGLOC, 'r', encoding='UTF-8')
-        text = stream.read()
-        stream.close()
-        if text.strip() != '':
+        self.reader = fwlogger.LogReader(constants.LOGLOC)
+        lines = self.reader.read()
+        if lines:
             self.write_line('-- %s --%s%s' % (_('Previous log messages'), os.linesep, os.linesep), self.style_ps2)
-            for i in text.split('\n'):
+            for i in lines:
                 self.write_log_line(i)
+            self.write_log_line('')
         else:
             self.write_line('-- %s --%s' % (_('No previous log messages to display'), os.linesep), self.style_ps2)
         self.write_line('-- %s --%s%s' % (_('Current session\'s log messages'), os.linesep, os.linesep), self.style_ps2)
+
+    def loadNewMessages(self):
+        """Show what was added to the log file since it was last read"""
+        lines = self.reader.read()
+        if lines is None:  # cleared or replaced
+            self.clear()
+            return
+        for i in lines:
+            self.write_log_line(i)
 
 
 class StatusBar:

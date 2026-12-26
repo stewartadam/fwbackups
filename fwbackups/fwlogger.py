@@ -51,6 +51,35 @@ def shutdown():
     logging.shutdown()
 
 
+class LogReader:
+    """Reads a log file in steps, while this and other processes write to it"""
+
+    def __init__(self, path):
+        self.path = path
+        self.position = 0
+        self.lastLine = b''
+
+    def read(self):
+        """Returns the complete lines added since the last call, or None if what was
+        read before is no longer there: the file was cleared, replaced or removed."""
+        try:
+            with open(self.path, 'rb') as fh:
+                fh.seek(self.position - len(self.lastLine))
+                if fh.read(len(self.lastLine)) != self.lastLine:
+                    return None
+                data = fh.read()
+        except FileNotFoundError:
+            return None if self.position else []
+        # The rest of an unfinished line comes with a later call
+        data = data[:data.rfind(b'\n') + 1]
+        if not data:
+            return []
+        self.position += len(data)
+        lines = data[:-1].split(b'\n')
+        self.lastLine = lines[-1] + b'\n'
+        return [line.decode('UTF-8', 'replace') for line in lines]
+
+
 class fwLogger(logging.Logger):
     """A subclass to logging.Logger"""
 
