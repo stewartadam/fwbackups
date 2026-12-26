@@ -16,7 +16,6 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 import os
 import re
-import socket
 import sys
 
 import gi
@@ -595,16 +594,8 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(parent, _("Success!"), _("fwbackups was able to connect and authenticate on '%s'.") % host)
         elif thread.retval is False:
             self.displayInfo(parent, _("Remote destination is not usable"), _("The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. Please verify your settings and try again.") % {'a': path, 'b': host})
-        elif isinstance(thread.exception, sftp.AuthenticationError):
-            self.displayInfo(parent, _("Authentication failed"), _("A connection to '%s' was established, but authentication failed. Please verify the username and password and try again.") % host)
-        elif isinstance(thread.exception, socket.timeout):
-            self.displayInfo(parent, _("The server '%s' is not responding") % host, _("Please verify your settings and try again."))
-        elif isinstance(thread.exception, (socket.gaierror, socket.error)):
-            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error %(a)s: %(b)s") % {'a': type(thread.exception), 'b': str(thread.exception)})
-        elif isinstance(thread.exception, sftp.SSHError):
-            self.displayInfo(parent, _("A connection to '%s' could not be established") % host, _("Error: %s. Please verify your settings and try again.") % str(thread.exception))
         else:
-            self.displayInfo(parent, _("Unexpected error"), thread.traceback or _("An unknown error occurred while testing for connectivity."))
+            self.displayInfo(parent, *sftp.describeError(thread.exception, host))
 
     ###
     ### MENUS ###
