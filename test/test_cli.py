@@ -180,11 +180,13 @@ class CommandLineTests(unittest.TestCase):
         """Wrong usage says what is wrong, exits with 1 and changes nothing"""
         local, tar = '--destination-type=local', '--engine=tar'
         for message, tool, *args in [
-                ('option --unknown not recognized', 'fwbackups-run', '--unknown', 'docs'),
+                ('unrecognized arguments: --unknown', 'fwbackups-run', '--unknown', 'docs'),
                 ('Requires at least one set name', 'fwbackups-run', '--silent'),
-                ('option --unknown not recognized', 'fwbackups-runonce', '--unknown', self.source, self.destination),
+                ('unrecognized arguments: --unknown', 'fwbackups-runonce', '--unknown', self.source, self.destination),
                 ('No such engine `zip\'', 'fwbackups-runonce', local, '--engine=zip', self.source, self.destination),
                 ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=20', self.source, self.destination),
+                ('Nice value must be', 'fwbackups-runonce', local, tar, '--nice=low', self.source, self.destination),
+                ('expected one argument', 'fwbackups-runonce', local, self.source, self.destination, '--engine'),
                 ('Requires at least one path', 'fwbackups-runonce', local, tar, self.destination)]:
             with self.subTest(tool=tool, args=args):
                 output = self.check(FAILED, tool, *args)
@@ -195,6 +197,26 @@ class CommandLineTests(unittest.TestCase):
         for message, option in [('Destination type was not specified', tar), ('An engine was not specified', local)]:
             self.assertIn(message, self.check(FAILED, 'fwbackups-runonce', option, self.source, self.destination))
         self.assertEqual(self.listing(), [])
+
+    def test_option_forms(self):
+        """Short options can be combined, long ones shortened, and options can come
+        after the other arguments"""
+        self.saveSet('docs', self.source)
+        output = self.check(OK, 'fwbackups-run', '-vf', 'docs')
+        self.assertIn(' :: DEBUG : ', output)
+        shutil.rmtree(self.destination)
+        self.assertNotIn(' :: ', self.check(OK, 'fwbackups-run', 'docs', '-lv'))
+        self.assertEqual(len(self.listing()), 1)
+        shutil.rmtree(self.destination)
+        output = self.check(OK, 'fwbackups-runonce', self.source, self.destination, '-rve', 'tar.gz',
+                            '--dest=local', '-x', '*.tmp', '-x*.log', '--exclude=*.bak', '--nice', '5')
+        self.assertIn(' :: DEBUG : ', output)
+        [name] = self.listing()
+        self.assertTrue(name.endswith('.tar.gz'), name)
+        # Everything after -- is a path, even if it looks like an option
+        self.assertIn('Requires at least one set name', self.check(FAILED, 'fwbackups-run', '-l', '--'))
+        self.assertIn("'-v.conf' was not found", self.check(FAILED, 'fwbackups-run', '--', '-v').replace(
+            os.path.join(self.home, '.fwbackups', 'Sets') + os.sep, ''))
 
     def test_run_status(self):
         """The worst result counts, and every set gets its turn"""

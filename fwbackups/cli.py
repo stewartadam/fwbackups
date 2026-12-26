@@ -15,6 +15,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """What the command-line tools, fwbackups-run and fwbackups-runonce, share"""
+import argparse
 import signal
 import sys
 import time
@@ -52,6 +53,34 @@ def setupLogger(verbose=False, printToo=True):
     logger.setLevel(level)
     logger.setPrintToo(printToo)
     return logger
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """Parses the arguments of a command-line tool. The tool prints its own
+    help, and wrong usage is reported the way exitWithUsageError() does it."""
+
+    def __init__(self):
+        super().__init__(add_help=False)
+        self.add_argument('-h', '--help', action='store_true')
+        self.add_argument('-v', '--verbose', action='store_true')
+        self.add_argument('rest', nargs='*')
+
+    def error(self, message):
+        exitWithUsageError(message)
+
+    def parse(self, arguments=None):
+        """Returns the parsed arguments, with the ones that are not options in
+        `rest'. Options may come before, between and after those. Everything
+        after a `--' is not an option, whatever it looks like."""
+        arguments = sys.argv[1:] if arguments is None else list(arguments)
+        after = []
+        if '--' in arguments:
+            # parse_intermixed_args() would read these as options again
+            position = arguments.index('--')
+            arguments, after = arguments[:position], arguments[position + 1:]
+        parsed = self.parse_intermixed_args(arguments)
+        parsed.rest += after
+        return parsed
 
 
 class BackupRunner:
