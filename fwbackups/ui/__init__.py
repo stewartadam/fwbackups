@@ -27,6 +27,7 @@ from fwbackups import (
     diagnostics,
     filecopy,
     fwlogger,
+    scheduling,
     sftp,
     sshclient,
     widgets,
@@ -499,66 +500,23 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('DEBUG', _('Regenerating crontab'))
         self.statusbar.newmessage(_('Please wait... Regenerating crontab'), 10)
         widgets.doGtkEvents()
-        # Purge existing fwbackups entries from the crontab
+        sets, errors = scheduling.load_sets()
+        for setName, error in errors.items():
+            # Only the kind of error is logged: its text can quote the settings
+            self.logger.logmsg('WARNING', _("Could not parse the configuration for set '%s'") % setName + ' (%s)' % type(error).__name__)
+            self.displayError(self.ui.main, _("Could not parse the configuration for set '%s'") % setName,
+                              _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error.") % (setName + '.conf'))
         try:
-            originalCronLines = cron.read()
-            fwbackupCronLines = cron.clean_fwbackups_entries()
-        except FileNotFoundError:
-            self.displayWarning(self.ui.main, _("Failed to schedule backups"), _("A cron service was not found on your system, and fwbackups will be unable to schedule backups as a result.\nPlease install a cron service from your package manager and try again."))
+            errors = scheduling.apply(sets)
+        except scheduling.SchedulingError as error:
+            self.logger.logmsg('ERROR', _("Could not update the backup schedule: {error}").format(error=error))
+            self.displayError(self.ui.main, _("Could not update the backup schedule"),
+                              _("The previous backup schedule was kept.") + '\n\n' + str(error), error.details)
             return False
-        except cron.CronError as error:
-            # Writing without knowing the current entries would discard them
-            self.logger.logmsg('ERROR', _("Unable to read the crontab: {error}").format(error=error.value))
-            self.displayError(self.ui.main, _("Error reading the crontab"),
-                              _("The backup schedule was not updated, because the current crontab could not be read. Your existing crontab entries were not changed.\n\n") + error.value)
-            return False
-        # Generate the new fwbackups entries
-        files = sorted(os.listdir(constants.SETLOC))
-        for file in files:
-            if file.endswith('.conf') and file != 'temporary_config.conf':
-                try:
-                    setConf = config.BackupSetConf(os.path.join(constants.SETLOC, file))
-                except Exception as error:
-                    # Whatever is wrong with this set, still schedule the others. Only
-                    # the kind of error is logged: its text can quote the settings.
-                    self.logger.logmsg('WARNING', _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0] + ' (%s)' % type(error).__name__)
-                    self.displayError(self.ui.main, _("Could not parse the configuration for set '%s'") % os.path.splitext(file)[0],
-                                      _("The set configuration file '%s' failed to validate, so it may not be properly scheduled. Other sets are unaffected by this error.") % file)
-                    continue
-                setName = setConf.getSetName()
-                entry = setConf.getCronLineText()
-                try:
-                    crontabLine = cron.crontabLine(*entry)
-                    if not crontabLine.is_parsable():
-                        raise cron.CronError(_("Internal error: generated entry for set '%s' was not parsable. Please submit a bug report.") % setName)
-                    fwbackupCronLines.append(crontabLine)
-                except Exception as error:
-                    self.displayError(self.ui.main, _("Could not schedule automated backups for set '%s'") % setName,
-                                      _("fwbackups could not regenerate a crontab entry because an error occured:\n") +
-                                      _("%(a)s\n\nThe crontab entry associated with the error was:\n%(b)s") % {'a': error, 'b': entry})
-                    continue
-                # After all is done, log an message
-                self.logger.logmsg('DEBUG', _("Saving set `%s' to the crontab") % setName)
-        try:
-            # Write the new crontab
-            success = cron.write(fwbackupCronLines)
-            if not success:
-                raise OSError(_("The temporary crontab file could not be written."))
-        except Exception as error:
-            import traceback
-            (etype, evalue, tb) = sys.exc_info()
-            tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
-            self.logger.logmsg('WARNING', _("Unable to write new crontab: %s") % tracebackText)
-            # Restore backup first, so the crontab is not left empty while the dialog is open
-            try:
-                cron.write(originalCronLines)
-                self.logger.logmsg('INFO', _("A backup of the crontab was restored; the latest changes to the backup schedule not have been saved."))
-            except Exception as restoreError:
-                self.logger.logmsg('ERROR', _("A backup of the crontab could not be restored: {error}").format(error=restoreError))
-            failedCrontab = getattr(error, 'crontab', None)
-            self.displayError(self.ui.main, _("Error saving backup schedule to crontab"),
-                              _("Changes made to the backup schedule may not have been correctly saved. If you are using custom cron entry for a backup set, verify the values are valid.\n\n") + str(error.args[0] if error.args else error),
-                              failedCrontab)
+        for setName, error in errors.items():
+            self.logger.logmsg('WARNING', _("Could not schedule automated backups for set '%s'") % setName)
+            self.displayError(self.ui.main, _("Could not schedule automated backups for set '%s'") % setName, str(error))
+        return True
 
     def main_close(self, widget=None, event=None):
         """Wrapper for quitting. Returns True so that GTK leaves the window open: it is
