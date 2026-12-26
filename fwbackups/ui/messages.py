@@ -20,15 +20,24 @@ Shows messages and questions
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import StrEnum
 from xml.sax.saxutils import escape
 
 from gi.repository import Gtk
 
 
+class MessageKind(StrEnum):
+    """Which dialog shows a message. The values start the names of its widgets."""
+    INFO = 'info'
+    WARNING = 'warning'
+    ERROR = 'error'
+    CONFIRM = 'confirm'
+
+
 @dataclass
 class Message:
     """What to show in one of the dialogs, and what to do when it has been answered"""
-    kind: str  # the dialog: info, warning, error or confirm
+    kind: MessageKind
     parent: Gtk.Window | None
     primaryText: str
     secondaryText: str
@@ -83,7 +92,7 @@ class Messages:
         message = self.current = self.waiting.popleft()
         self._widget('DiaLabel').set_markup('<span size="larger" weight="bold">%s</span>\n\n%s' % (
             escape(message.primaryText), escape(message.secondaryText)))
-        if message.kind == 'error':
+        if message.kind == MessageKind.ERROR:
             self.ui.errorDiaDetailsExpander.set_expanded(False)
             self.ui.errorDiaDetailsExpander.set_visible(bool(message.details))
             self.ui.errorDiaDetailsTextView.get_buffer().set_text(message.details or '')

@@ -18,8 +18,19 @@
 What the pages of the main window and the other windows have in common
 """
 
+from enum import IntEnum
+
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, Engine
+
+
+class MainPage(IntEnum):
+    """The pages of the main window, in the order of its notebook"""
+    OVERVIEW = 0
+    SETS = 1
+    ONE_TIME = 2
+    LOG = 3
+
 
 # In the order of the comboboxes
 DESTINATION_TYPES = (DestinationType.LOCAL, DestinationType.REMOTE)

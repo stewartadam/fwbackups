@@ -23,11 +23,12 @@ from gi.repository import GdkPixbuf, Gtk
 
 from fwbackups import config, filecopy, widgets
 from fwbackups import const as constants
+from fwbackups.diagnostics import Trigger
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
-from .page import Page
+from .page import MainPage, Page
 
 
 class SetsPage(Page):
@@ -195,7 +196,7 @@ class SetsPage(Page):
         except IndexError:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select to initiate a manual set backup.'))
             return
-        self.ui.mainControlNotebook.set_current_page(1)
+        self.ui.mainControlNotebook.set_current_page(MainPage.SETS)
         self.ui.BackupSetsRadioTool.set_active(True)
 
         def onStarted():
@@ -208,7 +209,7 @@ class SetsPage(Page):
 
         self.app.runner = BackupRunner(
             self.app, self.backupProgress,
-            lambda: backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger='manual'),
+            lambda: backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger=Trigger.WINDOW),
             started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'),
                                  _('Starting a set backup operation of \'%(a)s\'') % {'a': name}),
             ended={

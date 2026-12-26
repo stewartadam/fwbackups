@@ -47,8 +47,9 @@ from gi.repository import Adw
 
 from .background import runInBackground
 from .log_page import LogPage
-from .messages import Message, Messages
+from .messages import Message, MessageKind, Messages
 from .one_time_page import OneTimePage
+from .page import MainPage
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
 from .set_configuration import SetConfigurationWindow
@@ -242,7 +243,7 @@ class fwbackupsApp(Adw.Application):
 
     def _setDefaults(self):
         """Setup default values"""
-        self.ui.mainControlNotebook.set_current_page(0)
+        self.ui.mainControlNotebook.set_current_page(MainPage.OVERVIEW)
         self.ui.mainControlNotebook.set_show_tabs(False)
         self.ui.WelcomeLabel.set_markup(_('<b>Welcome</b>, %s') % constants.USER)
         self.setStatus(_('Idle'))
@@ -381,15 +382,15 @@ class fwbackupsApp(Adw.Application):
 
     def displayInfo(self, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False):
         """Shows an information message"""
-        self._displayMessage('info', parent, primaryText, secondaryText, onClosed, dontShowMe)
+        self._displayMessage(MessageKind.INFO, parent, primaryText, secondaryText, onClosed, dontShowMe)
 
     def displayWarning(self, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False):
         """Shows a warning"""
-        self._displayMessage('warning', parent, primaryText, secondaryText, onClosed, dontShowMe)
+        self._displayMessage(MessageKind.WARNING, parent, primaryText, secondaryText, onClosed, dontShowMe)
 
     def displayError(self, parent, primaryText, secondaryText, details=None):
         """Shows an error. Optional details are in a collapsed expander."""
-        self._displayMessage('error', parent, primaryText, secondaryText, details=details)
+        self._displayMessage(MessageKind.ERROR, parent, primaryText, secondaryText, details=details)
 
     def _displayMessage(self, kind, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False, details=None):
         def onAnswer(response, dontShowMeChosen):
@@ -406,7 +407,7 @@ class fwbackupsApp(Adw.Application):
             elif onNo is not None:
                 onNo()
 
-        self.messages.show(Message('confirm', parent, primaryText, secondaryText, onAnswer, dontShowMe))
+        self.messages.show(Message(MessageKind.CONFIRM, parent, primaryText, secondaryText, onAnswer, dontShowMe))
 
     ###
     ### WRAPPERS ###
@@ -609,32 +610,32 @@ class fwbackupsApp(Adw.Application):
  """
 
     def on_overview1_activate(self, widget, user_data):
-        if self.ui.OverviewRadioTool.get_property('sensitive') == 1:
-            self.ui.mainControlNotebook.set_current_page(0)
+        if self.ui.OverviewRadioTool.get_sensitive():
+            self.ui.mainControlNotebook.set_current_page(MainPage.OVERVIEW)
             self.ui.OverviewRadioTool.set_active(True)
             return True
         else:
             return False
 
     def on_backup_sets1_activate(self, widget, user_data):
-        if self.ui.BackupSetsRadioTool.get_property('sensitive') == 1:
-            self.ui.mainControlNotebook.set_current_page(1)
+        if self.ui.BackupSetsRadioTool.get_sensitive():
+            self.ui.mainControlNotebook.set_current_page(MainPage.SETS)
             self.ui.BackupSetsRadioTool.set_active(True)
             return True
         else:
             return False
 
     def on_one_time_backup1_activate(self, widget, user_data):
-        if self.ui.OneTimeRadioTool.get_property('sensitive') == 1:
-            self.ui.mainControlNotebook.set_current_page(2)
+        if self.ui.OneTimeRadioTool.get_sensitive():
+            self.ui.mainControlNotebook.set_current_page(MainPage.ONE_TIME)
             self.ui.OneTimeRadioTool.set_active(True)
             return True
         else:
             return False
 
     def on_log1_activate(self, widget, user_data):
-        if self.ui.LogViewRadioTool.get_property('sensitive') == 1:
-            self.ui.mainControlNotebook.set_current_page(3)
+        if self.ui.LogViewRadioTool.get_sensitive():
+            self.ui.mainControlNotebook.set_current_page(MainPage.LOG)
             self.ui.LogViewRadioTool.set_active(True)
             return True
         else:
@@ -649,16 +650,16 @@ class fwbackupsApp(Adw.Application):
         self.restoreWindow.open()
 
     def on_OverviewRadioTool_clicked(self, widget):
-        self.ui.mainControlNotebook.set_current_page(0)
+        self.ui.mainControlNotebook.set_current_page(MainPage.OVERVIEW)
 
     def on_BackupSetsRadioTool_clicked(self, widget):
-        self.ui.mainControlNotebook.set_current_page(1)
+        self.ui.mainControlNotebook.set_current_page(MainPage.SETS)
 
     def on_OneTimeRadioTool_clicked(self, widget):
-        self.ui.mainControlNotebook.set_current_page(2)
+        self.ui.mainControlNotebook.set_current_page(MainPage.ONE_TIME)
 
     def on_LogViewRadioTool_clicked(self, widget):
-        self.ui.mainControlNotebook.set_current_page(3)
+        self.ui.mainControlNotebook.set_current_page(MainPage.LOG)
     # /Switch tabs...  # /Switch tabs...  # /Switch tabs...
 
     def on_preferences1_activate(self, widget, event=None):

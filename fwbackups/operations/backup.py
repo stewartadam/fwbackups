@@ -1060,7 +1060,7 @@ class OneTimeBackupOperation(BackupOperation):
         startTime = time.time()
         self.acquireLock()
         try:
-            self.logDiagnostics('one-time')
+            self.logDiagnostics(diagnostics.Trigger.ONE_TIME)
             result = self.makeBackup()
         except BaseException:  # including when cancelled
             self.discardIncomplete()
@@ -1077,11 +1077,10 @@ class OneTimeBackupOperation(BackupOperation):
 
 class SetBackupOperation(BackupOperation):
     """Automated set backup operation"""
-    def __init__(self, setPath, logger=None, forceRun=False, trigger='scheduled'):
+    def __init__(self, setPath, logger=None, forceRun=False, trigger=diagnostics.Trigger.SCHEDULE):
         """Initializes the automatic backup operation of set defined at setPath.
-        If no logger is supplied, a new one will be created. trigger says how
-        the backup was started, for the log: 'scheduled', 'command-line' or
-        'manual'."""
+        If no logger is supplied, a new one will be created. trigger is the
+        diagnostics.Trigger that started the backup, for the log."""
         BackupOperation.__init__(self, logger)
         self.trigger = trigger
         self.config = config.BackupSetConf(setPath)
@@ -1135,17 +1134,8 @@ class SetBackupOperation(BackupOperation):
             text = text.replace(r"\[%s]" % token, "[%s]" % token)
         return text
 
-    def execute_user_command(self, cmd_type, command):
-        """Run the after user command"""
-        # Before or after command?
-        if cmd_type == 1:
-            cmd_type_str = 'Before'
-        elif cmd_type == 2:
-            cmd_type_str = 'After'
-        else:
-            raise ValueError('Unknown command type value "%s"' % cmd_type)
-        # Execute the command
-        self.logger.info(_("Executing '%s' command") % cmd_type_str)
+    def execute_user_command(self, command):
+        """Runs a command that the user entered"""
         retval, errors = self.runCommand(command, shell=True)
         # Something wrong?
         if retval != constants.EXIT_STATUS_OK:
@@ -1305,7 +1295,8 @@ class SetBackupOperation(BackupOperation):
             self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options.commandBefore, self.date)
-            self.execute_user_command(1, tokenized_command)
+            self.logger.info(_('Running the command before the backup'))
+            self.execute_user_command(tokenized_command)
 
         try:
             result = self.makeBackup()
@@ -1327,7 +1318,8 @@ class SetBackupOperation(BackupOperation):
             self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options.commandAfter, self.date, bool(result))
-            self.execute_user_command(2, tokenized_command)
+            self.logger.info(_('Running the command after the backup'))
+            self.execute_user_command(tokenized_command)
 
         # All done!
         self.logSummary(startTime)

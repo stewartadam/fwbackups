@@ -24,6 +24,7 @@ import dataclasses
 import os
 import re
 import shutil
+import stat
 import sys
 import tempfile
 from enum import Enum, StrEnum, auto
@@ -63,7 +64,7 @@ def _setupConf():
                 raise ConfigError(_("Could not create configuration folder `%s':") % error)
                 sys.exit(1)
         # Passwords that are base64-encoded are stored, so make sure they are secure
-        if (constants.LINUX or constants.DARWIN) and os.stat(constants.LOC).st_mode != 16832:
+        if (constants.LINUX or constants.DARWIN) and stat.S_IMODE(os.stat(constants.LOC).st_mode) != 0o700:
             os.chmod(constants.LOC, 0o700)
         if not fwbackups.CheckPerms(directory):
             raise ConfigError(_("You do not have read and write permissions on folder `%s'.") % directory)

@@ -123,7 +123,7 @@ class ProbeTests(unittest.TestCase):
         self.assertNotIn(SCRATCH, summary)
 
     def test_run_context(self):
-        for trigger in ['scheduled', 'command-line', 'manual', 'one-time', 'something else']:
+        for trigger in diagnostics.Trigger:
             self.assertTrue(diagnostics.run_context(trigger))
 
     def test_filesystem_info(self):
@@ -196,7 +196,7 @@ class BackupLogTests(unittest.TestCase):
             os.remove(set_path)
         config.BackupSetConf(set_path, create=True).save(paths, options, config.SetTimes(entry='0 0 * 1 0'))
         del self.messages[:]
-        return backup.SetBackupOperation(set_path, logger=self.logger, trigger='manual').start()
+        return backup.SetBackupOperation(set_path, logger=self.logger, trigger=diagnostics.Trigger.WINDOW).start()
 
     def lines(self, severity):
         return [message for (level, message) in self.messages if level == severity]

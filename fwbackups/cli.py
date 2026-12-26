@@ -27,6 +27,7 @@ import fwbackups
 
 from . import config, fwlogger, scheduling
 from . import const as constants
+from .diagnostics import Trigger
 from .i18n import _
 from .operations import Result, backup
 
@@ -182,9 +183,9 @@ def run(arguments=None):
     partial = False
     # For the log: cron and other schedulers run us without a terminal
     try:
-        trigger = 'command-line' if sys.stdin.isatty() else 'scheduled'
+        trigger = Trigger.TERMINAL if sys.stdin.isatty() else Trigger.SCHEDULE
     except (AttributeError, ValueError):  # stdin is closed or missing
-        trigger = 'scheduled'
+        trigger = Trigger.SCHEDULE
     for setPath in sets:
         if runner.terminated:
             failed = True

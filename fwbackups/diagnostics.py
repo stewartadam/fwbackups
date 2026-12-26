@@ -34,6 +34,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from enum import Enum, auto
 
 import fwbackups
 
@@ -190,22 +191,29 @@ def runtime_summary():
     }
 
 
+class Trigger(Enum):
+    """What started a backup"""
+    SCHEDULE = auto()
+    TERMINAL = auto()
+    WINDOW = auto()
+    ONE_TIME = auto()
+
+
 def run_context(trigger):
-    """Returns one line saying how the operation was started and whether it
-    runs as root. trigger is one of 'scheduled', 'command-line', 'manual' or
-    'one-time'."""
+    """Returns one line saying how the operation was started, a Trigger, and
+    whether it runs as root."""
     triggers = {
-        'scheduled': _('scheduled or other non-interactive run'),
-        'command-line': _('started from a terminal'),
-        'manual': _('started manually from the fwbackups window'),
-        'one-time': _('one-time backup'),
+        Trigger.SCHEDULE: _('scheduled or other non-interactive run'),
+        Trigger.TERMINAL: _('started from a terminal'),
+        Trigger.WINDOW: _('started manually from the fwbackups window'),
+        Trigger.ONE_TIME: _('one-time backup'),
     }
     try:
         is_root = os.geteuid() == 0
     except Exception:
         is_root = False
     return _('Run type: %(trigger)s; running as root: %(root)s') % {
-        'trigger': triggers.get(trigger, _unknown()),
+        'trigger': triggers[trigger],
         'root': _('yes') if is_root else _('no'),
     }
 
