@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Galician <https://hosted.weblate.org/projects/fwbackups/"
 "translations/gl/>\n"
@@ -2253,7 +2253,7 @@ msgstr "[%(a)i/%(b)i] Facendo a copia dos ficheiros... Por favor, agarda"
 
 #: fwbackups/ui/operations.py:257
 msgid "There was an error while performing the restore!"
-msgstr ""
+msgstr "Produciuse un erro ao realizar a restauración!"
 
 #: fwbackups/ui/operations.py:261
 #, python-format
@@ -2452,7 +2452,7 @@ msgstr ""
 #: fwbackups/ui/set_configuration.py:313
 #, python-format
 msgid "Could not save set '%s'"
-msgstr ""
+msgstr "Non se puido gardar o conxunto '%s'"
 
 #: fwbackups/ui/set_configuration.py:314
 #, python-format
@@ -2699,10 +2699,12 @@ msgstr "Conxunto"
 #. A spin button has no placeholder of its own, only the text field in it
 #: fwbackups/widgets.py:473
 msgid "Auto"
-msgstr ""
+msgstr "Auto"
 
 #: fwbackups/widgets.py:474
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
 msgstr ""
+"Deixe baleiro para usar o porto deste servidor definido en ~/.ssh/config, ou "
+"22 se non hai ninguén"
