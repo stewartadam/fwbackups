@@ -71,6 +71,8 @@
       and rsync (#54, #58)
     - The log says in full why a backup or restore could not start or a
       restore crashed, without turning on debug messages (#140)
+    - The log viewer shows new messages as they are written, including those of
+      scheduled backups (#168)
     - Opening fwbackups deletes temporary archives that interrupted backups to
       a remote host left on this computer (#150)
     - Backups finish one second sooner (#155)
@@ -91,6 +93,11 @@
     - The package list can be chosen again after the first one-time backup,
       without restarting fwbackups (#142)
     - The log has a warning when disk information could not be saved (#134)
+    - Package lists and disk information are in a visible folder at the top of
+      the backup, and are no longer left out of tar backups made with the
+      Flatpak without hidden files (#163)
+    - A backup no longer copies the unfinished archive of another backup that
+      runs at the same time (#165)
     - The window no longer stays locked after cancelling a one-time backup
       (#69)
 
@@ -139,10 +146,16 @@
       appeared in English (#75, #114)
     - Backups, restores and connection tests started from the window no longer
       keep a CPU core busy (#139)
+    - The notification that a backup or restore has finished appears right
+      away on GNOME, also when animations are off (#169)
+    - Refreshing the log scrolls to the newest messages (#167)
+    - Title bars reach the edges of the window instead of showing as a box
+      inside it (#164)
     - fwbackups no longer crashes on start after upgrading from 1.43.3rc5 or
       older (#70)
     - The About window and the log show the right version instead of
       1.43.8-rc4 (#112)
+    - The website link in the About window opens the GitHub repository (#166)
 
 || Version 1.43.8 changes ||
   * Mon Feb 24 2025 Stewart Adam <s.adam at diffingo.com>
