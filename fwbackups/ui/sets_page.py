@@ -130,7 +130,7 @@ class SetsPage(Page):
                 self.app.regenerateCrontab()
             except Exception as error:
                 message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
-                self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'"), message)
+                self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'") % setName, message)
                 self.app.logger.logmsg('ERROR', message)
                 self.refresh()
                 return
