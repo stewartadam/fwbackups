@@ -64,12 +64,17 @@ class LocalDestination:
     def exists(self, name):
         return os.path.exists(self.path(name))
 
+    def isFolder(self, name):
+        return os.path.isdir(self.path(name))
+
     def remove(self, name):
         """Deletes a backup, which can be a file or a folder"""
         self._removePath(self.path(name))
 
     def replace(self, name, newName):
-        """Renames a backup. If there is one called newName, it is deleted."""
+        """Renames a backup. If there is another one called newName, it is deleted."""
+        if name == newName:
+            return
         if os.path.isdir(self.path(newName)):
             self.remove(newName)
         os.replace(self.path(name), self.path(newName))
@@ -128,9 +133,10 @@ class RemoteFolder:
         self.client = client
         self.sftpClient = sftpClient
 
-    def isFolder(self):
-        """Returns whether the folder is there, and not a file or a link"""
-        return sftp.isFolder(self.sftpClient, self.folder)
+    def isFolder(self, name=None):
+        """Returns whether the folder, or the backup called name in it, is there,
+        and not a file or a link"""
+        return sftp.isFolder(self.sftpClient, self.path(name) if name else self.folder)
 
     def listNames(self):
         return self.sftpClient.listdir(self.folder)
@@ -142,6 +148,8 @@ class RemoteFolder:
         sftp.remove(self.sftpClient, self.path(name))
 
     def replace(self, name, newName):
+        if name == newName:
+            return
         if self.exists(newName):
             self.remove(newName)
         self.sftpClient.rename(self.path(name), self.path(newName))

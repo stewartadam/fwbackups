@@ -51,7 +51,6 @@ class OptionsForm(Gtk.Box):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.incrementalAllowed = False
         # The engine isn't here: several widgets belong to it
         self.optionWidgets = {
             'recursive': self.recursiveCheck,
@@ -68,18 +67,15 @@ class OptionsForm(Gtk.Box):
         self.optionWidgets['enabled'] = self.enabledCheck
         self.enabledCheck.set_visible(True)
         self.incrementalCheck.set_visible(True)
+        self._updateIncremental()
         # Saves a row: there is space next to "Set is enabled"
         position = self.optionsGrid.get_layout_manager().get_layout_child(self.singleFilesystemCheck)
         position.set_column(1)
         position.set_row(0)
 
-    def allowIncremental(self, allowed):
-        """Sets whether incremental backups can be chosen, if the engine can make them"""
-        self.incrementalAllowed = allowed
-        self._updateIncremental()
-
     def _updateIncremental(self):
-        sensitive = self.incrementalAllowed and not self.archiveRadio.get_active()
+        """Only copies can be incremental"""
+        sensitive = not self.archiveRadio.get_active()
         self.incrementalCheck.set_sensitive(sensitive)
         if not sensitive:
             self.incrementalCheck.set_active(False)

@@ -334,10 +334,10 @@ class BackupOperation(operations.Common):
             folder, name = os.path.split(self.dest)
             self.dest = os.path.join(folder, PARTIAL_PREFIX + name)
         result = Result.SUCCESS if retval else Result.PARTIAL
-        if self.workDest == self.dest:  # updated in place
+        name, workName = os.path.basename(self.dest), os.path.basename(self.workDest)
+        if workName == name:  # updated in place
             return result
         destination = self.destination
-        name, workName = os.path.basename(self.dest), os.path.basename(self.workDest)
         dest = destination.path(name)
         with destination.connect() as folder:
             found = folder.exists(workName)
@@ -812,7 +812,8 @@ class BackupOperation(operations.Common):
                 if path == self.listsPath:
                     try:
                         sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
-                                 attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]))
+                                 attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]),
+                                 update=self.options.incremental)
                     except OSError as error:
                         wasAnError = True
                         self.logger.error(_("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
@@ -830,7 +831,8 @@ class BackupOperation(operations.Common):
                                     symlinks=not self.options.followLinks, excludes=excludes, stats=uploaded,
                                     hidden=self.options.backupHidden, recursive=self.options.recursive, attributes=attributes,
                                     singleFilesystem=self.options.singleFilesystem,
-                                    localRoot=localRoot, checkPath=self.checkUpload, skipped=skipped)
+                                    localRoot=localRoot, checkPath=self.checkUpload, skipped=skipped,
+                                    update=self.options.incremental)
                     if not sent and os.path.exists(place):
                         raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
                 except OSError as error:
@@ -853,6 +855,8 @@ class BackupOperation(operations.Common):
                     'count': len(attributes.errors), 'error': attributes.errors[0]})
             # Without the folder where the Flatpak sees files of the host
             self.logSkipped([path.removeprefix(hostfiles.HOST_FOLDER) for path in skipped])
+            if self.options.incremental:
+                self.logger.info(_('%i files were on the server already and have not changed') % uploaded.get('unchanged', 0))
             self.logger.info(_('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
                 'files': uploaded.get('files', 0),
                 'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
@@ -1163,8 +1167,7 @@ class SetBackupOperation(BackupOperation):
 
     def updatesInPlace(self):
         """Returns True if each backup updates the previous one"""
-        return self.options.engine == Engine.RSYNC and self.options.incremental and \
-            not self.destination.remote
+        return self.options.engine == Engine.RSYNC and self.options.incremental
 
     def listDestination(self):
         """Returns the names of all files and folders at the destination"""
@@ -1232,24 +1235,23 @@ class SetBackupOperation(BackupOperation):
 
     def prepareInPlace(self):
         """Finds the folder that an incremental backup has to update"""
-        folder = self.options.destination
-        listing = self.listDestination()
-        self.oldBackups = listBackups(listing, self.config.getSetName())
-        # May also be a partial backup: this run completes it
-        previous = [backup for backup in self.oldBackups
-                    if backup[2] == Engine.RSYNC and os.path.isdir(os.path.join(folder, backup[0]))]
-        leftovers = [name for name in self.findLeftovers(listing) if os.path.isdir(os.path.join(folder, name))]
-        if previous:
-            # Keeps its name until the update is finished. If that is cut off,
-            # it is still there to restore from and for the next run to update.
-            self.oldBackups.remove(previous[0])
-            self.workDest = os.path.join(folder, previous[0][0])
-            self.logger.debug(_('Updating the previous backup `%s\'') % self.workDest)
-        elif leftovers:
-            # The first backup was cut off: continue instead of starting over
-            leftover = os.path.join(folder, leftovers[0])
-            self.logger.debug(_('Continuing the incomplete backup `%s\'') % leftover)
-            os.rename(leftover, self.workDest)
+        with self.destination.connect() as folder:
+            listing = folder.listNames()
+            self.oldBackups = listBackups(listing, self.config.getSetName())
+            # May also be a partial backup: this run completes it
+            previous = [backup for backup in self.oldBackups if backup[2] == Engine.RSYNC and folder.isFolder(backup[0])]
+            leftovers = [name for name in self.findLeftovers(listing) if folder.isFolder(name)]
+            workFolder, workName = os.path.split(self.workDest)
+            if previous:
+                # Keeps its name until the update is finished. If that is cut off,
+                # it is still there to restore from and for the next run to update.
+                self.oldBackups.remove(previous[0])
+                self.workDest = os.path.join(workFolder, previous[0][0])
+                self.logger.debug(_('Updating the previous backup `%s\'') % folder.path(previous[0][0]))
+            elif leftovers:
+                # The first backup was cut off: continue instead of starting over
+                self.logger.debug(_('Continuing the incomplete backup `%s\'') % folder.path(leftovers[0]))
+                folder.replace(leftovers[0], workName)
 
     def finishBackup(self, retval):
         """Gives the backup its final name, then removes the old backups that

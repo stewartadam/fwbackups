@@ -182,7 +182,6 @@
                   <object class="GtkNotebookPage">
                     <property name="child">
                       <object class="FwbackupsDestinationForm" id="backupset2Destination">
-                        <signal name="type-changed" handler="on_backupset2Destination_type_changed" />
                       </object>
                     </property>
                     <property name="tab">
