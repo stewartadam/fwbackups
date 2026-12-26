@@ -97,6 +97,11 @@ class Common:
             return self.run()
         except OperationCancelled:
             return Result.CANCELLED
+        finally:
+            self.disconnect()
+
+    def disconnect(self):
+        """Closes the connection to the server, if any. May be subclassed."""
 
     def run(self):
         """Does the work of start(). Must be subclassed."""

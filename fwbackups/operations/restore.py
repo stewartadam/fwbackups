@@ -17,6 +17,7 @@
 """
 This file contains the logic for the restore operation
 """
+import functools
 import os
 import stat
 import tarfile
@@ -180,13 +181,21 @@ class RestoreOperation(operations.Common):
         self.logger.error(_("Can't restore to `%s', because the Flatpak has no access to that folder of your computer. Choose another one, such as a folder in your home folder.") % destination)
         return False
 
+    @functools.cached_property
+    def remoteSource(self):
+        """The backup on the server, if it is on one"""
+        return RemoteDestination(self.options, self.options['RemoteSource'])
+
+    def disconnect(self):
+        self.remoteSource.close()
+
     def run(self):
         """Restores a backup. If it is cancelled, what was restored until then
         stays."""
         wasErrors = False
         self.logger.info(diagnostics.runtime_summary())
         # It may be a file or a folder
-        source = RemoteDestination(self.options, self.options['RemoteSource'])
+        source = self.remoteSource
         if source.folder and self.testServer(source) is None:
             return Result.FAILED
         self.ifCancel()
@@ -214,6 +223,7 @@ class RestoreOperation(operations.Common):
                     self.logAttributeErrors(attributeErrors)
                     # This is used later to terminate the restore operation early
                     remoteSourceIsFolder = remote.isFolder()
+                source.close()  # restoring an archive can take long
             except Exception as error:
                 self.logger.error(_('Could not receive file from server: %s') % error)
                 wasErrors = True

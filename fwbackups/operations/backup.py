@@ -19,6 +19,7 @@ This file contains the logic for the backup operation
 """
 import errno
 import fcntl
+import functools
 import logging
 import os
 import re
@@ -238,10 +239,13 @@ class BackupOperation(operations.Common):
             self.lockFile.close()
             self.lockFile = None
 
-    @property
+    @functools.cached_property
     def destination(self):
-        """Where the backup is kept in the end"""
+        """Where the backup is kept in the end. All steps share its connection."""
         return fromOptions(self.options, self.removePath)
+
+    def disconnect(self):
+        self.destination.close()
 
     def createPrivateLocal(self):
         """Creates an empty file or folder for the backup on this computer that
@@ -855,6 +859,7 @@ class BackupOperation(operations.Common):
                 os.remove(self.workDest)
             except BaseException as error:
                 self.interrupted = True  # the uploaded file is cut off
+                self.destination.close()  # it may be why this failed
                 self.logger.error(_('Could not upload the archive to the server: %s') % error)
                 self.logger.debug(''.join(traceback.format_exception(error)))
                 return False
