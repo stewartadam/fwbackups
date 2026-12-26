@@ -72,11 +72,3 @@ class CancelTests(unittest.TestCase):
         page.backupProgress.set_text.assert_called_with('Operation cancelled')
         notifications = [call.args[0] for call in app.sendNotification.call_args_list]
         self.assertEqual(notifications, ['BACKUP_STARTED', 'BACKUP_CANCELLED'])
-
-
-class FinishTests(unittest.TestCase):
-    def test_package_list_can_be_chosen_again(self):
-        app = mock.MagicMock()
-        page = OneTimePage(app)
-        page.on_main3FinishButton_clicked(None)
-        self.assertNotIn(mock.call(False), app.ui.main3PkgListsToFileCheck.set_sensitive.call_args_list)

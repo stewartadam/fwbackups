@@ -50,6 +50,7 @@ from .destination_form import DestinationForm, ServerForm
 from .log_page import LogPage
 from .messages import Message, MessageKind, Messages
 from .one_time_page import OneTimePage
+from .options_form import AdvancedOptionsForm, OptionsForm
 from .page import MainPage
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
@@ -178,7 +179,7 @@ class fwbackupsApp(Adw.Application):
         handlers = [self, self.logPage, self.oneTimePage, self.preferencesWindow, self.restoreWindow, self.setsPage,
                     self.setConfigurationWindow]
         # The .ui files name these classes, which GTK only knows once they are registered
-        for widgetClass in (DestinationForm, ServerForm):
+        for widgetClass in (AdvancedOptionsForm, DestinationForm, OptionsForm, ServerForm):
             GObject.type_ensure(widgetClass)
         self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
                                   *handlers)
