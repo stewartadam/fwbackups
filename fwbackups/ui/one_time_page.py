@@ -47,6 +47,7 @@ class OneTimePage(Page):
     def setup(self):
         """Prepares the widgets"""
         self.ui.main3Destination.setup(self.app)
+        self.ui.main3AdvancedOptions.setup(self.ui.main3Options)
         self.backupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)

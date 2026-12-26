@@ -173,7 +173,7 @@ def unchangedSets():
     options = config.BackupSetConf(setPath('docs')).getOptions()
     remote = {'destinationType': 'remote (ssh)', 'remoteHost': 'server', 'remotePort': 2222, 'remoteUsername': 'me',
               'remotePassword': 's\u00e9cret%', 'remoteFolder': '/backups'}
-    advanced = {'nice': 5, 'commandBefore': 'echo "1%"; true', 'commandAfter': 'date', 'excludes': ['*.bak', '', '#*#']}
+    advanced = {'nice': 5, 'commandBefore': 'echo "1%"; true', 'commandAfter': 'date', 'excludes': ['*.bak', '', '#*#', '/home/*/cache/**.log']}
     # Except incremental, which needs the engine rsync
     flipped = {field.name: not getattr(options, field.name) for field in dataclasses.fields(options)
                if field.type is bool and field.name != 'incremental'}
@@ -192,6 +192,7 @@ def unchangedSets():
         selectSet('case')
         activate('edit_set1')
         expect(app.ui.backupset1NameEntry.get_text(), 'case')
+        expect(app.ui.backupset5AdvancedOptions.wildcardWarning.get_visible(), 'excludes' in changes)
         with expectDialogs("Overwrite settings for set 'case'?", answer=True):
             click('backupsetApplyButton')
         expect(app.ui.backupset.get_visible(), False)
@@ -377,6 +378,20 @@ def backUpOnce():
     click('main3BackButton')
     expect(app.ui.main3StartBackupButton.get_visible(), False)
     click('main3NextButton')
+    advanced = app.ui.main3AdvancedOptions
+    buffer = advanced.excludesTextview.get_buffer()
+    for text, warning in [('*.bak\n**.log', False), ('/home/*/cache/**.log', True), ('**/file?.txt', True),
+                          ('**/file[?]', False), (r'**/file\*', False), ('cache/***', False)]:
+        buffer.set_text(text)
+        expect(advanced.wildcardWarning.get_visible(), warning)
+    buffer.set_text('*.bak\n/home/*/cache/**.log')
+    expect(advanced.wildcardWarning.get_visible(), True)
+    app.ui.main3Options.copyRadio.set_active(True)
+    expect(advanced.wildcardWarning.get_visible(), False)
+    app.ui.main3Options.archiveRadio.set_active(True)
+    expect(advanced.wildcardWarning.get_visible(), True)
+    buffer.set_text('')
+    expect(advanced.wildcardWarning.get_visible(), False)
     app.ui.main3Options.compressCheck.set_active(True)
     app.ui.main3Options.compressCombo.set_active(1)
     app.ui.main3Options.sparseCheck.set_active(True)

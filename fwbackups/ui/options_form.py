@@ -17,6 +17,8 @@
 """
 The parts of the pages and windows that ask how to make a backup
 """
+import re
+
 from gi.repository import Gtk
 
 from fwbackups import const as constants
@@ -123,6 +125,12 @@ class OptionsForm(Gtk.Box):
         self.compressCombo.set_active(0 if widget.get_active() else -1)
 
 
+def mixedWildcards(pattern):
+    """Check one exclusion, ignoring escaped characters and bracket expressions."""
+    wildcards = re.findall(r'\\.|\[[!^]?\]?[^\]]*\]|\*+|\?', pattern)
+    return any(token.startswith('**') for token in wildcards) and any(token in ('*', '?') for token in wildcards)
+
+
 @option_widgets.template('advanced_options_form.ui')
 class AdvancedOptionsForm(Gtk.Grid):
     """Asks for the niceness and for what to exclude"""
@@ -130,12 +138,26 @@ class AdvancedOptionsForm(Gtk.Grid):
 
     niceScale = Gtk.Template.Child()
     excludesTextview = Gtk.Template.Child()
+    wildcardWarning = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         if constants.UID == 0:  # only root may use these. The scale limits other values.
             self.niceScale.get_adjustment().set_lower(-20)
         self.optionWidgets = {'nice': self.niceScale, 'excludes': self.excludesTextview}
+
+    def setup(self, options):
+        """Update the warning when editing exclusions or switching backup types."""
+        buffer = self.excludesTextview.get_buffer()
+
+        def updateWarning(widget=None):
+            archive = options.archiveRadio.get_active()
+            patterns = buffer.get_property('text').split('\n')
+            self.wildcardWarning.set_visible(archive and any(mixedWildcards(line) for line in patterns))
+
+        buffer.connect('changed', updateWarning)
+        options.archiveRadio.connect('toggled', updateWarning)
+        updateWarning()
 
     def getOptions(self):
         """Returns the options that are filled in, by name"""

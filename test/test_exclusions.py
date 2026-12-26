@@ -69,10 +69,13 @@ class ExclusionTests(unittest.TestCase):
         with tarfile.open(result) as archive:
             return {os.path.relpath('/' + member.name, SOURCE) for member in archive if member.isfile()}
 
-    def check(self, excludes, excluded):
+    def check(self, excludes, excluded, extraInArchive=()):
         for engine in ENGINES:
             with self.subTest(engine=engine):
-                self.assertEqual(self.backUp(engine, excludes), FILES - excluded)
+                expected = FILES - excluded
+                if engine != 'rsync':
+                    expected = expected.difference(extraInArchive)
+                self.assertEqual(self.backUp(engine, excludes), expected)
 
     def test_blank_lines(self):
         """Blank lines exclude nothing, and the other lines still count"""
@@ -82,11 +85,19 @@ class ExclusionTests(unittest.TestCase):
         self.check('[ab].lo?\n%s/sub/*' % SOURCE, {'a.log', 'sub/b.log', 'sub/c.txt'})
 
     def test_wildcards_and_slashes(self):
-        """Only ** goes into subfolders"""
-        self.check('%s/*.log' % SOURCE, {'a.log'})
+        """The system tar of macOS always lets wildcards match slashes."""
+        self.check('%s/*.log' % SOURCE, {'a.log'}, {'sub/b.log'} if constants.DARWIN else ())
         self.check('%s/**.log' % SOURCE, {'a.log', 'sub/b.log'})
-        self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'})
-        self.check('%s/sub?b.log' % SOURCE, set())
+        self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'},
+                   {'sub/c.txt'} if constants.DARWIN else ())
+        self.check('%s/sub?b.log' % SOURCE, set(), {'sub/b.log'} if constants.DARWIN else ())
+
+    def test_mixed_wildcards_in_archives(self):
+        """With ** on the same line, tar lets the other wildcards cross slashes too."""
+        parent = os.path.dirname(SOURCE)
+        self.check('%s/*/**.log' % parent, {'a.log', 'sub/b.log'})
+        self.check('%s/*/sub/**.log' % os.path.dirname(parent), set(), {'sub/b.log'})
+        self.check('%s/**/sub?b.log' % parent, set(), {'sub/b.log'})
 
     def test_tar_of_macos(self):
         """It doesn't know the options about slashes"""
