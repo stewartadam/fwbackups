@@ -9,8 +9,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-26 07:50+0000\n"
-"PO-Revision-Date: 2026-12-19 17:51+0000\n"
-"Last-Translator: cas9 <cas9@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/it/>\n"
 "Language: it\n"
@@ -31,6 +31,16 @@ msgid ""
 "\n"
 "Set_Name(s) is space-seperated list of set names to run backups of."
 msgstr ""
+"Uso: fwbackups-run [OPZIONI] Nome_set(i)\n"
+"Opzioni:\n"
+"  -v, --verbose  :  Aumenta il livello di dettaglio (stampa messaggi di "
+"debug)\n"
+"  -h, --help  :  Stampa questo messaggio ed esci\n"
+"  -l, --silent  :  Stampa i messaggi solo nel file di registro\n"
+"  -f, --force :  Esegui il backup anche se il set è disattivato.\n"
+"\n"
+"Nome_set(i) è un elenco di nomi di set separati da spazi di cui eseguire il "
+"backup."
 
 #: bin/fwbackups-run.py:50
 msgid ""
@@ -39,15 +49,21 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Stato di uscita:\n"
+"  0  :  Tutto è stato salvato\n"
+"  1  :  Un backup non è riuscito o è stato annullato, oppure un set non è "
+"stato trovato\n"
+"  3  :  Un backup si è concluso con errori ed è stato salvato come backup "
+"parziale"
 
 #: bin/fwbackups-run.py:91
 msgid "Invalid usage: Requires at least one set name to backup"
-msgstr ""
+msgstr "Uso non valido: è richiesto almeno un nome di set per il backup"
 
 #: bin/fwbackups-run.py:106
 #, python-format
 msgid "The set configuration for '%s' was not found - skipping."
-msgstr ""
+msgstr "La configurazione del set '%s' non è stata trovata - ignorata."
 
 #: bin/fwbackups-runonce.py:39
 msgid ""
@@ -81,6 +97,42 @@ msgid ""
 "Supplying --remote* will have no effect unless thedestination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Uso: fwbackups-runonce --destination-type=TIPO --engine=MOTORE [OPZIONI] "
+"Percorso/i Destinazione\n"
+"Opzioni:\n"
+"  -v, --verbose  :  Aumenta il livello di dettaglio (stampa messaggi di "
+"debug)\n"
+"  -h, --help  :  Stampa questo messaggio ed esce\n"
+"  -r, --recursive  :  Esegue un backup ricorsivo\n"
+"  -i, --hidden  :  Include i file nascosti nel backup\n"
+"  -p, --packages2file  :  Stampa l'elenco dei pacchetti installati in un "
+"file di testo\n"
+"  -d, --diskinfo2file  :  Salva la struttura del disco in file\n"
+"  -s, --sparse  :  Gestisce i file sparsi in modo efficiente\n"
+"  -e, --engine=MOTORE  :  Usa il motore di backup specificato.\n"
+"              I motori validi sono tar, tar.gz, tar.bz2 e rsync.\n"
+"  -x, --exclude='MODELLO'  :  Salta i file corrispondenti a MODELLO.\n"
+"  -n, --nice=NICE  :  Indica la priorità del processo di backup (da -20 a 19)"
+"\n"
+"  --destination-type=TIPO  :  Tipo di destinazione (\"local\" o \"remote "
+"(ssh)\")\n"
+"  --remote-host=HOSTNAME  :  Si connette all'host remoto \"HOSTNAME\"\n"
+"  --remote-username=USERNAME  :  Si connette con il nome utente specificato\n"
+"  --remote-password=PASSWORD  :  Si connette usando la password "
+"\"PASSWORD\"\n"
+"  --remote-port=PORTA  :  Si connette sulla porta specificata (predefinita: "
+"da ~/.ssh/config, oppure 22)\n"
+"\n"
+"Percorso/i è un elenco di percorsi separati da spazi da includere nel "
+"backup.\n"
+"Destinazione è la cartella in cui deve essere collocato il backup Una "
+"tantum.\n"
+"\n"
+"Per impostazione predefinita viene usato il motore tar e la destinazione "
+"locale, a meno che non venga specificato diversamente.\n"
+"Fornire --remote* non avrà alcun effetto a meno che il tipo di destinazione "
+"non sia\n"
+"\"remote (ssh)\"."
 
 #: bin/fwbackups-runonce.py:65
 msgid ""
@@ -89,88 +141,100 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Stato di uscita:\n"
+"  0  :  Tutto è stato salvato\n"
+"  1  :  Il backup non è riuscito o è stato annullato\n"
+"  3  :  Un backup si è concluso con errori ed è stato salvato come backup "
+"parziale"
 
 #: bin/fwbackups-runonce.py:126
 #, python-format
 msgid "No such engine `%s'"
-msgstr ""
+msgstr "Motore inesistente `%s'"
 
 #: bin/fwbackups-runonce.py:132
 msgid "You must be root to set a niceness below 0"
 msgstr ""
+"È necessario essere root per impostare una priorità (nice) inferiore a 0"
 
 #: bin/fwbackups-runonce.py:135
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "Il valore nice deve essere un numero intero compreso tra -20 e 19"
 
 #: bin/fwbackups-runonce.py:148
 msgid "Requires at least one path to backup and a destination"
 msgstr ""
+"È richiesto almeno un percorso da sottoporre a backup e una destinazione"
 
 #: bin/fwbackups-runonce.py:154
 msgid "Destination type was not specified"
-msgstr ""
+msgstr "Il tipo di destinazione non è stato specificato"
 
 #: bin/fwbackups-runonce.py:156
 msgid "An engine was not specified"
-msgstr ""
+msgstr "Non è stato specificato alcun motore"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
 #: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:88
 #: fwbackups/ui/gtk/main.ui:21
 msgid "fwbackups"
-msgstr ""
+msgstr "fwbackups"
 
 #: data/com.diffingo.fwbackups.desktop.in:3
 msgid "Backup or restore your files"
-msgstr ""
+msgstr "Esegui il backup o il ripristino dei tuoi file"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "backup;archivio;archiviazione;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
-msgstr ""
+msgstr "Un programma di backup ricco di funzionalità e facile da usare"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
 "A feature-rich user backup program that allows you to backup your documents "
 "on a one-off or recurring scheduled basis."
 msgstr ""
+"Un programma di backup ricco di funzionalità che consente di eseguire il "
+"backup dei tuoi documenti una tantum o in base a una pianificazione "
+"ricorrente."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:22
 msgid "Main window"
-msgstr ""
+msgstr "Finestra principale"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:26
 msgid "Backup settings"
-msgstr ""
+msgstr "Impostazioni di backup"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:30
 msgid "Backup schedule configuration"
-msgstr ""
+msgstr "Configurazione della pianificazione del backup"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:34
 msgid "Log viewer"
-msgstr ""
+msgstr "Visualizzatore registro"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
 msgid "Error: %s"
-msgstr ""
+msgstr "Errore: %s"
 
 #: fwbackups/cli.py:33
 msgid "Run with --help for usage information."
-msgstr ""
+msgstr "Esegui con --help per informazioni sull'utilizzo."
 
 #: fwbackups/cli.py:85
 msgid "An error occurred while initializing the backup operation!"
 msgstr ""
+"Si è verificato un errore durante l'inizializzazione dell'operazione di "
+"backup!"
 
 #. without this, the loop keeps a CPU core busy
 #. thread returned
@@ -178,37 +242,37 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2433 fwbackups/ui/__init__.py:2527
 #, python-format
 msgid "Thread returned with retval %s"
-msgstr ""
+msgstr "Il thread è terminato con valore di ritorno %s"
 
 #: fwbackups/cli.py:94 fwbackups/operations/backup.py:1359
 #: fwbackups/ui/__init__.py:2272 fwbackups/ui/__init__.py:2438
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "Si è verificato un errore durante l'esecuzione del backup!"
 
 #: fwbackups/config.py:72
 #, python-format
 msgid "Could not create configuration folder `%s':"
-msgstr ""
+msgstr "Impossibile creare la cartella di configurazione \"%s\":"
 
 #: fwbackups/config.py:78
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
-msgstr ""
+msgstr "Non disponi dei permessi di lettura e scrittura sulla cartella \"%s\"."
 
 #: fwbackups/config.py:172
 #, python-format
 msgid "Key %s of is not a dictionary of options"
-msgstr ""
+msgstr "La chiave %s non è un dizionario di opzioni"
 
 #: fwbackups/config.py:448
 #, python-format
 msgid "Set '%s' failed to pass section validation"
-msgstr ""
+msgstr "Il set \"%s\" non ha superato la convalida della sezione"
 
 #: fwbackups/config.py:451
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
-msgstr ""
+msgstr "'%(a)s' non è un file di configurazione del set."
 
 #: fwbackups/config.py:455
 #, python-format
@@ -216,6 +280,8 @@ msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
 "validate"
 msgstr ""
+"La sezione di configurazione \"General\" nella configurazione del set \"%s\" "
+"non ha superato la convalida"
 
 #: fwbackups/config.py:458
 #, python-format
@@ -223,11 +289,15 @@ msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
 "validate"
 msgstr ""
+"La sezione di configurazione \"Times\" nella configurazione del set \"%s\" "
+"non ha superato la convalida"
 
 #: fwbackups/config.py:471
 #, python-format
 msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
 msgstr ""
+"Chiave di opzione sconosciuta '%(a)s' presente nella configurazione del set "
+"'%(b)s'"
 
 #: fwbackups/config.py:476
 #, python-format
@@ -235,26 +305,32 @@ msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
 "validate: Missing options '%(b)s'"
 msgstr ""
+"La sezione di configurazione 'Options' nella configurazione del set '%(a)s' "
+"non ha superato la convalida: opzioni mancanti '%(b)s'"
 
 #: fwbackups/config.py:602
 msgid "One-time configuration failed to pass section validation"
-msgstr ""
+msgstr "La configurazione una tantum non ha superato la convalida della sezione"
 
 #: fwbackups/config.py:605
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
-msgstr ""
+msgstr "\"%(a)s\" non è un file di configurazione per un backup una tantum."
 
 #: fwbackups/config.py:609
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
 msgstr ""
+"La sezione di configurazione \"General\" nel file di configurazione del "
+"backup una tantum non ha superato la convalida"
 
 #: fwbackups/config.py:621
 #, python-format
 msgid "Unknown option key '%s' present in one-time backup configuration file"
 msgstr ""
+"Chiave di opzione sconosciuta \"%s\" presente nel file di configurazione del "
+"backup una tantum"
 
 #: fwbackups/config.py:626
 #, python-format
@@ -262,26 +338,33 @@ msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
 "failed to validate: Missing options '%s'"
 msgstr ""
+"La sezione di configurazione \"Options\" nel file di configurazione del "
+"backup una tantum non ha superato la convalida: opzioni mancanti \"%s\""
 
 #: fwbackups/config.py:721
 msgid "Restore configuration failed to pass section validation"
 msgstr ""
+"La configurazione di ripristino non ha superato la convalida della sezione"
 
 #: fwbackups/config.py:724
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
-msgstr ""
+msgstr "'%(a)s' non è un file di configurazione di ripristino."
 
 #: fwbackups/config.py:728
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
 msgstr ""
+"La sezione di configurazione 'General' nel file di configurazione di "
+"ripristino non ha superato la convalida"
 
 #: fwbackups/config.py:738
 #, python-format
 msgid "Unknown option key '%s' present in restore configuration file"
 msgstr ""
+"Chiave di opzione sconosciuta '%s' presente nel file di configurazione del "
+"ripristino"
 
 #: fwbackups/config.py:743
 #, python-format
@@ -289,25 +372,29 @@ msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
 "validate: Missing options '%s'"
 msgstr ""
+"La sezione di configurazione 'Options' nel file di configurazione di "
+"ripristino non ha superato la convalida: opzioni mancanti '%s'"
 
 #: fwbackups/config.py:826
 msgid "Preferences failed to pass section validation"
-msgstr ""
+msgstr "Le impostazioni non hanno superato la convalida della sezione"
 
 #: fwbackups/config.py:829
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
-msgstr ""
+msgstr "'{path}' non è un file di impostazioni di fwbackups."
 
 #: fwbackups/config.py:833
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
 msgstr ""
+"La sezione di configurazione 'General' nel file delle impostazioni non ha "
+"superato la convalida"
 
 #: fwbackups/config.py:844
 #, python-format
 msgid "Unknown option key '%s' present in preferences file"
-msgstr ""
+msgstr "Chiave di opzione sconosciuta '%s' presente nel file delle impostazioni"
 
 #: fwbackups/config.py:849
 #, python-format
@@ -315,27 +402,29 @@ msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
 "Missing options '%s'"
 msgstr ""
+"La sezione di configurazione 'Options' nel file delle impostazioni non ha "
+"superato la convalida: opzioni mancanti '%s'"
 
 #: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
 msgid "The temporary crontab file could not be written."
-msgstr ""
+msgstr "Impossibile scrivere il file crontab temporaneo."
 
 #: fwbackups/diagnostics.py:65
 msgid "unknown"
-msgstr ""
+msgstr "sconosciuto"
 
 #: fwbackups/diagnostics.py:161
 msgid "native"
-msgstr ""
+msgstr "nativo"
 
 #: fwbackups/diagnostics.py:170
 #, python-format
 msgid "Flatpak, runtime %s"
-msgstr ""
+msgstr "Flatpak, runtime %s"
 
 #: fwbackups/diagnostics.py:171
 msgid "Flatpak"
-msgstr ""
+msgstr "Flatpak"
 
 #: fwbackups/diagnostics.py:180
 #, python-format
@@ -343,121 +432,123 @@ msgid ""
 "Environment: fwbackups %(version)s (%(packaging)s), Python %(python)s, "
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
+"Ambiente: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
+"kernel %(kernel)s, locale %(locale)s, codifica nome file %(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
 msgid "not set"
-msgstr ""
+msgstr "non impostato"
 
 #: fwbackups/diagnostics.py:197
 msgid "scheduled or other non-interactive run"
-msgstr ""
+msgstr "esecuzione pianificata o altra esecuzione non interattiva"
 
 #: fwbackups/diagnostics.py:198
 msgid "started from a terminal"
-msgstr ""
+msgstr "avviato da un terminale"
 
 #: fwbackups/diagnostics.py:199
 msgid "started manually from the fwbackups window"
-msgstr ""
+msgstr "avviato manualmente dalla finestra di fwbackups"
 
 #: fwbackups/diagnostics.py:200
 msgid "one-time backup"
-msgstr ""
+msgstr "backup singolo"
 
 #: fwbackups/diagnostics.py:206
 #, python-format
 msgid "Run type: %(trigger)s; running as root: %(root)s"
-msgstr ""
+msgstr "Tipo di esecuzione: %(trigger)s; esecuzione come root: %(root)s"
 
 #: fwbackups/diagnostics.py:208
 msgid "yes"
-msgstr ""
+msgstr "sì"
 
 #: fwbackups/diagnostics.py:208
 msgid "no"
-msgstr ""
+msgstr "no"
 
 #: fwbackups/diagnostics.py:247
 #, python-format
 msgid "%s: not found"
-msgstr ""
+msgstr "%s: non trovato"
 
 #: fwbackups/diagnostics.py:250
 #, python-format
 msgid "%s: unknown version"
-msgstr ""
+msgstr "%s: versione sconosciuta"
 
 #: fwbackups/diagnostics.py:268
 #, python-format
 msgid "Tools: %s"
-msgstr ""
+msgstr "Strumenti: %s"
 
 #: fwbackups/diagnostics.py:390
 #, python-format
 msgid "%(type)s filesystem, free space unknown"
-msgstr ""
+msgstr "Filesystem %(type)s, spazio libero sconosciuto"
 
 #: fwbackups/diagnostics.py:391
 #, python-format
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
-msgstr ""
+msgstr "Filesystem %(type)s, %(free)s liberi su %(total)s"
 
 #: fwbackups/diagnostics.py:439
 #, python-format
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr ""
+msgstr "Versione del server SSH: %(banner)s; autenticato con: %(method)s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups non è riuscito a ottenere queste informazioni da %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "nessun disco è stato trovato"
 
 #: fwbackups/filecopy.py:176
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
-msgstr ""
+msgstr "`%s' non è un file, una cartella o un collegamento! Verrà saltato."
 
 #: fwbackups/fwlogger.py:73
 #, python-format
 msgid "Could not set up the logger: %s"
-msgstr ""
+msgstr "Impossibile impostare il logger: %s"
 
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Impossibile verificare quali file il Flatpak può accedere: %s"
 
 #: fwbackups/hostfiles.py:129 fwbackups/hostfiles.py:134
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Il Flatpak non ha accesso a questo file o cartella del computer."
 
 #: fwbackups/operations/__init__.py:81
 msgid "Canceling the current operation!"
-msgstr ""
+msgstr "Annullamento dell'operazione corrente in corso."
 
 #: fwbackups/operations/__init__.py:85
 #, python-format
 msgid "Stopping process with ID %s"
-msgstr ""
+msgstr "Arresto del processo con ID %s in corso"
 
 #: fwbackups/operations/__init__.py:88
 #, python-format
 msgid "Could not stop process %s: %s"
-msgstr ""
+msgstr "Impossibile arrestare il processo %s: %s"
 
 #: fwbackups/operations/__init__.py:96
 msgid "The operation has been cancelled."
-msgstr ""
+msgstr "L'operazione è stata annullata."
 
 #: fwbackups/operations/__init__.py:109
 #, python-format
 msgid "Error handling file `%s'"
-msgstr ""
+msgstr "Errore nella gestione del file `%s'"
 
 #: fwbackups/operations/__init__.py:110
 #, python-format
@@ -465,21 +556,23 @@ msgid ""
 "Output:\n"
 "%s"
 msgstr ""
+"Output:\n"
+"%s"
 
 #: fwbackups/operations/__init__.py:126
 #, python-format
 msgid "Destination folder `%s' exists"
-msgstr ""
+msgstr "La cartella di destinazione `%s' esiste già"
 
 #: fwbackups/operations/__init__.py:131
 #, python-format
 msgid "Created destination folder `%s'"
-msgstr ""
+msgstr "Cartella di destinazione `%s' creata"
 
 #: fwbackups/operations/__init__.py:133
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
-msgstr ""
+msgstr "Impossibile creare la cartella di destinazione `%(a)s': %(b)s"
 
 #: fwbackups/operations/__init__.py:137
 #, python-format
@@ -487,17 +580,20 @@ msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
 "backed up system files, this operation may fail."
 msgstr ""
+"Non si dispone dei permessi di lettura e scrittura sulla destinazione `%s' - "
+"se sono stati eseguiti backup di file di sistema, questa operazione potrebbe "
+"non riuscire."
 
 #: fwbackups/operations/backup.py:127
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "Impossibile cercare archivi residui in \"%(folder)s\": %(error)s"
 
 #: fwbackups/operations/backup.py:152
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
-msgstr ""
+msgstr "Rimosso \"%(path)s\" (%(size)s), lasciato da un backup interrotto"
 
 #: fwbackups/operations/backup.py:155
 #, python-format
@@ -505,6 +601,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Impossibile rimuovere \"%(path)s\", lasciato da un backup interrotto: %"
+"(error)s"
 
 #: fwbackups/operations/backup.py:240
 #, python-format
@@ -513,6 +611,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"La cartella temporanea \"%s\" non può essere usata, perché è visibile solo "
+"all'interno del Flatpak. Scegline un'altra nelle preferenze, ad esempio una "
+"cartella nella tua cartella home."
 
 #: fwbackups/operations/backup.py:242
 #, python-format
@@ -520,6 +621,9 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"La destinazione \"%s\" non può essere usata, perché è visibile solo "
+"all'interno del Flatpak. Scegline un'altra, ad esempio una cartella nella "
+"tua cartella home."
 
 #: fwbackups/operations/backup.py:254
 #, python-format
@@ -527,108 +631,116 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Impossibile limitare i permessi di \"%(a)s\" sul server, quindi altri utenti "
+"potrebbero essere in grado di leggere il backup: %(b)s"
 
 #: fwbackups/operations/backup.py:269
 msgid "The backup was interrupted before it finished."
-msgstr ""
+msgstr "Il backup è stato interrotto prima del completamento."
 
 #: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
 #, python-format
 msgid "`%s' exists and will be overwritten."
-msgstr ""
+msgstr "`%s' esiste già e verrà sovrascritto."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
 msgid "No backup was created at `%s'."
-msgstr ""
+msgstr "Nessun backup creato in «%s»."
 
 #: fwbackups/operations/backup.py:310
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
+"Il backup è terminato con errori. È stato salvato come backup parziale `%s'."
 
 #. not supported by every filesystem
 #: fwbackups/operations/backup.py:320
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
-msgstr ""
+msgstr "Impossibile sincronizzare `%(a)s' su disco: %(b)s"
 
 #: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
 #, python-format
 msgid "Removing incomplete backup `%s'"
-msgstr ""
+msgstr "Rimozione del backup incompleto `%s'"
 
 #: fwbackups/operations/backup.py:344
 #, python-format
 msgid "Could not remove the incomplete backup: %s"
-msgstr ""
+msgstr "Impossibile rimuovere il backup incompleto: %s"
 
 #: fwbackups/operations/backup.py:363
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
-msgstr ""
+msgstr "Impossibile raccogliere le diagnostiche dell'ambiente: %s"
 
 #: fwbackups/operations/backup.py:373
 #, python-format
 msgid "Set options: %s"
-msgstr ""
+msgstr "Opzioni del set: %s"
 
 #: fwbackups/operations/backup.py:375
 #, python-format
 msgid "Could not summarize the set options: %s"
-msgstr ""
+msgstr "Impossibile riassumere le opzioni del set: %s"
 
 #: fwbackups/operations/backup.py:404
 #, python-format
 msgid "Destination: local folder on %s"
-msgstr ""
+msgstr "Destinazione: cartella locale su %s"
 
 #. The whole archive is written here first, so it needs the room
 #: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Staging folder: local folder on %s"
-msgstr ""
+msgstr "Cartella di staging: cartella locale su %s"
 
 #: fwbackups/operations/backup.py:416
 #, python-format
 msgid "Destination: remote folder (SSH) on %s"
-msgstr ""
+msgstr "Destinazione: cartella remota (SSH) su %s"
 
 #: fwbackups/operations/backup.py:418
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
+"Destinazione: cartella remota (SSH); il server non ha riportato il proprio "
+"filesystem o lo spazio libero"
 
 #: fwbackups/operations/backup.py:423
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
 msgstr ""
+"Impossibile raccogliere le informazioni diagnostiche sulla destinazione: %s"
 
 #: fwbackups/operations/backup.py:429
 #, python-format
 msgid "Backup took %s"
-msgstr ""
+msgstr "Il backup ha richiesto %s"
 
 #: fwbackups/operations/backup.py:433
 #, python-format
 msgid "archive size %s"
-msgstr ""
+msgstr "dimensione archivio %s"
 
 #: fwbackups/operations/backup.py:436
 #, python-format
 msgid "%s free at the destination"
-msgstr ""
+msgstr "%s liberi nella destinazione"
 
 #: fwbackups/operations/backup.py:439
 #, python-format
 msgid "Could not summarize the backup: %s"
-msgstr ""
+msgstr "Impossibile riepilogare il backup: %s"
 
 #: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
 msgstr ""
+"Il percorso \"%s\" manca o non è possibile leggerlo. Il backup sarà "
+"incompleto."
 
 #: fwbackups/operations/backup.py:459
 #, python-format
@@ -636,6 +748,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Il Flatpak non ha accesso al percorso \"%s\" del computer. Il backup sarà "
+"incompleto."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:479
@@ -643,15 +757,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Impossibile salvare l'elenco dei pacchetti, quindi il backup potrebbe non "
+"contenerlo tutto: %s"
 
 #: fwbackups/operations/backup.py:494
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Non è stato trovato alcun gestore di pacchetti supportato."
 
 #: fwbackups/operations/backup.py:511
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Non ha stampato alcun pacchetto (stato di uscita %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:519
@@ -659,56 +775,67 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Impossibile ottenere l'elenco dei pacchetti. Il file nel backup riporta il "
+"motivo: %s"
 
 #: fwbackups/operations/backup.py:529
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Impossibile ottenere le informazioni sul disco, quindi il backup non le "
+"contiene: %s"
 
 #: fwbackups/operations/backup.py:531
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Il backup non contiene tutte le informazioni sul disco: %s"
 
 #: fwbackups/operations/backup.py:575
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
 msgstr ""
+"L'opzione \"Non attraversare i confini del file system\" era abilitata, ma "
+"tar di MacOS non la supporta. Disabilita questa opzione nella configurazione "
+"del backup e riprova."
 
 #. no reason to give up a finished backup
 #: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
-msgstr ""
+msgstr "Impossibile rimuovere il file temporaneo \"%(a)s\": %(b)s"
 
 #: fwbackups/operations/backup.py:611
 #, python-format
 msgid "Attempting to connect to SFTP server %s..."
-msgstr ""
+msgstr "Tentativo di connessione al server SFTP %s in corso..."
 
 #: fwbackups/operations/backup.py:624
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
-msgstr ""
+msgstr "Connessione all'host SFTP {RemoteHost} riuscita."
 
 #: fwbackups/operations/backup.py:628
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr ""
+"La connessione è riuscita, ma il percorso di destinazione SFTP \"%s\" non è "
+"una cartella."
 
 #: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
 msgstr ""
+"È stata stabilita una connessione, ma l'autenticazione non è riuscita. "
+"Verifica il nome utente e la password e riprova."
 
 #: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
-msgstr ""
+msgstr "La connessione al server è scaduta. Verifica le impostazioni e riprova."
 
 #: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
 #, python-format
@@ -726,32 +853,37 @@ msgid ""
 "occurred: %s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Non è stato possibile stabilire una connessione al server a causa di un "
+"errore: %s\n"
+"Verificare le impostazioni e riprovare."
 
 #: fwbackups/operations/backup.py:645
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
 msgstr ""
+"La destinazione del backup non è stata trovata oppure non è possibile "
+"scriverci a causa di permessi insufficienti."
 
 #: fwbackups/operations/backup.py:650
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
-msgstr ""
+msgstr "Connessione al server SFTP {RemoteHost} non riuscita:"
 
 #: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
 #, python-format
 msgid "Starting subprocess with PID %s"
-msgstr ""
+msgstr "Avvio del sottoprocesso con PID %s"
 
 #: fwbackups/operations/backup.py:715
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
-msgstr ""
+msgstr "Il sottoprocesso con PID %(a)s è terminato con stato %(b)s"
 
 #: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
-msgstr ""
+msgstr "Il processo è terminato con stato %(a)s. Errori: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
 #: fwbackups/operations/backup.py:723
@@ -760,27 +892,29 @@ msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
+"Il comando di backup è riuscito, ma ha stampato questi messaggi:\n"
+"%s"
 
 #: fwbackups/operations/backup.py:733
 #, python-format
 msgid "%(status)s (%(count)i times)"
-msgstr ""
+msgstr "%(status)s (%(count)i volte)"
 
 #: fwbackups/operations/backup.py:736
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
-msgstr ""
+msgstr "Stato di uscita di %(tool)s: %(statuses)s"
 
 #: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
 #: fwbackups/operations/backup.py:796
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
-msgstr ""
+msgstr "Backup del percorso %(a)i/%(b)i in corso: %(c)s"
 
 #: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
-msgstr ""
+msgstr "Esecuzione del comando: nice -n %(a)i %(b)s %(c)s"
 
 #: fwbackups/operations/backup.py:771
 #, python-format
@@ -788,6 +922,8 @@ msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
 "disabled."
 msgstr ""
+"Utilizzo di %s: è necessario eseguire il backup di tutti i percorsi "
+"contemporaneamente - La notifica di avanzamento sarà disabilitata."
 
 #: fwbackups/operations/backup.py:781
 #, python-brace-format
@@ -795,12 +931,16 @@ msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
+"Connesso al server SFTP {RemoteHost}; backup dei percorsi direttamente "
+"sull'host remoto in corso."
 
 #: fwbackups/operations/backup.py:812
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Non è un file o una cartella, oppure la cartella corrispondente non può "
+"essere creata sul server."
 
 #: fwbackups/operations/backup.py:816
 #, python-format
@@ -808,6 +948,8 @@ msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
 "%(b)s"
 msgstr ""
+"Impossibile caricare completamente il percorso `%(a)s' sul server:\n"
+"%(b)s"
 
 #. Not an error: some servers don't support it, and no data is missing
 #: fwbackups/operations/backup.py:829
@@ -822,11 +964,12 @@ msgstr ""
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Caricati %(files)i file sul server: %(local)s inviati, %(remote)s ricevuti"
 
 #: fwbackups/operations/backup.py:849
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
-msgstr ""
+msgstr "Esecuzione del comando: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
 #: fwbackups/operations/backup.py:863
 #, python-brace-format
@@ -834,57 +977,61 @@ msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
+"Impossibile inviare l'archivio di backup al server remoto perché la "
+"destinazione temporanea '{dest}' non è stata trovata"
 
 #: fwbackups/operations/backup.py:866
 msgid "Sending files to server via SFTP"
-msgstr ""
+msgstr "Invio dei file al server tramite SFTP"
 
 #: fwbackups/operations/backup.py:874
 msgid "The destination folder on the server could not be used."
-msgstr ""
+msgstr "Impossibile utilizzare la cartella di destinazione sul server."
 
 #: fwbackups/operations/backup.py:875
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
-msgstr ""
+msgstr "Archivio caricato sul server: %(local)s inviati, %(remote)s ricevuti"
 
 #. the uploaded file is cut off
 #: fwbackups/operations/backup.py:884
 #, python-format
 msgid "Could not upload the archive to the server: %s"
-msgstr ""
+msgstr "Impossibile caricare l'archivio sul server: %s"
 
 #: fwbackups/operations/backup.py:897
 msgid "This function is designed to be subclassed"
-msgstr ""
+msgstr "Questa funzione è stata progettata per essere sottoclassata"
 
 #: fwbackups/operations/backup.py:908
 msgid "Starting one-time backup operation"
-msgstr ""
+msgstr "Avvio dell'operazione di backup una tantum"
 
 #: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
 msgid "There are no paths to backup!"
-msgstr ""
+msgstr "Non ci sono percorsi da sottoporre a backup!"
 
 #: fwbackups/operations/backup.py:988
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"È stato avviato un altro backup occasionale verso questa destinazione nello "
+"stesso minuto. Riprova tra un minuto."
 
 #: fwbackups/operations/backup.py:1012
 msgid "Finished one-time backup"
-msgstr ""
+msgstr "Backup una tantum completato"
 
 #. Execute the command
 #: fwbackups/operations/backup.py:1105
 #, python-format
 msgid "Executing '%s' command"
-msgstr ""
+msgstr "Esecuzione del comando '%s'"
 
 #: fwbackups/operations/backup.py:1123
 msgid "Command returned with a non-zero exit status!"
-msgstr ""
+msgstr "Il comando ha restituito un codice di uscita diverso da zero!"
 
 #: fwbackups/operations/backup.py:1142
 #, python-format
@@ -892,56 +1039,60 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Impossibile verificare se è in esecuzione un altro backup di questo set, "
+"pertanto i backup incompleti non verranno rimossi: %s"
 
 #: fwbackups/operations/backup.py:1165
 #, python-format
 msgid "Removing old backup `%s'"
-msgstr ""
+msgstr "Rimozione del vecchio backup `%s'"
 
 #: fwbackups/operations/backup.py:1177
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
-msgstr ""
+msgstr "Rimozione del vecchio backup `%(a)s' su %(b)s"
 
 #: fwbackups/operations/backup.py:1235
 #, python-format
 msgid "Updating the previous backup `%s'"
-msgstr ""
+msgstr "Aggiornamento del backup precedente «%s»"
 
 #: fwbackups/operations/backup.py:1239
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
-msgstr ""
+msgstr "Continuazione del backup incompleto `%s'"
 
 #. the backup itself is fine
 #: fwbackups/operations/backup.py:1254
 #, python-format
 msgid "Could not remove old backups: %s"
-msgstr ""
+msgstr "Impossibile rimuovere i vecchi backup: %s"
 
 #: fwbackups/operations/backup.py:1256
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
-msgstr ""
+msgstr "Vecchi backup: %(removed)i rimossi, %(kept)i mantenuti"
 
 #: fwbackups/operations/backup.py:1269
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
+"Un altro backup del set `%s' è ancora in esecuzione, perciò questo è stato "
+"saltato."
 
 #: fwbackups/operations/backup.py:1336
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
-msgstr ""
+msgstr "Avvio dell'operazione di backup automatico del set `%s'"
 
 #: fwbackups/operations/backup.py:1373
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
-msgstr ""
+msgstr "Operazione di backup automatico del set '%s' completata"
 
 #: fwbackups/operations/restore.py:92
 msgid "Starting restore operation"
-msgstr ""
+msgstr "Avvio dell'operazione di ripristino"
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:126
@@ -961,45 +1112,45 @@ msgstr ""
 #. check if server settings are OK
 #: fwbackups/operations/restore.py:158
 msgid "Attempting to connect to server"
-msgstr ""
+msgstr "Tentativo di connessione al server"
 
 #: fwbackups/operations/restore.py:201
 #, python-format
 msgid "Restoring to: local folder on %s"
-msgstr ""
+msgstr "Ripristino in: cartella locale su %s"
 
 #: fwbackups/operations/restore.py:204
 msgid "Receiving files from server"
-msgstr ""
+msgstr "Ricezione dei file dal server in corso"
 
 #: fwbackups/operations/restore.py:220
 #, python-format
 msgid "Could not receive file from server: %s"
-msgstr ""
+msgstr "Impossibile ricevere il file dal server: %s"
 
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
 #: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
 msgid "Finished restore operation"
-msgstr ""
+msgstr "Operazione di ripristino completata"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:235
 #, python-format
 msgid "Source `%s' is not a file or folder!"
-msgstr ""
+msgstr "L'origine `%s' non è un file o una cartella!"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:242
 #, python-format
 msgid "Source `%s' is not an archive!"
-msgstr ""
+msgstr "L'origine `%s' non è un archivio!"
 
 #: fwbackups/operations/restore.py:246
 #, python-format
 msgid "Source `%s' is not a folder"
-msgstr ""
+msgstr "L'origine `%s' non è una cartella"
 
 #: fwbackups/operations/restore.py:259
 #, python-format
@@ -1011,7 +1162,7 @@ msgstr ""
 #: fwbackups/operations/restore.py:275
 #, python-format
 msgid "Traceback: %s"
-msgstr ""
+msgstr "Traceback: %s"
 
 #. Not a name that a folder can contain. A malicious server could use
 #. one like `../name' to write outside of the folder to restore to.
@@ -1025,7 +1176,7 @@ msgstr ""
 #: fwbackups/sftp.py:486
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
-msgstr ""
+msgstr "`%s' non è un file, una cartella o un collegamento! Verrà saltato."
 
 #. paramiko raises many kinds for a malformed file
 #: fwbackups/sshconfig.py:70
@@ -1053,45 +1204,45 @@ msgstr ""
 #: fwbackups/ui/__init__.py:252
 #, python-format
 msgid "<b>Welcome</b>, %s"
-msgstr ""
+msgstr "<b>Benvenuto</b>, %s"
 
 #. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
 #: fwbackups/ui/__init__.py:255 fwbackups/ui/__init__.py:1236
 #: fwbackups/ui/__init__.py:1340 fwbackups/ui/__init__.py:1700
 msgid "Idle"
-msgstr ""
+msgstr "Inattivo"
 
 #. Default progressbars...
 #: fwbackups/ui/__init__.py:260 fwbackups/ui/__init__.py:1235
 msgid "Click 'Backup Set Now' to begin"
-msgstr ""
+msgstr "Fai clic su 'Esegui backup del set ora' per iniziare"
 
 #: fwbackups/ui/__init__.py:261
 msgid "Click 'Start Backup' to begin"
-msgstr ""
+msgstr "Fai clic su 'Avvia backup' per iniziare"
 
 #: fwbackups/ui/__init__.py:262
 msgid "Click 'Start Restore' to begin"
-msgstr ""
+msgstr "Fai clic su 'Avvia ripristino' per iniziare"
 
 #: fwbackups/ui/__init__.py:286
 msgid "Could not setup the fwbackups configuration folder"
-msgstr ""
+msgstr "Impossibile configurare la cartella di configurazione di fwbackups"
 
 #: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
 #, python-format
 msgid "The following error occured: %s"
-msgstr ""
+msgstr "Si è verificato il seguente errore: %s"
 
 #: fwbackups/ui/__init__.py:294
 #, python-format
 msgid "Validation error: %s"
-msgstr ""
+msgstr "Errore di convalida: %s"
 
 #: fwbackups/ui/__init__.py:295
 msgid "Preferences could not be read"
-msgstr ""
+msgstr "Non è stato possibile leggere le preferenze"
 
 #: fwbackups/ui/__init__.py:295
 msgid ""
@@ -1099,14 +1250,19 @@ msgid ""
 "Would you like to initialize a new one from the default values? If not, "
 "fwbackups will exit."
 msgstr ""
+"Il file delle preferenze potrebbe essere danneggiato e fwbackups non è "
+"riuscito a leggerlo. Vuoi inizializzarne uno nuovo con i valori predefiniti? "
+"In caso contrario, fwbackups verrà chiuso."
 
 #: fwbackups/ui/__init__.py:324
 msgid "Could not setup the logger"
-msgstr ""
+msgstr "Impossibile configurare il logger"
 
 #: fwbackups/ui/__init__.py:344
 msgid "Previous installation of fwbackups 1.42.x or older detected"
 msgstr ""
+"Rilevata un'installazione precedente di fwbackups 1.42.x o versioni "
+"precedenti"
 
 #: fwbackups/ui/__init__.py:344
 msgid ""
@@ -1117,18 +1273,28 @@ msgid ""
 "run automatically</b>.\n"
 "<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."
 msgstr ""
+"A causa di alcune modifiche importanti in fwbackups, la configurazione deve "
+"essere importata manualmente. Per farlo, esegui fwbackups come utente root e "
+"seleziona <i>File > Importa</i> dal menu per importare la vecchia "
+"configurazione.\n"
+"Se questa operazione non viene completata, i backup della versione 1.42.x <b>"
+"non verranno eseguiti automaticamente</b>.\n"
+"<i>Suggerimento: la configurazione della versione 1.42.x era memorizzata in /"
+"etc/fwbackups</i>."
 
 #: fwbackups/ui/__init__.py:352
 msgid "fwbackups administrator started"
-msgstr ""
+msgstr "Amministratore di fwbackups avviato"
 
 #: fwbackups/ui/__init__.py:362
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
+"cron non è stato trovato su questo sistema; i backup pianificati non "
+"verranno eseguiti"
 
 #: fwbackups/ui/__init__.py:365
 msgid "Scheduled backups will not run"
-msgstr ""
+msgstr "I backup pianificati non verranno eseguiti"
 
 #: fwbackups/ui/__init__.py:365
 msgid ""
@@ -1138,10 +1304,15 @@ msgid ""
 "\n"
 "You can still run backups manually."
 msgstr ""
+"Non è stato trovato alcun demone cron nel sistema. Per utilizzare i backup "
+"pianificati, installa un servizio cron (ad esempio cronie) tramite il "
+"gestore dei pacchetti e abilitalo all'avvio.\n"
+"\n"
+"È comunque possibile eseguire i backup manualmente."
 
 #: fwbackups/ui/__init__.py:375
 msgid "Would you like to clean up the log file?"
-msgstr ""
+msgstr "Vuoi ripulire il file di registro?"
 
 #: fwbackups/ui/__init__.py:375
 #, python-format
@@ -1149,25 +1320,30 @@ msgid ""
 "The log file is becoming large (%s). Would you like to clear it? This will "
 "permanently remove all entries from the log."
 msgstr ""
+"Il file di registro sta diventando grande (%s). Vuoi cancellarlo? Questa "
+"operazione rimuoverà permanentemente tutte le voci dal registro."
 
 #. else the window would not open
 #: fwbackups/ui/__init__.py:500
 msgid "A backup of /etc/crontab could not be created"
-msgstr ""
+msgstr "Non è stato possibile creare un backup di /etc/crontab"
 
 #: fwbackups/ui/__init__.py:500
 msgid ""
 "You may wish to edit /etc/crontab manually and remove any fwbackups-related "
 "lines."
 msgstr ""
+"È possibile modificare manualmente /etc/crontab e rimuovere le righe "
+"relative a fwbackups."
 
 #: fwbackups/ui/__init__.py:501
 msgid "Could not create a backup of /etc/crontab; refusing to clean up."
 msgstr ""
+"Non è stato possibile creare un backup di /etc/crontab; pulizia annullata."
 
 #: fwbackups/ui/__init__.py:503
 msgid "Cleaning up /etc/crontab from previous installation of fwbackups"
-msgstr ""
+msgstr "Pulizia di /etc/crontab da una precedente installazione di fwbackups"
 
 #: fwbackups/ui/__init__.py:510
 #, python-format
@@ -1175,22 +1351,25 @@ msgid ""
 "fwbackups was unable to clean up the system crontab: %s. You may wish to "
 "edit /etc/crontab manually and remove any fwbackups-related lines."
 msgstr ""
+"fwbackups non è riuscito a ripulire il crontab di sistema: %s. Potresti "
+"voler modificare manualmente /etc/crontab e rimuovere eventuali righe "
+"relative a fwbackups."
 
 #: fwbackups/ui/__init__.py:511
 msgid "Cleanup of the system crontab failed"
-msgstr ""
+msgstr "Pulizia del crontab di sistema non riuscita"
 
 #: fwbackups/ui/__init__.py:516
 msgid "Regenerating crontab"
-msgstr ""
+msgstr "Rigenerazione di crontab in corso"
 
 #: fwbackups/ui/__init__.py:517
 msgid "Please wait... Regenerating crontab"
-msgstr ""
+msgstr "Attendi... Rigenerazione di crontab in corso"
 
 #: fwbackups/ui/__init__.py:524
 msgid "Failed to schedule backups"
-msgstr ""
+msgstr "Pianificazione dei backup non riuscita"
 
 #: fwbackups/ui/__init__.py:524
 msgid ""
@@ -1198,16 +1377,19 @@ msgid ""
 "schedule backups as a result.\n"
 "Please install a cron service from your package manager and try again."
 msgstr ""
+"Non è stato trovato alcun servizio cron nel sistema, pertanto fwbackups non "
+"sarà in grado di pianificare i backup.\n"
+"Installa un servizio cron tramite il gestore dei pacchetti e riprova."
 
 #. Writing without knowing the current entries would discard them
 #: fwbackups/ui/__init__.py:528
 #, python-brace-format
 msgid "Unable to read the crontab: {error}"
-msgstr ""
+msgstr "Impossibile leggere il crontab: {error}"
 
 #: fwbackups/ui/__init__.py:529
 msgid "Error reading the crontab"
-msgstr ""
+msgstr "Errore durante la lettura del crontab"
 
 #: fwbackups/ui/__init__.py:530
 msgid ""
@@ -1215,13 +1397,17 @@ msgid ""
 "be read. Your existing crontab entries were not changed.\n"
 "\n"
 msgstr ""
+"La pianificazione dei backup non è stata aggiornata poiché non è stato "
+"possibile leggere il crontab attuale. Le voci crontab esistenti non sono "
+"state modificate.\n"
+"\n"
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
 #: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
-msgstr ""
+msgstr "Non è stato possibile analizzare la configurazione per il set '%s'"
 
 #: fwbackups/ui/__init__.py:543
 #, python-format
@@ -1229,6 +1415,9 @@ msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
 "properly scheduled. Other sets are unaffected by this error."
 msgstr ""
+"Il file di configurazione del set '%s' non ha superato la convalida, quindi "
+"potrebbe non essere pianificato correttamente. Gli altri set non sono "
+"interessati da questo errore."
 
 #: fwbackups/ui/__init__.py:550
 #, python-format
@@ -1236,16 +1425,20 @@ msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
 "a bug report."
 msgstr ""
+"Errore interno: la voce generata per il set '%s' non è analizzabile. Si "
+"prega di inviare una segnalazione di bug."
 
 #: fwbackups/ui/__init__.py:553
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
-msgstr ""
+msgstr "Impossibile pianificare i backup automatici per il set '%s'"
 
 #: fwbackups/ui/__init__.py:554
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
+"fwbackups non è riuscito a rigenerare una voce crontab a causa di un "
+"errore:\n"
 
 #: fwbackups/ui/__init__.py:555
 #, python-format
@@ -1255,32 +1448,39 @@ msgid ""
 "The crontab entry associated with the error was:\n"
 "%(b)s"
 msgstr ""
+"%(a)s\n"
+"\n"
+"La voce crontab associata all'errore era:\n"
+"%(b)s"
 
 #. After all is done, log an message
 #: fwbackups/ui/__init__.py:558
 #, python-format
 msgid "Saving set `%s' to the crontab"
-msgstr ""
+msgstr "Salvataggio del set `%s' nel crontab in corso"
 
 #: fwbackups/ui/__init__.py:568
 #, python-format
 msgid "Unable to write new crontab: %s"
-msgstr ""
+msgstr "Impossibile scrivere il nuovo crontab: %s"
 
 #: fwbackups/ui/__init__.py:572
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
 msgstr ""
+"È stato ripristinato un backup del crontab; le ultime modifiche alla "
+"pianificazione del backup non sono state salvate."
 
 #: fwbackups/ui/__init__.py:574
 #, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
-msgstr ""
+msgstr "Impossibile ripristinare un backup del crontab: {error}"
 
 #: fwbackups/ui/__init__.py:576
 msgid "Error saving backup schedule to crontab"
 msgstr ""
+"Errore durante il salvataggio della pianificazione del backup nel crontab"
 
 #: fwbackups/ui/__init__.py:577
 msgid ""
@@ -1289,74 +1489,80 @@ msgid ""
 "valid.\n"
 "\n"
 msgstr ""
+"Le modifiche apportate alla pianificazione dei backup potrebbero non essere "
+"state salvate correttamente. Se stai utilizzando una voce cron "
+"personalizzata per un set di backup, verifica che i valori siano validi.\n"
+"\n"
 
 #: fwbackups/ui/__init__.py:584
 msgid "fwbackups is working"
-msgstr ""
+msgstr "fwbackups è in funzione"
 
 #: fwbackups/ui/__init__.py:585
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
 msgstr ""
+"Un'operazione è attualmente in corso. Vuoi annullarla e uscire comunque?"
 
 #: fwbackups/ui/__init__.py:587
 msgid "Please wait... Canceling operations"
-msgstr ""
+msgstr "Attendere... Annullamento delle operazioni in corso"
 
 #: fwbackups/ui/__init__.py:600
 msgid "fwbackups detected more than one alive threads!"
-msgstr ""
+msgstr "fwbackups ha rilevato più di un thread attivo!"
 
 #: fwbackups/ui/__init__.py:605
 #, python-format
 msgid "Closed dead Paramiko thread: %s"
-msgstr ""
+msgstr "Chiuso thread Paramiko non attivo: %s"
 
 #. FIXME: Figure out how to kill other thread types. For now, just log.
 #: fwbackups/ui/__init__.py:608
 #, python-format
 msgid "Could not close thread %s!"
-msgstr ""
+msgstr "Impossibile chiudere il thread %s!"
 
 #: fwbackups/ui/__init__.py:609
 msgid "Please submit a bug report and include this message."
 msgstr ""
+"Si prega di inviare una segnalazione di bug includendo questo messaggio."
 
 #. Shutdown logging & quit the GTK mainloop
 #: fwbackups/ui/__init__.py:613
 msgid "fwbackups administrator closed"
-msgstr ""
+msgstr "Amministratore di fwbackups chiuso"
 
 #: fwbackups/ui/__init__.py:624
 msgid "Creating thread"
-msgstr ""
+msgstr "Creazione del thread"
 
 #: fwbackups/ui/__init__.py:625
 msgid "testConnection(): Creating thread"
-msgstr ""
+msgstr "testConnection(): creazione del thread"
 
 #: fwbackups/ui/__init__.py:628
 msgid "Attempting to connect"
-msgstr ""
+msgstr "Tentativo di connessione in corso"
 
 #: fwbackups/ui/__init__.py:633
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
-msgstr ""
+msgstr "testConnection(): il thread restituisce il valore %s"
 
 #: fwbackups/ui/__init__.py:635
 msgid "Success!"
-msgstr ""
+msgstr "Operazione riuscita!"
 
 #: fwbackups/ui/__init__.py:635
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
-msgstr ""
+msgstr "fwbackups è riuscito a connettersi e autenticarsi su '%s'."
 
 #: fwbackups/ui/__init__.py:637
 msgid "Remote destination is not usable"
-msgstr ""
+msgstr "La destinazione remota non è utilizzabile"
 
 #: fwbackups/ui/__init__.py:637
 #, python-format
@@ -1364,10 +1570,12 @@ msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
 "Please verify your settings and try again."
 msgstr ""
+"La cartella '%(a)s' su '%(b)s' non esiste oppure non è una cartella. "
+"Verifica le impostazioni e riprova."
 
 #: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
 msgid "Authentication failed"
-msgstr ""
+msgstr "Autenticazione non riuscita"
 
 #: fwbackups/ui/__init__.py:639
 #, python-format
@@ -1375,45 +1583,47 @@ msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
 "verify the username and password and try again."
 msgstr ""
+"È stata stabilita una connessione a '%s', ma l'autenticazione non è "
+"riuscita. Verifica il nome utente e la password e riprova."
 
 #: fwbackups/ui/__init__.py:641
 #, python-format
 msgid "The server '%s' is not responding"
-msgstr ""
+msgstr "Il server '%s' non risponde"
 
 #: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
 msgid "Please verify your settings and try again."
-msgstr ""
+msgstr "Verifica le impostazioni e riprova."
 
 #: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
 #, python-format
 msgid "A connection to '%s' could not be established"
-msgstr ""
+msgstr "Non è stato possibile stabilire una connessione a '%s'"
 
 #: fwbackups/ui/__init__.py:643
 #, python-format
 msgid "Error %(a)s: %(b)s"
-msgstr ""
+msgstr "Errore %(a)s: %(b)s"
 
 #: fwbackups/ui/__init__.py:645
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
-msgstr ""
+msgstr "Errore: %s. Verifica le impostazioni e riprova."
 
 #: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
 #: fwbackups/ui/__init__.py:1523
 msgid "Unexpected error"
-msgstr ""
+msgstr "Errore imprevisto"
 
 #: fwbackups/ui/__init__.py:647
 msgid "An unknown error occurred while testing for connectivity."
-msgstr ""
+msgstr "Si è verificato un errore sconosciuto durante il test di connettività."
 
 #: fwbackups/ui/__init__.py:660 fwbackups/ui/__init__.py:663
 #: fwbackups/ui/__init__.py:946 fwbackups/widgets.py:497
 #: fwbackups/widgets.py:500 fwbackups/widgets.py:618
 msgid "Choose file(s)"
-msgstr ""
+msgstr "Scegli file"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1421,7 +1631,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510
 msgid "_Open"
-msgstr ""
+msgstr "_Apri"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1429,29 +1639,29 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510 fwbackups/widgets.py:617
 msgid "_Cancel"
-msgstr ""
+msgstr "_Annulla"
 
 #: fwbackups/ui/__init__.py:664
 msgid "Configuration files (*.conf)"
-msgstr ""
+msgstr "File di configurazione (*.conf)"
 
 #: fwbackups/ui/__init__.py:725
 msgid "File Exists"
-msgstr ""
+msgstr "File esistente"
 
 #: fwbackups/ui/__init__.py:726
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
-msgstr ""
+msgstr "Il file «%s.conf» esiste già. Vuoi sovrascriverlo?"
 
 #: fwbackups/ui/__init__.py:732
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
-msgstr ""
+msgstr "Set `%(a)s' esportato in `%(b)s'"
 
 #: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
-msgstr ""
+msgstr "Esporta set"
 
 #: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
 #: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
@@ -1459,38 +1669,38 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1377 fwbackups/widgets.py:508
 #: fwbackups/widgets.py:511
 msgid "Choose folder(s)"
-msgstr ""
+msgstr "Scegli cartella/e"
 
 #: fwbackups/ui/__init__.py:752
 msgid "Sets exported"
-msgstr ""
+msgstr "Set esportati"
 
 #: fwbackups/ui/__init__.py:752
 msgid "The selected sets were exported successfully."
-msgstr ""
+msgstr "I set selezionati sono stati esportati con successo."
 
 #: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
 #: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
 #: fwbackups/ui/__init__.py:2241
 msgid "No set has been selected"
-msgstr ""
+msgstr "Non è stato selezionato alcun set"
 
 #: fwbackups/ui/__init__.py:779
 msgid "You must select a set to duplicate."
-msgstr ""
+msgstr "È necessario selezionare un set da duplicare."
 
 #: fwbackups/ui/__init__.py:783
 msgid "_copy"
-msgstr ""
+msgstr "_copia"
 
 #: fwbackups/ui/__init__.py:890
 msgid "A feature-rich user backup program"
-msgstr ""
+msgstr "Un programma di backup utente ricco di funzionalità"
 
 #: fwbackups/ui/__init__.py:935
 #, python-format
 msgid "Resetting preference '%(a)s' to 0"
-msgstr ""
+msgstr "Ripristino della preferenza '%(a)s' a 0"
 
 #: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
 #: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
@@ -1498,7 +1708,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2135
 #: fwbackups/ui/__init__.py:2141
 msgid "Missing information"
-msgstr ""
+msgstr "Informazioni mancanti"
 
 #: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1305
 #: fwbackups/ui/__init__.py:1394 fwbackups/ui/__init__.py:1566
@@ -1508,16 +1718,16 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:1162
 msgid "You must select a set to edit."
-msgstr ""
+msgstr "Devi selezionare un set da modificare."
 
 #: fwbackups/ui/__init__.py:1179
 msgid "You must select a set to remove."
-msgstr ""
+msgstr "È necessario selezionare un set da rimuovere."
 
 #: fwbackups/ui/__init__.py:1181
 #, python-format
 msgid "Delete backup set '%s'?"
-msgstr ""
+msgstr "Eliminare il set di backup '%s'?"
 
 #: fwbackups/ui/__init__.py:1181
 msgid ""
@@ -1525,6 +1735,9 @@ msgid ""
 "action will not delete any existing backups, or files and folders associated "
 "with the set."
 msgstr ""
+"Questa azione eliminerà definitivamente la configurazione del set di backup. "
+"Questa azione non eliminerà i backup esistenti né i file e le cartelle "
+"associati al set."
 
 #: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
 #, python-format
@@ -1532,21 +1745,24 @@ msgid ""
 "An error occured while removing set `%(a)s':\n"
 "%(b)s"
 msgstr ""
+"Si è verificato un errore durante la rimozione del set `%(a)s':\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1189
 #, python-format
 msgid "Could not remove backup set '%s'"
-msgstr ""
+msgstr "Impossibile rimuovere il set di backup '%s'"
 
 #: fwbackups/ui/__init__.py:1197
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
 msgstr ""
+"Impossibile rimuovere la pianificazione automatica dei backup per il set '%s'"
 
 #: fwbackups/ui/__init__.py:1201
 #, python-format
 msgid "Removing set `%s'"
-msgstr ""
+msgstr "Rimozione del set `%s'"
 
 #: fwbackups/ui/__init__.py:1211
 #, python-format
@@ -1554,40 +1770,43 @@ msgid ""
 "An unexpected error occured while attempting to obtain the selected set:\n"
 "%s"
 msgstr ""
+"Si è verificato un errore imprevisto durante il tentativo di ottenere il set "
+"selezionato:\n"
+"%s"
 
 #: fwbackups/ui/__init__.py:1253
 msgid "You must select a set to restore."
-msgstr ""
+msgstr "È necessario selezionare un set da ripristinare."
 
 #: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
 msgid "Please fill in the Folder field."
-msgstr ""
+msgstr "Compilare il campo Cartella."
 
 #: fwbackups/ui/__init__.py:1418
 msgid "Log cleared"
-msgstr ""
+msgstr "Registro cancellato"
 
 #: fwbackups/ui/__init__.py:1423
 msgid "Clear the old log entries?"
-msgstr ""
+msgstr "Cancellare le vecchie voci del registro?"
 
 #: fwbackups/ui/__init__.py:1424
 msgid "This action will permanently remove all log entries."
-msgstr ""
+msgstr "Questa azione rimuoverà definitivamente tutte le voci del registro."
 
 #: fwbackups/ui/__init__.py:1442
 #, python-format
 msgid "Log saved to file `%s'"
-msgstr ""
+msgstr "Registro salvato nel file «%s»"
 
 #: fwbackups/ui/__init__.py:1508
 msgid "Previous backups could not be found"
-msgstr ""
+msgstr "Impossibile trovare i backup precedenti"
 
 #: fwbackups/ui/__init__.py:1509
 #, python-format
 msgid "The destination folder for set '%s' was not found."
-msgstr ""
+msgstr "La cartella di destinazione per il set '%s' non è stata trovata."
 
 #: fwbackups/ui/__init__.py:1512
 #, python-format
@@ -1595,14 +1814,16 @@ msgid ""
 "fwbackups was unable to authenticate on the remote server. Please verify the "
 "username and password for set '%s' and try again."
 msgstr ""
+"fwbackups non è riuscito ad autenticarsi sul server remoto. Verificare il "
+"nome utente e la password per il set '%s' e riprovare."
 
 #: fwbackups/ui/__init__.py:1514
 msgid "Remote server is not responding"
-msgstr ""
+msgstr "Il server remoto non risponde"
 
 #: fwbackups/ui/__init__.py:1517 fwbackups/ui/__init__.py:1520
 msgid "Connection failed"
-msgstr ""
+msgstr "Connessione non riuscita"
 
 #: fwbackups/ui/__init__.py:1518
 #, python-format
@@ -1611,6 +1832,9 @@ msgid ""
 "Error %(a)s: %(b)s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Impossibile stabilire una connessione al server:\n"
+"Errore %(a)s: %(b)s\n"
+"Verifica le impostazioni e riprova."
 
 #: fwbackups/ui/__init__.py:1535
 #, python-format
@@ -1618,33 +1842,37 @@ msgid ""
 "Error obtaining file listing in destination %(a)s:\n"
 "%(b)s"
 msgstr ""
+"Errore nell'ottenere l'elenco dei file nella destinazione %(a)s:\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1536
 #, python-format
 msgid "Could not get a list of old backups for set '%s'"
-msgstr ""
+msgstr "Impossibile ottenere l'elenco dei backup precedenti per il set «%s»"
 
 #: fwbackups/ui/__init__.py:1536
 msgid ""
 "If the destination is on removable media such as an external hard disk, "
 "please attach it and try again."
 msgstr ""
+"Se la destinazione si trova su un supporto rimovibile, ad esempio un disco "
+"rigido esterno, collegarlo e riprovare."
 
 #. We can't start a restore if there are no set dates
 #: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
 #: fwbackups/ui/__init__.py:1640
 msgid "No backups found"
-msgstr ""
+msgstr "Nessun backup trovato"
 
 #. finished with errors
 #: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "%(date)s - %(engine)s (partial)"
-msgstr ""
+msgstr "%(date)s - %(engine)s (parziale)"
 
 #: fwbackups/ui/__init__.py:1631
 msgid "Please select a backup date."
-msgstr ""
+msgstr "Selezionare una data di backup."
 
 #: fwbackups/ui/__init__.py:1640
 #, python-format
@@ -1652,80 +1880,90 @@ msgid ""
 "The backup set '%s' does not have any stored backups yet! Choose another "
 "set, or alternatively choose a different restore source."
 msgstr ""
+"Il set di backup '%s' non ha ancora backup memorizzati. Scegliere un altro "
+"set oppure selezionare un'altra origine di ripristino."
 
 #: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
 msgid "Restore source"
-msgstr ""
+msgstr "Origine ripristino"
 
 #: fwbackups/ui/__init__.py:1647
 msgid "Please enter the location of the local archive."
-msgstr ""
+msgstr "Inserisci la posizione dell'archivio locale."
 
 #: fwbackups/ui/__init__.py:1650
 msgid "Wrong file type"
-msgstr ""
+msgstr "Tipo di file errato"
 
 #: fwbackups/ui/__init__.py:1651
 msgid ""
 "The file you selected is not a supported archive.\n"
 "Supported archives types are tar with no, gzip or bzip2 compression."
 msgstr ""
+"Il file selezionato non è un archivio supportato.\n"
+"I tipi di archivio supportati sono tar senza compressione, con compressione "
+"gzip o bzip2."
 
 #: fwbackups/ui/__init__.py:1658
 msgid "Please enter the location of the local folder."
-msgstr ""
+msgstr "Inserisci il percorso della cartella locale."
 
 #: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
 #: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
 #: fwbackups/ui/__init__.py:1740 fwbackups/ui/__init__.py:1743
 msgid "Select a Folder"
-msgstr ""
+msgstr "Seleziona una cartella"
 
 #: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
 msgid "Invalid set name"
-msgstr ""
+msgstr "Nome del set non valido"
 
 #: fwbackups/ui/__init__.py:1757
 msgid "Please enter a set name."
-msgstr ""
+msgstr "Inserisci un nome per il set."
 
 #: fwbackups/ui/__init__.py:1760
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr ""
+"'temporary_name' è un nome riservato. Scegliere un altro nome per il set."
 
 #: fwbackups/ui/__init__.py:1764
 #, python-format
 msgid "Overwrite settings for set '%s'?"
-msgstr ""
+msgstr "Sovrascrivere le impostazioni del set '%s'?"
 
 #: fwbackups/ui/__init__.py:1765
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
 msgstr ""
+"Questa operazione sovrascriverà le impostazioni salvate con quelle attuali. "
+"Vuoi continuare?"
 
 #: fwbackups/ui/__init__.py:1876
 msgid "Error parsing configuration file"
-msgstr ""
+msgstr "Errore durante l'analisi del file di configurazione"
 
 #: fwbackups/ui/__init__.py:1877
 msgid "fwbackups will using the default times instead."
-msgstr ""
+msgstr "fwbackups utilizzerà invece gli orari predefiniti."
 
 #: fwbackups/ui/__init__.py:1890
 #, python-format
 msgid "Unknown destination type `%s'"
-msgstr ""
+msgstr "Tipo di destinazione sconosciuto `%s'"
 
 #: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
 msgid "Parsing configuration files"
-msgstr ""
+msgstr "Analisi dei file di configurazione in corso"
 
 #: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
+"Analisi del file `%s' rifiutata: i file di configurazione devono terminare "
+"con `.conf'"
 
 #: fwbackups/ui/__init__.py:2158
 #, python-format
@@ -1748,21 +1986,21 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2172
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
-msgstr ""
+msgstr "Ridenominazione del set `%(a)s' in `%(b)s"
 
 #: fwbackups/ui/__init__.py:2174
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
-msgstr ""
+msgstr "Ridenominazione del set `%(a)s' in `%(b)s non riuscita: %(c)s"
 
 #: fwbackups/ui/__init__.py:2175
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
-msgstr ""
+msgstr "Impossibile rinominare il set '%(a)s' in '%(b)s'"
 
 #: fwbackups/ui/__init__.py:2181
 msgid "Error creating the automated backup schedules"
-msgstr ""
+msgstr "Errore durante la creazione delle pianificazioni di backup automatiche"
 
 #: fwbackups/ui/__init__.py:2182
 #, python-format
@@ -1770,103 +2008,108 @@ msgid ""
 "The crontab could not be written because an error occured:\n"
 "%s"
 msgstr ""
+"Non è stato possibile scrivere il crontab perché si è verificato un errore:\n"
+"%s"
 
 #. creating a set
 #: fwbackups/ui/__init__.py:2184
 #, python-format
 msgid "Creating set `%s'"
-msgstr ""
+msgstr "Creazione del set `%s'"
 
 #. editing a set
 #: fwbackups/ui/__init__.py:2188
 #, python-format
 msgid "Saving changes to set `%s'"
-msgstr ""
+msgstr "Salvataggio delle modifiche al set `%s'"
 
 #: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Backup in corso: %(c)s"
 
 #: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Backup dei file in corso... Attendere"
 
 #: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
 msgid "Cleaning old backups"
-msgstr ""
+msgstr "Pulizia dei vecchi backup in corso"
 
 #: fwbackups/ui/__init__.py:2231 fwbackups/ui/__init__.py:2400
 msgid "Sending files to remote server"
-msgstr ""
+msgstr "Invio dei file al server remoto in corso"
 
 #: fwbackups/ui/__init__.py:2233 fwbackups/ui/__init__.py:2402
 msgid "Executing user command"
-msgstr ""
+msgstr "Esecuzione del comando utente in corso"
 
 #: fwbackups/ui/__init__.py:2241
 msgid "You must select to initiate a manual set backup."
 msgstr ""
+"È necessario effettuare una selezione per avviare un backup manuale del set."
 
 #: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
 #: fwbackups/ui/__init__.py:2508
 msgid "Initializing"
-msgstr ""
+msgstr "Inizializzazione in corso"
 
 #: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
 msgid "Backup started"
-msgstr ""
+msgstr "Backup avviato"
 
 #: fwbackups/ui/__init__.py:2249
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
-msgstr ""
+msgstr "Avvio dell'operazione di backup del set '%(a)s'"
 
 #: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
 #: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
 #: fwbackups/ui/__init__.py:2513 fwbackups/ui/__init__.py:2578
 msgid "Please wait..."
-msgstr ""
+msgstr "Attendere..."
 
 #: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
 #: fwbackups/ui/__init__.py:2518
 msgid "Working"
-msgstr ""
+msgstr "In corso"
 
 #. error
 #: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
 #: fwbackups/ui/__init__.py:2442 fwbackups/ui/__init__.py:2467
 #: fwbackups/ui/__init__.py:2533 fwbackups/ui/__init__.py:2559
 msgid "<span color=\"Red\">Error</span>"
-msgstr ""
+msgstr "<span color=\"Red\">Errore</span>"
 
 #: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
 #, python-format
 msgid "An error occurred while initializing the backup operation: %s"
 msgstr ""
+"Si è verificato un errore durante l'inizializzazione dell'operazione di "
+"backup: %s"
 
 #: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
 msgid "Error initializing backup"
-msgstr ""
+msgstr "Errore durante l'inizializzazione del backup"
 
 #: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
 msgid "Backup complete"
-msgstr ""
+msgstr "Backup completato"
 
 #: fwbackups/ui/__init__.py:2297
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
-msgstr ""
+msgstr "Operazione di backup automatico del set «%(a)s» completata"
 
 #: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
 #: fwbackups/ui/__init__.py:2556
 msgid "<span color=\"dark green\">Operation complete</span>"
-msgstr ""
+msgstr "<span color=\"dark green\">Operazione completata</span>"
 
 #: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
 msgid "Error during backup"
-msgstr ""
+msgstr "Errore durante il backup"
 
 #: fwbackups/ui/__init__.py:2302
 #, python-format
@@ -1874,65 +2117,69 @@ msgid ""
 "An error occured while performing the automatic backup operation of set "
 "`%(a)s'"
 msgstr ""
+"Si è verificato un errore durante l'esecuzione dell'operazione di backup "
+"automatico del set «%(a)s»"
 
 #: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
 msgid "Backup cancelled"
-msgstr ""
+msgstr "Backup annullato"
 
 #: fwbackups/ui/__init__.py:2305
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
-msgstr ""
+msgstr "L'operazione di backup automatico del set `%(a)s' è stata annullata"
 
 #: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
 #: fwbackups/ui/__init__.py:2567
 msgid "<span color=\"red\">Operation cancelled</span>"
-msgstr ""
+msgstr "<span color=\"red\">Operazione annullata</span>"
 
 #: fwbackups/ui/__init__.py:2307 fwbackups/ui/__init__.py:2476
 #: fwbackups/ui/__init__.py:2568
 msgid "Operation cancelled"
-msgstr ""
+msgstr "Operazione annullata"
 
 #: fwbackups/ui/__init__.py:2318 fwbackups/ui/__init__.py:2488
 #: fwbackups/ui/__init__.py:2579
 msgid "Cancelling..."
-msgstr ""
+msgstr "Annullamento in corso..."
 
 #: fwbackups/ui/__init__.py:2413
 msgid "Starting a one-time backup operation"
-msgstr ""
+msgstr "Avvio di un'operazione di backup occasionale"
 
 #: fwbackups/ui/__init__.py:2464
 msgid "Finished the one-time backup operation"
-msgstr ""
+msgstr "Operazione di backup occasionale completata"
 
 #: fwbackups/ui/__init__.py:2469
 msgid "An error occured while performing the one-time backup operation"
 msgstr ""
+"Si è verificato un errore durante l'esecuzione dell'operazione di backup "
+"singolo"
 
 #: fwbackups/ui/__init__.py:2474
 msgid "The one-time backup operation was cancelled"
-msgstr ""
+msgstr "L'operazione di backup occasionale è stata annullata"
 
 #. no "current file" yet
 #: fwbackups/ui/__init__.py:2500
 msgid "Receiving files from remote server"
-msgstr ""
+msgstr "Ricezione dei file dal server remoto"
 
 #. we have a 'current file'
 #: fwbackups/ui/__init__.py:2502
 #, python-format
 msgid "Restoring: %s"
-msgstr ""
+msgstr "Ripristino: %s"
 
 #: fwbackups/ui/__init__.py:2510
 msgid "Restore started"
-msgstr ""
+msgstr "Ripristino avviato"
 
 #: fwbackups/ui/__init__.py:2510
 msgid "Starting a restore operation"
-msgstr ""
+msgstr "Avvio di un'operazione di ripristino"
 
 #: fwbackups/ui/__init__.py:2529
 msgid "There was an error while performing the restore!"
@@ -1942,70 +2189,75 @@ msgstr ""
 #, python-format
 msgid "An error occurred while initializing the restore operation: %s"
 msgstr ""
+"Si è verificato un errore durante l'inizializzazione dell'operazione di "
+"ripristino: %s"
 
 #: fwbackups/ui/__init__.py:2537
 msgid "Error initializing restore operation"
-msgstr ""
+msgstr "Errore durante l'inizializzazione dell'operazione di ripristino"
 
 #: fwbackups/ui/__init__.py:2555
 msgid "Restore finished"
-msgstr ""
+msgstr "Ripristino completato"
 
 #: fwbackups/ui/__init__.py:2555
 msgid "Finished the restore operation"
-msgstr ""
+msgstr "Operazione di ripristino completata"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "Error during restore"
-msgstr ""
+msgstr "Errore durante il ripristino"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "An error occured while performing the restore operation"
 msgstr ""
+"Si è verificato un errore durante l'esecuzione dell'operazione di ripristino"
 
 #: fwbackups/ui/__init__.py:2566
 msgid "Restore cancelled"
-msgstr ""
+msgstr "Ripristino annullato"
 
 #: fwbackups/ui/__init__.py:2566
 msgid "The restore operation was cancelled"
-msgstr ""
+msgstr "L'operazione di ripristino è stata annullata"
 
 #: fwbackups/ui/gtk/BugReport.ui:69
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
-msgstr ""
+msgstr "<span size=\"larger\" weight=\"bold\">Spiacente!</span>"
 
 #: fwbackups/ui/gtk/BugReport.ui:81
 msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
 msgstr ""
+"fwbackups ha riscontrato un errore imprevisto. Puoi continuare a usare il "
+"programma, tuttavia si consiglia di chiuderlo e riaprire fwbackups."
 
 #: fwbackups/ui/gtk/BugReport.ui:117
 msgid "_Details"
-msgstr ""
+msgstr "_Dettagli"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
-msgstr ""
+msgstr "Configura set"
 
 #: fwbackups/ui/gtk/backupset.ui:174
 msgid "Paths"
-msgstr ""
+msgstr "Percorsi"
 
 #: fwbackups/ui/gtk/backupset.ui:203
 msgid "Destination Type:"
-msgstr ""
+msgstr "Tipo di destinazione:"
 
 #: fwbackups/ui/gtk/backupset.ui:267 fwbackups/ui/gtk/backupset.ui:328
 #: fwbackups/ui/gtk/main.ui:607 fwbackups/ui/gtk/main.ui:693
 #: fwbackups/ui/gtk/restore.ui:202
 msgid "Folder:"
-msgstr ""
+msgstr "Cartella:"
 
 #: fwbackups/ui/gtk/backupset.ui:294 fwbackups/ui/gtk/main.ui:635
 msgid "/folder"
-msgstr ""
+msgstr "/folder"
 
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
 #: fwbackups/ui/gtk/restore.ui:253
@@ -2020,210 +2272,220 @@ msgstr ""
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
 #: fwbackups/ui/gtk/restore.ui:277
 msgid "Host:"
-msgstr ""
+msgstr "Host:"
 
 #: fwbackups/ui/gtk/backupset.ui:351 fwbackups/ui/gtk/main.ui:669
 #: fwbackups/ui/gtk/restore.ui:289
 msgid "Username:"
-msgstr ""
+msgstr "Nome utente:"
 
 #: fwbackups/ui/gtk/backupset.ui:363 fwbackups/ui/gtk/main.ui:681
 #: fwbackups/ui/gtk/restore.ui:301
 msgid "Password:"
-msgstr ""
+msgstr "Password:"
 
 #: fwbackups/ui/gtk/backupset.ui:380 fwbackups/ui/gtk/main.ui:709
 msgid "_Test Settings"
-msgstr ""
+msgstr "_Verifica impostazioni"
 
 #: fwbackups/ui/gtk/backupset.ui:403 fwbackups/ui/gtk/main.ui:733
 #: fwbackups/ui/gtk/restore.ui:366
 msgid "Hide password"
-msgstr ""
+msgstr "Nascondi password"
 
 #: fwbackups/ui/gtk/backupset.ui:451 fwbackups/ui/gtk/main.ui:792
 #: fwbackups/ui/gtk/restore.ui:402
 msgid "Port:"
-msgstr ""
+msgstr "Porta:"
 
 #: fwbackups/ui/gtk/backupset.ui:502
 msgid "Destination"
-msgstr ""
+msgstr "Destinazione"
 
 #: fwbackups/ui/gtk/backupset.ui:529
 msgid ""
 "Use the same syntax a crontab does to enter your settings. To obtain "
 "examples and more information on crontab syntax, click 'Help'."
 msgstr ""
+"Usa la stessa sintassi di crontab per inserire le impostazioni. Per esempi e "
+"maggiori informazioni sulla sintassi di crontab, fai clic su \"Aiuto\"."
 
 #: fwbackups/ui/gtk/backupset.ui:622
 msgid ""
 "No field verification is performed on a manual field to test if the input is "
 "valid. Please make sure there are no errors."
 msgstr ""
+"Nel campo manuale non viene eseguita alcuna verifica per controllare che "
+"l'input sia valido. Assicurati che non vi siano errori."
 
 #: fwbackups/ui/gtk/backupset.ui:689
 msgid "Manual Configuration"
-msgstr ""
+msgstr "Configurazione manuale"
 
 #: fwbackups/ui/gtk/backupset.ui:720
 msgid "All Months"
-msgstr ""
+msgstr "Tutti i mesi"
 
 #: fwbackups/ui/gtk/backupset.ui:732
 msgid "Only during:"
-msgstr ""
+msgstr "Solo durante:"
 
 #: fwbackups/ui/gtk/backupset.ui:743 fwbackups/ui/gtk/backupset.ui:903
 msgid "From:"
-msgstr ""
+msgstr "Da:"
 
 #: fwbackups/ui/gtk/backupset.ui:808 fwbackups/ui/gtk/backupset.ui:960
 msgid "To:"
-msgstr ""
+msgstr "A:"
 
 #: fwbackups/ui/gtk/backupset.ui:853
 msgid "<b>Months</b>"
-msgstr ""
+msgstr "<b>Mesi</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:879
 msgid "Only on:"
-msgstr ""
+msgstr "Solo il:"
 
 #: fwbackups/ui/gtk/backupset.ui:891
 msgid "All days of the week"
-msgstr ""
+msgstr "Tutti i giorni della settimana"
 
 #: fwbackups/ui/gtk/backupset.ui:1000
 msgid "<b>Days of the week</b>"
-msgstr ""
+msgstr "<b>Giorni della settimana</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1026
 msgid "At:"
-msgstr ""
+msgstr "Alle:"
 
 #: fwbackups/ui/gtk/backupset.ui:1037
 msgid "All Hours"
-msgstr ""
+msgstr "Tutte le ore"
 
 #: fwbackups/ui/gtk/backupset.ui:1089
 msgid "<b>Hours</b>"
-msgstr ""
+msgstr "<b>Ore</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1113
 msgid "Only at:"
-msgstr ""
+msgstr "Solo a:"
 
 #: fwbackups/ui/gtk/backupset.ui:1124
 msgid "All Minutes"
-msgstr ""
+msgstr "Tutti i minuti"
 
 #: fwbackups/ui/gtk/backupset.ui:1155
 msgid "<b>Minute</b>"
-msgstr ""
+msgstr "<b>Minuto</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1173
 msgid "Easy Configuration"
-msgstr ""
+msgstr "Configurazione semplice"
 
 #: fwbackups/ui/gtk/backupset.ui:1187
 msgid ""
 "Your backup will run whenever <b>all</b> of the criteria below match the "
 "system time and date."
 msgstr ""
+"Il backup verrà eseguito ogni volta che <b>tutti</b> i criteri seguenti "
+"corrispondono all'ora e alla data del sistema."
 
 #: fwbackups/ui/gtk/backupset.ui:1212
 msgid "Times"
-msgstr ""
+msgstr "Orari"
 
 #: fwbackups/ui/gtk/backupset.ui:1238 fwbackups/ui/gtk/main.ui:865
 msgid "Archive (files and folders are packed into a tar archive)"
-msgstr ""
+msgstr "Archivio (i file e le cartelle vengono inseriti in un archivio tar)"
 
 #: fwbackups/ui/gtk/backupset.ui:1252 fwbackups/ui/gtk/main.ui:879
 msgid "Direct copy of the files and folders"
-msgstr ""
+msgstr "Copia diretta dei file e delle cartelle"
 
 #: fwbackups/ui/gtk/backupset.ui:1278 fwbackups/ui/gtk/main.ui:897
 msgid "Compress archive using"
-msgstr ""
+msgstr "Comprimi archivio usando"
 
 #: fwbackups/ui/gtk/backupset.ui:1305
 msgid "Backups are incremental"
-msgstr ""
+msgstr "I backup sono incrementali"
 
 #: fwbackups/ui/gtk/backupset.ui:1322 fwbackups/ui/gtk/main.ui:922
 msgid "<b>Backup Format</b>"
-msgstr ""
+msgstr "<b>Formato del backup</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1341
 msgid "Set is enabled"
-msgstr ""
+msgstr "Il set è abilitato"
 
 #: fwbackups/ui/gtk/backupset.ui:1353
 msgid "Include subfolders"
-msgstr ""
+msgstr "Includi le sottocartelle"
 
 #: fwbackups/ui/gtk/backupset.ui:1366 fwbackups/ui/gtk/main.ui:980
 msgid "Print disk geometry information to a file"
-msgstr ""
+msgstr "Stampa le informazioni sulla geometria del disco in un file"
 
 #: fwbackups/ui/gtk/backupset.ui:1379 fwbackups/ui/gtk/main.ui:967
 msgid "Print installed packages to a text file"
-msgstr ""
+msgstr "Stampa i pacchetti installati in un file di testo"
 
 #: fwbackups/ui/gtk/backupset.ui:1391 fwbackups/ui/gtk/main.ui:992
 msgid "Include hidden files"
-msgstr ""
+msgstr "Includi i file nascosti"
 
 #: fwbackups/ui/gtk/backupset.ui:1403 fwbackups/ui/gtk/main.ui:1004
 msgid "Handle sparse files efficiently"
-msgstr ""
+msgstr "Gestisci i file sparsi in modo efficiente"
 
 #: fwbackups/ui/gtk/backupset.ui:1414 fwbackups/ui/gtk/main.ui:1015
 msgid "Follow links"
-msgstr ""
+msgstr "Segui i collegamenti"
 
 #: fwbackups/ui/gtk/backupset.ui:1426 fwbackups/ui/gtk/main.ui:1026
 msgid "Do not cross filesystems"
-msgstr ""
+msgstr "Non attraversare i filesystem"
 
 #: fwbackups/ui/gtk/backupset.ui:1438 fwbackups/ui/gtk/backupset.ui:1498
 #: fwbackups/ui/gtk/main.ui:1038
 msgid "<b>Backup Options</b>"
-msgstr ""
+msgstr "<b>Opzioni di backup</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1455
 msgid "Number of old backups to keep:"
-msgstr ""
+msgstr "Numero di backup precedenti da conservare:"
 
 #: fwbackups/ui/gtk/backupset.ui:1484
 msgid ""
 "A value of  '0' makes a new backup always replace an older one. This option "
 "is unavailable with incremental backups."
 msgstr ""
+"Un valore di '0' fa sì che un nuovo backup sostituisca sempre uno più "
+"vecchio. Questa opzione non è disponibile con i backup incrementali."
 
 #: fwbackups/ui/gtk/backupset.ui:1520
 msgid "Options (Simple)"
-msgstr ""
+msgstr "Opzioni (semplici)"
 
 #: fwbackups/ui/gtk/backupset.ui:1570
 msgid "Command to run before backup:"
-msgstr ""
+msgstr "Comando da eseguire prima del backup:"
 
 #: fwbackups/ui/gtk/backupset.ui:1581
 msgid "Command to run after backup:"
-msgstr ""
+msgstr "Comando da eseguire dopo il backup:"
 
 #: fwbackups/ui/gtk/backupset.ui:1592 fwbackups/ui/gtk/main.ui:1102
 msgid "Nice value of backup process:"
-msgstr ""
+msgstr "Valore di nice del processo di backup:"
 
 #: fwbackups/ui/gtk/backupset.ui:1603
 msgid ""
 "Exclude from backup:\n"
 " (newline separated)"
 msgstr ""
+"Escludi dal backup:\n"
+" (separati da nuova riga)"
 
 #: fwbackups/ui/gtk/backupset.ui:1649
 msgid ""
@@ -2233,14 +2495,19 @@ msgid ""
 "\n"
 "For a description of each, see the user manual."
 msgstr ""
+"È possibile utilizzare i seguenti token nei comandi:\n"
+"[destination], [set], [date], [backup], [remote_host], [remote_port], "
+"[remote_username], [remote_password]\n"
+"\n"
+"Per una descrizione di ciascuno, consultare il manuale utente."
 
 #: fwbackups/ui/gtk/backupset.ui:1679
 msgid "Options (Advanced)"
-msgstr ""
+msgstr "Opzioni (avanzate)"
 
 #: fwbackups/ui/gtk/backupset.ui:1708
 msgid "<b>Name:</b>"
-msgstr ""
+msgstr "<b>Nome:</b>"
 
 #: fwbackups/ui/gtk/confirm_dia.ui:36 fwbackups/ui/gtk/error_dia.ui:36
 #: fwbackups/ui/gtk/info_dia.ui:35 fwbackups/ui/gtk/warning_dia.ui:39
@@ -2249,70 +2516,75 @@ msgid ""
 "\n"
 "Secondary text"
 msgstr ""
+"<span size=\"larger\" weight=\"bold\">Testo primario</span>\n"
+"\n"
+"Testo secondario"
 
 #: fwbackups/ui/gtk/confirm_dia.ui:49 fwbackups/ui/gtk/info_dia.ui:47
 #: fwbackups/ui/gtk/warning_dia.ui:53
 msgid "Don't show me this message again"
-msgstr ""
+msgstr "Non mostrare più questo messaggio"
 
 #: fwbackups/ui/gtk/error_dia.ui:48
 msgid "Details"
-msgstr ""
+msgstr "Dettagli"
 
 #: fwbackups/ui/gtk/export_dia.ui:44
 msgid "<span size=\"larger\" weight=\"bold\">Export Sets</span>"
-msgstr ""
+msgstr "<span size=\"larger\" weight=\"bold\">Esporta set</span>"
 
 #: fwbackups/ui/gtk/export_dia.ui:57
 msgid "Select the set you would like to export."
-msgstr ""
+msgstr "Seleziona il set che desideri esportare."
 
 #: fwbackups/ui/gtk/export_dia.ui:96
 msgid "_Export"
-msgstr ""
+msgstr "_Esporta"
 
 #: fwbackups/ui/gtk/main.ui:70
 msgid "To start, click one of the buttons on the above or use the menus."
-msgstr ""
+msgstr "Per iniziare, fai clic su uno dei pulsanti qui sopra oppure usa i menu."
 
 #: fwbackups/ui/gtk/main.ui:81
 msgid ""
 "Please do not forget to check your fwbackups log regularly to be informed "
 "about any errors and/or failed backup runs."
 msgstr ""
+"Ricorda di controllare regolarmente il registro di fwbackups per essere "
+"informato su eventuali errori e/o backup non riusciti."
 
 #: fwbackups/ui/gtk/main.ui:95
 msgid "<b>Welcome</b>"
-msgstr ""
+msgstr "<b>Benvenuto</b>"
 
 #: fwbackups/ui/gtk/main.ui:120 fwbackups/ui/gtk/main.ui:131
 msgid "<i>Not Loaded</i>"
-msgstr ""
+msgstr "<i>Non caricato</i>"
 
 #: fwbackups/ui/gtk/main.ui:143
 msgid "Total backup sets:"
-msgstr ""
+msgstr "Set di backup totali:"
 
 #: fwbackups/ui/gtk/main.ui:154
 msgid "Failed backup runs:"
-msgstr ""
+msgstr "Backup non riusciti:"
 
 #: fwbackups/ui/gtk/main.ui:169
 msgid "<b>Status</b>"
-msgstr ""
+msgstr "<b>Stato</b>"
 
 #: fwbackups/ui/gtk/main.ui:188
 msgid "Overview"
-msgstr ""
+msgstr "Panoramica"
 
 #: fwbackups/ui/gtk/main.ui:383 fwbackups/ui/gtk/main.ui:1138
 #: fwbackups/ui/gtk/restore.ui:583
 msgid "Status:"
-msgstr ""
+msgstr "Stato:"
 
 #: fwbackups/ui/gtk/main.ui:393 fwbackups/ui/gtk/main.ui:1149
 msgid "Backup progress:"
-msgstr ""
+msgstr "Avanzamento backup:"
 
 #: fwbackups/ui/gtk/main.ui:407
 msgid "Backup Sets"
@@ -2320,63 +2592,63 @@ msgstr ""
 
 #: fwbackups/ui/gtk/main.ui:829
 msgid "Destination type:"
-msgstr ""
+msgstr "Tipo di destinazione:"
 
 #: fwbackups/ui/gtk/main.ui:941
 msgid "Enabled"
-msgstr ""
+msgstr "Abilitato"
 
 #: fwbackups/ui/gtk/main.ui:954
 msgid "Recursive"
-msgstr ""
+msgstr "Ricorsivo"
 
 #: fwbackups/ui/gtk/main.ui:1090
 msgid "Exclude from backup (newline separated):"
-msgstr ""
+msgstr "Escludi dal backup (separati da una nuova riga):"
 
 #: fwbackups/ui/gtk/main.ui:1114
 msgid "<b>Advanced Options</b>"
-msgstr ""
+msgstr "<b>Opzioni avanzate</b>"
 
 #: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
 msgid "%s"
-msgstr ""
+msgstr "%s"
 
 #: fwbackups/ui/gtk/main.ui:1285
 msgid "One-Time Backup"
-msgstr ""
+msgstr "Backup singolo"
 
 #: fwbackups/ui/gtk/main.ui:1361
 msgid "_Save to File"
-msgstr ""
+msgstr "_Salva su file"
 
 #: fwbackups/ui/gtk/main.ui:1409
 msgid "Log Viewer"
-msgstr ""
+msgstr "Visualizzatore log"
 
 #: fwbackups/ui/gtk/main.ui:1543
 msgid "Restore"
-msgstr ""
+msgstr "Ripristina"
 
 #: fwbackups/ui/gtk/preferences.ui:29
 msgid "Enable debug log messages"
-msgstr ""
+msgstr "Abilita messaggi di log di debug"
 
 #: fwbackups/ui/gtk/preferences.ui:75
 msgid "Override temporary directory:"
-msgstr ""
+msgstr "Sovrascrivi directory temporanea:"
 
 #: fwbackups/ui/gtk/preferences.ui:94
 msgid "Enable notifications"
-msgstr ""
+msgstr "Abilita notifiche"
 
 #: fwbackups/ui/gtk/preferences.ui:107
 msgid "<b>Options</b>"
-msgstr ""
+msgstr "<b>Opzioni</b>"
 
 #: fwbackups/ui/gtk/preferences.ui:141
 msgid "Click to reset \"Don't show me again\" messages"
-msgstr ""
+msgstr "Fai clic per ripristinare i messaggi \"Non mostrare più\""
 
 #: fwbackups/ui/gtk/preferences.ui:174
 msgid "Preferences"
@@ -2384,19 +2656,19 @@ msgstr "Impostazioni"
 
 #: fwbackups/ui/gtk/restore.ui:63
 msgid "Set:"
-msgstr ""
+msgstr "Set:"
 
 #: fwbackups/ui/gtk/restore.ui:73
 msgid "Date:"
-msgstr ""
+msgstr "Data:"
 
 #: fwbackups/ui/gtk/restore.ui:147
 msgid "Archive:"
-msgstr ""
+msgstr "Archivio:"
 
 #: fwbackups/ui/gtk/restore.ui:242
 msgid "/"
-msgstr ""
+msgstr "/"
 
 #: fwbackups/ui/gtk/restore.ui:313
 msgid "Location:"
@@ -2404,83 +2676,87 @@ msgstr "Posizione:"
 
 #: fwbackups/ui/gtk/restore.ui:328
 msgid "Test Settings"
-msgstr ""
+msgstr "Verifica impostazioni"
 
 #: fwbackups/ui/gtk/restore.ui:351
 msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
 msgstr ""
+"Nota: fwbackups copierà prima il backup remoto sul disco, poi lo "
+"decomprimerà. Assicurati che sia disponibile spazio sufficiente su disco."
 
 #: fwbackups/ui/gtk/restore.ui:451
 msgid "Source type:"
-msgstr ""
+msgstr "Tipo di origine:"
 
 #: fwbackups/ui/gtk/restore.ui:463
 msgid "Restore to:"
-msgstr ""
+msgstr "Ripristina in:"
 
 #: fwbackups/ui/gtk/restore.ui:516
 msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
 msgstr ""
+"Suggerimento: inserendo '/' o selezionando 'File System' i file verranno "
+"ripristinati nelle loro posizioni originali."
 
 #: fwbackups/ui/gtk/restore.ui:542
 msgid "Restore Progress:"
-msgstr ""
+msgstr "Avanzamento ripristino:"
 
 #: fwbackups/ui/gtk/restore.ui:660
 msgid "_Finish"
-msgstr ""
+msgstr "_Fine"
 
 #: fwbackups/ui/gtk/restore.ui:673
 msgid "Restore Files"
-msgstr ""
+msgstr "Ripristina file"
 
 #: fwbackups/widgets.py:158
 msgid "Previous log messages"
-msgstr ""
+msgstr "Messaggi di log precedenti"
 
 #: fwbackups/widgets.py:162
 msgid "No previous log messages to display"
-msgstr ""
+msgstr "Nessun messaggio di registro precedente da visualizzare"
 
 #: fwbackups/widgets.py:163
 msgid "Current session's log messages"
-msgstr ""
+msgstr "Messaggi di log della sessione corrente"
 
 #: fwbackups/widgets.py:477
 msgid "Access"
-msgstr ""
+msgstr "Accesso"
 
 #: fwbackups/widgets.py:483
 msgid "Path"
-msgstr ""
+msgstr "Percorso"
 
 #: fwbackups/widgets.py:535
 msgid "Please select a path before choosing an action."
-msgstr ""
+msgstr "Seleziona un percorso prima di scegliere un'azione."
 
 #: fwbackups/widgets.py:568
 msgid "Export"
-msgstr ""
+msgstr "Esporta"
 
 #: fwbackups/widgets.py:574
 msgid "Set"
-msgstr ""
+msgstr "Set"
 
 #: fwbackups/widgets.py:609
 msgid "Bug Report"
-msgstr ""
+msgstr "Segnalazione di bug"
 
 #: fwbackups/widgets.py:615
 msgid "Choose a destination"
-msgstr ""
+msgstr "Scegli una destinazione"
 
 #: fwbackups/widgets.py:617
 msgid "_Save"
-msgstr ""
+msgstr "_Salva"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
