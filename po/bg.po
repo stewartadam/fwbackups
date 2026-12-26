@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
-"POT-Creation-Date: 2026-12-26 07:50+0000\n"
+"POT-Creation-Date: 2026-12-26 10:10+0000\n"
 "PO-Revision-Date: 2026-12-26 08:51+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Bulgarian <https://hosted.weblate.org/projects/fwbackups/"
@@ -124,8 +124,8 @@ msgstr ""
 "  --remote-username=ПОТРЕБИТЕЛСКО_ИМЕ  :  Свързване с посоченото "
 "потребителско име\n"
 "  --remote-password=ПАРОЛА  :  Свързване с помощта на парола „ПАРОЛА“\n"
-"  --remote-port=ПОРТ  :  Свързване на посочения порт (по подразбиране: от ~/"
-".ssh/config или 22)\n"
+"  --remote-port=ПОРТ  :  Свързване на посочения порт (по подразбиране: от "
+"~/.ssh/config или 22)\n"
 "\n"
 "Път(ища) е списък, разделен с интервали, от пътища, които да бъдат включени "
 "в резервното копие.\n"
@@ -177,7 +177,7 @@ msgid "An engine was not specified"
 msgstr "Не е посочен механизъм"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
-#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:88
+#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:92
 #: fwbackups/ui/gtk/main.ui:21
 msgid "fwbackups"
 msgstr "fwbackups"
@@ -200,27 +200,50 @@ msgstr "Богата на функции, удобна за потребител
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
-"A feature-rich user backup program that allows you to backup your documents "
-"on a one-off or recurring scheduled basis."
+"fwbackups saves copies of your documents, either once or on a schedule, and "
+"restores them when you need them."
 msgstr ""
-"Богата на функции програма за архивиране, която ви позволява да архивирате "
-"документите си еднократно или по редовен график."
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:22
-msgid "Main window"
-msgstr "Главен прозорец"
+#: data/com.diffingo.fwbackups.metainfo.xml.in:14
+msgid ""
+"Save backups on your computer, on another drive or on a remote host over SSH"
+msgstr ""
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:26
-msgid "Backup settings"
+#: data/com.diffingo.fwbackups.metainfo.xml.in:15
+msgid ""
+"Choose between a direct copy of your files and an archive, with optional "
+"compression"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:16
+msgid "Copy only files that changed (incremental backup) with direct copy"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:17
+msgid "Configure multiple backups, each on their own schedule"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:32
+#, fuzzy
+#| msgid "Backup Sets"
+msgid "Backup sets"
+msgstr "Комплекти за архивиране"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:36
+#, fuzzy
+#| msgid "Cleaning old backups"
+msgid "Files and folders to back up"
+msgstr "Изчистване на старите архиви"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:40
+#, fuzzy
+#| msgid "Backup settings"
+msgid "Backup destination"
 msgstr "Настройки за архивиране"
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:30
+#: data/com.diffingo.fwbackups.metainfo.xml.in:44
 msgid "Backup schedule configuration"
 msgstr "Настройки на график за архивиране"
-
-#: data/com.diffingo.fwbackups.metainfo.xml.in:34
-msgid "Log viewer"
-msgstr "Преглед на журнала"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
@@ -237,50 +260,50 @@ msgstr "Възникна грешка при подготовката на оп�
 
 #. without this, the loop keeps a CPU core busy
 #. thread returned
-#: fwbackups/cli.py:92 fwbackups/ui/__init__.py:2267
-#: fwbackups/ui/__init__.py:2433 fwbackups/ui/__init__.py:2527
+#: fwbackups/cli.py:92 fwbackups/ui/operations.py:141
 #, python-format
 msgid "Thread returned with retval %s"
 msgstr "Нишката върна стойност %s"
 
-#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1359
-#: fwbackups/ui/__init__.py:2272 fwbackups/ui/__init__.py:2438
+#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1449
+#: fwbackups/ui/operations.py:217
 msgid "There was an error while performing the backup!"
 msgstr "Възникна грешка при изпълнението на архивирането!"
 
-#: fwbackups/config.py:72
+#: fwbackups/config.py:73
 #, python-format
 msgid "Could not create configuration folder `%s':"
 msgstr "Конфигурационната папка „%s“ не можа да бъде създадена:"
 
-#: fwbackups/config.py:78
+#: fwbackups/config.py:79
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
 msgstr "Нямате права за четене и запис върху папка „%s“."
 
-#: fwbackups/config.py:172
+#: fwbackups/config.py:173
 #, python-format
 msgid "Key %s of is not a dictionary of options"
 msgstr "Ключ %s не е речник от опции"
 
-#: fwbackups/config.py:448
+#: fwbackups/config.py:492
 #, python-format
 msgid "Set '%s' failed to pass section validation"
 msgstr "Наборът '%s' не премина валидацията на раздела"
 
-#: fwbackups/config.py:451
+#: fwbackups/config.py:493
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
 msgstr "'%(a)s' не е конфигурационен файл на набор."
 
-#: fwbackups/config.py:455
+#: fwbackups/config.py:494
 #, python-format
 msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
 "validate"
-msgstr "Разделът 'General' в конфигурацията на набора '%s' не премина валидация"
+msgstr ""
+"Разделът 'General' в конфигурацията на набора '%s' не премина валидация"
 
-#: fwbackups/config.py:458
+#: fwbackups/config.py:495
 #, python-format
 msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
@@ -289,13 +312,7 @@ msgstr ""
 "Секцията с настройки „Times“ в конфигурацията на набора „%s“ не премина "
 "проверката"
 
-#: fwbackups/config.py:471
-#, python-format
-msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
-msgstr ""
-"Неизвестен ключ за опция „%(a)s“ е наличен в конфигурацията на набора „%(b)s“"
-
-#: fwbackups/config.py:476
+#: fwbackups/config.py:496
 #, python-format
 msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
@@ -304,16 +321,16 @@ msgstr ""
 "Секцията с настройки „Options“ в конфигурацията на набора „%(a)s“ не премина "
 "проверката: Липсват опции „%(b)s“"
 
-#: fwbackups/config.py:602
+#: fwbackups/config.py:597
 msgid "One-time configuration failed to pass section validation"
 msgstr "Еднократната конфигурация не премина проверката на секциите"
 
-#: fwbackups/config.py:605
+#: fwbackups/config.py:598
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
 msgstr "'%(a)s' не е файл за еднократна конфигурация."
 
-#: fwbackups/config.py:609
+#: fwbackups/config.py:599
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
@@ -321,14 +338,7 @@ msgstr ""
 "Секцията с настройки „General“ във файла с еднократна конфигурация не "
 "премина проверката"
 
-#: fwbackups/config.py:621
-#, python-format
-msgid "Unknown option key '%s' present in one-time backup configuration file"
-msgstr ""
-"Неизвестен ключ за опция „%s“ е наличен във файла с конфигурация за "
-"еднократно архивиране"
-
-#: fwbackups/config.py:626
+#: fwbackups/config.py:600
 #, python-format
 msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
@@ -337,16 +347,16 @@ msgstr ""
 "Секцията с настройки „Options“ във файла с конфигурация за еднократно "
 "архивиране не премина проверката: Липсват опции „%s“"
 
-#: fwbackups/config.py:721
+#: fwbackups/config.py:628
 msgid "Restore configuration failed to pass section validation"
 msgstr "Конфигурацията за възстановяване не премина проверката на секциите"
 
-#: fwbackups/config.py:724
+#: fwbackups/config.py:629
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
 msgstr "„%(a)s“ не е файл с конфигурация за възстановяване."
 
-#: fwbackups/config.py:728
+#: fwbackups/config.py:630
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
@@ -354,14 +364,7 @@ msgstr ""
 "Разделът „Общи“ в конфигурационния файл за възстановяване не премина успешно "
 "проверка за валидност"
 
-#: fwbackups/config.py:738
-#, python-format
-msgid "Unknown option key '%s' present in restore configuration file"
-msgstr ""
-"Намерен е непознат ключ за опция „%s“ в конфигурационния файл за "
-"възстановяване"
-
-#: fwbackups/config.py:743
+#: fwbackups/config.py:631
 #, python-format
 msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
@@ -370,26 +373,21 @@ msgstr ""
 "Секцията с настройки „Options“ във файла с конфигурация за възстановяване не "
 "премина проверката: Липсват опции „%s“"
 
-#: fwbackups/config.py:826
+#: fwbackups/config.py:664
 msgid "Preferences failed to pass section validation"
 msgstr "Настройките не преминаха проверката на секциите"
 
-#: fwbackups/config.py:829
+#: fwbackups/config.py:665
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
 msgstr "'{path}' не е файл с настройки на fwbackups."
 
-#: fwbackups/config.py:833
+#: fwbackups/config.py:666
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
 msgstr "Секция 'General' в конфигурационния файл не премина валидация"
 
-#: fwbackups/config.py:844
-#, python-format
-msgid "Unknown option key '%s' present in preferences file"
-msgstr "Неизвестен ключ за опция „%s“ е наличен във файла с настройки"
-
-#: fwbackups/config.py:849
+#: fwbackups/config.py:667
 #, python-format
 msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
@@ -398,7 +396,7 @@ msgstr ""
 "Секцията с настройки „Options“ във файла с настройки не премина проверката: "
 "Липсват опции „%s“"
 
-#: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
+#: fwbackups/config.py:758 fwbackups/ui/__init__.py:575
 msgid "The temporary crontab file could not be written."
 msgstr "Временният crontab файл не можа да бъде записан."
 
@@ -426,8 +424,8 @@ msgid ""
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
 "Среда: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
-"ядро %(kernel)s, локал %(locale)s, кодиране на имената на файлове %(encoding)"
-"s"
+"ядро %(kernel)s, локал %(locale)s, кодиране на имената на файлове "
+"%(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
@@ -488,12 +486,12 @@ msgstr "%(type)s файлова система, свободното прост�
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
 msgstr "%(type)s файлова система, %(free)s свободни от %(total)s"
 
-#: fwbackups/diagnostics.py:439
+#: fwbackups/diagnostics.py:434
 #, python-format
-msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr "Версия на SSH сървъра: %(banner)s; удостоверяване чрез: %(method)s"
+msgid "SSH server version: %s"
+msgstr ""
 
-#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
+#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:558
 #, python-format
 msgid "fwbackups could not get this information from %s:"
 msgstr "fwbackups не можа да получи тази информация от %s:"
@@ -502,12 +500,12 @@ msgstr "fwbackups не можа да получи тази информация 
 msgid "no disks were found"
 msgstr "не бяха открити дискове"
 
-#: fwbackups/filecopy.py:176
+#: fwbackups/filecopy.py:177
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
 msgstr "„%s“ не е файл, папка или връзка! Пропуска се."
 
-#: fwbackups/fwlogger.py:73
+#: fwbackups/fwlogger.py:102
 #, python-format
 msgid "Could not set up the logger: %s"
 msgstr "Регистраторът не можа да се настрои: %s"
@@ -521,30 +519,30 @@ msgstr "Не можа да се провери до кои файлове Flatpa
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr "Flatpak няма достъп до този файл или папка от компютъра ви."
 
-#: fwbackups/operations/__init__.py:81
+#: fwbackups/operations/__init__.py:71
 msgid "Canceling the current operation!"
 msgstr "Отмяна на текущата операция!"
 
-#: fwbackups/operations/__init__.py:85
+#: fwbackups/operations/__init__.py:75
 #, python-format
 msgid "Stopping process with ID %s"
 msgstr "Спиране на процес с ID %s"
 
-#: fwbackups/operations/__init__.py:88
+#: fwbackups/operations/__init__.py:78
 #, python-format
 msgid "Could not stop process %s: %s"
 msgstr "Процесът %s не можа да бъде спрян: %s"
 
-#: fwbackups/operations/__init__.py:96
+#: fwbackups/operations/__init__.py:86
 msgid "The operation has been cancelled."
 msgstr "Операцията беше отменена."
 
-#: fwbackups/operations/__init__.py:109
+#: fwbackups/operations/__init__.py:99
 #, python-format
 msgid "Error handling file `%s'"
 msgstr "Грешка при обработката на файл „%s“"
 
-#: fwbackups/operations/__init__.py:110
+#: fwbackups/operations/__init__.py:100
 #, python-format
 msgid ""
 "Output:\n"
@@ -553,22 +551,22 @@ msgstr ""
 "Изход:\n"
 "%s"
 
-#: fwbackups/operations/__init__.py:126
+#: fwbackups/operations/__init__.py:116
 #, python-format
 msgid "Destination folder `%s' exists"
 msgstr "Целевата папка „%s“ съществува"
 
-#: fwbackups/operations/__init__.py:131
+#: fwbackups/operations/__init__.py:121
 #, python-format
 msgid "Created destination folder `%s'"
 msgstr "Създадена е целева папка „%s“"
 
-#: fwbackups/operations/__init__.py:133
+#: fwbackups/operations/__init__.py:123
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
 msgstr "Целевата папка „%(a)s“ не можа да бъде създадена: %(b)s"
 
-#: fwbackups/operations/__init__.py:137
+#: fwbackups/operations/__init__.py:127
 #, python-format
 msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
@@ -577,27 +575,37 @@ msgstr ""
 "Нямате права за четене и запис в дестинацията „%s“ - ако сте архивирали "
 "системни файлове, тази операция може да е неуспешна."
 
-#: fwbackups/operations/backup.py:127
+#: fwbackups/operations/backup.py:139
+#, fuzzy
+#| msgid ""
+#| "It is not a file or folder, or the folder for it could not be created on "
+#| "the server."
+msgid "It is not a folder, or it belongs to another user"
+msgstr ""
+"Не е файл или папка, или папката за него не може да бъде създадена на "
+"сървъра."
+
+#: fwbackups/operations/backup.py:158
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
 msgstr "Не можаха да се потърсят останали архиви в „%(folder)s“: %(error)s"
 
-#: fwbackups/operations/backup.py:152
+#: fwbackups/operations/backup.py:183
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr "Премахнат „%(path)s“ (%(size)s), останал от прекъснато архивиране"
 
-#: fwbackups/operations/backup.py:155
+#: fwbackups/operations/backup.py:186
 #, python-format
 msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
-"Не можа да се премахне „%(path)s“, останал от прекъснато архивиране: %(error)"
-"s"
+"Не можа да се премахне „%(path)s“, останал от прекъснато архивиране: "
+"%(error)s"
 
-#: fwbackups/operations/backup.py:240
+#: fwbackups/operations/backup.py:273
 #, python-format
 msgid ""
 "The temporary folder `%s' can't be used, because it is only visible inside "
@@ -607,7 +615,7 @@ msgstr ""
 "Временната папка „%s“ не може да се използва, защото е видима само вътре във "
 "Flatpak. Изберете друга в настройките, например папка в домашната ви папка."
 
-#: fwbackups/operations/backup.py:242
+#: fwbackups/operations/backup.py:275
 #, python-format
 msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
@@ -616,7 +624,7 @@ msgstr ""
 "Местоназначението „%s“ не може да се използва, защото е видимо само вътре "
 "във Flatpak. Изберете друго, например папка в домашната ви папка."
 
-#: fwbackups/operations/backup.py:254
+#: fwbackups/operations/backup.py:287
 #, python-format
 msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
@@ -625,75 +633,75 @@ msgstr ""
 "Не можаха да се ограничат правата на „%(a)s“ на сървъра, затова други "
 "потребители там може да успеят да прочетат архива: %(b)s"
 
-#: fwbackups/operations/backup.py:269
+#: fwbackups/operations/backup.py:302
 msgid "The backup was interrupted before it finished."
 msgstr "Архивирането беше прекъснато, преди да завърши."
 
-#: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
+#: fwbackups/operations/backup.py:321 fwbackups/operations/backup.py:334
 #, python-format
 msgid "`%s' exists and will be overwritten."
 msgstr "„%s“ съществува и ще бъде презаписан."
 
-#: fwbackups/operations/backup.py:306
+#: fwbackups/operations/backup.py:339
 #, python-format
 msgid "No backup was created at `%s'."
 msgstr "Не беше създадено резервно копие в „%s“."
 
-#: fwbackups/operations/backup.py:310
+#: fwbackups/operations/backup.py:343
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
-"Архивирането завърши с грешки. То беше запазено като частично архивиране „%s"
-"“."
+"Архивирането завърши с грешки. То беше запазено като частично архивиране "
+"„%s“."
 
 #. not supported by every filesystem
-#: fwbackups/operations/backup.py:320
+#: fwbackups/operations/backup.py:353
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
 msgstr "Синхронизирането на „%(a)s“ с диска бе неуспешно: %(b)s"
 
-#: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
+#: fwbackups/operations/backup.py:364 fwbackups/operations/backup.py:371
 #, python-format
 msgid "Removing incomplete backup `%s'"
 msgstr "Премахване на незавършеното архивиране „%s“"
 
-#: fwbackups/operations/backup.py:344
+#: fwbackups/operations/backup.py:377
 #, python-format
 msgid "Could not remove the incomplete backup: %s"
 msgstr "Незавършеното архивиране не можа да бъде премахнато: %s"
 
-#: fwbackups/operations/backup.py:363
+#: fwbackups/operations/backup.py:396
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
 msgstr "Неуспешно събиране на диагностика за средата: %s"
 
-#: fwbackups/operations/backup.py:373
+#: fwbackups/operations/backup.py:406
 #, python-format
 msgid "Set options: %s"
 msgstr "Опции на набора: %s"
 
-#: fwbackups/operations/backup.py:375
+#: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Could not summarize the set options: %s"
 msgstr "Опциите на набора не можаха да бъдат обобщени: %s"
 
-#: fwbackups/operations/backup.py:404
+#: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Destination: local folder on %s"
 msgstr "Местоназначение: локална папка на %s"
 
 #. The whole archive is written here first, so it needs the room
-#: fwbackups/operations/backup.py:408
+#: fwbackups/operations/backup.py:460
 #, python-format
 msgid "Staging folder: local folder on %s"
 msgstr "Междинна папка: локална папка на %s"
 
-#: fwbackups/operations/backup.py:416
+#: fwbackups/operations/backup.py:468
 #, python-format
 msgid "Destination: remote folder (SSH) on %s"
 msgstr "Местоназначение: отдалечена папка (SSH) на %s"
 
-#: fwbackups/operations/backup.py:418
+#: fwbackups/operations/backup.py:470
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
@@ -701,38 +709,38 @@ msgstr ""
 "Местоназначение: отдалечена папка (SSH); сървърът не съобщи файловата си "
 "система или свободното пространство"
 
-#: fwbackups/operations/backup.py:423
+#: fwbackups/operations/backup.py:475
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
 msgstr "Неуспешно събиране на диагностика за дестинацията: %s"
 
-#: fwbackups/operations/backup.py:429
+#: fwbackups/operations/backup.py:481
 #, python-format
 msgid "Backup took %s"
 msgstr "Архивирането отне %s"
 
-#: fwbackups/operations/backup.py:433
+#: fwbackups/operations/backup.py:485
 #, python-format
 msgid "archive size %s"
 msgstr "размер на архива %s"
 
-#: fwbackups/operations/backup.py:436
+#: fwbackups/operations/backup.py:488
 #, python-format
 msgid "%s free at the destination"
 msgstr "%s свободни в местоназначението"
 
-#: fwbackups/operations/backup.py:439
+#: fwbackups/operations/backup.py:491
 #, python-format
 msgid "Could not summarize the backup: %s"
 msgstr "Архивирането не можа да бъде обобщено: %s"
 
-#: fwbackups/operations/backup.py:456
+#: fwbackups/operations/backup.py:508
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
 msgstr ""
 "Пътят „%s“ липсва или не може да бъде прочетен. Архивирането ще бъде непълно."
 
-#: fwbackups/operations/backup.py:459
+#: fwbackups/operations/backup.py:511
 #, python-format
 msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
@@ -742,7 +750,7 @@ msgstr ""
 "непълно."
 
 #. such as a full disk: the backup can do without
-#: fwbackups/operations/backup.py:479
+#: fwbackups/operations/backup.py:540
 #, python-format
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
@@ -750,35 +758,35 @@ msgstr ""
 "Не можа да се запази списъкът с пакети, затова архивът може да не го съдържа "
 "изцяло: %s"
 
-#: fwbackups/operations/backup.py:494
+#: fwbackups/operations/backup.py:561
 msgid "No supported package manager was found."
 msgstr "Не беше открит поддържан мениджър на пакети."
 
-#: fwbackups/operations/backup.py:511
+#: fwbackups/operations/backup.py:577
 #, python-format
 msgid "It printed no packages (exit status %s)."
 msgstr "Не изведе никакви пакети (изходен код %s)."
 
 #. Another package manager may be installed without being used for the system
-#: fwbackups/operations/backup.py:519
+#: fwbackups/operations/backup.py:583
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
 "Не можа да се получи списъкът с пакети. Файлът в архива съдържа причината: %s"
 
-#: fwbackups/operations/backup.py:529
+#: fwbackups/operations/backup.py:592
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
 "Не можа да се получи информацията за диска, затова архивът не я съдържа: %s"
 
-#: fwbackups/operations/backup.py:531
+#: fwbackups/operations/backup.py:594
 #, python-format
 msgid "The backup does not have all disk information: %s"
 msgstr "Архивът не съдържа цялата информация за диска: %s"
 
-#: fwbackups/operations/backup.py:575
+#: fwbackups/operations/backup.py:641
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
@@ -788,29 +796,29 @@ msgstr ""
 "архивирането и опитайте отново."
 
 #. no reason to give up a finished backup
-#: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
+#: fwbackups/operations/backup.py:665 fwbackups/operations/restore.py:289
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
 msgstr "Временният файл „%(a)s“ не можа да бъде премахнат: %(b)s"
 
-#: fwbackups/operations/backup.py:611
+#: fwbackups/operations/backup.py:675
 #, python-format
 msgid "Attempting to connect to SFTP server %s..."
 msgstr "Опит за свързване със SFTP сървър %s..."
 
-#: fwbackups/operations/backup.py:624
+#: fwbackups/operations/backup.py:687
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
 msgstr "Свързването с SFTP хост {RemoteHost} бе успешно."
 
-#: fwbackups/operations/backup.py:628
+#: fwbackups/operations/backup.py:691
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr ""
 "Свързването бе успешно, но SFTP пътят на местоназначението „%s“ не е папка."
 
-#: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
+#: fwbackups/operations/backup.py:693 fwbackups/operations/restore.py:194
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
@@ -818,7 +826,7 @@ msgstr ""
 "Връзка беше установена, но удостоверяването бе неуспешно. Моля, проверете "
 "потребителското име и паролата и опитайте отново."
 
-#: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
+#: fwbackups/operations/backup.py:697 fwbackups/operations/restore.py:199
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
@@ -826,7 +834,7 @@ msgstr ""
 "Времето за изчакване на връзката със сървъра изтече. Моля, проверете "
 "настройките си и опитайте отново."
 
-#: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
+#: fwbackups/operations/backup.py:700 fwbackups/operations/restore.py:203
 #, python-format
 msgid ""
 "A connection to the server could not be established.\n"
@@ -837,8 +845,8 @@ msgstr ""
 "Грешка %(a)s: %(b)s\n"
 "Моля, проверете настройките си и опитайте отново."
 
-#: fwbackups/operations/backup.py:641 fwbackups/operations/restore.py:186
-#: fwbackups/ui/__init__.py:1521
+#: fwbackups/operations/backup.py:704 fwbackups/operations/restore.py:208
+#: fwbackups/ui/restore.py:135
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
@@ -849,7 +857,7 @@ msgstr ""
 "%s\n"
 "Моля, проверете настройките си и опитайте отново."
 
-#: fwbackups/operations/backup.py:645
+#: fwbackups/operations/backup.py:708
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
@@ -857,28 +865,28 @@ msgstr ""
 "Местоназначението за архивиране не беше намерено или не може да се записва в "
 "него поради недостатъчни права."
 
-#: fwbackups/operations/backup.py:650
+#: fwbackups/operations/backup.py:713
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr "Свързването със SFTP сървър {RemoteHost} бе неуспешно:"
 
-#: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
+#: fwbackups/operations/backup.py:774 fwbackups/operations/backup.py:1197
 #, python-format
 msgid "Starting subprocess with PID %s"
 msgstr "Стартиране на подпроцес с PID %s"
 
-#: fwbackups/operations/backup.py:715
+#: fwbackups/operations/backup.py:790
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
 msgstr "Подпроцесът с PID %(a)s завърши със статус %(b)s"
 
-#: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
+#: fwbackups/operations/backup.py:794 fwbackups/operations/backup.py:1213
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
 msgstr "Процесът завърши със статус %(a)s. Грешки: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
-#: fwbackups/operations/backup.py:723
+#: fwbackups/operations/backup.py:798
 #, python-format
 msgid ""
 "The backup command succeeded, but printed these messages:\n"
@@ -888,28 +896,34 @@ msgstr ""
 "съобщения:\n"
 "%s"
 
-#: fwbackups/operations/backup.py:733
+#: fwbackups/operations/backup.py:808
 #, python-format
 msgid "%(status)s (%(count)i times)"
 msgstr "%(status)s (%(count)i пъти)"
 
-#: fwbackups/operations/backup.py:736
+#: fwbackups/operations/backup.py:811
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
 msgstr "Изходен статус на %(tool)s: %(statuses)s"
 
-#: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
-#: fwbackups/operations/backup.py:796
+#: fwbackups/operations/backup.py:828
+#, fuzzy, python-format
+#| msgid "The destination folder `%(a)s' could not be created: %(b)s"
+msgid "The temporary folder `%(folder)s' can't be used: %(error)s"
+msgstr "Целевата папка „%(a)s“ не можа да бъде създадена: %(b)s"
+
+#: fwbackups/operations/backup.py:842 fwbackups/operations/backup.py:853
+#: fwbackups/operations/backup.py:877
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr "Създаване на резервно копие на път %(a)i/%(b)i: %(c)s"
 
-#: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
+#: fwbackups/operations/backup.py:843 fwbackups/operations/backup.py:854
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr "Изпълнение на команда: nice -n %(a)i %(b)s %(c)s"
 
-#: fwbackups/operations/backup.py:771
+#: fwbackups/operations/backup.py:852
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
@@ -918,7 +932,7 @@ msgstr ""
 "Използване на %s: всички пътища трябва да се архивират наведнъж - известията "
 "за напредъка ще бъдат деактивирани."
 
-#: fwbackups/operations/backup.py:781
+#: fwbackups/operations/backup.py:862
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
@@ -927,15 +941,7 @@ msgstr ""
 "Установена е връзка със SFTP сървър {RemoteHost}; резервното копиране на "
 "пътищата се извършва директно на отдалечения хост."
 
-#: fwbackups/operations/backup.py:812
-msgid ""
-"It is not a file or folder, or the folder for it could not be created on the "
-"server."
-msgstr ""
-"Не е файл или папка, или папката за него не може да бъде създадена на "
-"сървъра."
-
-#: fwbackups/operations/backup.py:816
+#: fwbackups/operations/backup.py:884 fwbackups/operations/backup.py:905
 #, python-format
 msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
@@ -944,8 +950,16 @@ msgstr ""
 "Не бе възможно качването на целия път „%(a)s“ към сървъра:\n"
 "%(b)s"
 
+#: fwbackups/operations/backup.py:901
+msgid ""
+"It is not a file or folder, or the folder for it could not be created on the "
+"server."
+msgstr ""
+"Не е файл или папка, или папката за него не може да бъде създадена на "
+"сървъра."
+
 #. Not an error: some servers don't support it, and no data is missing
-#: fwbackups/operations/backup.py:829
+#: fwbackups/operations/backup.py:918
 #, python-format
 msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
@@ -954,20 +968,20 @@ msgstr ""
 "Не можаха да се запазят правата или датата на %(count)i файла или папки на "
 "сървъра. Първият: %(error)s"
 
-#: fwbackups/operations/backup.py:831
+#: fwbackups/operations/backup.py:920
 #, python-format
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
-"Качени са %(files)i файла на сървъра: изпратени %(local)s, получени %(remote)"
-"s"
+"Качени са %(files)i файла на сървъра: изпратени %(local)s, получени "
+"%(remote)s"
 
-#: fwbackups/operations/backup.py:849
+#: fwbackups/operations/backup.py:938
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr "Изпълнение на команда: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
-#: fwbackups/operations/backup.py:863
+#: fwbackups/operations/backup.py:952
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
@@ -976,38 +990,38 @@ msgstr ""
 "Не бе възможно изпращането на архива с резервно копие към отдалечения "
 "сървър, защото временната дестинация „{dest}“ не бе намерена"
 
-#: fwbackups/operations/backup.py:866
+#: fwbackups/operations/backup.py:955
 msgid "Sending files to server via SFTP"
 msgstr "Изпращане на файлове към сървъра чрез SFTP"
 
-#: fwbackups/operations/backup.py:874
+#: fwbackups/operations/backup.py:963
 msgid "The destination folder on the server could not be used."
 msgstr "Папката дестинация на сървъра не можа да бъде използвана."
 
-#: fwbackups/operations/backup.py:875
+#: fwbackups/operations/backup.py:964
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
 msgstr "Архивът е качен на сървъра: изпратени %(local)s, получени %(remote)s"
 
 #. the uploaded file is cut off
-#: fwbackups/operations/backup.py:884
+#: fwbackups/operations/backup.py:973
 #, python-format
 msgid "Could not upload the archive to the server: %s"
 msgstr "Архивът не можа да бъде качен на сървъра: %s"
 
-#: fwbackups/operations/backup.py:897
+#: fwbackups/operations/backup.py:986
 msgid "This function is designed to be subclassed"
 msgstr "Тази функция е предназначена да бъде наследявана"
 
-#: fwbackups/operations/backup.py:908
+#: fwbackups/operations/backup.py:997
 msgid "Starting one-time backup operation"
 msgstr "Стартиране на еднократна операция по архивиране"
 
-#: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
+#: fwbackups/operations/backup.py:1052 fwbackups/operations/backup.py:1372
 msgid "There are no paths to backup!"
 msgstr "Няма пътища за архивиране!"
 
-#: fwbackups/operations/backup.py:988
+#: fwbackups/operations/backup.py:1077
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
@@ -1015,21 +1029,21 @@ msgstr ""
 "Друго еднократно архивиране към тази дестинация беше стартирано в същата "
 "минута. Моля, опитайте отново след минута."
 
-#: fwbackups/operations/backup.py:1012
+#: fwbackups/operations/backup.py:1101
 msgid "Finished one-time backup"
 msgstr "Еднократното архивиране завърши"
 
 #. Execute the command
-#: fwbackups/operations/backup.py:1105
+#: fwbackups/operations/backup.py:1194
 #, python-format
 msgid "Executing '%s' command"
 msgstr "Изпълнение на командата „%s“"
 
-#: fwbackups/operations/backup.py:1123
+#: fwbackups/operations/backup.py:1212
 msgid "Command returned with a non-zero exit status!"
 msgstr "Командата върна ненулев код за изход!"
 
-#: fwbackups/operations/backup.py:1142
+#: fwbackups/operations/backup.py:1231
 #, python-format
 msgid ""
 "Could not check if another backup of this set is running, so incomplete "
@@ -1038,60 +1052,67 @@ msgstr ""
 "Не можа да се провери дали друго архивиране на този набор се изпълнява, така "
 "че незавършените архиви няма да бъдат изчистени: %s"
 
-#: fwbackups/operations/backup.py:1165
+#: fwbackups/operations/backup.py:1254
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr "Премахване на стар архив „%s“"
 
-#: fwbackups/operations/backup.py:1177
+#: fwbackups/operations/backup.py:1266
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr "Премахване на стар архив „%(a)s“ на %(b)s"
 
-#: fwbackups/operations/backup.py:1235
+#: fwbackups/operations/backup.py:1325
 #, python-format
 msgid "Updating the previous backup `%s'"
 msgstr "Актуализиране на предишното резервно копие „%s“"
 
-#: fwbackups/operations/backup.py:1239
+#: fwbackups/operations/backup.py:1329
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
 msgstr "Продължаване на незавършения архив „%s“"
 
 #. the backup itself is fine
-#: fwbackups/operations/backup.py:1254
+#: fwbackups/operations/backup.py:1344
 #, python-format
 msgid "Could not remove old backups: %s"
 msgstr "Старите архиви не можаха да бъдат премахнати: %s"
 
-#: fwbackups/operations/backup.py:1256
+#: fwbackups/operations/backup.py:1346
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr "Стари архиви: %(removed)i премахнати, %(kept)i запазени"
 
-#: fwbackups/operations/backup.py:1269
+#: fwbackups/operations/backup.py:1359
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
 "Друго архивиране на набор „%s“ вече се изпълнява, затова това беше "
 "пропуснато."
 
-#: fwbackups/operations/backup.py:1336
+#: fwbackups/operations/backup.py:1426
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr "Стартиране на автоматична операция по архивиране на набор „%s“"
 
-#: fwbackups/operations/backup.py:1373
+#: fwbackups/operations/backup.py:1463
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr "Приключи автоматичната операция по архивиране на набор „%s“"
 
-#: fwbackups/operations/restore.py:92
+#: fwbackups/operations/restore.py:93
 msgid "Starting restore operation"
 msgstr "Стартиране на операция по възстановяване"
 
+#: fwbackups/operations/restore.py:109
+#, python-format
+msgid ""
+"Not restoring the folder `%s', because it is only for information. You can "
+"still open it in the backup."
+msgstr ""
+
 #. Not an error: some filesystems don't support it, and no data is missing
-#: fwbackups/operations/restore.py:126
+#: fwbackups/operations/restore.py:149
 #, python-format
 msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
@@ -1100,7 +1121,7 @@ msgstr ""
 "Не можаха да се възстановят правата или датата на %(count)i файла или папки. "
 "Първият: %(error)s"
 
-#: fwbackups/operations/restore.py:149
+#: fwbackups/operations/restore.py:172
 #, python-format
 msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
@@ -1110,20 +1131,20 @@ msgstr ""
 "компютъра ви. Изберете друга, например папка във вашата домашна папка."
 
 #. check if server settings are OK
-#: fwbackups/operations/restore.py:158
+#: fwbackups/operations/restore.py:181
 msgid "Attempting to connect to server"
 msgstr "Опит за свързване със сървъра"
 
-#: fwbackups/operations/restore.py:201
+#: fwbackups/operations/restore.py:223
 #, python-format
 msgid "Restoring to: local folder on %s"
 msgstr "Възстановяване към: локална папка на %s"
 
-#: fwbackups/operations/restore.py:204
+#: fwbackups/operations/restore.py:226
 msgid "Receiving files from server"
 msgstr "Получаване на файлове от сървъра"
 
-#: fwbackups/operations/restore.py:220
+#: fwbackups/operations/restore.py:242
 #, python-format
 msgid "Could not receive file from server: %s"
 msgstr "Файлът не можа да бъде получен от сървъра: %s"
@@ -1131,28 +1152,28 @@ msgstr "Файлът не можа да бъде получен от сървъ�
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
-#: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
+#: fwbackups/operations/restore.py:247 fwbackups/operations/restore.py:301
 msgid "Finished restore operation"
 msgstr "Операцията по възстановяване завърши"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:235
+#: fwbackups/operations/restore.py:257
 #, python-format
 msgid "Source `%s' is not a file or folder!"
 msgstr "Източникът „%s“ не е файл или папка!"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:242
+#: fwbackups/operations/restore.py:264
 #, python-format
 msgid "Source `%s' is not an archive!"
 msgstr "Източникът „%s“ не е архив!"
 
-#: fwbackups/operations/restore.py:246
+#: fwbackups/operations/restore.py:268
 #, python-format
 msgid "Source `%s' is not a folder"
 msgstr "Източникът „%s“ не е папка"
 
-#: fwbackups/operations/restore.py:259
+#: fwbackups/operations/restore.py:281
 #, python-format
 msgid ""
 "Some files or folders could not be restored:\n"
@@ -1161,14 +1182,14 @@ msgstr ""
 "Някои файлове или папки не можаха да бъдат възстановени:\n"
 "%s"
 
-#: fwbackups/operations/restore.py:275
+#: fwbackups/operations/restore.py:297
 #, python-format
 msgid "Traceback: %s"
 msgstr "Трасиране: %s"
 
 #. Not a name that a folder can contain. A malicious server could use
 #. one like `../name' to write outside of the folder to restore to.
-#: fwbackups/sftp.py:226
+#: fwbackups/sftp.py:216
 #, python-format
 msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
@@ -1177,80 +1198,89 @@ msgstr ""
 "Сървърът изпрати небезопасно име на файл „%(name)s“ за папка „%(folder)s“. "
 "Не беше възстановен."
 
-#: fwbackups/sftp.py:486
+#: fwbackups/sftp.py:476
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
 msgstr "„%s“ не е файл, папка или връзка! Прескача се."
 
-#. paramiko raises many kinds for a malformed file
-#: fwbackups/sshconfig.py:70
+#. by shutdown()
+#: fwbackups/sshclient.py:60 fwbackups/sshclient.py:127
+#, fuzzy
+#| msgid "fwbackups is working"
+msgid "fwbackups is closing"
+msgstr "fwbackups работи"
+
+#: fwbackups/sshclient.py:233
+#, python-format
+msgid "Only %(a)s of %(b)s bytes arrived on the server"
+msgstr ""
+
+#: fwbackups/sshclient.py:286
+msgid ""
+"The key of the server is not the one in your known_hosts file. Someone may "
+"be pretending to be the server, or it was installed again."
+msgstr ""
+
+#: fwbackups/sshconfig.py:52
+#, fuzzy, python-format
+#| msgid "Invalid set name"
+msgid "Invalid port: %s"
+msgstr "Невалидно име на набора"
+
+#: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
 msgstr "SSH конфигурацията %(a)s се игнорира, не можа да бъде прочетена: %(b)s"
 
-#: fwbackups/sshconfig.py:102
-#, python-format
-msgid "Ignoring the invalid port `%(a)s' for %(b)s in the SSH configuration"
-msgstr "Невалидният порт „%(a)s“ за %(b)s в SSH конфигурацията се игнорира"
-
-#: fwbackups/sshconfig.py:125
-#, python-format
-msgid ""
-"fwbackups does not support these options in the SSH configuration for %(a)s "
-"and connects without them: %(b)s"
-msgstr ""
-"fwbackups не поддържа тези опции в SSH конфигурацията за %(a)s и се свързва "
-"без тях: %(b)s"
-
-#: fwbackups/sshconfig.py:131
+#: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
 msgstr "SSH конфигурацията е приложена за %(a)s: свързване с %(b)s, порт %(c)s"
 
-#: fwbackups/ui/__init__.py:252
+#: fwbackups/ui/__init__.py:274
 #, python-format
 msgid "<b>Welcome</b>, %s"
 msgstr "<b>Добре дошли</b>, %s"
 
-#. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
+#. done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
-#: fwbackups/ui/__init__.py:255 fwbackups/ui/__init__.py:1236
-#: fwbackups/ui/__init__.py:1340 fwbackups/ui/__init__.py:1700
+#: fwbackups/ui/__init__.py:277 fwbackups/ui/__init__.py:1141
+#: fwbackups/ui/onetime.py:135 fwbackups/ui/restore.py:314
 msgid "Idle"
 msgstr "Бездействие"
 
 #. Default progressbars...
-#: fwbackups/ui/__init__.py:260 fwbackups/ui/__init__.py:1235
+#: fwbackups/ui/__init__.py:282 fwbackups/ui/__init__.py:1140
 msgid "Click 'Backup Set Now' to begin"
 msgstr "Натиснете „Архивирай набора сега“, за да започнете"
 
-#: fwbackups/ui/__init__.py:261
+#: fwbackups/ui/__init__.py:283
 msgid "Click 'Start Backup' to begin"
 msgstr "Натиснете „Старт на архивиране“, за да започнете"
 
-#: fwbackups/ui/__init__.py:262
+#: fwbackups/ui/__init__.py:284
 msgid "Click 'Start Restore' to begin"
 msgstr "Натиснете „Старт на възстановяване“, за да започнете"
 
-#: fwbackups/ui/__init__.py:286
+#: fwbackups/ui/__init__.py:307
 msgid "Could not setup the fwbackups configuration folder"
 msgstr "Не можа да се създаде конфигурационната папка на fwbackups"
 
-#: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
+#: fwbackups/ui/__init__.py:308 fwbackups/ui/__init__.py:343
 #, python-format
 msgid "The following error occured: %s"
 msgstr "Възникна следната грешка: %s"
 
-#: fwbackups/ui/__init__.py:294
+#: fwbackups/ui/__init__.py:315
 #, python-format
 msgid "Validation error: %s"
 msgstr "Грешка при проверка: %s"
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid "Preferences could not be read"
 msgstr "Предпочитанията не можаха да бъдат прочетени"
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid ""
 "The preferences file may be corrupted and could not be read by fwbackups. "
 "Would you like to initialize a new one from the default values? If not, "
@@ -1260,15 +1290,15 @@ msgstr ""
 "Желаете ли да инициализирате нов файл с настройки по подразбиране? Ако не, "
 "fwbackups ще спре работа."
 
-#: fwbackups/ui/__init__.py:324
+#: fwbackups/ui/__init__.py:342
 msgid "Could not setup the logger"
 msgstr "Не бе възможно да се настрои регистраторът"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid "Previous installation of fwbackups 1.42.x or older detected"
 msgstr "Открита е предишна инсталация на fwbackups 1.42.x или по-стара версия"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid ""
 "Because of certain major changes in fwbackups, your configuration must be "
 "imported manually. To do this, run fwbackups as the root user and select "
@@ -1285,21 +1315,21 @@ msgstr ""
 "изпълняват автоматично</b>.\n"
 "<i>Съвет: Конфигурацията от 1.42.x беше съхранена в /etc/fwbackups</i>."
 
-#: fwbackups/ui/__init__.py:352
+#: fwbackups/ui/__init__.py:370
 msgid "fwbackups administrator started"
 msgstr "Администраторът на fwbackups бе стартиран"
 
-#: fwbackups/ui/__init__.py:362
+#: fwbackups/ui/__init__.py:380
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
 "cron не беше открит на тази система; планираните резервни копия няма да се "
 "изпълняват"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid "Scheduled backups will not run"
 msgstr "Планираните резервни копия няма да се изпълняват"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid ""
 "A cron daemon was not found on your system. To use scheduled backups, "
 "install a cron service (such as cronie) from your package manager and enable "
@@ -1313,25 +1343,12 @@ msgstr ""
 "\n"
 "Все пак можете да изпълнявате резервни копия ръчно."
 
-#: fwbackups/ui/__init__.py:375
-msgid "Would you like to clean up the log file?"
-msgstr "Искате ли да изчистите лог файла?"
-
-#: fwbackups/ui/__init__.py:375
-#, python-format
-msgid ""
-"The log file is becoming large (%s). Would you like to clear it? This will "
-"permanently remove all entries from the log."
-msgstr ""
-"Лог файлът става голям (%s). Искате ли да го изчистите? Това ще премахне "
-"перманентно всички записи от лога."
-
 #. else the window would not open
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid "A backup of /etc/crontab could not be created"
 msgstr "Не можа да се създаде резервно копие на /etc/crontab"
 
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid ""
 "You may wish to edit /etc/crontab manually and remove any fwbackups-related "
 "lines."
@@ -1339,17 +1356,17 @@ msgstr ""
 "Може да желаете да редактирате /etc/crontab ръчно и да премахнете редовете, "
 "свързани с fwbackups."
 
-#: fwbackups/ui/__init__.py:501
+#: fwbackups/ui/__init__.py:513
 msgid "Could not create a backup of /etc/crontab; refusing to clean up."
 msgstr ""
 "Не бе възможно да се създаде резервно копие на /etc/crontab; изчистването е "
 "отказано."
 
-#: fwbackups/ui/__init__.py:503
+#: fwbackups/ui/__init__.py:515
 msgid "Cleaning up /etc/crontab from previous installation of fwbackups"
 msgstr "Изчистване на /etc/crontab от предишна инсталация на fwbackups"
 
-#: fwbackups/ui/__init__.py:510
+#: fwbackups/ui/__init__.py:522
 #, python-format
 msgid ""
 "fwbackups was unable to clean up the system crontab: %s. You may wish to "
@@ -1359,23 +1376,23 @@ msgstr ""
 "редактирате /etc/crontab ръчно и да премахнете редовете, свързани с "
 "fwbackups."
 
-#: fwbackups/ui/__init__.py:511
+#: fwbackups/ui/__init__.py:523
 msgid "Cleanup of the system crontab failed"
 msgstr "Изчистването на системния crontab бе неуспешно"
 
-#: fwbackups/ui/__init__.py:516
+#: fwbackups/ui/__init__.py:528
 msgid "Regenerating crontab"
 msgstr "Регенериране на crontab"
 
-#: fwbackups/ui/__init__.py:517
+#: fwbackups/ui/__init__.py:529
 msgid "Please wait... Regenerating crontab"
 msgstr "Моля, изчакайте... Регенериране на crontab"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid "Failed to schedule backups"
 msgstr "Неуспешно планиране на резервни копия"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid ""
 "A cron service was not found on your system, and fwbackups will be unable to "
 "schedule backups as a result.\n"
@@ -1387,16 +1404,16 @@ msgstr ""
 "отново."
 
 #. Writing without knowing the current entries would discard them
-#: fwbackups/ui/__init__.py:528
+#: fwbackups/ui/__init__.py:540
 #, python-brace-format
 msgid "Unable to read the crontab: {error}"
 msgstr "Не може да се прочете crontab: {error}"
 
-#: fwbackups/ui/__init__.py:529
+#: fwbackups/ui/__init__.py:541
 msgid "Error reading the crontab"
 msgstr "Грешка при четене на crontab"
 
-#: fwbackups/ui/__init__.py:530
+#: fwbackups/ui/__init__.py:542
 msgid ""
 "The backup schedule was not updated, because the current crontab could not "
 "be read. Your existing crontab entries were not changed.\n"
@@ -1409,12 +1426,12 @@ msgstr ""
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
-#: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
+#: fwbackups/ui/__init__.py:553 fwbackups/ui/__init__.py:554
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
 msgstr "Не можа да се анализира конфигурацията за набор '%s'"
 
-#: fwbackups/ui/__init__.py:543
+#: fwbackups/ui/__init__.py:555
 #, python-format
 msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
@@ -1423,7 +1440,7 @@ msgstr ""
 "Конфигурационният файл на набора '%s' не премина валидация, затова може да "
 "не бъде правилно планиран. Другите набори не са засегнати от тази грешка."
 
-#: fwbackups/ui/__init__.py:550
+#: fwbackups/ui/__init__.py:562
 #, python-format
 msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
@@ -1432,18 +1449,18 @@ msgstr ""
 "Вътрешна грешка: генерираният запис за набора '%s' не можа да бъде "
 "анализиран. Моля, подайте доклад за грешка."
 
-#: fwbackups/ui/__init__.py:553
+#: fwbackups/ui/__init__.py:565
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
 msgstr "Автоматизираните архиви за комплекта „%s“ не можаха да бъдат насрочени"
 
-#: fwbackups/ui/__init__.py:554
+#: fwbackups/ui/__init__.py:566
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
 "fwbackups не можа да регенерира запис в crontab, защото възникна грешка:\n"
 
-#: fwbackups/ui/__init__.py:555
+#: fwbackups/ui/__init__.py:567
 #, python-format
 msgid ""
 "%(a)s\n"
@@ -1457,17 +1474,17 @@ msgstr ""
 "%(b)s"
 
 #. After all is done, log an message
-#: fwbackups/ui/__init__.py:558
+#: fwbackups/ui/__init__.py:570
 #, python-format
 msgid "Saving set `%s' to the crontab"
 msgstr "Запазване на набор `%s' в crontab"
 
-#: fwbackups/ui/__init__.py:568
+#: fwbackups/ui/__init__.py:580
 #, python-format
 msgid "Unable to write new crontab: %s"
 msgstr "Неуспешно записване на нов crontab: %s"
 
-#: fwbackups/ui/__init__.py:572
+#: fwbackups/ui/__init__.py:584
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
@@ -1475,16 +1492,16 @@ msgstr ""
 "Беше възстановено резервно копие на crontab; последните промени в графика за "
 "архивиране не са запазени."
 
-#: fwbackups/ui/__init__.py:574
+#: fwbackups/ui/__init__.py:586
 #, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
 msgstr "Резервно копие на crontab не можа да бъде възстановено: {error}"
 
-#: fwbackups/ui/__init__.py:576
+#: fwbackups/ui/__init__.py:588
 msgid "Error saving backup schedule to crontab"
 msgstr "Грешка при запазване на графика за архивиране в crontab"
 
-#: fwbackups/ui/__init__.py:577
+#: fwbackups/ui/__init__.py:589
 msgid ""
 "Changes made to the backup schedule may not have been correctly saved. If "
 "you are using custom cron entry for a backup set, verify the values are "
@@ -1496,11 +1513,11 @@ msgstr ""
 "архивиране, проверете дали стойностите са валидни.\n"
 "\n"
 
-#: fwbackups/ui/__init__.py:584
+#: fwbackups/ui/__init__.py:596
 msgid "fwbackups is working"
 msgstr "fwbackups работи"
 
-#: fwbackups/ui/__init__.py:585
+#: fwbackups/ui/__init__.py:597
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
@@ -1508,65 +1525,60 @@ msgstr ""
 "В момента се изпълнява операция. Искате ли да я отмените и въпреки това да "
 "излезете?"
 
-#: fwbackups/ui/__init__.py:587
+#: fwbackups/ui/__init__.py:599
 msgid "Please wait... Canceling operations"
 msgstr "Моля, изчакайте... Отменяне на операциите"
 
-#: fwbackups/ui/__init__.py:600
+#: fwbackups/ui/__init__.py:607
 msgid "fwbackups detected more than one alive threads!"
 msgstr "fwbackups откри повече от една активна нишка!"
 
-#: fwbackups/ui/__init__.py:605
-#, python-format
-msgid "Closed dead Paramiko thread: %s"
-msgstr "Затворена неактивна нишка на Paramiko: %s"
-
 #. FIXME: Figure out how to kill other thread types. For now, just log.
-#: fwbackups/ui/__init__.py:608
+#: fwbackups/ui/__init__.py:610
 #, python-format
 msgid "Could not close thread %s!"
 msgstr "Нишката %s не можа да бъде затворена!"
 
-#: fwbackups/ui/__init__.py:609
+#: fwbackups/ui/__init__.py:611
 msgid "Please submit a bug report and include this message."
 msgstr "Моля, подайте доклад за грешка и включете това съобщение."
 
 #. Shutdown logging & quit the GTK mainloop
-#: fwbackups/ui/__init__.py:613
+#: fwbackups/ui/__init__.py:615
 msgid "fwbackups administrator closed"
 msgstr "Администраторът на fwbackups беше затворен"
 
-#: fwbackups/ui/__init__.py:624
+#: fwbackups/ui/__init__.py:625
 msgid "Creating thread"
 msgstr "Създаване на нишка"
 
-#: fwbackups/ui/__init__.py:625
+#: fwbackups/ui/__init__.py:626
 msgid "testConnection(): Creating thread"
 msgstr "testConnection(): Създаване на нишка"
 
-#: fwbackups/ui/__init__.py:628
+#: fwbackups/ui/__init__.py:629
 msgid "Attempting to connect"
 msgstr "Опит за свързване"
 
-#: fwbackups/ui/__init__.py:633
+#: fwbackups/ui/__init__.py:634
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
 msgstr "testConnection(): Нишката приключи с резултат %s"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 msgid "Success!"
 msgstr "Успех!"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
 msgstr "fwbackups успя да се свърже и удостовери на „%s“."
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 msgid "Remote destination is not usable"
 msgstr "Отдалечената дестинация не е използваема"
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 #, python-format
 msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
@@ -1575,11 +1587,11 @@ msgstr ""
 "Папката „%(a)s“ на „%(b)s“ или не съществува, или не е папка. Моля, "
 "проверете настройките си и опитайте отново."
 
-#: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
+#: fwbackups/ui/__init__.py:640 fwbackups/ui/restore.py:125
 msgid "Authentication failed"
 msgstr "Удостоверяването бе неуспешно"
 
-#: fwbackups/ui/__init__.py:639
+#: fwbackups/ui/__init__.py:640
 #, python-format
 msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
@@ -1588,150 +1600,144 @@ msgstr ""
 "Връзката с „%s“ беше установена, но удостоверяването неуспя. Моля, проверете "
 "потребителското име и паролата и опитайте отново."
 
-#: fwbackups/ui/__init__.py:641
+#: fwbackups/ui/__init__.py:642
 #, python-format
 msgid "The server '%s' is not responding"
 msgstr "Сървърът „%s“ не отговаря"
 
-#: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
+#: fwbackups/ui/__init__.py:642 fwbackups/ui/restore.py:129
 msgid "Please verify your settings and try again."
 msgstr "Моля, проверете настройките си и опитайте отново."
 
-#: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:644 fwbackups/ui/__init__.py:646
 #, python-format
 msgid "A connection to '%s' could not be established"
 msgstr "Връзка с „%s“ не можа да бъде установена"
 
-#: fwbackups/ui/__init__.py:643
+#: fwbackups/ui/__init__.py:644
 #, python-format
 msgid "Error %(a)s: %(b)s"
 msgstr "Грешка %(a)s: %(b)s"
 
-#: fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:646
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
 msgstr "Грешка: %s. Моля, проверете настройките си и опитайте отново."
 
-#: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
-#: fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:648 fwbackups/ui/restore.py:137
 msgid "Unexpected error"
 msgstr "Неочаквана грешка"
 
-#: fwbackups/ui/__init__.py:647
+#: fwbackups/ui/__init__.py:648
 msgid "An unknown error occurred while testing for connectivity."
 msgstr "Възникна неизвестна грешка при проверката на връзката."
 
-#: fwbackups/ui/__init__.py:660 fwbackups/ui/__init__.py:663
-#: fwbackups/ui/__init__.py:946 fwbackups/widgets.py:497
-#: fwbackups/widgets.py:500 fwbackups/widgets.py:618
+#: fwbackups/ui/__init__.py:661 fwbackups/ui/__init__.py:664
+#: fwbackups/ui/preferences.py:84 fwbackups/widgets.py:539
+#: fwbackups/widgets.py:542 fwbackups/widgets.py:660
 msgid "Choose file(s)"
 msgstr "Изберете файл(ове)"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552
 msgid "_Open"
 msgstr "_Отвори"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510 fwbackups/widgets.py:617
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552 fwbackups/widgets.py:659
 msgid "_Cancel"
 msgstr "_Отказ"
 
-#: fwbackups/ui/__init__.py:664
+#: fwbackups/ui/__init__.py:665
 msgid "Configuration files (*.conf)"
 msgstr "Конфигурационни файлове (*.conf)"
 
-#: fwbackups/ui/__init__.py:725
+#: fwbackups/ui/__init__.py:726
 msgid "File Exists"
 msgstr "Файлът съществува"
 
-#: fwbackups/ui/__init__.py:726
+#: fwbackups/ui/__init__.py:727
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
 msgstr "'%s.conf' вече съществува! Искате ли да го презапишете?"
 
-#: fwbackups/ui/__init__.py:732
+#: fwbackups/ui/__init__.py:733
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
 msgstr "Комплектът „%(a)s“ бе експортиран в „%(b)s“"
 
-#: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
+#: fwbackups/ui/__init__.py:738 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
 msgstr "Експортиране на набори"
 
-#: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
-#: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
-#: fwbackups/ui/__init__.py:1019 fwbackups/ui/__init__.py:1374
-#: fwbackups/ui/__init__.py:1377 fwbackups/widgets.py:508
-#: fwbackups/widgets.py:511
+#: fwbackups/ui/__init__.py:743 fwbackups/ui/__init__.py:746
+#: fwbackups/ui/__init__.py:932 fwbackups/ui/__init__.py:935
+#: fwbackups/ui/onetime.py:169 fwbackups/ui/onetime.py:172
+#: fwbackups/ui/preferences.py:87 fwbackups/widgets.py:550
+#: fwbackups/widgets.py:553
 msgid "Choose folder(s)"
 msgstr "Изберете папка(и)"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "Sets exported"
 msgstr "Комплектите са експортирани"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "The selected sets were exported successfully."
 msgstr "Избраните набори бяха експортирани успешно."
 
-#: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
-#: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:780 fwbackups/ui/__init__.py:1074
+#: fwbackups/ui/__init__.py:1091 fwbackups/ui/__init__.py:1158
+#: fwbackups/ui/__init__.py:1606
 msgid "No set has been selected"
 msgstr "Не е избран набор"
 
-#: fwbackups/ui/__init__.py:779
+#: fwbackups/ui/__init__.py:780
 msgid "You must select a set to duplicate."
 msgstr "Трябва да изберете набор за дублиране."
 
-#: fwbackups/ui/__init__.py:783
+#: fwbackups/ui/__init__.py:784
 msgid "_copy"
 msgstr "_копие"
 
-#: fwbackups/ui/__init__.py:890
+#: fwbackups/ui/__init__.py:867
 msgid "A feature-rich user backup program"
 msgstr "Богата на функции потребителска програма за резервни копия"
 
-#: fwbackups/ui/__init__.py:935
-#, python-format
-msgid "Resetting preference '%(a)s' to 0"
-msgstr "Нулиране на предпочитание „%(a)s“ до 0"
-
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
-#: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
-#: fwbackups/ui/__init__.py:1566 fwbackups/ui/__init__.py:1631
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2135
-#: fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:1529 fwbackups/ui/onetime.py:94
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:245
+#: fwbackups/ui/restore.py:281
 msgid "Missing information"
 msgstr "Липсваща информация"
 
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1305
-#: fwbackups/ui/__init__.py:1394 fwbackups/ui/__init__.py:1566
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1529
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:281
 msgid "Please fill in the Host, Username and Folder fields."
 msgstr "Моля, попълнете полетата Хост, Потребителско име и Папка."
 
-#: fwbackups/ui/__init__.py:1162
+#: fwbackups/ui/__init__.py:1074
 msgid "You must select a set to edit."
 msgstr "Трябва да изберете набор за редактиране."
 
-#: fwbackups/ui/__init__.py:1179
+#: fwbackups/ui/__init__.py:1091
 msgid "You must select a set to remove."
 msgstr "Трябва да изберете набор за премахване."
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 #, python-format
 msgid "Delete backup set '%s'?"
 msgstr "Изтриване на набор за резервно копие „%s“?"
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 msgid ""
 "This action will permanently delete the backup set configuration. This "
 "action will not delete any existing backups, or files and folders associated "
@@ -1741,7 +1747,7 @@ msgstr ""
 "Това действие няма да изтрие съществуващи архиви, или файлове и папки, "
 "свързани с набора."
 
-#: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
+#: fwbackups/ui/__init__.py:1100 fwbackups/ui/__init__.py:1108
 #, python-format
 msgid ""
 "An error occured while removing set `%(a)s':\n"
@@ -1750,189 +1756,45 @@ msgstr ""
 "Възникна грешка при премахването на набор `%(a)s':\n"
 "%(b)s"
 
-#: fwbackups/ui/__init__.py:1189
+#: fwbackups/ui/__init__.py:1101
 #, python-format
 msgid "Could not remove backup set '%s'"
 msgstr "Наборът за резервно копие „%s“ не можа да бъде премахнат"
 
-#: fwbackups/ui/__init__.py:1197
+#: fwbackups/ui/__init__.py:1109
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
 msgstr ""
 "Графикът за автоматизирани архиви за комплекта „%s“ не можа да бъде премахнат"
 
-#: fwbackups/ui/__init__.py:1201
+#: fwbackups/ui/__init__.py:1113
 #, python-format
 msgid "Removing set `%s'"
 msgstr "Премахване на набор `%s'"
 
-#: fwbackups/ui/__init__.py:1211
-#, python-format
-msgid ""
-"An unexpected error occured while attempting to obtain the selected set:\n"
-"%s"
-msgstr ""
-"Възникна неочаквана грешка при опит за получаване на избрания набор:\n"
-"%s"
-
-#: fwbackups/ui/__init__.py:1253
+#: fwbackups/ui/__init__.py:1158
 msgid "You must select a set to restore."
 msgstr "Трябва да изберете набор за възстановяване."
 
-#: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
-msgid "Please fill in the Folder field."
-msgstr "Моля, попълнете полето Папка."
-
-#: fwbackups/ui/__init__.py:1418
-msgid "Log cleared"
-msgstr "Дневникът е изчистен"
-
-#: fwbackups/ui/__init__.py:1423
-msgid "Clear the old log entries?"
-msgstr "Да се изчистят ли старите записи в дневника?"
-
-#: fwbackups/ui/__init__.py:1424
-msgid "This action will permanently remove all log entries."
-msgstr "Това действие ще премахне за постоянно всички записи в дневника."
-
-#: fwbackups/ui/__init__.py:1442
-#, python-format
-msgid "Log saved to file `%s'"
-msgstr "Логът е запазен във файл `%s'"
-
-#: fwbackups/ui/__init__.py:1508
-msgid "Previous backups could not be found"
-msgstr "Предишните архиви не можаха да бъдат намерени"
-
-#: fwbackups/ui/__init__.py:1509
-#, python-format
-msgid "The destination folder for set '%s' was not found."
-msgstr "Целевата папка за набор '%s' не беше намерена."
-
-#: fwbackups/ui/__init__.py:1512
-#, python-format
-msgid ""
-"fwbackups was unable to authenticate on the remote server. Please verify the "
-"username and password for set '%s' and try again."
-msgstr ""
-"fwbackups не успя да се удостовери на отдалечения сървър. Моля, проверете "
-"потребителското име и паролата за набора '%s' и опитайте отново."
-
-#: fwbackups/ui/__init__.py:1514
-msgid "Remote server is not responding"
-msgstr "Отдалеченият сървър не отговаря"
-
-#: fwbackups/ui/__init__.py:1517 fwbackups/ui/__init__.py:1520
-msgid "Connection failed"
-msgstr "Връзката бе неуспешна"
-
-#: fwbackups/ui/__init__.py:1518
-#, python-format
-msgid ""
-"A connection to the server could not be established:\n"
-"Error %(a)s: %(b)s\n"
-"Please verify your settings and try again."
-msgstr ""
-"Не можа да се установи връзка със сървъра:\n"
-"Грешка %(a)s: %(b)s\n"
-"Моля, проверете настройките си и опитайте отново."
-
-#: fwbackups/ui/__init__.py:1535
-#, python-format
-msgid ""
-"Error obtaining file listing in destination %(a)s:\n"
-"%(b)s"
-msgstr ""
-"Грешка при получаване на списъка с файлове в местоназначение %(a)s:\n"
-"%(b)s"
-
-#: fwbackups/ui/__init__.py:1536
-#, python-format
-msgid "Could not get a list of old backups for set '%s'"
-msgstr "Не можа да се получи списък със стари резервни копия за набор „%s“"
-
-#: fwbackups/ui/__init__.py:1536
-msgid ""
-"If the destination is on removable media such as an external hard disk, "
-"please attach it and try again."
-msgstr ""
-"Ако местоназначението е на преносим носител, като например външен твърд "
-"диск, моля, свържете го и опитайте отново."
-
-#. We can't start a restore if there are no set dates
-#: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
-#: fwbackups/ui/__init__.py:1640
-msgid "No backups found"
-msgstr "Не са намерени архиви"
-
-#. finished with errors
-#: fwbackups/ui/__init__.py:1546
-#, python-format
-msgid "%(date)s - %(engine)s (partial)"
-msgstr "%(date)s - %(engine)s (частично)"
-
-#: fwbackups/ui/__init__.py:1631
-msgid "Please select a backup date."
-msgstr "Моля, изберете дата на архивиране."
-
-#: fwbackups/ui/__init__.py:1640
-#, python-format
-msgid ""
-"The backup set '%s' does not have any stored backups yet! Choose another "
-"set, or alternatively choose a different restore source."
-msgstr ""
-"Наборът за архивиране '%s' все още няма съхранени архиви! Изберете друг "
-"набор, или алтернативно изберете друг източник за възстановяване."
-
-#: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
-msgid "Restore source"
-msgstr "Източник на възстановяване"
-
-#: fwbackups/ui/__init__.py:1647
-msgid "Please enter the location of the local archive."
-msgstr "Моля, въведете местоположението на локалния архив."
-
-#: fwbackups/ui/__init__.py:1650
-msgid "Wrong file type"
-msgstr "Грешен тип файл"
-
-#: fwbackups/ui/__init__.py:1651
-msgid ""
-"The file you selected is not a supported archive.\n"
-"Supported archives types are tar with no, gzip or bzip2 compression."
-msgstr ""
-"Избраният от вас файл не е поддържан архив.\n"
-"Поддържаните типове архиви са tar без компресия, с gzip или bzip2 компресия."
-
-#: fwbackups/ui/__init__.py:1658
-msgid "Please enter the location of the local folder."
-msgstr "Моля, въведете местоположението на локалната папка."
-
-#: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
-#: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
-#: fwbackups/ui/__init__.py:1740 fwbackups/ui/__init__.py:1743
-msgid "Select a Folder"
-msgstr "Избор на папка"
-
-#: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1168 fwbackups/ui/__init__.py:1171
 msgid "Invalid set name"
 msgstr "Невалидно име на набора"
 
-#: fwbackups/ui/__init__.py:1757
+#: fwbackups/ui/__init__.py:1168
 msgid "Please enter a set name."
 msgstr "Моля, въведете име на набора."
 
-#: fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1171
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr "'temporary_name' е запазено име. Моля, изберете друго име за набора."
 
-#: fwbackups/ui/__init__.py:1764
+#: fwbackups/ui/__init__.py:1175
 #, python-format
 msgid "Overwrite settings for set '%s'?"
 msgstr "Да се презапишат ли настройките за набор „%s“?"
 
-#: fwbackups/ui/__init__.py:1765
+#: fwbackups/ui/__init__.py:1176
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
@@ -1940,41 +1802,45 @@ msgstr ""
 "Това ще презапише запазените настройки с текущите. Сигурни ли сте, че искате "
 "да продължите?"
 
-#: fwbackups/ui/__init__.py:1876
+#: fwbackups/ui/__init__.py:1287
 msgid "Error parsing configuration file"
 msgstr "Грешка при анализ на конфигурационния файл"
 
-#: fwbackups/ui/__init__.py:1877
+#: fwbackups/ui/__init__.py:1288
 msgid "fwbackups will using the default times instead."
 msgstr "fwbackups ще използва стандартните часове вместо това."
 
-#: fwbackups/ui/__init__.py:1890
+#: fwbackups/ui/__init__.py:1301
 #, python-format
 msgid "Unknown destination type `%s'"
 msgstr "Неизвестен тип местоназначение „%s“"
 
-#: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
+#: fwbackups/ui/__init__.py:1487 fwbackups/widgets.py:631
 msgid "Parsing configuration files"
 msgstr "Анализиране на конфигурационните файлове"
 
-#: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
+#: fwbackups/ui/__init__.py:1502 fwbackups/widgets.py:637
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
 "Отказ за анализ на файла `%s': конфигурационните файлове трябва да завършват "
 "на `.conf'"
 
-#: fwbackups/ui/__init__.py:2158
+#: fwbackups/ui/__init__.py:1523 fwbackups/ui/onetime.py:94
+msgid "Please fill in the Folder field."
+msgstr "Моля, попълнете полето Папка."
+
+#: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
 msgstr "Комплектът „%(a)s“ не можа да бъде запазен: %(b)s"
 
-#: fwbackups/ui/__init__.py:2159
+#: fwbackups/ui/__init__.py:1547
 #, python-format
 msgid "Could not save set '%s'"
 msgstr "Комплектът „%s“ не можа да бъде запазен"
 
-#: fwbackups/ui/__init__.py:2160
+#: fwbackups/ui/__init__.py:1548
 #, python-format
 msgid ""
 "Your changes were not saved and the previous settings were kept. The "
@@ -1985,26 +1851,26 @@ msgstr ""
 "следната грешка:\n"
 "%s"
 
-#: fwbackups/ui/__init__.py:2172
+#: fwbackups/ui/__init__.py:1560
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
 msgstr "Преименуване на набора `%(a)s' на `%(b)s"
 
-#: fwbackups/ui/__init__.py:2174
+#: fwbackups/ui/__init__.py:1562
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
 msgstr "Преименуването на набор `%(a)s' на `%(b)s бе неуспешно: %(c)s"
 
-#: fwbackups/ui/__init__.py:2175
+#: fwbackups/ui/__init__.py:1563
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgstr "Не можа да се преименува наборът '%(a)s' на '%(b)s'"
 
-#: fwbackups/ui/__init__.py:2181
+#: fwbackups/ui/__init__.py:1569
 msgid "Error creating the automated backup schedules"
 msgstr "Грешка при създаването на автоматизираните графици за архивиране"
 
-#: fwbackups/ui/__init__.py:2182
+#: fwbackups/ui/__init__.py:1570
 #, python-format
 msgid ""
 "The crontab could not be written because an error occured:\n"
@@ -2014,103 +1880,44 @@ msgstr ""
 "%s"
 
 #. creating a set
-#: fwbackups/ui/__init__.py:2184
+#: fwbackups/ui/__init__.py:1572
 #, python-format
 msgid "Creating set `%s'"
 msgstr "Създаване на набор `%s'"
 
 #. editing a set
-#: fwbackups/ui/__init__.py:2188
+#: fwbackups/ui/__init__.py:1576
 #, python-format
 msgid "Saving changes to set `%s'"
 msgstr "Запазване на промените в набор `%s'"
 
-#: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr "[%(a)i/%(b)i] Архивиране: %(c)s"
-
-#: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr "[%(a)i/%(b)i] Архивиране на файлове... Моля, изчакайте"
-
-#: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
-msgid "Cleaning old backups"
-msgstr "Изчистване на старите архиви"
-
-#: fwbackups/ui/__init__.py:2231 fwbackups/ui/__init__.py:2400
-msgid "Sending files to remote server"
-msgstr "Изпращане на файлове към отдалечен сървър"
-
-#: fwbackups/ui/__init__.py:2233 fwbackups/ui/__init__.py:2402
-msgid "Executing user command"
-msgstr "Изпълнение на потребителска команда"
-
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:1606
 msgid "You must select to initiate a manual set backup."
 msgstr "Трябва да изберете набор, за да започнете ръчно архивиране."
 
-#: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
-#: fwbackups/ui/__init__.py:2508
-msgid "Initializing"
-msgstr "Инициализиране"
-
-#: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
+#: fwbackups/ui/__init__.py:1618 fwbackups/ui/onetime.py:263
 msgid "Backup started"
 msgstr "Архивирането започна"
 
-#: fwbackups/ui/__init__.py:2249
+#: fwbackups/ui/__init__.py:1619
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
 msgstr "Стартиране на операция по архивиране на набор '%(a)s'"
 
-#: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
-#: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
-#: fwbackups/ui/__init__.py:2513 fwbackups/ui/__init__.py:2578
-msgid "Please wait..."
-msgstr "Моля, изчакайте..."
-
-#: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
-#: fwbackups/ui/__init__.py:2518
-msgid "Working"
-msgstr "Работи"
-
-#. error
-#: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
-#: fwbackups/ui/__init__.py:2442 fwbackups/ui/__init__.py:2467
-#: fwbackups/ui/__init__.py:2533 fwbackups/ui/__init__.py:2559
-msgid "<span color=\"Red\">Error</span>"
-msgstr "<span color=\"Red\">Грешка</span>"
-
-#: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
-#, python-format
-msgid "An error occurred while initializing the backup operation: %s"
-msgstr "Възникна грешка при инициализирането на операцията по архивиране: %s"
-
-#: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
-msgid "Error initializing backup"
-msgstr "Грешка при инициализиране на резервното копие"
-
-#: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
+#: fwbackups/ui/__init__.py:1621 fwbackups/ui/onetime.py:265
 msgid "Backup complete"
 msgstr "Резервното копие е завършено"
 
-#: fwbackups/ui/__init__.py:2297
+#: fwbackups/ui/__init__.py:1622
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
 msgstr "Автоматичната операция по архивиране на комплект „%(a)s“ приключи"
 
-#: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
-#: fwbackups/ui/__init__.py:2556
-msgid "<span color=\"dark green\">Operation complete</span>"
-msgstr "<span color=\"dark green\">Операцията е завършена</span>"
-
-#: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
+#: fwbackups/ui/__init__.py:1624 fwbackups/ui/onetime.py:267
 msgid "Error during backup"
 msgstr "Грешка по време на архивиране"
 
-#: fwbackups/ui/__init__.py:2302
+#: fwbackups/ui/__init__.py:1625
 #, python-format
 msgid ""
 "An error occured while performing the automatic backup operation of set "
@@ -2119,107 +1926,20 @@ msgstr ""
 "Възникна грешка при изпълнението на автоматичната операция по архивиране на "
 "комплект „%(a)s“"
 
-#: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
+#: fwbackups/ui/__init__.py:1627 fwbackups/ui/onetime.py:269
 msgid "Backup cancelled"
 msgstr "Архивирането е отменено"
 
-#: fwbackups/ui/__init__.py:2305
+#: fwbackups/ui/__init__.py:1628
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
 msgstr "Автоматичната операция по архивиране на комплект „%(a)s“ беше отменена"
 
-#: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
-#: fwbackups/ui/__init__.py:2567
-msgid "<span color=\"red\">Operation cancelled</span>"
-msgstr "<span color=\"red\">Операцията е отменена</span>"
-
-#: fwbackups/ui/__init__.py:2307 fwbackups/ui/__init__.py:2476
-#: fwbackups/ui/__init__.py:2568
-msgid "Operation cancelled"
-msgstr "Операцията е отменена"
-
-#: fwbackups/ui/__init__.py:2318 fwbackups/ui/__init__.py:2488
-#: fwbackups/ui/__init__.py:2579
-msgid "Cancelling..."
-msgstr "Отменяне..."
-
-#: fwbackups/ui/__init__.py:2413
-msgid "Starting a one-time backup operation"
-msgstr "Стартиране на еднократна операция по архивиране"
-
-#: fwbackups/ui/__init__.py:2464
-msgid "Finished the one-time backup operation"
-msgstr "Еднократната операция по архивиране приключи"
-
-#: fwbackups/ui/__init__.py:2469
-msgid "An error occured while performing the one-time backup operation"
-msgstr "Възникна грешка при изпълнението на еднократната операция по архивиране"
-
-#: fwbackups/ui/__init__.py:2474
-msgid "The one-time backup operation was cancelled"
-msgstr "Еднократната операция по архивиране беше отменена"
-
-#. no "current file" yet
-#: fwbackups/ui/__init__.py:2500
-msgid "Receiving files from remote server"
-msgstr "Получаване на файлове от отдалечен сървър"
-
-#. we have a 'current file'
-#: fwbackups/ui/__init__.py:2502
-#, python-format
-msgid "Restoring: %s"
-msgstr "Възстановяване: %s"
-
-#: fwbackups/ui/__init__.py:2510
-msgid "Restore started"
-msgstr "Възстановяването започна"
-
-#: fwbackups/ui/__init__.py:2510
-msgid "Starting a restore operation"
-msgstr "Стартиране на операция по възстановяване"
-
-#: fwbackups/ui/__init__.py:2529
-msgid "There was an error while performing the restore!"
-msgstr "Възникна грешка по време на възстановяването!"
-
-#: fwbackups/ui/__init__.py:2536
-#, python-format
-msgid "An error occurred while initializing the restore operation: %s"
-msgstr "Възникна грешка при инициализиране на операцията по възстановяване: %s"
-
-#: fwbackups/ui/__init__.py:2537
-msgid "Error initializing restore operation"
-msgstr "Грешка при инициализиране на операцията по възстановяване"
-
-#: fwbackups/ui/__init__.py:2555
-msgid "Restore finished"
-msgstr "Възстановяването завърши"
-
-#: fwbackups/ui/__init__.py:2555
-msgid "Finished the restore operation"
-msgstr "Операцията по възстановяване приключи"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "Error during restore"
-msgstr "Грешка по време на възстановяване"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "An error occured while performing the restore operation"
-msgstr "Възникна грешка при изпълнението на възстановяването"
-
-#: fwbackups/ui/__init__.py:2566
-msgid "Restore cancelled"
-msgstr "Възстановяването е отменено"
-
-#: fwbackups/ui/__init__.py:2566
-msgid "The restore operation was cancelled"
-msgstr "Операцията по възстановяване беше отменена"
-
-#: fwbackups/ui/gtk/BugReport.ui:69
+#: fwbackups/ui/gtk/BugReport.ui:70
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
 msgstr "<span size=\"larger\" weight=\"bold\">Съжаляваме!</span>"
 
-#: fwbackups/ui/gtk/BugReport.ui:81
+#: fwbackups/ui/gtk/BugReport.ui:82
 msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
@@ -2228,7 +1948,7 @@ msgstr ""
 "използвате програмата, но се препоръчва да я затворите и да отворите "
 "fwbackups отново."
 
-#: fwbackups/ui/gtk/BugReport.ui:117
+#: fwbackups/ui/gtk/BugReport.ui:118
 msgid "_Details"
 msgstr "_Подробности"
 
@@ -2246,7 +1966,7 @@ msgstr "Тип на местоназначението:"
 
 #: fwbackups/ui/gtk/backupset.ui:267 fwbackups/ui/gtk/backupset.ui:328
 #: fwbackups/ui/gtk/main.ui:607 fwbackups/ui/gtk/main.ui:693
-#: fwbackups/ui/gtk/restore.ui:202
+#: fwbackups/ui/gtk/restore.ui:203
 msgid "Folder:"
 msgstr "Папка:"
 
@@ -2255,27 +1975,27 @@ msgid "/folder"
 msgstr "/folder"
 
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
-#: fwbackups/ui/gtk/restore.ui:253
+#: fwbackups/ui/gtk/restore.ui:254
 msgid "Password, or passphrase of your SSH key"
 msgstr "Парола или идентификационна фраза на вашия SSH ключ"
 
 #: fwbackups/ui/gtk/backupset.ui:317 fwbackups/ui/gtk/main.ui:646
-#: fwbackups/ui/gtk/restore.ui:266
+#: fwbackups/ui/gtk/restore.ui:267
 msgid "Optional if set in ~/.ssh/config"
 msgstr "По избор, ако е зададено в ~/.ssh/config"
 
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
-#: fwbackups/ui/gtk/restore.ui:277
+#: fwbackups/ui/gtk/restore.ui:278
 msgid "Host:"
 msgstr "Хост:"
 
 #: fwbackups/ui/gtk/backupset.ui:351 fwbackups/ui/gtk/main.ui:669
-#: fwbackups/ui/gtk/restore.ui:289
+#: fwbackups/ui/gtk/restore.ui:290
 msgid "Username:"
 msgstr "Потребителско име:"
 
 #: fwbackups/ui/gtk/backupset.ui:363 fwbackups/ui/gtk/main.ui:681
-#: fwbackups/ui/gtk/restore.ui:301
+#: fwbackups/ui/gtk/restore.ui:302
 msgid "Password:"
 msgstr "Парола:"
 
@@ -2284,12 +2004,12 @@ msgid "_Test Settings"
 msgstr "_Тест на настройките"
 
 #: fwbackups/ui/gtk/backupset.ui:403 fwbackups/ui/gtk/main.ui:733
-#: fwbackups/ui/gtk/restore.ui:366
+#: fwbackups/ui/gtk/restore.ui:367
 msgid "Hide password"
 msgstr "Скриване на паролата"
 
 #: fwbackups/ui/gtk/backupset.ui:451 fwbackups/ui/gtk/main.ui:792
-#: fwbackups/ui/gtk/restore.ui:402
+#: fwbackups/ui/gtk/restore.ui:403
 msgid "Port:"
 msgstr "Порт:"
 
@@ -2576,7 +2296,7 @@ msgid "Overview"
 msgstr "Общ преглед"
 
 #: fwbackups/ui/gtk/main.ui:383 fwbackups/ui/gtk/main.ui:1138
-#: fwbackups/ui/gtk/restore.ui:583
+#: fwbackups/ui/gtk/restore.ui:584
 msgid "Status:"
 msgstr "Състояние:"
 
@@ -2608,7 +2328,7 @@ msgstr "Изключване от архивирането (разделени �
 msgid "<b>Advanced Options</b>"
 msgstr "<b>Разширени опции</b>"
 
-#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
+#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:595
 msgid "%s"
 msgstr "%s"
 
@@ -2652,31 +2372,31 @@ msgstr "Щракнете, за да нулирате съобщенията „�
 msgid "Preferences"
 msgstr "Предпочитания"
 
-#: fwbackups/ui/gtk/restore.ui:63
+#: fwbackups/ui/gtk/restore.ui:64
 msgid "Set:"
 msgstr "Набор:"
 
-#: fwbackups/ui/gtk/restore.ui:73
+#: fwbackups/ui/gtk/restore.ui:74
 msgid "Date:"
 msgstr "Дата:"
 
-#: fwbackups/ui/gtk/restore.ui:147
+#: fwbackups/ui/gtk/restore.ui:148
 msgid "Archive:"
 msgstr "Архив:"
 
-#: fwbackups/ui/gtk/restore.ui:242
+#: fwbackups/ui/gtk/restore.ui:243
 msgid "/"
 msgstr "/"
 
-#: fwbackups/ui/gtk/restore.ui:313
+#: fwbackups/ui/gtk/restore.ui:314
 msgid "Location:"
 msgstr "Местоположение:"
 
-#: fwbackups/ui/gtk/restore.ui:328
+#: fwbackups/ui/gtk/restore.ui:329
 msgid "Test Settings"
 msgstr "Тестване на настройките"
 
-#: fwbackups/ui/gtk/restore.ui:351
+#: fwbackups/ui/gtk/restore.ui:352
 msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
@@ -2685,15 +2405,15 @@ msgstr ""
 "след което ще го разопакова. Моля, уверете се, че има достатъчно свободно "
 "място на диска."
 
-#: fwbackups/ui/gtk/restore.ui:451
+#: fwbackups/ui/gtk/restore.ui:452
 msgid "Source type:"
 msgstr "Тип на източника:"
 
-#: fwbackups/ui/gtk/restore.ui:463
+#: fwbackups/ui/gtk/restore.ui:464
 msgid "Restore to:"
 msgstr "Възстановяване в:"
 
-#: fwbackups/ui/gtk/restore.ui:516
+#: fwbackups/ui/gtk/restore.ui:517
 msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
@@ -2701,69 +2421,360 @@ msgstr ""
 "Съвет: въвеждането на „/“ или избирането на „Файлова система“ ще възстанови "
 "файловете в оригиналните им местоположения."
 
-#: fwbackups/ui/gtk/restore.ui:542
+#: fwbackups/ui/gtk/restore.ui:543
 msgid "Restore Progress:"
 msgstr "Напредък на възстановяването:"
 
-#: fwbackups/ui/gtk/restore.ui:660
+#: fwbackups/ui/gtk/restore.ui:661
 msgid "_Finish"
 msgstr "_Завърши"
 
-#: fwbackups/ui/gtk/restore.ui:673
+#: fwbackups/ui/gtk/restore.ui:674
 msgid "Restore Files"
 msgstr "Възстановяване на файлове"
 
-#: fwbackups/widgets.py:158
+#: fwbackups/ui/log.py:46
+msgid "Would you like to clean up the log file?"
+msgstr "Искате ли да изчистите лог файла?"
+
+#: fwbackups/ui/log.py:46
+#, python-format
+msgid ""
+"The log file is becoming large (%s). Would you like to clear it? This will "
+"permanently remove all entries from the log."
+msgstr ""
+"Лог файлът става голям (%s). Искате ли да го изчистите? Това ще премахне "
+"перманентно всички записи от лога."
+
+#: fwbackups/ui/log.py:70
+msgid "Log cleared"
+msgstr "Дневникът е изчистен"
+
+#: fwbackups/ui/log.py:75
+msgid "Clear the old log entries?"
+msgstr "Да се изчистят ли старите записи в дневника?"
+
+#: fwbackups/ui/log.py:76
+msgid "This action will permanently remove all log entries."
+msgstr "Това действие ще премахне за постоянно всички записи в дневника."
+
+#: fwbackups/ui/log.py:94
+#, python-format
+msgid "Log saved to file `%s'"
+msgstr "Логът е запазен във файл `%s'"
+
+#: fwbackups/ui/onetime.py:263
+msgid "Starting a one-time backup operation"
+msgstr "Стартиране на еднократна операция по архивиране"
+
+#: fwbackups/ui/onetime.py:266
+msgid "Finished the one-time backup operation"
+msgstr "Еднократната операция по архивиране приключи"
+
+#: fwbackups/ui/onetime.py:268
+msgid "An error occured while performing the one-time backup operation"
+msgstr ""
+"Възникна грешка при изпълнението на еднократната операция по архивиране"
+
+#: fwbackups/ui/onetime.py:270
+msgid "The one-time backup operation was cancelled"
+msgstr "Еднократната операция по архивиране беше отменена"
+
+#: fwbackups/ui/operations.py:121
+msgid "Initializing"
+msgstr "Инициализиране"
+
+#: fwbackups/ui/operations.py:126 fwbackups/ui/operations.py:177
+msgid "Please wait..."
+msgstr "Моля, изчакайте..."
+
+#: fwbackups/ui/operations.py:132
+msgid "Working"
+msgstr "Работи"
+
+#: fwbackups/ui/operations.py:147 fwbackups/ui/operations.py:163
+msgid "<span color=\"Red\">Error</span>"
+msgstr "<span color=\"Red\">Грешка</span>"
+
+#: fwbackups/ui/operations.py:161
+msgid "<span color=\"dark green\">Operation complete</span>"
+msgstr "<span color=\"dark green\">Операцията е завършена</span>"
+
+#: fwbackups/ui/operations.py:168
+msgid "<span color=\"red\">Operation cancelled</span>"
+msgstr "<span color=\"red\">Операцията е отменена</span>"
+
+#: fwbackups/ui/operations.py:169
+msgid "Operation cancelled"
+msgstr "Операцията е отменена"
+
+#: fwbackups/ui/operations.py:178
+msgid "Cancelling..."
+msgstr "Отменяне..."
+
+#: fwbackups/ui/operations.py:202
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up: %(c)s"
+msgstr "[%(a)i/%(b)i] Архивиране: %(c)s"
+
+#: fwbackups/ui/operations.py:205
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up files... Please wait"
+msgstr "[%(a)i/%(b)i] Архивиране на файлове... Моля, изчакайте"
+
+#: fwbackups/ui/operations.py:207
+msgid "Cleaning old backups"
+msgstr "Изчистване на старите архиви"
+
+#: fwbackups/ui/operations.py:209
+msgid "Sending files to remote server"
+msgstr "Изпращане на файлове към отдалечен сървър"
+
+#: fwbackups/ui/operations.py:211
+msgid "Executing user command"
+msgstr "Изпълнение на потребителска команда"
+
+#: fwbackups/ui/operations.py:221
+#, python-format
+msgid "An error occurred while initializing the backup operation: %s"
+msgstr "Възникна грешка при инициализирането на операцията по архивиране: %s"
+
+#: fwbackups/ui/operations.py:223
+msgid "Error initializing backup"
+msgstr "Грешка при инициализиране на резервното копие"
+
+#. no "current file" yet
+#: fwbackups/ui/operations.py:235
+msgid "Receiving files from remote server"
+msgstr "Получаване на файлове от отдалечен сървър"
+
+#. we have a 'current file'
+#: fwbackups/ui/operations.py:237
+#, python-format
+msgid "Restoring: %s"
+msgstr "Възстановяване: %s"
+
+#: fwbackups/ui/operations.py:244
+msgid "There was an error while performing the restore!"
+msgstr "Възникна грешка по време на възстановяването!"
+
+#: fwbackups/ui/operations.py:248
+#, python-format
+msgid "An error occurred while initializing the restore operation: %s"
+msgstr "Възникна грешка при инициализиране на операцията по възстановяване: %s"
+
+#: fwbackups/ui/operations.py:249
+msgid "Error initializing restore operation"
+msgstr "Грешка при инициализиране на операцията по възстановяване"
+
+#: fwbackups/ui/preferences.py:73
+#, python-format
+msgid "Resetting preference '%(a)s' to 0"
+msgstr "Нулиране на предпочитание „%(a)s“ до 0"
+
+#: fwbackups/ui/restore.py:122
+msgid "Previous backups could not be found"
+msgstr "Предишните архиви не можаха да бъдат намерени"
+
+#: fwbackups/ui/restore.py:123
+#, python-format
+msgid "The destination folder for set '%s' was not found."
+msgstr "Целевата папка за набор '%s' не беше намерена."
+
+#: fwbackups/ui/restore.py:126
+#, python-format
+msgid ""
+"fwbackups was unable to authenticate on the remote server. Please verify the "
+"username and password for set '%s' and try again."
+msgstr ""
+"fwbackups не успя да се удостовери на отдалечения сървър. Моля, проверете "
+"потребителското име и паролата за набора '%s' и опитайте отново."
+
+#: fwbackups/ui/restore.py:128
+msgid "Remote server is not responding"
+msgstr "Отдалеченият сървър не отговаря"
+
+#: fwbackups/ui/restore.py:131 fwbackups/ui/restore.py:134
+msgid "Connection failed"
+msgstr "Връзката бе неуспешна"
+
+#: fwbackups/ui/restore.py:132
+#, python-format
+msgid ""
+"A connection to the server could not be established:\n"
+"Error %(a)s: %(b)s\n"
+"Please verify your settings and try again."
+msgstr ""
+"Не можа да се установи връзка със сървъра:\n"
+"Грешка %(a)s: %(b)s\n"
+"Моля, проверете настройките си и опитайте отново."
+
+#: fwbackups/ui/restore.py:149
+#, python-format
+msgid ""
+"Error obtaining file listing in destination %(a)s:\n"
+"%(b)s"
+msgstr ""
+"Грешка при получаване на списъка с файлове в местоназначение %(a)s:\n"
+"%(b)s"
+
+#: fwbackups/ui/restore.py:150
+#, python-format
+msgid "Could not get a list of old backups for set '%s'"
+msgstr "Не можа да се получи списък със стари резервни копия за набор „%s“"
+
+#: fwbackups/ui/restore.py:150
+msgid ""
+"If the destination is on removable media such as an external hard disk, "
+"please attach it and try again."
+msgstr ""
+"Ако местоназначението е на преносим носител, като например външен твърд "
+"диск, моля, свържете го и опитайте отново."
+
+#. We can't start a restore if there are no set dates
+#: fwbackups/ui/restore.py:157 fwbackups/ui/restore.py:253
+#: fwbackups/ui/restore.py:254
+msgid "No backups found"
+msgstr "Не са намерени архиви"
+
+#. finished with errors
+#: fwbackups/ui/restore.py:160
+#, python-format
+msgid "%(date)s - %(engine)s (partial)"
+msgstr "%(date)s - %(engine)s (частично)"
+
+#: fwbackups/ui/restore.py:245
+msgid "Please select a backup date."
+msgstr "Моля, изберете дата на архивиране."
+
+#: fwbackups/ui/restore.py:254
+#, python-format
+msgid ""
+"The backup set '%s' does not have any stored backups yet! Choose another "
+"set, or alternatively choose a different restore source."
+msgstr ""
+"Наборът за архивиране '%s' все още няма съхранени архиви! Изберете друг "
+"набор, или алтернативно изберете друг източник за възстановяване."
+
+#: fwbackups/ui/restore.py:261 fwbackups/ui/restore.py:272
+msgid "Restore source"
+msgstr "Източник на възстановяване"
+
+#: fwbackups/ui/restore.py:261
+msgid "Please enter the location of the local archive."
+msgstr "Моля, въведете местоположението на локалния архив."
+
+#: fwbackups/ui/restore.py:264
+msgid "Wrong file type"
+msgstr "Грешен тип файл"
+
+#: fwbackups/ui/restore.py:265
+msgid ""
+"The file you selected is not a supported archive.\n"
+"Supported archives types are tar with no, gzip or bzip2 compression."
+msgstr ""
+"Избраният от вас файл не е поддържан архив.\n"
+"Поддържаните типове архиви са tar без компресия, с gzip или bzip2 компресия."
+
+#: fwbackups/ui/restore.py:272
+msgid "Please enter the location of the local folder."
+msgstr "Моля, въведете местоположението на локалната папка."
+
+#: fwbackups/ui/restore.py:326 fwbackups/ui/restore.py:329
+#: fwbackups/ui/restore.py:340 fwbackups/ui/restore.py:343
+#: fwbackups/ui/restore.py:354 fwbackups/ui/restore.py:357
+msgid "Select a Folder"
+msgstr "Избор на папка"
+
+#: fwbackups/ui/restore.py:372
+msgid "Restore started"
+msgstr "Възстановяването започна"
+
+#: fwbackups/ui/restore.py:372
+msgid "Starting a restore operation"
+msgstr "Стартиране на операция по възстановяване"
+
+#: fwbackups/ui/restore.py:374
+msgid "Restore finished"
+msgstr "Възстановяването завърши"
+
+#: fwbackups/ui/restore.py:375
+msgid "Finished the restore operation"
+msgstr "Операцията по възстановяване приключи"
+
+#: fwbackups/ui/restore.py:376
+msgid "Error during restore"
+msgstr "Грешка по време на възстановяване"
+
+#: fwbackups/ui/restore.py:377
+msgid "An error occured while performing the restore operation"
+msgstr "Възникна грешка при изпълнението на възстановяването"
+
+#: fwbackups/ui/restore.py:378
+msgid "Restore cancelled"
+msgstr "Възстановяването е отменено"
+
+#: fwbackups/ui/restore.py:379
+msgid "The restore operation was cancelled"
+msgstr "Операцията по възстановяване беше отменена"
+
+#: fwbackups/widgets.py:119
+#, fuzzy, python-format
+#| msgid "Could not set up the logger: %s"
+msgid "Could not watch the log file for changes: %s"
+msgstr "Регистраторът не можа да се настрои: %s"
+
+#: fwbackups/widgets.py:190
 msgid "Previous log messages"
 msgstr "Предишни съобщения от дневника"
 
-#: fwbackups/widgets.py:162
+#: fwbackups/widgets.py:195
 msgid "No previous log messages to display"
 msgstr "Няма предишни съобщения от дневника за показване"
 
-#: fwbackups/widgets.py:163
+#: fwbackups/widgets.py:196
 msgid "Current session's log messages"
 msgstr "Съобщения от дневника на текущата сесия"
 
-#: fwbackups/widgets.py:477
+#: fwbackups/widgets.py:519
 msgid "Access"
 msgstr "Достъп"
 
-#: fwbackups/widgets.py:483
+#: fwbackups/widgets.py:525
 msgid "Path"
 msgstr "Път"
 
-#: fwbackups/widgets.py:535
+#: fwbackups/widgets.py:577
 msgid "Please select a path before choosing an action."
 msgstr "Моля, изберете път, преди да изберете действие."
 
-#: fwbackups/widgets.py:568
+#: fwbackups/widgets.py:610
 msgid "Export"
 msgstr "Изнасяне"
 
-#: fwbackups/widgets.py:574
+#: fwbackups/widgets.py:616
 msgid "Set"
 msgstr "Комплект"
 
-#: fwbackups/widgets.py:609
+#: fwbackups/widgets.py:651
 msgid "Bug Report"
 msgstr "Доклад за грешка"
 
-#: fwbackups/widgets.py:615
+#: fwbackups/widgets.py:657
 msgid "Choose a destination"
 msgstr "Изберете местоназначение"
 
-#: fwbackups/widgets.py:617
+#: fwbackups/widgets.py:659
 msgid "_Save"
 msgstr "_Запазване"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
-#: fwbackups/widgets.py:639
+#: fwbackups/widgets.py:681
 msgid "Auto"
 msgstr "Автоматично"
 
-#: fwbackups/widgets.py:640
+#: fwbackups/widgets.py:682
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"

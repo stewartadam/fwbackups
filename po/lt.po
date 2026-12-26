@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
-"POT-Creation-Date: 2026-12-26 07:50+0000\n"
+"POT-Creation-Date: 2026-12-26 10:10+0000\n"
 "PO-Revision-Date: 2026-12-26 08:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Lithuanian <https://hosted.weblate.org/projects/fwbackups/"
@@ -20,8 +20,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < "
-"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 "
-": n % 1 != 0 ? 2: 3);\n"
+"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? "
+"1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: bin/fwbackups-run.py:41
@@ -125,7 +125,7 @@ msgid "An engine was not specified"
 msgstr "Nenurodytas variklis"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
-#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:88
+#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:92
 #: fwbackups/ui/gtk/main.ui:21
 msgid "fwbackups"
 msgstr "fwbackups"
@@ -148,28 +148,48 @@ msgstr "Funkcijomis turtinga, patogi naudoti atsarginio kopijavimo programa"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
-"A feature-rich user backup program that allows you to backup your documents "
-"on a one-off or recurring scheduled basis."
+"fwbackups saves copies of your documents, either once or on a schedule, and "
+"restores them when you need them."
 msgstr ""
-"Funkcijomis turtinga atsarginių kopijų programa, leidžianti kurti dokumentų "
-"atsargines kopijas vienkartiniu arba pasikartojančiu pagal tvarkaraštį būdu."
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:22
-msgid "Main window"
-msgstr "Pagrindinis langas"
+#: data/com.diffingo.fwbackups.metainfo.xml.in:14
+msgid ""
+"Save backups on your computer, on another drive or on a remote host over SSH"
+msgstr ""
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:26
+#: data/com.diffingo.fwbackups.metainfo.xml.in:15
+msgid ""
+"Choose between a direct copy of your files and an archive, with optional "
+"compression"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:16
+msgid "Copy only files that changed (incremental backup) with direct copy"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:17
+msgid "Configure multiple backups, each on their own schedule"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:32
 #, fuzzy
-msgid "Backup settings"
+msgid "Backup sets"
 msgstr "Viso atsarginių kopijų rinkinių:"
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:30
+#: data/com.diffingo.fwbackups.metainfo.xml.in:36
+#, fuzzy
+#| msgid "Cleaning old backups"
+msgid "Files and folders to back up"
+msgstr "Valomos senos atsarginės kopijos"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:40
+#, fuzzy
+msgid "Backup destination"
+msgstr "Viso atsarginių kopijų rinkinių:"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:44
 msgid "Backup schedule configuration"
 msgstr "Atsarginių kopijų tvarkaraščio konfigūracija"
-
-#: data/com.diffingo.fwbackups.metainfo.xml.in:34
-msgid "Log viewer"
-msgstr "Žurnalo peržiūros priemonė"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
@@ -187,43 +207,42 @@ msgstr "Įvyko klaida, importuojant gtk/gobject."
 
 #. without this, the loop keeps a CPU core busy
 #. thread returned
-#: fwbackups/cli.py:92 fwbackups/ui/__init__.py:2267
-#: fwbackups/ui/__init__.py:2433 fwbackups/ui/__init__.py:2527
+#: fwbackups/cli.py:92 fwbackups/ui/operations.py:141
 #, python-format
 msgid "Thread returned with retval %s"
 msgstr ""
 
-#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1359
-#: fwbackups/ui/__init__.py:2272 fwbackups/ui/__init__.py:2438
+#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1449
+#: fwbackups/ui/operations.py:217
 msgid "There was an error while performing the backup!"
 msgstr ""
 
-#: fwbackups/config.py:72
+#: fwbackups/config.py:73
 #, python-format
 msgid "Could not create configuration folder `%s':"
 msgstr "Nepavyko sukurti konfigūracijos aplanko „%s“:"
 
-#: fwbackups/config.py:78
+#: fwbackups/config.py:79
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
 msgstr "Neturite skaitymo ir rašymo teisių aplankui „%s“."
 
-#: fwbackups/config.py:172
+#: fwbackups/config.py:173
 #, python-format
 msgid "Key %s of is not a dictionary of options"
 msgstr "Raktas %s nėra parinkčių žodynas"
 
-#: fwbackups/config.py:448
+#: fwbackups/config.py:492
 #, python-format
 msgid "Set '%s' failed to pass section validation"
 msgstr "Rinkinys „%s“ neperėjo skyriaus patvirtinimo"
 
-#: fwbackups/config.py:451
+#: fwbackups/config.py:493
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
 msgstr "„%(a)s“ nėra rinkinio konfigūracijos failas."
 
-#: fwbackups/config.py:455
+#: fwbackups/config.py:494
 #, python-format
 msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
@@ -232,7 +251,7 @@ msgstr ""
 "Konfigūracijos skyrius „General“ rinkinio konfigūracijoje „%s“ neperėjo "
 "patvirtinimo"
 
-#: fwbackups/config.py:458
+#: fwbackups/config.py:495
 #, python-format
 msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
@@ -241,13 +260,7 @@ msgstr ""
 "Nepavyko patvirtinti konfigūracijos skilties „Times“ rinkinio "
 "konfigūracijoje „%s“"
 
-#: fwbackups/config.py:471
-#, python-format
-msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
-msgstr ""
-"Rinkinio konfigūracijoje „%(b)s“ yra nežinomas parinkties raktas „%(a)s“"
-
-#: fwbackups/config.py:476
+#: fwbackups/config.py:496
 #, python-format
 msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
@@ -256,16 +269,16 @@ msgstr ""
 "Konfigūracijos skyrius „Options“ rinkinio konfigūracijoje „%(a)s“ neperėjo "
 "patvirtinimo: trūksta parinkčių „%(b)s“"
 
-#: fwbackups/config.py:602
+#: fwbackups/config.py:597
 msgid "One-time configuration failed to pass section validation"
 msgstr "Vienkartinė konfigūracija neperėjo skyriaus patvirtinimo"
 
-#: fwbackups/config.py:605
+#: fwbackups/config.py:598
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
 msgstr "„%(a)s“ nėra vienkartinės atsarginės kopijos konfigūracijos failas."
 
-#: fwbackups/config.py:609
+#: fwbackups/config.py:599
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
@@ -273,14 +286,7 @@ msgstr ""
 "Vienkartinės atsarginės kopijos konfigūracijos failo skyriaus „General“ "
 "patvirtinti nepavyko"
 
-#: fwbackups/config.py:621
-#, python-format
-msgid "Unknown option key '%s' present in one-time backup configuration file"
-msgstr ""
-"Vienkartinės atsarginės kopijos konfigūracijos faile yra nežinomas "
-"parinkties raktas „%s“"
-
-#: fwbackups/config.py:626
+#: fwbackups/config.py:600
 #, python-format
 msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
@@ -289,16 +295,16 @@ msgstr ""
 "Konfigūracijos skyrius „Options“ vienkartinės atsarginės kopijos "
 "konfigūracijos faile neperėjo patvirtinimo: trūksta parinkčių „%s“"
 
-#: fwbackups/config.py:721
+#: fwbackups/config.py:628
 msgid "Restore configuration failed to pass section validation"
 msgstr "Atkūrimo konfigūracijai nepavyko praeiti skyriaus patvirtinimo"
 
-#: fwbackups/config.py:724
+#: fwbackups/config.py:629
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
 msgstr "„%(a)s“ nėra atkūrimo konfigūracijos failas."
 
-#: fwbackups/config.py:728
+#: fwbackups/config.py:630
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
@@ -306,12 +312,7 @@ msgstr ""
 "Konfigūracijos skyrius „General“ atkūrimo konfigūracijos faile neperėjo "
 "patvirtinimo"
 
-#: fwbackups/config.py:738
-#, python-format
-msgid "Unknown option key '%s' present in restore configuration file"
-msgstr "Atkūrimo konfigūracijos faile yra nežinomas parinkties raktas „%s“"
-
-#: fwbackups/config.py:743
+#: fwbackups/config.py:631
 #, python-format
 msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
@@ -320,26 +321,21 @@ msgstr ""
 "Atkūrimo konfigūracijos failo skyriaus „Options“ patvirtinti nepavyko: "
 "trūksta parinkčių „%s“"
 
-#: fwbackups/config.py:826
+#: fwbackups/config.py:664
 msgid "Preferences failed to pass section validation"
 msgstr "Nuostatoms nepavyko praeiti skyriaus patvirtinimo"
 
-#: fwbackups/config.py:829
+#: fwbackups/config.py:665
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
 msgstr "„{path}“ nėra fwbackups nuostatų failas."
 
-#: fwbackups/config.py:833
+#: fwbackups/config.py:666
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
 msgstr "Nepavyko patvirtinti konfigūracijos skilties „General“ nustatymų faile"
 
-#: fwbackups/config.py:844
-#, python-format
-msgid "Unknown option key '%s' present in preferences file"
-msgstr "Nustatymų faile yra nežinomas parinkties raktas „%s“"
-
-#: fwbackups/config.py:849
+#: fwbackups/config.py:667
 #, python-format
 msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
@@ -348,7 +344,7 @@ msgstr ""
 "Konfigūracijos skyrius „Options“ nuostatų faile neperėjo patvirtinimo: "
 "trūksta parinkčių „%s“"
 
-#: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
+#: fwbackups/config.py:758 fwbackups/ui/__init__.py:575
 msgid "The temporary crontab file could not be written."
 msgstr "Nepavyko įrašyti laikinojo crontab failo."
 
@@ -437,12 +433,12 @@ msgstr "%(type)s failų sistema, laisva vieta nežinoma"
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
 msgstr "%(type)s failų sistema, laisva %(free)s iš %(total)s"
 
-#: fwbackups/diagnostics.py:439
+#: fwbackups/diagnostics.py:434
 #, python-format
-msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr "SSH serverio versija: %(banner)s; autentifikuota naudojant: %(method)s"
+msgid "SSH server version: %s"
+msgstr ""
 
-#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
+#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:558
 #, python-format
 msgid "fwbackups could not get this information from %s:"
 msgstr ""
@@ -451,12 +447,12 @@ msgstr ""
 msgid "no disks were found"
 msgstr ""
 
-#: fwbackups/filecopy.py:176
+#: fwbackups/filecopy.py:177
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
 msgstr "„%s“ nėra failas, aplankas ar nuoroda! Praleidžiama."
 
-#: fwbackups/fwlogger.py:73
+#: fwbackups/fwlogger.py:102
 #, python-format
 msgid "Could not set up the logger: %s"
 msgstr "Nepavyko sukonfigūruoti žurnalo: %s"
@@ -468,32 +464,33 @@ msgstr ""
 
 #: fwbackups/hostfiles.py:129 fwbackups/hostfiles.py:134
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr "Flatpak programa neturi prieigos prie šio kompiuterio failo ar aplanko."
+msgstr ""
+"Flatpak programa neturi prieigos prie šio kompiuterio failo ar aplanko."
 
-#: fwbackups/operations/__init__.py:81
+#: fwbackups/operations/__init__.py:71
 msgid "Canceling the current operation!"
 msgstr "Atšaukiama dabartinė operacija!"
 
-#: fwbackups/operations/__init__.py:85
+#: fwbackups/operations/__init__.py:75
 #, python-format
 msgid "Stopping process with ID %s"
 msgstr "Stabdomas procesas su ID %s"
 
-#: fwbackups/operations/__init__.py:88
+#: fwbackups/operations/__init__.py:78
 #, python-format
 msgid "Could not stop process %s: %s"
 msgstr "Nepavyko sustabdyti proceso %s: %s"
 
-#: fwbackups/operations/__init__.py:96
+#: fwbackups/operations/__init__.py:86
 msgid "The operation has been cancelled."
 msgstr "Operacija atšaukta."
 
-#: fwbackups/operations/__init__.py:109
+#: fwbackups/operations/__init__.py:99
 #, python-format
 msgid "Error handling file `%s'"
 msgstr "Klaida apdorojant failą „%s“"
 
-#: fwbackups/operations/__init__.py:110
+#: fwbackups/operations/__init__.py:100
 #, python-format
 msgid ""
 "Output:\n"
@@ -502,22 +499,22 @@ msgstr ""
 "Išvestis:\n"
 "%s"
 
-#: fwbackups/operations/__init__.py:126
+#: fwbackups/operations/__init__.py:116
 #, python-format
 msgid "Destination folder `%s' exists"
 msgstr "Paskirties aplankas „%s“ jau yra"
 
-#: fwbackups/operations/__init__.py:131
+#: fwbackups/operations/__init__.py:121
 #, python-format
 msgid "Created destination folder `%s'"
 msgstr "Sukurtas paskirties aplankas „%s“"
 
-#: fwbackups/operations/__init__.py:133
+#: fwbackups/operations/__init__.py:123
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
 msgstr "Nepavyko sukurti paskirties aplanko „%(a)s“: %(b)s"
 
-#: fwbackups/operations/__init__.py:137
+#: fwbackups/operations/__init__.py:127
 #, python-format
 msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
@@ -526,27 +523,37 @@ msgstr ""
 "Neturite skaitymo ir rašymo teisių į paskirties vietą „%s“ – jei darėte "
 "sisteminių failų atsarginę kopiją, ši operacija gali nepavykti."
 
-#: fwbackups/operations/backup.py:127
+#: fwbackups/operations/backup.py:139
+#, fuzzy
+#| msgid ""
+#| "It is not a file or folder, or the folder for it could not be created on "
+#| "the server."
+msgid "It is not a folder, or it belongs to another user"
+msgstr ""
+"Tai nėra failas ar aplankas, arba jo aplanko nepavyko sukurti serveryje."
+
+#: fwbackups/operations/backup.py:158
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
 msgstr "Nepavyko ieškoti likusių archyvų aplanke „%(folder)s“: %(error)s"
 
-#: fwbackups/operations/backup.py:152
+#: fwbackups/operations/backup.py:183
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
-msgstr "Pašalinta „%(path)s“ (%(size)s), liko nuo nutrauktos atsarginės kopijos"
+msgstr ""
+"Pašalinta „%(path)s“ (%(size)s), liko nuo nutrauktos atsarginės kopijos"
 
-#: fwbackups/operations/backup.py:155
+#: fwbackups/operations/backup.py:186
 #, python-format
 msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
-"Nepavyko pašalinti „%(path)s“, likusio nuo nutrauktos atsarginės kopijos: %"
-"(error)s"
+"Nepavyko pašalinti „%(path)s“, likusio nuo nutrauktos atsarginės kopijos: "
+"%(error)s"
 
-#: fwbackups/operations/backup.py:240
+#: fwbackups/operations/backup.py:273
 #, python-format
 msgid ""
 "The temporary folder `%s' can't be used, because it is only visible inside "
@@ -557,7 +564,7 @@ msgstr ""
 "programos viduje. Nustatymuose pasirinkite kitą, pavyzdžiui, aplanką savo "
 "namų aplanke."
 
-#: fwbackups/operations/backup.py:242
+#: fwbackups/operations/backup.py:275
 #, python-format
 msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
@@ -566,7 +573,7 @@ msgstr ""
 "Negalima naudoti paskirties vietos „%s“, nes ji matoma tik Flatpak programos "
 "viduje. Pasirinkite kitą, pavyzdžiui, aplanką savo namų aplanke."
 
-#: fwbackups/operations/backup.py:254
+#: fwbackups/operations/backup.py:287
 #, python-format
 msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
@@ -575,21 +582,21 @@ msgstr ""
 "Nepavyko apriboti „%(a)s“ leidimų serveryje, todėl kiti to serverio "
 "naudotojai gali turėti galimybę skaityti atsarginę kopiją: %(b)s"
 
-#: fwbackups/operations/backup.py:269
+#: fwbackups/operations/backup.py:302
 msgid "The backup was interrupted before it finished."
 msgstr "Atsarginė kopija buvo nutraukta prieš baigiant."
 
-#: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
+#: fwbackups/operations/backup.py:321 fwbackups/operations/backup.py:334
 #, python-format
 msgid "`%s' exists and will be overwritten."
 msgstr "„%s“ jau yra ir bus perrašyta."
 
-#: fwbackups/operations/backup.py:306
+#: fwbackups/operations/backup.py:339
 #, python-format
 msgid "No backup was created at `%s'."
 msgstr "Vietoje „%s“ atsarginė kopija nebuvo sukurta."
 
-#: fwbackups/operations/backup.py:310
+#: fwbackups/operations/backup.py:343
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
@@ -597,53 +604,53 @@ msgstr ""
 "atsarginė kopija „%s“."
 
 #. not supported by every filesystem
-#: fwbackups/operations/backup.py:320
+#: fwbackups/operations/backup.py:353
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
 msgstr "Nepavyko sinchronizuoti „%(a)s“ su disku: %(b)s"
 
-#: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
+#: fwbackups/operations/backup.py:364 fwbackups/operations/backup.py:371
 #, python-format
 msgid "Removing incomplete backup `%s'"
 msgstr "Šalinama nebaigta atsarginė kopija „%s“"
 
-#: fwbackups/operations/backup.py:344
+#: fwbackups/operations/backup.py:377
 #, python-format
 msgid "Could not remove the incomplete backup: %s"
 msgstr "Nepavyko pašalinti nebaigtos atsarginės kopijos: %s"
 
-#: fwbackups/operations/backup.py:363
+#: fwbackups/operations/backup.py:396
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
 msgstr "Nepavyko surinkti aplinkos diagnostikos duomenų: %s"
 
-#: fwbackups/operations/backup.py:373
+#: fwbackups/operations/backup.py:406
 #, python-format
 msgid "Set options: %s"
 msgstr "Rinkinio parinktys: %s"
 
-#: fwbackups/operations/backup.py:375
+#: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Could not summarize the set options: %s"
 msgstr "Nepavyko apibendrinti rinkinio parinkčių: %s"
 
-#: fwbackups/operations/backup.py:404
+#: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Destination: local folder on %s"
 msgstr "Paskirties vieta: vietinis aplankas sistemoje %s"
 
 #. The whole archive is written here first, so it needs the room
-#: fwbackups/operations/backup.py:408
+#: fwbackups/operations/backup.py:460
 #, python-format
 msgid "Staging folder: local folder on %s"
 msgstr "Laikinasis aplankas: vietinis aplankas serveryje %s"
 
-#: fwbackups/operations/backup.py:416
+#: fwbackups/operations/backup.py:468
 #, python-format
 msgid "Destination: remote folder (SSH) on %s"
 msgstr "Paskirties vieta: nuotolinis aplankas (SSH) sistemoje %s"
 
-#: fwbackups/operations/backup.py:418
+#: fwbackups/operations/backup.py:470
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
@@ -651,38 +658,38 @@ msgstr ""
 "Paskirties vieta: nuotolinis aplankas (SSH); serveris nepranešė failų "
 "sistemos ar laisvos vietos informacijos"
 
-#: fwbackups/operations/backup.py:423
+#: fwbackups/operations/backup.py:475
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
 msgstr "Nepavyko surinkti paskirties vietos diagnostikos: %s"
 
-#: fwbackups/operations/backup.py:429
+#: fwbackups/operations/backup.py:481
 #, fuzzy, python-format
 msgid "Backup took %s"
 msgstr "Viso atsarginių kopijų rinkinių:"
 
-#: fwbackups/operations/backup.py:433
+#: fwbackups/operations/backup.py:485
 #, python-format
 msgid "archive size %s"
 msgstr "archyvo dydis %s"
 
-#: fwbackups/operations/backup.py:436
+#: fwbackups/operations/backup.py:488
 #, python-format
 msgid "%s free at the destination"
 msgstr "%s laisva paskirties vietoje"
 
-#: fwbackups/operations/backup.py:439
+#: fwbackups/operations/backup.py:491
 #, python-format
 msgid "Could not summarize the backup: %s"
 msgstr "Nepavyko apibendrinti atsarginės kopijos: %s"
 
-#: fwbackups/operations/backup.py:456
+#: fwbackups/operations/backup.py:508
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
 msgstr ""
 "Kelio `%s' nėra arba jo nepavyksta nuskaityti. Atsarginė kopija bus nepilna."
 
-#: fwbackups/operations/backup.py:459
+#: fwbackups/operations/backup.py:511
 #, python-format
 msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
@@ -692,7 +699,7 @@ msgstr ""
 "bus nepilna."
 
 #. such as a full disk: the backup can do without
-#: fwbackups/operations/backup.py:479
+#: fwbackups/operations/backup.py:540
 #, python-format
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
@@ -700,17 +707,17 @@ msgstr ""
 "Nepavyko išsaugoti paketų sąrašo, todėl atsarginėje kopijoje gali trūkti jo "
 "dalies: %s"
 
-#: fwbackups/operations/backup.py:494
+#: fwbackups/operations/backup.py:561
 msgid "No supported package manager was found."
 msgstr "Nerasta palaikomo paketų tvarkytuvo."
 
-#: fwbackups/operations/backup.py:511
+#: fwbackups/operations/backup.py:577
 #, python-format
 msgid "It printed no packages (exit status %s)."
 msgstr "Jis neatspausdino jokių paketų (išėjimo būsena %s)."
 
 #. Another package manager may be installed without being used for the system
-#: fwbackups/operations/backup.py:519
+#: fwbackups/operations/backup.py:583
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
@@ -718,18 +725,18 @@ msgstr ""
 "Nepavyko gauti paketų sąrašo. Atsarginėje kopijoje esančiame faile nurodyta "
 "priežastis: %s"
 
-#: fwbackups/operations/backup.py:529
+#: fwbackups/operations/backup.py:592
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
 "Nepavyko gauti disko informacijos, todėl jos nėra atsarginėje kopijoje: %s"
 
-#: fwbackups/operations/backup.py:531
+#: fwbackups/operations/backup.py:594
 #, python-format
 msgid "The backup does not have all disk information: %s"
 msgstr "Atsarginėje kopijoje nėra visos disko informacijos: %s"
 
-#: fwbackups/operations/backup.py:575
+#: fwbackups/operations/backup.py:641
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
@@ -739,29 +746,29 @@ msgstr ""
 "bandykite dar kartą."
 
 #. no reason to give up a finished backup
-#: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
+#: fwbackups/operations/backup.py:665 fwbackups/operations/restore.py:289
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
 msgstr "Nepavyko pašalinti laikinojo failo „%(a)s“: %(b)s"
 
-#: fwbackups/operations/backup.py:611
+#: fwbackups/operations/backup.py:675
 #, fuzzy, python-format
 #| msgid "Attempting to connect to server %s..."
 msgid "Attempting to connect to SFTP server %s..."
 msgstr "Bandoma prisijungti prie serverio %s..."
 
-#: fwbackups/operations/backup.py:624
+#: fwbackups/operations/backup.py:687
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
 msgstr "Prisijungimas prie SFTP serverio {RemoteHost} pavyko."
 
-#: fwbackups/operations/backup.py:628
+#: fwbackups/operations/backup.py:691
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr "Prisijungti pavyko, tačiau SFTP paskirties kelias „%s“ nėra aplankas."
 
-#: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
+#: fwbackups/operations/backup.py:693 fwbackups/operations/restore.py:194
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
@@ -769,7 +776,7 @@ msgstr ""
 "Ryšys buvo užmegztas, tačiau tapatybės nustatymas nepavyko. Patikrinkite "
 "naudotojo vardą ir slaptažodį bei bandykite dar kartą."
 
-#: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
+#: fwbackups/operations/backup.py:697 fwbackups/operations/restore.py:199
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
@@ -777,7 +784,7 @@ msgstr ""
 "Baigėsi ryšio su serveriu laukimo laikas. Patikrinkite savo nustatymus ir "
 "bandykite dar kartą."
 
-#: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
+#: fwbackups/operations/backup.py:700 fwbackups/operations/restore.py:203
 #, fuzzy, python-format
 #| msgid ""
 #| "A connection to the server could not be established:\n"
@@ -792,8 +799,8 @@ msgstr ""
 "Klaida %(a)s: %(b)s\n"
 "Prašome patikrinti savo nustatymus ir bandyti dar kartą."
 
-#: fwbackups/operations/backup.py:641 fwbackups/operations/restore.py:186
-#: fwbackups/ui/__init__.py:1521
+#: fwbackups/operations/backup.py:704 fwbackups/operations/restore.py:208
+#: fwbackups/ui/restore.py:135
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
@@ -803,7 +810,7 @@ msgstr ""
 "Nepavyko užmegzti ryšio su serveriu, nes įvyko klaida: %s\n"
 "Prašome patikrinti savo nustatymus ir bandyti dar kartą."
 
-#: fwbackups/operations/backup.py:645
+#: fwbackups/operations/backup.py:708
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
@@ -811,28 +818,28 @@ msgstr ""
 "Atsarginės kopijos paskirties vieta arba nerasta, arba į ją negalima rašyti "
 "dėl nepakankamų teisių."
 
-#: fwbackups/operations/backup.py:650
+#: fwbackups/operations/backup.py:713
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr "Nepavyko prisijungti prie SFTP serverio {RemoteHost}:"
 
-#: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
+#: fwbackups/operations/backup.py:774 fwbackups/operations/backup.py:1197
 #, python-format
 msgid "Starting subprocess with PID %s"
 msgstr "Paleidžiamas antrinis procesas, PID %s"
 
-#: fwbackups/operations/backup.py:715
+#: fwbackups/operations/backup.py:790
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
 msgstr "Procesas su PID %(a)s baigė darbą su būsena %(b)s"
 
-#: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
+#: fwbackups/operations/backup.py:794 fwbackups/operations/backup.py:1213
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
 msgstr "Procesas baigė darbą su būsena %(a)s. Klaidos: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
-#: fwbackups/operations/backup.py:723
+#: fwbackups/operations/backup.py:798
 #, python-format
 msgid ""
 "The backup command succeeded, but printed these messages:\n"
@@ -842,28 +849,34 @@ msgstr ""
 "pranešimus:\n"
 "%s"
 
-#: fwbackups/operations/backup.py:733
+#: fwbackups/operations/backup.py:808
 #, python-format
 msgid "%(status)s (%(count)i times)"
 msgstr "%(status)s (%(count)i kartų)"
 
-#: fwbackups/operations/backup.py:736
+#: fwbackups/operations/backup.py:811
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
 msgstr "Išėjimo būsena %(tool)s: %(statuses)s"
 
-#: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
-#: fwbackups/operations/backup.py:796
+#: fwbackups/operations/backup.py:828
+#, fuzzy, python-format
+#| msgid "The destination folder `%(a)s' could not be created: %(b)s"
+msgid "The temporary folder `%(folder)s' can't be used: %(error)s"
+msgstr "Nepavyko sukurti paskirties aplanko „%(a)s“: %(b)s"
+
+#: fwbackups/operations/backup.py:842 fwbackups/operations/backup.py:853
+#: fwbackups/operations/backup.py:877
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr "Kuriama atsarginė kopija iš kelio %(a)i/%(b)i: %(c)s"
 
-#: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
+#: fwbackups/operations/backup.py:843 fwbackups/operations/backup.py:854
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr "Vykdoma komanda: nice -n %(a)i %(b)s %(c)s"
 
-#: fwbackups/operations/backup.py:771
+#: fwbackups/operations/backup.py:852
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
@@ -872,7 +885,7 @@ msgstr ""
 "Naudojant %s: visi keliai turi būti kopijuojami vienu metu – eigos "
 "pranešimai bus išjungti."
 
-#: fwbackups/operations/backup.py:781
+#: fwbackups/operations/backup.py:862
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
@@ -881,14 +894,7 @@ msgstr ""
 "Prisijungta prie SFTP serverio {RemoteHost}; keliai kopijuojami tiesiai į "
 "nutolusį serverį."
 
-#: fwbackups/operations/backup.py:812
-msgid ""
-"It is not a file or folder, or the folder for it could not be created on the "
-"server."
-msgstr ""
-"Tai nėra failas ar aplankas, arba jo aplanko nepavyko sukurti serveryje."
-
-#: fwbackups/operations/backup.py:816
+#: fwbackups/operations/backup.py:884 fwbackups/operations/backup.py:905
 #, python-format
 msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
@@ -897,8 +903,15 @@ msgstr ""
 "Nepavyko į serverį įkelti viso kelio „%(a)s“:\n"
 "%(b)s"
 
+#: fwbackups/operations/backup.py:901
+msgid ""
+"It is not a file or folder, or the folder for it could not be created on the "
+"server."
+msgstr ""
+"Tai nėra failas ar aplankas, arba jo aplanko nepavyko sukurti serveryje."
+
 #. Not an error: some servers don't support it, and no data is missing
-#: fwbackups/operations/backup.py:829
+#: fwbackups/operations/backup.py:918
 #, python-format
 msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
@@ -907,18 +920,18 @@ msgstr ""
 "Nepavyko išsaugoti %(count)i failų ar aplankų leidimų ar datos serveryje. "
 "Pirmasis atvejis: %(error)s"
 
-#: fwbackups/operations/backup.py:831
+#: fwbackups/operations/backup.py:920
 #, python-format
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr "Į serverį įkelta %(files)i failų: išsiųsta %(local)s, gauta %(remote)s"
 
-#: fwbackups/operations/backup.py:849
+#: fwbackups/operations/backup.py:938
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr "Vykdoma komanda: nice -n %(a)i %(b)s %(c)s „%(d)s“"
 
-#: fwbackups/operations/backup.py:863
+#: fwbackups/operations/backup.py:952
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
@@ -927,38 +940,38 @@ msgstr ""
 "Nepavyko išsiųsti atsarginės kopijos archyvo į nuotolinį serverį, nes "
 "laikinoji paskirties vieta „{dest}“ nerasta"
 
-#: fwbackups/operations/backup.py:866
+#: fwbackups/operations/backup.py:955
 msgid "Sending files to server via SFTP"
 msgstr "Failai siunčiami į serverį per SFTP"
 
-#: fwbackups/operations/backup.py:874
+#: fwbackups/operations/backup.py:963
 msgid "The destination folder on the server could not be used."
 msgstr "Nepavyko naudoti paskirties aplanko serveryje."
 
-#: fwbackups/operations/backup.py:875
+#: fwbackups/operations/backup.py:964
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
 msgstr "Archyvas įkeltas į serverį: išsiųsta %(local)s, gauta %(remote)s"
 
 #. the uploaded file is cut off
-#: fwbackups/operations/backup.py:884
+#: fwbackups/operations/backup.py:973
 #, python-format
 msgid "Could not upload the archive to the server: %s"
 msgstr "Nepavyko įkelti archyvo į serverį: %s"
 
-#: fwbackups/operations/backup.py:897
+#: fwbackups/operations/backup.py:986
 msgid "This function is designed to be subclassed"
 msgstr "Ši funkcija skirta būti perrašyta poklasiuose"
 
-#: fwbackups/operations/backup.py:908
+#: fwbackups/operations/backup.py:997
 msgid "Starting one-time backup operation"
 msgstr "Pradedama vienkartinė atsarginės kopijos operacija"
 
-#: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
+#: fwbackups/operations/backup.py:1052 fwbackups/operations/backup.py:1372
 msgid "There are no paths to backup!"
 msgstr "Nėra kelių, kuriuos būtų galima kopijuoti!"
 
-#: fwbackups/operations/backup.py:988
+#: fwbackups/operations/backup.py:1077
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
@@ -966,21 +979,21 @@ msgstr ""
 "Kita vienkartinė atsarginė kopija į šią paskirties vietą buvo pradėta tą "
 "pačią minutę. Bandykite dar kartą po minutės."
 
-#: fwbackups/operations/backup.py:1012
+#: fwbackups/operations/backup.py:1101
 msgid "Finished one-time backup"
 msgstr "Vienkartinė atsarginė kopija baigta"
 
 #. Execute the command
-#: fwbackups/operations/backup.py:1105
+#: fwbackups/operations/backup.py:1194
 #, python-format
 msgid "Executing '%s' command"
 msgstr "Vykdoma komanda „%s“"
 
-#: fwbackups/operations/backup.py:1123
+#: fwbackups/operations/backup.py:1212
 msgid "Command returned with a non-zero exit status!"
 msgstr "Komanda grąžino nenulinį išėjimo kodą!"
 
-#: fwbackups/operations/backup.py:1142
+#: fwbackups/operations/backup.py:1231
 #, python-format
 msgid ""
 "Could not check if another backup of this set is running, so incomplete "
@@ -989,60 +1002,67 @@ msgstr ""
 "Nepavyko patikrinti, ar vykdoma kita šio rinkinio atsarginė kopija, todėl "
 "nebaigtos atsarginės kopijos nebus išvalytos: %s"
 
-#: fwbackups/operations/backup.py:1165
+#: fwbackups/operations/backup.py:1254
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr "Šalinama sena atsarginė kopija „%s“"
 
-#: fwbackups/operations/backup.py:1177
+#: fwbackups/operations/backup.py:1266
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr "Šalinama sena atsarginė kopija „%(a)s“ iš %(b)s"
 
-#: fwbackups/operations/backup.py:1235
+#: fwbackups/operations/backup.py:1325
 #, python-format
 msgid "Updating the previous backup `%s'"
 msgstr "Atnaujinama ankstesnė atsarginė kopija „%s“"
 
-#: fwbackups/operations/backup.py:1239
+#: fwbackups/operations/backup.py:1329
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
 msgstr "Tęsiama nebaigta atsarginė kopija „%s“"
 
 #. the backup itself is fine
-#: fwbackups/operations/backup.py:1254
+#: fwbackups/operations/backup.py:1344
 #, python-format
 msgid "Could not remove old backups: %s"
 msgstr "Nepavyko pašalinti senų atsarginių kopijų: %s"
 
-#: fwbackups/operations/backup.py:1256
+#: fwbackups/operations/backup.py:1346
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr "Senos atsarginės kopijos: pašalinta %(removed)i, paliktos %(kept)i"
 
-#: fwbackups/operations/backup.py:1269
+#: fwbackups/operations/backup.py:1359
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
 "Kito rinkinio „%s“ atsarginės kopijos kūrimas vis dar vyksta, todėl ši "
 "operacija buvo praleista."
 
-#: fwbackups/operations/backup.py:1336
+#: fwbackups/operations/backup.py:1426
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr "Pradedama automatinė rinkinio „%s“ atsarginės kopijos kūrimo operacija"
 
-#: fwbackups/operations/backup.py:1373
+#: fwbackups/operations/backup.py:1463
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr "Baigta automatinė rinkinio „%s“ atsarginės kopijos kūrimo operacija"
 
-#: fwbackups/operations/restore.py:92
+#: fwbackups/operations/restore.py:93
 msgid "Starting restore operation"
 msgstr "Pradedama atkūrimo operacija"
 
+#: fwbackups/operations/restore.py:109
+#, python-format
+msgid ""
+"Not restoring the folder `%s', because it is only for information. You can "
+"still open it in the backup."
+msgstr ""
+
 #. Not an error: some filesystems don't support it, and no data is missing
-#: fwbackups/operations/restore.py:126
+#: fwbackups/operations/restore.py:149
 #, python-format
 msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
@@ -1051,7 +1071,7 @@ msgstr ""
 "Nepavyko atkurti %(count)i failų ar aplankų leidimų ar datos. Pirmasis "
 "atvejis: %(error)s"
 
-#: fwbackups/operations/restore.py:149
+#: fwbackups/operations/restore.py:172
 #, python-format
 msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
@@ -1061,20 +1081,20 @@ msgstr ""
 "kompiuterio aplanko. Pasirinkite kitą, pavyzdžiui, aplanką savo namų aplanke."
 
 #. check if server settings are OK
-#: fwbackups/operations/restore.py:158
+#: fwbackups/operations/restore.py:181
 msgid "Attempting to connect to server"
 msgstr "Bandoma prisijungti prie serverio"
 
-#: fwbackups/operations/restore.py:201
+#: fwbackups/operations/restore.py:223
 #, python-format
 msgid "Restoring to: local folder on %s"
 msgstr "Atkuriama į: vietinį aplanką kompiuteryje %s"
 
-#: fwbackups/operations/restore.py:204
+#: fwbackups/operations/restore.py:226
 msgid "Receiving files from server"
 msgstr "Gaunami failai iš serverio"
 
-#: fwbackups/operations/restore.py:220
+#: fwbackups/operations/restore.py:242
 #, python-format
 msgid "Could not receive file from server: %s"
 msgstr "Nepavyko gauti failo iš serverio: %s"
@@ -1082,28 +1102,28 @@ msgstr "Nepavyko gauti failo iš serverio: %s"
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
-#: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
+#: fwbackups/operations/restore.py:247 fwbackups/operations/restore.py:301
 msgid "Finished restore operation"
 msgstr "Atkūrimo operacija baigta"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:235
+#: fwbackups/operations/restore.py:257
 #, python-format
 msgid "Source `%s' is not a file or folder!"
 msgstr "Šaltinis „%s“ nėra failas ar aplankas!"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:242
+#: fwbackups/operations/restore.py:264
 #, python-format
 msgid "Source `%s' is not an archive!"
 msgstr "Šaltinis „%s“ nėra archyvas!"
 
-#: fwbackups/operations/restore.py:246
+#: fwbackups/operations/restore.py:268
 #, python-format
 msgid "Source `%s' is not a folder"
 msgstr "Šaltinis „%s“ nėra aplankas"
 
-#: fwbackups/operations/restore.py:259
+#: fwbackups/operations/restore.py:281
 #, python-format
 msgid ""
 "Some files or folders could not be restored:\n"
@@ -1112,14 +1132,14 @@ msgstr ""
 "Kai kurių failų ar aplankų nepavyko atkurti:\n"
 "%s"
 
-#: fwbackups/operations/restore.py:275
+#: fwbackups/operations/restore.py:297
 #, python-format
 msgid "Traceback: %s"
 msgstr "Sekimas: %s"
 
 #. Not a name that a folder can contain. A malicious server could use
 #. one like `../name' to write outside of the folder to restore to.
-#: fwbackups/sftp.py:226
+#: fwbackups/sftp.py:216
 #, python-format
 msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
@@ -1128,82 +1148,92 @@ msgstr ""
 "Serveris atsiuntė nesaugų failo pavadinimą „%(name)s“ aplankui „%(folder)s“. "
 "Jis nebuvo atkurtas."
 
-#: fwbackups/sftp.py:486
+#: fwbackups/sftp.py:476
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
 msgstr "„%s“ nėra failas, aplankas ar nuoroda! Praleidžiama."
 
-#. paramiko raises many kinds for a malformed file
-#: fwbackups/sshconfig.py:70
+#. by shutdown()
+#: fwbackups/sshclient.py:60 fwbackups/sshclient.py:127
+#, fuzzy
+#| msgid "fwbackups is working"
+msgid "fwbackups is closing"
+msgstr "fwbackups veikia"
+
+#: fwbackups/sshclient.py:233
+#, python-format
+msgid "Only %(a)s of %(b)s bytes arrived on the server"
+msgstr ""
+
+#: fwbackups/sshclient.py:286
+msgid ""
+"The key of the server is not the one in your known_hosts file. Someone may "
+"be pretending to be the server, or it was installed again."
+msgstr ""
+
+#: fwbackups/sshconfig.py:52
+#, fuzzy, python-format
+#| msgid "Invalid set name"
+msgid "Invalid port: %s"
+msgstr "Neteisingas rinkinio pavadinimas"
+
+#: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
-msgstr "Nepaisoma SSH konfigūracijos %(a)s, nes jos nepavyko perskaityti: %(b)s"
-
-#: fwbackups/sshconfig.py:102
-#, python-format
-msgid "Ignoring the invalid port `%(a)s' for %(b)s in the SSH configuration"
-msgstr "Nepaisoma netinkamo prievado „%(a)s“, skirto %(b)s, SSH konfigūracijoje"
-
-#: fwbackups/sshconfig.py:125
-#, python-format
-msgid ""
-"fwbackups does not support these options in the SSH configuration for %(a)s "
-"and connects without them: %(b)s"
 msgstr ""
-"fwbackups nepalaiko šių parinkčių SSH konfigūracijoje, skirtoje %(a)s, ir "
-"prisijungia be jų: %(b)s"
+"Nepaisoma SSH konfigūracijos %(a)s, nes jos nepavyko perskaityti: %(b)s"
 
-#: fwbackups/sshconfig.py:131
+#: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
 msgstr ""
 "Pritaikyta SSH konfigūracija, skirta %(a)s: jungiamasi prie %(b)s, prievadas "
 "%(c)s"
 
-#: fwbackups/ui/__init__.py:252
+#: fwbackups/ui/__init__.py:274
 #, fuzzy, python-format
 msgid "<b>Welcome</b>, %s"
 msgstr "<b>Sveiki atvykę</b>"
 
-#. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
+#. done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
-#: fwbackups/ui/__init__.py:255 fwbackups/ui/__init__.py:1236
-#: fwbackups/ui/__init__.py:1340 fwbackups/ui/__init__.py:1700
+#: fwbackups/ui/__init__.py:277 fwbackups/ui/__init__.py:1141
+#: fwbackups/ui/onetime.py:135 fwbackups/ui/restore.py:314
 msgid "Idle"
 msgstr ""
 
 #. Default progressbars...
-#: fwbackups/ui/__init__.py:260 fwbackups/ui/__init__.py:1235
+#: fwbackups/ui/__init__.py:282 fwbackups/ui/__init__.py:1140
 msgid "Click 'Backup Set Now' to begin"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:261
+#: fwbackups/ui/__init__.py:283
 msgid "Click 'Start Backup' to begin"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:262
+#: fwbackups/ui/__init__.py:284
 msgid "Click 'Start Restore' to begin"
 msgstr "Spustelėkite „Pradėti atkūrimą“, kad pradėtumėte"
 
-#: fwbackups/ui/__init__.py:286
+#: fwbackups/ui/__init__.py:307
 msgid "Could not setup the fwbackups configuration folder"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
+#: fwbackups/ui/__init__.py:308 fwbackups/ui/__init__.py:343
 #, python-format
 msgid "The following error occured: %s"
 msgstr "Įvyko sekanti klaida: %s"
 
-#: fwbackups/ui/__init__.py:294
+#: fwbackups/ui/__init__.py:315
 #, python-format
 msgid "Validation error: %s"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid "Preferences could not be read"
 msgstr ""
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid ""
 "The preferences file may be corrupted and could not be read by fwbackups. "
 "Would you like to initialize a new one from the default values? If not, "
@@ -1212,15 +1242,15 @@ msgstr ""
 "Nustatymų failas galbūt sugadintas ir fwbackups negalėjo jo perskaityti. Ar "
 "norite sukurti naują iš numatytųjų verčių? Jei ne, fwbackups bus uždarytas."
 
-#: fwbackups/ui/__init__.py:324
+#: fwbackups/ui/__init__.py:342
 msgid "Could not setup the logger"
 msgstr "Nepavyko sukonfigūruoti žurnalo"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid "Previous installation of fwbackups 1.42.x or older detected"
 msgstr "Aptiktas ankstesnis fwbackups 1.42.x ar senesnės versijos diegimas"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid ""
 "Because of certain major changes in fwbackups, your configuration must be "
 "imported manually. To do this, run fwbackups as the root user and select "
@@ -1237,20 +1267,20 @@ msgstr ""
 "vykdomos automatiškai</b>.\n"
 "<i>Patarimas: 1.42.x konfigūracija buvo saugoma /etc/fwbackups</i>."
 
-#: fwbackups/ui/__init__.py:352
+#: fwbackups/ui/__init__.py:370
 msgid "fwbackups administrator started"
 msgstr "fwbackups administratorius paleistas"
 
-#: fwbackups/ui/__init__.py:362
+#: fwbackups/ui/__init__.py:380
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
 "šioje sistemoje nerasta cron; suplanuotos atsarginės kopijos nebus vykdomos"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid "Scheduled backups will not run"
 msgstr "Suplanuotos atsarginės kopijos nebus vykdomos"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid ""
 "A cron daemon was not found on your system. To use scheduled backups, "
 "install a cron service (such as cronie) from your package manager and enable "
@@ -1264,25 +1294,12 @@ msgstr ""
 "\n"
 "Vis tiek galite vykdyti atsargines kopijas rankiniu būdu."
 
-#: fwbackups/ui/__init__.py:375
-msgid "Would you like to clean up the log file?"
-msgstr "Ar norėtumėte išvalyti žurnalo failą?"
-
-#: fwbackups/ui/__init__.py:375
-#, python-format
-msgid ""
-"The log file is becoming large (%s). Would you like to clear it? This will "
-"permanently remove all entries from the log."
-msgstr ""
-"Žurnalo failas tampa didelis (%s). Ar norite jį išvalyti? Tai visam laikui "
-"pašalins visus įrašus iš žurnalo."
-
 #. else the window would not open
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid "A backup of /etc/crontab could not be created"
 msgstr "Nepavyko sukurti /etc/crontab atsarginės kopijos"
 
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid ""
 "You may wish to edit /etc/crontab manually and remove any fwbackups-related "
 "lines."
@@ -1290,15 +1307,15 @@ msgstr ""
 "Galbūt norėsite rankiniu būdu redaguoti /etc/crontab ir pašalinti visas su "
 "fwbackups susijusias eilutes."
 
-#: fwbackups/ui/__init__.py:501
+#: fwbackups/ui/__init__.py:513
 msgid "Could not create a backup of /etc/crontab; refusing to clean up."
 msgstr "Nepavyko sukurti /etc/crontab atsarginės kopijos; atsisakoma valyti."
 
-#: fwbackups/ui/__init__.py:503
+#: fwbackups/ui/__init__.py:515
 msgid "Cleaning up /etc/crontab from previous installation of fwbackups"
 msgstr "Valomas /etc/crontab failas po ankstesnio fwbackups diegimo"
 
-#: fwbackups/ui/__init__.py:510
+#: fwbackups/ui/__init__.py:522
 #, python-format
 msgid ""
 "fwbackups was unable to clean up the system crontab: %s. You may wish to "
@@ -1308,23 +1325,23 @@ msgstr ""
 "būdu redaguoti /etc/crontab ir pašalinti visas su fwbackups susijusias "
 "eilutes."
 
-#: fwbackups/ui/__init__.py:511
+#: fwbackups/ui/__init__.py:523
 msgid "Cleanup of the system crontab failed"
 msgstr "Nepavyko išvalyti sistemos crontab"
 
-#: fwbackups/ui/__init__.py:516
+#: fwbackups/ui/__init__.py:528
 msgid "Regenerating crontab"
 msgstr "Iš naujo generuojamas crontab"
 
-#: fwbackups/ui/__init__.py:517
+#: fwbackups/ui/__init__.py:529
 msgid "Please wait... Regenerating crontab"
 msgstr "Prašome palaukti... Iš naujo generuojamas crontab"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid "Failed to schedule backups"
 msgstr "Nepavyko suplanuoti atsarginių kopijų"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid ""
 "A cron service was not found on your system, and fwbackups will be unable to "
 "schedule backups as a result.\n"
@@ -1335,16 +1352,16 @@ msgstr ""
 "Įdiekite cron paslaugą naudodami paketų tvarkytuvę ir bandykite dar kartą."
 
 #. Writing without knowing the current entries would discard them
-#: fwbackups/ui/__init__.py:528
+#: fwbackups/ui/__init__.py:540
 #, python-brace-format
 msgid "Unable to read the crontab: {error}"
 msgstr "Nepavyko nuskaityti crontab: {error}"
 
-#: fwbackups/ui/__init__.py:529
+#: fwbackups/ui/__init__.py:541
 msgid "Error reading the crontab"
 msgstr "Klaida nuskaitant crontab"
 
-#: fwbackups/ui/__init__.py:530
+#: fwbackups/ui/__init__.py:542
 msgid ""
 "The backup schedule was not updated, because the current crontab could not "
 "be read. Your existing crontab entries were not changed.\n"
@@ -1356,12 +1373,12 @@ msgstr ""
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
-#: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
+#: fwbackups/ui/__init__.py:553 fwbackups/ui/__init__.py:554
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
 msgstr "Nepavyko išanalizuoti rinkinio „%s“ konfigūracijos"
 
-#: fwbackups/ui/__init__.py:543
+#: fwbackups/ui/__init__.py:555
 #, python-format
 msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
@@ -1370,7 +1387,7 @@ msgstr ""
 "Rinkinio konfigūracijos failas „%s“ neperėjo patikrinimo, todėl jis gali "
 "būti suplanuotas netinkamai. Kitiems rinkiniams ši klaida įtakos neturi."
 
-#: fwbackups/ui/__init__.py:550
+#: fwbackups/ui/__init__.py:562
 #, python-format
 msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
@@ -1379,18 +1396,18 @@ msgstr ""
 "Vidinė klaida: sugeneruotas rinkinio „%s“ įrašas negalėjo būti "
 "išanalizuotas. Prašome pranešti apie klaidą."
 
-#: fwbackups/ui/__init__.py:553
+#: fwbackups/ui/__init__.py:565
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
 msgstr "Nepavyko suplanuoti automatinių atsarginių kopijų rinkiniui „%s“"
 
-#: fwbackups/ui/__init__.py:554
+#: fwbackups/ui/__init__.py:566
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
 "fwbackups nepavyko iš naujo sugeneruoti crontab įrašo, nes įvyko klaida:\n"
 
-#: fwbackups/ui/__init__.py:555
+#: fwbackups/ui/__init__.py:567
 #, python-format
 msgid ""
 "%(a)s\n"
@@ -1404,17 +1421,17 @@ msgstr ""
 "%(b)s"
 
 #. After all is done, log an message
-#: fwbackups/ui/__init__.py:558
+#: fwbackups/ui/__init__.py:570
 #, python-format
 msgid "Saving set `%s' to the crontab"
 msgstr "Rinkinio „%s“ įrašymas į crontab"
 
-#: fwbackups/ui/__init__.py:568
+#: fwbackups/ui/__init__.py:580
 #, python-format
 msgid "Unable to write new crontab: %s"
 msgstr "Nepavyko įrašyti naujo crontab: %s"
 
-#: fwbackups/ui/__init__.py:572
+#: fwbackups/ui/__init__.py:584
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
@@ -1422,16 +1439,16 @@ msgstr ""
 "Crontab atsarginė kopija buvo atkurta; naujausi atsarginių kopijų "
 "tvarkaraščio pakeitimai nebuvo išsaugoti."
 
-#: fwbackups/ui/__init__.py:574
+#: fwbackups/ui/__init__.py:586
 #, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
 msgstr "Nepavyko atkurti crontab atsarginės kopijos: {error}"
 
-#: fwbackups/ui/__init__.py:576
+#: fwbackups/ui/__init__.py:588
 msgid "Error saving backup schedule to crontab"
 msgstr "Klaida išsaugant atsarginių kopijų tvarkaraštį į crontab"
 
-#: fwbackups/ui/__init__.py:577
+#: fwbackups/ui/__init__.py:589
 msgid ""
 "Changes made to the backup schedule may not have been correctly saved. If "
 "you are using custom cron entry for a backup set, verify the values are "
@@ -1443,75 +1460,70 @@ msgstr ""
 "patikrinkite, ar reikšmės yra teisingos.\n"
 "\n"
 
-#: fwbackups/ui/__init__.py:584
+#: fwbackups/ui/__init__.py:596
 msgid "fwbackups is working"
 msgstr "fwbackups veikia"
 
-#: fwbackups/ui/__init__.py:585
+#: fwbackups/ui/__init__.py:597
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
 msgstr "Šiuo metu vykdoma operacija. Ar norite ją atšaukti ir vis tiek išeiti?"
 
-#: fwbackups/ui/__init__.py:587
+#: fwbackups/ui/__init__.py:599
 msgid "Please wait... Canceling operations"
 msgstr "Prašome palaukti... Atšaukiamos operacijos"
 
-#: fwbackups/ui/__init__.py:600
+#: fwbackups/ui/__init__.py:607
 msgid "fwbackups detected more than one alive threads!"
 msgstr "fwbackups aptiko daugiau nei vieną aktyvią giją!"
 
-#: fwbackups/ui/__init__.py:605
-#, python-format
-msgid "Closed dead Paramiko thread: %s"
-msgstr "Uždaryta negyva Paramiko gija: %s"
-
 #. FIXME: Figure out how to kill other thread types. For now, just log.
-#: fwbackups/ui/__init__.py:608
+#: fwbackups/ui/__init__.py:610
 #, python-format
 msgid "Could not close thread %s!"
 msgstr "Nepavyko uždaryti gijos %s!"
 
-#: fwbackups/ui/__init__.py:609
+#: fwbackups/ui/__init__.py:611
 msgid "Please submit a bug report and include this message."
 msgstr "Prašome pateikti klaidos pranešimą ir pridėti šią žinutę."
 
 #. Shutdown logging & quit the GTK mainloop
-#: fwbackups/ui/__init__.py:613
+#: fwbackups/ui/__init__.py:615
 msgid "fwbackups administrator closed"
 msgstr "fwbackups administratorius uždarytas"
 
-#: fwbackups/ui/__init__.py:624
+#: fwbackups/ui/__init__.py:625
 msgid "Creating thread"
 msgstr "Kuriama gija"
 
-#: fwbackups/ui/__init__.py:625
+#: fwbackups/ui/__init__.py:626
 msgid "testConnection(): Creating thread"
 msgstr "testConnection(): kuriama gija"
 
-#: fwbackups/ui/__init__.py:628
+#: fwbackups/ui/__init__.py:629
 msgid "Attempting to connect"
 msgstr "Bandoma prisijungti"
 
-#: fwbackups/ui/__init__.py:633
+#: fwbackups/ui/__init__.py:634
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
 msgstr "testConnection(): gija grąžina reikšmę %s"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 msgid "Success!"
 msgstr "Pavyko!"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
 msgstr "fwbackups sėkmingai prisijungė ir autentifikavosi prie „%s“."
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 msgid "Remote destination is not usable"
 msgstr "Nutolusi paskirties vieta netinkama naudoti"
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 #, python-format
 msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
@@ -1520,11 +1532,11 @@ msgstr ""
 "Aplankas „%(a)s“ serveryje „%(b)s“ arba neegzistuoja, arba nėra aplankas. "
 "Patikrinkite nustatymus ir bandykite dar kartą."
 
-#: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
+#: fwbackups/ui/__init__.py:640 fwbackups/ui/restore.py:125
 msgid "Authentication failed"
 msgstr "Autentifikacija nepavyko"
 
-#: fwbackups/ui/__init__.py:639
+#: fwbackups/ui/__init__.py:640
 #, python-format
 msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
@@ -1533,151 +1545,145 @@ msgstr ""
 "Ryšys su „%s“ buvo užmegztas, tačiau autentifikacija nepavyko. Patikrinkite "
 "naudotojo vardą ir slaptažodį bei bandykite dar kartą."
 
-#: fwbackups/ui/__init__.py:641
+#: fwbackups/ui/__init__.py:642
 #, python-format
 msgid "The server '%s' is not responding"
 msgstr "Serveris '%s' neatsako"
 
-#: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
+#: fwbackups/ui/__init__.py:642 fwbackups/ui/restore.py:129
 msgid "Please verify your settings and try again."
 msgstr "Patikrinkite nustatymus ir bandykite dar kartą."
 
-#: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:644 fwbackups/ui/__init__.py:646
 #, python-format
 msgid "A connection to '%s' could not be established"
 msgstr "Nepavyko užmegzti ryšio su „%s“"
 
-#: fwbackups/ui/__init__.py:643
+#: fwbackups/ui/__init__.py:644
 #, python-format
 msgid "Error %(a)s: %(b)s"
 msgstr "Klaida %(a)s: %(b)s"
 
-#: fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:646
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
 msgstr "Klaida: %s. Prašome patikrinti savo nustatymus ir bandyti dar kartą."
 
-#: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
-#: fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:648 fwbackups/ui/restore.py:137
 msgid "Unexpected error"
 msgstr "Netikėta klaida"
 
-#: fwbackups/ui/__init__.py:647
+#: fwbackups/ui/__init__.py:648
 #, fuzzy
 msgid "An unknown error occurred while testing for connectivity."
 msgstr "Įvyko klaida, importuojant gtk/gobject."
 
-#: fwbackups/ui/__init__.py:660 fwbackups/ui/__init__.py:663
-#: fwbackups/ui/__init__.py:946 fwbackups/widgets.py:497
-#: fwbackups/widgets.py:500 fwbackups/widgets.py:618
+#: fwbackups/ui/__init__.py:661 fwbackups/ui/__init__.py:664
+#: fwbackups/ui/preferences.py:84 fwbackups/widgets.py:539
+#: fwbackups/widgets.py:542 fwbackups/widgets.py:660
 msgid "Choose file(s)"
 msgstr "Pasirinkite failą(-us)"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552
 msgid "_Open"
 msgstr "_Atverti"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510 fwbackups/widgets.py:617
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552 fwbackups/widgets.py:659
 msgid "_Cancel"
 msgstr "_Atsisakyti"
 
-#: fwbackups/ui/__init__.py:664
+#: fwbackups/ui/__init__.py:665
 msgid "Configuration files (*.conf)"
 msgstr "Konfigūracijos failai (*.conf)"
 
-#: fwbackups/ui/__init__.py:725
+#: fwbackups/ui/__init__.py:726
 msgid "File Exists"
 msgstr "Failas Yra"
 
-#: fwbackups/ui/__init__.py:726
+#: fwbackups/ui/__init__.py:727
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
 msgstr "„%s.conf“ jau yra! Ar norite jį perrašyti?"
 
-#: fwbackups/ui/__init__.py:732
+#: fwbackups/ui/__init__.py:733
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
 msgstr "Eksportuotas rinkinys „%(a)s“ į „%(b)s“"
 
-#: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
+#: fwbackups/ui/__init__.py:738 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
 msgstr "Eksportuoti rinkinius"
 
-#: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
-#: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
-#: fwbackups/ui/__init__.py:1019 fwbackups/ui/__init__.py:1374
-#: fwbackups/ui/__init__.py:1377 fwbackups/widgets.py:508
-#: fwbackups/widgets.py:511
+#: fwbackups/ui/__init__.py:743 fwbackups/ui/__init__.py:746
+#: fwbackups/ui/__init__.py:932 fwbackups/ui/__init__.py:935
+#: fwbackups/ui/onetime.py:169 fwbackups/ui/onetime.py:172
+#: fwbackups/ui/preferences.py:87 fwbackups/widgets.py:550
+#: fwbackups/widgets.py:553
 msgid "Choose folder(s)"
 msgstr "Pasirinkite aplanką(-us)"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "Sets exported"
 msgstr "Rinkiniai eksportuoti"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "The selected sets were exported successfully."
 msgstr "Pasirinkti rinkiniai sėkmingai eksportuoti."
 
-#: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
-#: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:780 fwbackups/ui/__init__.py:1074
+#: fwbackups/ui/__init__.py:1091 fwbackups/ui/__init__.py:1158
+#: fwbackups/ui/__init__.py:1606
 msgid "No set has been selected"
 msgstr "Nepasirinktas joks rinkinys"
 
-#: fwbackups/ui/__init__.py:779
+#: fwbackups/ui/__init__.py:780
 msgid "You must select a set to duplicate."
 msgstr "Turite pasirinkti rinkinį, kurį norite dubliuoti."
 
-#: fwbackups/ui/__init__.py:783
+#: fwbackups/ui/__init__.py:784
 msgid "_copy"
 msgstr "_kopija"
 
-#: fwbackups/ui/__init__.py:890
+#: fwbackups/ui/__init__.py:867
 msgid "A feature-rich user backup program"
 msgstr "Funkcijomis turtinga atsarginių kopijų kūrimo programa"
 
-#: fwbackups/ui/__init__.py:935
-#, python-format
-msgid "Resetting preference '%(a)s' to 0"
-msgstr "Nustatymas „%(a)s“ atkuriamas į 0"
-
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
-#: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
-#: fwbackups/ui/__init__.py:1566 fwbackups/ui/__init__.py:1631
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2135
-#: fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:1529 fwbackups/ui/onetime.py:94
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:245
+#: fwbackups/ui/restore.py:281
 msgid "Missing information"
 msgstr "Trūksta informacijos"
 
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1305
-#: fwbackups/ui/__init__.py:1394 fwbackups/ui/__init__.py:1566
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1529
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:281
 msgid "Please fill in the Host, Username and Folder fields."
 msgstr "Užpildykite laukus „Serveris“, „Naudotojo vardas“ ir „Aplankas“."
 
-#: fwbackups/ui/__init__.py:1162
+#: fwbackups/ui/__init__.py:1074
 msgid "You must select a set to edit."
 msgstr "Turite pasirinkti rinkinį, kurį norite redaguoti."
 
-#: fwbackups/ui/__init__.py:1179
+#: fwbackups/ui/__init__.py:1091
 msgid "You must select a set to remove."
 msgstr "Turite pasirinkti rinkinį, kurį norite pašalinti."
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 #, python-format
 msgid "Delete backup set '%s'?"
 msgstr "Pašalinti atsarginių kopijų rinkinį '%s'?"
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 msgid ""
 "This action will permanently delete the backup set configuration. This "
 "action will not delete any existing backups, or files and folders associated "
@@ -1687,7 +1693,7 @@ msgstr ""
 "Šis veiksmas neištrins jokių esamų atsarginių kopijų, failų ar aplankų, "
 "susijusių su rinkiniu."
 
-#: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
+#: fwbackups/ui/__init__.py:1100 fwbackups/ui/__init__.py:1108
 #, python-format
 msgid ""
 "An error occured while removing set `%(a)s':\n"
@@ -1696,229 +1702,91 @@ msgstr ""
 "Šalinant rinkinį '%(a)s' įvyko klaida:\n"
 "%(b)s"
 
-#: fwbackups/ui/__init__.py:1189
+#: fwbackups/ui/__init__.py:1101
 #, python-format
 msgid "Could not remove backup set '%s'"
 msgstr "Nepavyko pašalinti atsarginių kopijų rinkinio „%s“"
 
-#: fwbackups/ui/__init__.py:1197
+#: fwbackups/ui/__init__.py:1109
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
 msgstr ""
 "Nepavyko pašalinti automatinio atsarginių kopijų tvarkaraščio rinkiniui „%s“"
 
-#: fwbackups/ui/__init__.py:1201
+#: fwbackups/ui/__init__.py:1113
 #, python-format
 msgid "Removing set `%s'"
 msgstr "Šalinamas rinkinys „%s“"
 
-#: fwbackups/ui/__init__.py:1211
-#, python-format
-msgid ""
-"An unexpected error occured while attempting to obtain the selected set:\n"
-"%s"
-msgstr ""
-"Bandant gauti pasirinktą rinkinį, įvyko netikėta klaida:\n"
-"%s"
-
-#: fwbackups/ui/__init__.py:1253
+#: fwbackups/ui/__init__.py:1158
 msgid "You must select a set to restore."
 msgstr "Turite pasirinkti rinkinį, kurį norite atkurti."
 
-#: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
-msgid "Please fill in the Folder field."
-msgstr "Užpildykite aplanko lauką."
-
-#: fwbackups/ui/__init__.py:1418
-msgid "Log cleared"
-msgstr "Žurnalas išvalytas"
-
-#: fwbackups/ui/__init__.py:1423
-msgid "Clear the old log entries?"
-msgstr "Išvalyti senus žurnalo įrašus?"
-
-#: fwbackups/ui/__init__.py:1424
-msgid "This action will permanently remove all log entries."
-msgstr "Šis veiksmas visam laikui pašalins visus žurnalo įrašus."
-
-#: fwbackups/ui/__init__.py:1442
-#, python-format
-msgid "Log saved to file `%s'"
-msgstr "Žurnalas išsaugotas faile „%s“"
-
-#: fwbackups/ui/__init__.py:1508
-msgid "Previous backups could not be found"
-msgstr "Nepavyko rasti ankstesnių atsarginių kopijų"
-
-#: fwbackups/ui/__init__.py:1509
-#, python-format
-msgid "The destination folder for set '%s' was not found."
-msgstr "Rinkinio „%s“ paskirties aplankas nerastas."
-
-#: fwbackups/ui/__init__.py:1512
-#, python-format
-msgid ""
-"fwbackups was unable to authenticate on the remote server. Please verify the "
-"username and password for set '%s' and try again."
-msgstr ""
-"„fwbackups“ nepavyko autentifikuotis nuotoliniame serveryje. Patikrinkite "
-"rinkinio '%s' naudotojo vardą ir slaptažodį bei bandykite dar kartą."
-
-#: fwbackups/ui/__init__.py:1514
-msgid "Remote server is not responding"
-msgstr "Nuotolinis serveris neatsako"
-
-#: fwbackups/ui/__init__.py:1517 fwbackups/ui/__init__.py:1520
-msgid "Connection failed"
-msgstr "Nepavyko prisijungti"
-
-#: fwbackups/ui/__init__.py:1518
-#, python-format
-msgid ""
-"A connection to the server could not be established:\n"
-"Error %(a)s: %(b)s\n"
-"Please verify your settings and try again."
-msgstr ""
-"Nepavyko užmegzti ryšio su serveriu:\n"
-"Klaida %(a)s: %(b)s\n"
-"Prašome patikrinti savo nustatymus ir bandyti dar kartą."
-
-#: fwbackups/ui/__init__.py:1535
-#, python-format
-msgid ""
-"Error obtaining file listing in destination %(a)s:\n"
-"%(b)s"
-msgstr ""
-"Klaida gaunant failų sąrašą paskirties vietoje %(a)s:\n"
-"%(b)s"
-
-#: fwbackups/ui/__init__.py:1536
-#, python-format
-msgid "Could not get a list of old backups for set '%s'"
-msgstr "Nepavyko gauti rinkinio '%s' senų atsarginių kopijų sąrašo"
-
-#: fwbackups/ui/__init__.py:1536
-msgid ""
-"If the destination is on removable media such as an external hard disk, "
-"please attach it and try again."
-msgstr ""
-"Jei paskirties vieta yra keičiamojoje laikmenoje, pavyzdžiui, išoriniame "
-"standžiajame diske, prijunkite ją ir bandykite dar kartą."
-
-#. We can't start a restore if there are no set dates
-#: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
-#: fwbackups/ui/__init__.py:1640
-msgid "No backups found"
-msgstr ""
-
-#. finished with errors
-#: fwbackups/ui/__init__.py:1546
-#, python-format
-msgid "%(date)s - %(engine)s (partial)"
-msgstr "%(date)s - %(engine)s (dalinė)"
-
-#: fwbackups/ui/__init__.py:1631
-msgid "Please select a backup date."
-msgstr "Pasirinkite atsarginės kopijos datą."
-
-#: fwbackups/ui/__init__.py:1640
-#, python-format
-msgid ""
-"The backup set '%s' does not have any stored backups yet! Choose another "
-"set, or alternatively choose a different restore source."
-msgstr ""
-
-#: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
-msgid "Restore source"
-msgstr "Atkūrimo šaltinis"
-
-#: fwbackups/ui/__init__.py:1647
-msgid "Please enter the location of the local archive."
-msgstr "Įveskite vietinio archyvo vietą."
-
-#: fwbackups/ui/__init__.py:1650
-msgid "Wrong file type"
-msgstr "Netinkamas failo tipas"
-
-#: fwbackups/ui/__init__.py:1651
-msgid ""
-"The file you selected is not a supported archive.\n"
-"Supported archives types are tar with no, gzip or bzip2 compression."
-msgstr ""
-"Pasirinktas failas nėra palaikomas archyvas.\n"
-"Palaikomi archyvų tipai – tar be glaudinimo, su gzip arba bzip2 glaudinimu."
-
-#: fwbackups/ui/__init__.py:1658
-msgid "Please enter the location of the local folder."
-msgstr "Įveskite vietinio aplanko vietą."
-
-#: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
-#: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
-#: fwbackups/ui/__init__.py:1740 fwbackups/ui/__init__.py:1743
-msgid "Select a Folder"
-msgstr "Pasirinkite aplanką"
-
-#: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1168 fwbackups/ui/__init__.py:1171
 msgid "Invalid set name"
 msgstr "Neteisingas rinkinio pavadinimas"
 
-#: fwbackups/ui/__init__.py:1757
+#: fwbackups/ui/__init__.py:1168
 msgid "Please enter a set name."
 msgstr "Įveskite rinkinio pavadinimą."
 
-#: fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1171
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr ""
 "„temporary_name“ yra rezervuotas pavadinimas. Pasirinkite kitą rinkinio "
 "pavadinimą."
 
-#: fwbackups/ui/__init__.py:1764
+#: fwbackups/ui/__init__.py:1175
 #, python-format
 msgid "Overwrite settings for set '%s'?"
 msgstr "Perrašyti rinkinio „%s“ nustatymus?"
 
-#: fwbackups/ui/__init__.py:1765
+#: fwbackups/ui/__init__.py:1176
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
 msgstr ""
 "Tai perrašys išsaugotus nustatymus dabartiniais. Ar tikrai norite tęsti?"
 
-#: fwbackups/ui/__init__.py:1876
+#: fwbackups/ui/__init__.py:1287
 msgid "Error parsing configuration file"
 msgstr "Klaida analizuojant konfigūracijos failą"
 
-#: fwbackups/ui/__init__.py:1877
+#: fwbackups/ui/__init__.py:1288
 msgid "fwbackups will using the default times instead."
 msgstr "fwbackups vietoj to naudos numatytuosius laikus."
 
-#: fwbackups/ui/__init__.py:1890
+#: fwbackups/ui/__init__.py:1301
 #, python-format
 msgid "Unknown destination type `%s'"
 msgstr "Nežinomas paskirties tipas „%s“"
 
-#: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
+#: fwbackups/ui/__init__.py:1487 fwbackups/widgets.py:631
 msgid "Parsing configuration files"
 msgstr "Analizuojami konfigūracijos failai"
 
-#: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
+#: fwbackups/ui/__init__.py:1502 fwbackups/widgets.py:637
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
 "Atsisakoma nagrinėti failą „%s“: konfigūracijos failai turi baigtis „.conf“"
 
-#: fwbackups/ui/__init__.py:2158
+#: fwbackups/ui/__init__.py:1523 fwbackups/ui/onetime.py:94
+msgid "Please fill in the Folder field."
+msgstr "Užpildykite aplanko lauką."
+
+#: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
 msgstr "Nepavyko išsaugoti rinkinio „%(a)s“: %(b)s"
 
-#: fwbackups/ui/__init__.py:2159
+#: fwbackups/ui/__init__.py:1547
 #, python-format
 msgid "Could not save set '%s'"
 msgstr "Nepavyko išsaugoti rinkinio „%s“"
 
-#: fwbackups/ui/__init__.py:2160
+#: fwbackups/ui/__init__.py:1548
 #, python-format
 msgid ""
 "Your changes were not saved and the previous settings were kept. The "
@@ -1929,26 +1797,26 @@ msgstr ""
 "ši klaida:\n"
 "%s"
 
-#: fwbackups/ui/__init__.py:2172
+#: fwbackups/ui/__init__.py:1560
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
 msgstr "Pervadinamas rinkinys „%(a)s“ į „%(b)s"
 
-#: fwbackups/ui/__init__.py:2174
+#: fwbackups/ui/__init__.py:1562
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
 msgstr "Rinkinio „%(a)s“ pervadinimas į „%(b)s nepavyko: %(c)s"
 
-#: fwbackups/ui/__init__.py:2175
+#: fwbackups/ui/__init__.py:1563
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgstr "Nepavyko pervadinti rinkinio „%(a)s“ į „%(b)s“"
 
-#: fwbackups/ui/__init__.py:2181
+#: fwbackups/ui/__init__.py:1569
 msgid "Error creating the automated backup schedules"
 msgstr "Klaida kuriant automatinių atsarginių kopijų tvarkaraščius"
 
-#: fwbackups/ui/__init__.py:2182
+#: fwbackups/ui/__init__.py:1570
 #, python-format
 msgid ""
 "The crontab could not be written because an error occured:\n"
@@ -1958,103 +1826,45 @@ msgstr ""
 "%s"
 
 #. creating a set
-#: fwbackups/ui/__init__.py:2184
+#: fwbackups/ui/__init__.py:1572
 #, python-format
 msgid "Creating set `%s'"
 msgstr "Kuriamas rinkinys „%s“"
 
 #. editing a set
-#: fwbackups/ui/__init__.py:2188
+#: fwbackups/ui/__init__.py:1576
 #, python-format
 msgid "Saving changes to set `%s'"
 msgstr "Įrašomi rinkinio „%s“ pakeitimai"
 
-#: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr "[%(a)i/%(b)i] Kuriama atsarginė kopija: %(c)s"
-
-#: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr "[%(a)i/%(b)i] Kuriamos atsarginės failų kopijos... Prašome palaukti"
-
-#: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
-msgid "Cleaning old backups"
-msgstr "Valomos senos atsarginės kopijos"
-
-#: fwbackups/ui/__init__.py:2231 fwbackups/ui/__init__.py:2400
-msgid "Sending files to remote server"
-msgstr "Siunčiami failai į nuotolinį serverį"
-
-#: fwbackups/ui/__init__.py:2233 fwbackups/ui/__init__.py:2402
-msgid "Executing user command"
-msgstr "Vykdoma naudotojo komanda"
-
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:1606
 msgid "You must select to initiate a manual set backup."
 msgstr "Turite pasirinkti, kad būtų pradėta rankinė rinkinio atsarginė kopija."
 
-#: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
-#: fwbackups/ui/__init__.py:2508
-msgid "Initializing"
-msgstr "Inicijuojama"
-
-#: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
+#: fwbackups/ui/__init__.py:1618 fwbackups/ui/onetime.py:263
 msgid "Backup started"
 msgstr "Atsarginė kopija pradėta"
 
-#: fwbackups/ui/__init__.py:2249
+#: fwbackups/ui/__init__.py:1619
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
 msgstr "Pradedama rinkinio „%(a)s“ atsarginio kopijavimo operacija"
 
-#: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
-#: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
-#: fwbackups/ui/__init__.py:2513 fwbackups/ui/__init__.py:2578
-msgid "Please wait..."
-msgstr "Prašome palaukti..."
-
-#: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
-#: fwbackups/ui/__init__.py:2518
-msgid "Working"
-msgstr "Vykdoma"
-
-#. error
-#: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
-#: fwbackups/ui/__init__.py:2442 fwbackups/ui/__init__.py:2467
-#: fwbackups/ui/__init__.py:2533 fwbackups/ui/__init__.py:2559
-msgid "<span color=\"Red\">Error</span>"
-msgstr "<span color=\"Red\">Klaida</span>"
-
-#: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
-#, python-format
-msgid "An error occurred while initializing the backup operation: %s"
-msgstr "Inicijuojant atsarginio kopijavimo operaciją įvyko klaida: %s"
-
-#: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
-msgid "Error initializing backup"
-msgstr "Klaida inicijuojant atsarginę kopiją"
-
-#: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
+#: fwbackups/ui/__init__.py:1621 fwbackups/ui/onetime.py:265
 msgid "Backup complete"
 msgstr "Atsarginė kopija sukurta"
 
-#: fwbackups/ui/__init__.py:2297
+#: fwbackups/ui/__init__.py:1622
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
-msgstr "Baigta automatinė atsarginės kopijos kūrimo operacija rinkiniui „%(a)s“"
+msgstr ""
+"Baigta automatinė atsarginės kopijos kūrimo operacija rinkiniui „%(a)s“"
 
-#: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
-#: fwbackups/ui/__init__.py:2556
-msgid "<span color=\"dark green\">Operation complete</span>"
-msgstr "<span color=\"dark green\">Operacija baigta</span>"
-
-#: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
+#: fwbackups/ui/__init__.py:1624 fwbackups/ui/onetime.py:267
 msgid "Error during backup"
 msgstr "Klaida kuriant atsarginę kopiją"
 
-#: fwbackups/ui/__init__.py:2302
+#: fwbackups/ui/__init__.py:1625
 #, python-format
 msgid ""
 "An error occured while performing the automatic backup operation of set "
@@ -2063,112 +1873,22 @@ msgstr ""
 "Įvyko klaida atliekant automatinę atsarginės kopijos kūrimo operaciją "
 "rinkiniui „%(a)s“"
 
-#: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
+#: fwbackups/ui/__init__.py:1627 fwbackups/ui/onetime.py:269
 msgid "Backup cancelled"
 msgstr "Atsarginės kopijos kūrimas atšauktas"
 
-#: fwbackups/ui/__init__.py:2305
+#: fwbackups/ui/__init__.py:1628
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
 msgstr ""
 "Automatinė atsarginės kopijos kūrimo operacija rinkiniui „%(a)s“ buvo "
 "atšaukta"
 
-#: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
-#: fwbackups/ui/__init__.py:2567
-msgid "<span color=\"red\">Operation cancelled</span>"
-msgstr "<span color=\"red\">Operacija atšaukta</span>"
-
-#: fwbackups/ui/__init__.py:2307 fwbackups/ui/__init__.py:2476
-#: fwbackups/ui/__init__.py:2568
-msgid "Operation cancelled"
-msgstr "Operacija atšaukta"
-
-#: fwbackups/ui/__init__.py:2318 fwbackups/ui/__init__.py:2488
-#: fwbackups/ui/__init__.py:2579
-msgid "Cancelling..."
-msgstr "Atšaukiama..."
-
-#: fwbackups/ui/__init__.py:2413
-msgid "Starting a one-time backup operation"
-msgstr "Pradedama vienkartinė atsarginės kopijos kūrimo operacija"
-
-#: fwbackups/ui/__init__.py:2464
-msgid "Finished the one-time backup operation"
-msgstr "Baigta vienkartinė atsarginės kopijos kūrimo operacija"
-
-#: fwbackups/ui/__init__.py:2469
-msgid "An error occured while performing the one-time backup operation"
-msgstr "Įvyko klaida atliekant vienkartinę atsarginės kopijos kūrimo operaciją"
-
-#: fwbackups/ui/__init__.py:2474
-msgid "The one-time backup operation was cancelled"
-msgstr "Vienkartinė atsarginės kopijos kūrimo operacija buvo atšaukta"
-
-#. no "current file" yet
-#: fwbackups/ui/__init__.py:2500
-msgid "Receiving files from remote server"
-msgstr "Gaunami failai iš nuotolinio serverio"
-
-#. we have a 'current file'
-#: fwbackups/ui/__init__.py:2502
-#, python-format
-msgid "Restoring: %s"
-msgstr "Atkuriama: %s"
-
-#: fwbackups/ui/__init__.py:2510
-#, fuzzy
-msgid "Restore started"
-msgstr "Atkūrimas nepavyko!"
-
-#: fwbackups/ui/__init__.py:2510
-msgid "Starting a restore operation"
-msgstr "Pradedama atkūrimo operacija"
-
-#: fwbackups/ui/__init__.py:2529
-msgid "There was an error while performing the restore!"
-msgstr "Atkuriant įvyko klaida!"
-
-#: fwbackups/ui/__init__.py:2536
-#, python-format
-msgid "An error occurred while initializing the restore operation: %s"
-msgstr "Inicijuojant atkūrimo operaciją įvyko klaida: %s"
-
-#: fwbackups/ui/__init__.py:2537
-msgid "Error initializing restore operation"
-msgstr "Klaida inicijuojant atkūrimo operaciją"
-
-#: fwbackups/ui/__init__.py:2555
-#, fuzzy
-msgid "Restore finished"
-msgstr "Atkūrimas nepavyko!"
-
-#: fwbackups/ui/__init__.py:2555
-msgid "Finished the restore operation"
-msgstr "Atkūrimo operacija baigta"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "Error during restore"
-msgstr "Klaida atkuriant"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "An error occured while performing the restore operation"
-msgstr "Įvyko klaida atliekant atkūrimo operaciją"
-
-#: fwbackups/ui/__init__.py:2566
-#, fuzzy
-msgid "Restore cancelled"
-msgstr "Atkūrimas nepavyko!"
-
-#: fwbackups/ui/__init__.py:2566
-msgid "The restore operation was cancelled"
-msgstr "Atkūrimo operacija buvo atšaukta"
-
-#: fwbackups/ui/gtk/BugReport.ui:69
+#: fwbackups/ui/gtk/BugReport.ui:70
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
 msgstr "<span size=\"larger\" weight=\"bold\">Atsiprašome!</span>"
 
-#: fwbackups/ui/gtk/BugReport.ui:81
+#: fwbackups/ui/gtk/BugReport.ui:82
 msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
@@ -2176,7 +1896,7 @@ msgstr ""
 "fwbackups susidūrė su netikėta klaida. Galite toliau naudotis programa, "
 "tačiau rekomenduojama ją uždaryti ir vėl atidaryti."
 
-#: fwbackups/ui/gtk/BugReport.ui:117
+#: fwbackups/ui/gtk/BugReport.ui:118
 msgid "_Details"
 msgstr "_Išsami informacija"
 
@@ -2194,7 +1914,7 @@ msgstr "Paskirties tipas:"
 
 #: fwbackups/ui/gtk/backupset.ui:267 fwbackups/ui/gtk/backupset.ui:328
 #: fwbackups/ui/gtk/main.ui:607 fwbackups/ui/gtk/main.ui:693
-#: fwbackups/ui/gtk/restore.ui:202
+#: fwbackups/ui/gtk/restore.ui:203
 msgid "Folder:"
 msgstr "Aplankas:"
 
@@ -2203,27 +1923,27 @@ msgid "/folder"
 msgstr "/folder"
 
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
-#: fwbackups/ui/gtk/restore.ui:253
+#: fwbackups/ui/gtk/restore.ui:254
 msgid "Password, or passphrase of your SSH key"
 msgstr "Slaptažodis arba jūsų SSH rakto slaptafrazė"
 
 #: fwbackups/ui/gtk/backupset.ui:317 fwbackups/ui/gtk/main.ui:646
-#: fwbackups/ui/gtk/restore.ui:266
+#: fwbackups/ui/gtk/restore.ui:267
 msgid "Optional if set in ~/.ssh/config"
 msgstr "Neprivaloma, jei nustatyta ~/.ssh/config faile"
 
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
-#: fwbackups/ui/gtk/restore.ui:277
+#: fwbackups/ui/gtk/restore.ui:278
 msgid "Host:"
 msgstr "Serveris:"
 
 #: fwbackups/ui/gtk/backupset.ui:351 fwbackups/ui/gtk/main.ui:669
-#: fwbackups/ui/gtk/restore.ui:289
+#: fwbackups/ui/gtk/restore.ui:290
 msgid "Username:"
 msgstr "Naudotojo vardas:"
 
 #: fwbackups/ui/gtk/backupset.ui:363 fwbackups/ui/gtk/main.ui:681
-#: fwbackups/ui/gtk/restore.ui:301
+#: fwbackups/ui/gtk/restore.ui:302
 msgid "Password:"
 msgstr "Slaptažodis:"
 
@@ -2232,12 +1952,12 @@ msgid "_Test Settings"
 msgstr "_Patikrinti nustatymus"
 
 #: fwbackups/ui/gtk/backupset.ui:403 fwbackups/ui/gtk/main.ui:733
-#: fwbackups/ui/gtk/restore.ui:366
+#: fwbackups/ui/gtk/restore.ui:367
 msgid "Hide password"
 msgstr "Slėpti slaptažodį"
 
 #: fwbackups/ui/gtk/backupset.ui:451 fwbackups/ui/gtk/main.ui:792
-#: fwbackups/ui/gtk/restore.ui:402
+#: fwbackups/ui/gtk/restore.ui:403
 msgid "Port:"
 msgstr "Prievadas:"
 
@@ -2251,8 +1971,8 @@ msgid ""
 "examples and more information on crontab syntax, click 'Help'."
 msgstr ""
 "Nustatymams įvesti naudokite tokią pačią sintaksę, kaip ir crontab. Norėdami "
-"gauti pavyzdžių ir daugiau informacijos apie crontab sintaksę, spustelėkite „"
-"Žinynas“."
+"gauti pavyzdžių ir daugiau informacijos apie crontab sintaksę, spustelėkite "
+"„Žinynas“."
 
 #: fwbackups/ui/gtk/backupset.ui:622
 msgid ""
@@ -2526,7 +2246,7 @@ msgid "Overview"
 msgstr "Apžvalga"
 
 #: fwbackups/ui/gtk/main.ui:383 fwbackups/ui/gtk/main.ui:1138
-#: fwbackups/ui/gtk/restore.ui:583
+#: fwbackups/ui/gtk/restore.ui:584
 msgid "Status:"
 msgstr "Būsena:"
 
@@ -2559,7 +2279,7 @@ msgstr "Neįtraukti į atsarginę kopiją (atskirta naujomis eilutėmis):"
 msgid "<b>Advanced Options</b>"
 msgstr "<b>Išplėstinės Parinktys</b>"
 
-#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
+#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:595
 msgid "%s"
 msgstr "%s"
 
@@ -2605,31 +2325,31 @@ msgstr "Spustelėkite, kad atstatytumėte pranešimus „Daugiau nerodyti“"
 msgid "Preferences"
 msgstr "Nuostatos"
 
-#: fwbackups/ui/gtk/restore.ui:63
+#: fwbackups/ui/gtk/restore.ui:64
 msgid "Set:"
 msgstr "Rinkinys:"
 
-#: fwbackups/ui/gtk/restore.ui:73
+#: fwbackups/ui/gtk/restore.ui:74
 msgid "Date:"
 msgstr "Data:"
 
-#: fwbackups/ui/gtk/restore.ui:147
+#: fwbackups/ui/gtk/restore.ui:148
 msgid "Archive:"
 msgstr "Archyvas:"
 
-#: fwbackups/ui/gtk/restore.ui:242
+#: fwbackups/ui/gtk/restore.ui:243
 msgid "/"
 msgstr "/"
 
-#: fwbackups/ui/gtk/restore.ui:313
+#: fwbackups/ui/gtk/restore.ui:314
 msgid "Location:"
 msgstr "Vieta:"
 
-#: fwbackups/ui/gtk/restore.ui:328
+#: fwbackups/ui/gtk/restore.ui:329
 msgid "Test Settings"
 msgstr "Patikrinti nustatymus"
 
-#: fwbackups/ui/gtk/restore.ui:351
+#: fwbackups/ui/gtk/restore.ui:352
 msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
@@ -2637,15 +2357,15 @@ msgstr ""
 "Pastaba: fwbackups pirmiausia nukopijuos nuotolinę atsarginę kopiją į diską, "
 "o tada ją išpakuos. Įsitikinkite, kad yra pakankamai vietos diske."
 
-#: fwbackups/ui/gtk/restore.ui:451
+#: fwbackups/ui/gtk/restore.ui:452
 msgid "Source type:"
 msgstr "Šaltinio tipas:"
 
-#: fwbackups/ui/gtk/restore.ui:463
+#: fwbackups/ui/gtk/restore.ui:464
 msgid "Restore to:"
 msgstr "Atkurti į:"
 
-#: fwbackups/ui/gtk/restore.ui:516
+#: fwbackups/ui/gtk/restore.ui:517
 msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
@@ -2653,69 +2373,360 @@ msgstr ""
 "Patarimas: įvedus „/“ arba pasirinkus „Failų sistema“, failai bus atkurti į "
 "pradines vietas."
 
-#: fwbackups/ui/gtk/restore.ui:542
+#: fwbackups/ui/gtk/restore.ui:543
 msgid "Restore Progress:"
 msgstr "Atkūrimo eiga:"
 
-#: fwbackups/ui/gtk/restore.ui:660
+#: fwbackups/ui/gtk/restore.ui:661
 msgid "_Finish"
 msgstr "_Baigti"
 
-#: fwbackups/ui/gtk/restore.ui:673
+#: fwbackups/ui/gtk/restore.ui:674
 msgid "Restore Files"
 msgstr "Atkurti failus"
 
-#: fwbackups/widgets.py:158
+#: fwbackups/ui/log.py:46
+msgid "Would you like to clean up the log file?"
+msgstr "Ar norėtumėte išvalyti žurnalo failą?"
+
+#: fwbackups/ui/log.py:46
+#, python-format
+msgid ""
+"The log file is becoming large (%s). Would you like to clear it? This will "
+"permanently remove all entries from the log."
+msgstr ""
+"Žurnalo failas tampa didelis (%s). Ar norite jį išvalyti? Tai visam laikui "
+"pašalins visus įrašus iš žurnalo."
+
+#: fwbackups/ui/log.py:70
+msgid "Log cleared"
+msgstr "Žurnalas išvalytas"
+
+#: fwbackups/ui/log.py:75
+msgid "Clear the old log entries?"
+msgstr "Išvalyti senus žurnalo įrašus?"
+
+#: fwbackups/ui/log.py:76
+msgid "This action will permanently remove all log entries."
+msgstr "Šis veiksmas visam laikui pašalins visus žurnalo įrašus."
+
+#: fwbackups/ui/log.py:94
+#, python-format
+msgid "Log saved to file `%s'"
+msgstr "Žurnalas išsaugotas faile „%s“"
+
+#: fwbackups/ui/onetime.py:263
+msgid "Starting a one-time backup operation"
+msgstr "Pradedama vienkartinė atsarginės kopijos kūrimo operacija"
+
+#: fwbackups/ui/onetime.py:266
+msgid "Finished the one-time backup operation"
+msgstr "Baigta vienkartinė atsarginės kopijos kūrimo operacija"
+
+#: fwbackups/ui/onetime.py:268
+msgid "An error occured while performing the one-time backup operation"
+msgstr "Įvyko klaida atliekant vienkartinę atsarginės kopijos kūrimo operaciją"
+
+#: fwbackups/ui/onetime.py:270
+msgid "The one-time backup operation was cancelled"
+msgstr "Vienkartinė atsarginės kopijos kūrimo operacija buvo atšaukta"
+
+#: fwbackups/ui/operations.py:121
+msgid "Initializing"
+msgstr "Inicijuojama"
+
+#: fwbackups/ui/operations.py:126 fwbackups/ui/operations.py:177
+msgid "Please wait..."
+msgstr "Prašome palaukti..."
+
+#: fwbackups/ui/operations.py:132
+msgid "Working"
+msgstr "Vykdoma"
+
+#: fwbackups/ui/operations.py:147 fwbackups/ui/operations.py:163
+msgid "<span color=\"Red\">Error</span>"
+msgstr "<span color=\"Red\">Klaida</span>"
+
+#: fwbackups/ui/operations.py:161
+msgid "<span color=\"dark green\">Operation complete</span>"
+msgstr "<span color=\"dark green\">Operacija baigta</span>"
+
+#: fwbackups/ui/operations.py:168
+msgid "<span color=\"red\">Operation cancelled</span>"
+msgstr "<span color=\"red\">Operacija atšaukta</span>"
+
+#: fwbackups/ui/operations.py:169
+msgid "Operation cancelled"
+msgstr "Operacija atšaukta"
+
+#: fwbackups/ui/operations.py:178
+msgid "Cancelling..."
+msgstr "Atšaukiama..."
+
+#: fwbackups/ui/operations.py:202
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up: %(c)s"
+msgstr "[%(a)i/%(b)i] Kuriama atsarginė kopija: %(c)s"
+
+#: fwbackups/ui/operations.py:205
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up files... Please wait"
+msgstr "[%(a)i/%(b)i] Kuriamos atsarginės failų kopijos... Prašome palaukti"
+
+#: fwbackups/ui/operations.py:207
+msgid "Cleaning old backups"
+msgstr "Valomos senos atsarginės kopijos"
+
+#: fwbackups/ui/operations.py:209
+msgid "Sending files to remote server"
+msgstr "Siunčiami failai į nuotolinį serverį"
+
+#: fwbackups/ui/operations.py:211
+msgid "Executing user command"
+msgstr "Vykdoma naudotojo komanda"
+
+#: fwbackups/ui/operations.py:221
+#, python-format
+msgid "An error occurred while initializing the backup operation: %s"
+msgstr "Inicijuojant atsarginio kopijavimo operaciją įvyko klaida: %s"
+
+#: fwbackups/ui/operations.py:223
+msgid "Error initializing backup"
+msgstr "Klaida inicijuojant atsarginę kopiją"
+
+#. no "current file" yet
+#: fwbackups/ui/operations.py:235
+msgid "Receiving files from remote server"
+msgstr "Gaunami failai iš nuotolinio serverio"
+
+#. we have a 'current file'
+#: fwbackups/ui/operations.py:237
+#, python-format
+msgid "Restoring: %s"
+msgstr "Atkuriama: %s"
+
+#: fwbackups/ui/operations.py:244
+msgid "There was an error while performing the restore!"
+msgstr "Atkuriant įvyko klaida!"
+
+#: fwbackups/ui/operations.py:248
+#, python-format
+msgid "An error occurred while initializing the restore operation: %s"
+msgstr "Inicijuojant atkūrimo operaciją įvyko klaida: %s"
+
+#: fwbackups/ui/operations.py:249
+msgid "Error initializing restore operation"
+msgstr "Klaida inicijuojant atkūrimo operaciją"
+
+#: fwbackups/ui/preferences.py:73
+#, python-format
+msgid "Resetting preference '%(a)s' to 0"
+msgstr "Nustatymas „%(a)s“ atkuriamas į 0"
+
+#: fwbackups/ui/restore.py:122
+msgid "Previous backups could not be found"
+msgstr "Nepavyko rasti ankstesnių atsarginių kopijų"
+
+#: fwbackups/ui/restore.py:123
+#, python-format
+msgid "The destination folder for set '%s' was not found."
+msgstr "Rinkinio „%s“ paskirties aplankas nerastas."
+
+#: fwbackups/ui/restore.py:126
+#, python-format
+msgid ""
+"fwbackups was unable to authenticate on the remote server. Please verify the "
+"username and password for set '%s' and try again."
+msgstr ""
+"„fwbackups“ nepavyko autentifikuotis nuotoliniame serveryje. Patikrinkite "
+"rinkinio '%s' naudotojo vardą ir slaptažodį bei bandykite dar kartą."
+
+#: fwbackups/ui/restore.py:128
+msgid "Remote server is not responding"
+msgstr "Nuotolinis serveris neatsako"
+
+#: fwbackups/ui/restore.py:131 fwbackups/ui/restore.py:134
+msgid "Connection failed"
+msgstr "Nepavyko prisijungti"
+
+#: fwbackups/ui/restore.py:132
+#, python-format
+msgid ""
+"A connection to the server could not be established:\n"
+"Error %(a)s: %(b)s\n"
+"Please verify your settings and try again."
+msgstr ""
+"Nepavyko užmegzti ryšio su serveriu:\n"
+"Klaida %(a)s: %(b)s\n"
+"Prašome patikrinti savo nustatymus ir bandyti dar kartą."
+
+#: fwbackups/ui/restore.py:149
+#, python-format
+msgid ""
+"Error obtaining file listing in destination %(a)s:\n"
+"%(b)s"
+msgstr ""
+"Klaida gaunant failų sąrašą paskirties vietoje %(a)s:\n"
+"%(b)s"
+
+#: fwbackups/ui/restore.py:150
+#, python-format
+msgid "Could not get a list of old backups for set '%s'"
+msgstr "Nepavyko gauti rinkinio '%s' senų atsarginių kopijų sąrašo"
+
+#: fwbackups/ui/restore.py:150
+msgid ""
+"If the destination is on removable media such as an external hard disk, "
+"please attach it and try again."
+msgstr ""
+"Jei paskirties vieta yra keičiamojoje laikmenoje, pavyzdžiui, išoriniame "
+"standžiajame diske, prijunkite ją ir bandykite dar kartą."
+
+#. We can't start a restore if there are no set dates
+#: fwbackups/ui/restore.py:157 fwbackups/ui/restore.py:253
+#: fwbackups/ui/restore.py:254
+msgid "No backups found"
+msgstr ""
+
+#. finished with errors
+#: fwbackups/ui/restore.py:160
+#, python-format
+msgid "%(date)s - %(engine)s (partial)"
+msgstr "%(date)s - %(engine)s (dalinė)"
+
+#: fwbackups/ui/restore.py:245
+msgid "Please select a backup date."
+msgstr "Pasirinkite atsarginės kopijos datą."
+
+#: fwbackups/ui/restore.py:254
+#, python-format
+msgid ""
+"The backup set '%s' does not have any stored backups yet! Choose another "
+"set, or alternatively choose a different restore source."
+msgstr ""
+
+#: fwbackups/ui/restore.py:261 fwbackups/ui/restore.py:272
+msgid "Restore source"
+msgstr "Atkūrimo šaltinis"
+
+#: fwbackups/ui/restore.py:261
+msgid "Please enter the location of the local archive."
+msgstr "Įveskite vietinio archyvo vietą."
+
+#: fwbackups/ui/restore.py:264
+msgid "Wrong file type"
+msgstr "Netinkamas failo tipas"
+
+#: fwbackups/ui/restore.py:265
+msgid ""
+"The file you selected is not a supported archive.\n"
+"Supported archives types are tar with no, gzip or bzip2 compression."
+msgstr ""
+"Pasirinktas failas nėra palaikomas archyvas.\n"
+"Palaikomi archyvų tipai – tar be glaudinimo, su gzip arba bzip2 glaudinimu."
+
+#: fwbackups/ui/restore.py:272
+msgid "Please enter the location of the local folder."
+msgstr "Įveskite vietinio aplanko vietą."
+
+#: fwbackups/ui/restore.py:326 fwbackups/ui/restore.py:329
+#: fwbackups/ui/restore.py:340 fwbackups/ui/restore.py:343
+#: fwbackups/ui/restore.py:354 fwbackups/ui/restore.py:357
+msgid "Select a Folder"
+msgstr "Pasirinkite aplanką"
+
+#: fwbackups/ui/restore.py:372
+#, fuzzy
+msgid "Restore started"
+msgstr "Atkūrimas nepavyko!"
+
+#: fwbackups/ui/restore.py:372
+msgid "Starting a restore operation"
+msgstr "Pradedama atkūrimo operacija"
+
+#: fwbackups/ui/restore.py:374
+#, fuzzy
+msgid "Restore finished"
+msgstr "Atkūrimas nepavyko!"
+
+#: fwbackups/ui/restore.py:375
+msgid "Finished the restore operation"
+msgstr "Atkūrimo operacija baigta"
+
+#: fwbackups/ui/restore.py:376
+msgid "Error during restore"
+msgstr "Klaida atkuriant"
+
+#: fwbackups/ui/restore.py:377
+msgid "An error occured while performing the restore operation"
+msgstr "Įvyko klaida atliekant atkūrimo operaciją"
+
+#: fwbackups/ui/restore.py:378
+#, fuzzy
+msgid "Restore cancelled"
+msgstr "Atkūrimas nepavyko!"
+
+#: fwbackups/ui/restore.py:379
+msgid "The restore operation was cancelled"
+msgstr "Atkūrimo operacija buvo atšaukta"
+
+#: fwbackups/widgets.py:119
+#, fuzzy, python-format
+#| msgid "Could not set up the logger: %s"
+msgid "Could not watch the log file for changes: %s"
+msgstr "Nepavyko sukonfigūruoti žurnalo: %s"
+
+#: fwbackups/widgets.py:190
 msgid "Previous log messages"
 msgstr "Ankstesni žurnalo pranešimai"
 
-#: fwbackups/widgets.py:162
+#: fwbackups/widgets.py:195
 msgid "No previous log messages to display"
 msgstr "Nėra ankstesnių žurnalo pranešimų, kuriuos būtų galima rodyti"
 
-#: fwbackups/widgets.py:163
+#: fwbackups/widgets.py:196
 msgid "Current session's log messages"
 msgstr "Dabartinio seanso žurnalo pranešimai"
 
-#: fwbackups/widgets.py:477
+#: fwbackups/widgets.py:519
 msgid "Access"
 msgstr "Prieiga"
 
-#: fwbackups/widgets.py:483
+#: fwbackups/widgets.py:525
 msgid "Path"
 msgstr "Kelias"
 
-#: fwbackups/widgets.py:535
+#: fwbackups/widgets.py:577
 msgid "Please select a path before choosing an action."
 msgstr "Prieš pasirinkdami veiksmą, pasirinkite kelią."
 
-#: fwbackups/widgets.py:568
+#: fwbackups/widgets.py:610
 msgid "Export"
 msgstr "Eksportuoti"
 
-#: fwbackups/widgets.py:574
+#: fwbackups/widgets.py:616
 msgid "Set"
 msgstr "Rinkinys"
 
-#: fwbackups/widgets.py:609
+#: fwbackups/widgets.py:651
 msgid "Bug Report"
 msgstr "Pranešimas apie klaidą"
 
-#: fwbackups/widgets.py:615
+#: fwbackups/widgets.py:657
 msgid "Choose a destination"
 msgstr "Pasirinkite paskirties vietą"
 
-#: fwbackups/widgets.py:617
+#: fwbackups/widgets.py:659
 msgid "_Save"
 msgstr "Į_rašyti"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
-#: fwbackups/widgets.py:639
+#: fwbackups/widgets.py:681
 msgid "Auto"
 msgstr "Automatiškai"
 
-#: fwbackups/widgets.py:640
+#: fwbackups/widgets.py:682
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
