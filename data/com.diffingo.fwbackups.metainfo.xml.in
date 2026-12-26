@@ -36,7 +36,7 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release date="2026-12-25" version="1.44.0">
+    <release date="2026-12-26" version="1.44.0">
       <description translate="no">
         <p>This release makes backups and restores more reliable, and fixes two kinds of security problems:</p>
         <ul>

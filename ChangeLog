@@ -1,7 +1,7 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
 || Version 1.44.0 changes ||
-  * Fri Dec 25 2026 Stewart Adam <s.adam at diffingo.com>
+  * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     Changes that may need your attention:
     - If you use the Flatpak and back up to a remote host with "Direct copy of
       the files and folders", make a new backup after updating. Backups made
