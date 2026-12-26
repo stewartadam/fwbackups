@@ -344,6 +344,11 @@ class RestoreWindow(Page):
     def startRestore(self):
         """Start a restore"""
         self.ui.restoreControlNotebook.set_current_page(1)
+
+        def onFinished():
+            self.ui.restoreFinishButton.set_sensitive(True)
+            self.ui.restore2CancelRestoreButton.set_sensitive(False)
+
         self.app.runner = RestoreRunner(
             self.app, self.progress,
             lambda: restore.RestoreOperation(constants.RESTORELOC, self.app.logger),
@@ -357,9 +362,8 @@ class RestoreWindow(Page):
                                                _('The restore operation was cancelled'), 'transfer.error'),
             })
         self.app.runner.run(lock=lambda: self.app._toggleLocked(True, [self.ui.restore]),
-                        onStarted=lambda: self.ui.restore2CancelRestoreButton.set_sensitive(True))
-        self.ui.restoreFinishButton.set_sensitive(True)
-        self.ui.restore2CancelRestoreButton.set_sensitive(False)
+                            onStarted=lambda: self.ui.restore2CancelRestoreButton.set_sensitive(True),
+                            onFinished=onFinished)
 
     def cancelRestore(self):
         self.app.runner.cancel()

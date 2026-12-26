@@ -255,6 +255,11 @@ class OneTimePage(Page):
             self.app._toggleLocked(True, [self.ui.OneTimeRadioTool])
             self.app.lookup_action("one_time_backup1").set_enabled(True)
 
+        def onFinished():
+            self.ui.main3FinishButton.show()
+            self.ui.main3FinishButton.set_sensitive(True)
+            self.ui.main3CancelBackupButton.set_sensitive(False)
+
         self.app.runner = BackupRunner(
             self.app, self.backupProgress,
             lambda: backup.OneTimeBackupOperation(constants.ONETIMELOC, self.app.logger),
@@ -267,10 +272,7 @@ class OneTimePage(Page):
                 Result.CANCELLED: Notification(constants.EventType.BACKUP_CANCELLED, _('Backup cancelled'),
                                                _('The one-time backup operation was cancelled'), 'transfer.error'),
             })
-        self.app.runner.run(lock=lock)
-        self.ui.main3FinishButton.show()
-        self.ui.main3FinishButton.set_sensitive(True)
-        self.ui.main3CancelBackupButton.set_sensitive(False)
+        self.app.runner.run(lock=lock, onFinished=onFinished)
 
     def cancelBackup(self):
         self.app.runner.cancel()

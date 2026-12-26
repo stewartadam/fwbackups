@@ -24,6 +24,8 @@ themselves are stand-ins.
 import unittest
 from unittest import mock
 
+import main_loop
+
 from fwbackups import config, ui
 from fwbackups.operations import Progress, restore
 from fwbackups.ui.one_time_page import OneTimePage
@@ -39,9 +41,9 @@ class LoggedErrorTests(unittest.TestCase):
     def loggedErrors(self, module, operation, start, **behaviour):
         """Returns the text of the errors logged when the operation behaves like that"""
         app = mock.MagicMock()
-        with mock.patch.object(module, operation, **behaviour), \
-                mock.patch.object(ui.widgets, 'doGtkEvents'):
+        with mock.patch.object(module, operation, **behaviour):
             start(app)
+            main_loop.runUntil(lambda: app.operationInProgress is False)
         return '\n'.join(call.args[1] for call in app.logger.logmsg.call_args_list if call.args[0] == 'ERROR')
 
     @staticmethod

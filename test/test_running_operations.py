@@ -26,6 +26,9 @@ import threading
 import unittest
 from unittest import mock
 
+import main_loop
+from gi.repository import GLib
+
 from fwbackups import config, ui
 from fwbackups.operations import Progress, Result, restore
 from fwbackups.operations.backup import BackupStatus
@@ -84,17 +87,17 @@ class OperationTestCase:
         """Runs the operation in the window and returns the stand-in for it. cancel is
         called while it runs."""
         operation = FakeOperation(result, self.PROGRESS)
-
-        def whileRunning():
+        with mock.patch.object(self.MODULE, self.OPERATION, return_value=operation, side_effect=createError):
+            self.call(self.START)
+        if createError is None:
+            # Starting it didn't wait for the end
             self.assertIs(self.app.operationInProgress, True)
-            if cancel and not operation.cancelOperation.called:
+            if cancel:
                 cancel()
             operation.mayEnd.set()
-
-        with mock.patch.object(self.MODULE, self.OPERATION, return_value=operation, side_effect=createError), \
-                mock.patch.object(ui.GLib, 'idle_add') as self.idle, \
-                mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=whileRunning):
-            self.call(self.START)
+            # The app may not quit before the end
+            self.app.hold.assert_called_once_with()
+            main_loop.runUntil(lambda: self.app.release.called)
         self.assertIs(self.app.operationInProgress, False)
         self.assertTrue(self.app._toggleLocked.call_args.args[0])
         return operation
@@ -118,15 +121,14 @@ class OperationTestCase:
 
     def test_progress_is_shown_when_it_changes(self):
         """By the main thread, and only while the operation runs"""
-        self.runOperation()
-        [show] = self.idle.call_args.args
+        threads = set()
+        self.bar.set_text.side_effect = lambda _text: threads.add(threading.current_thread())
+        operation = self.runOperation()
+        self.assertEqual(threads, {threading.main_thread()})
         self.bar.set_text.reset_mock()
-        self.assertFalse(show())  # or it would be called again and again
+        operation.onProgress(self.PROGRESS)
+        main_loop.runUntil(lambda: not GLib.MainContext.default().pending())
         self.bar.set_text.assert_not_called()
-
-        self.app.runner.followProgress = True
-        self.assertFalse(show())
-        self.bar.set_text.assert_called_once_with(self.PROGRESS_TEXT)
 
     def test_failed(self):
         operation = self.runOperation(result=Result.FAILED)
