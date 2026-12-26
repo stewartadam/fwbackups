@@ -267,9 +267,17 @@ class SSHFolderTests(unittest.TestCase):
             write(os.path.join(self.source, 'old'))
             os.utime(os.path.join(self.source, 'old'))  # rsync leaves a newer folder alone
 
-        self.assertNotIn('old/deep', self.compareWithRsync(replace))
+        for options in [{}, {'excludes': ['old/']}, {'recursive': False}]:
+            with self.subTest(options=options):
+                self.assertNotIn('old/deep', self.compareWithRsync(replace, **options))
+                [name] = os.listdir(self.remote)
+                with open(os.path.join(self.remote, name) + self.source + '/old') as fh:
+                    self.assertEqual(fh.read(), os.path.join(self.source, 'old'))
         # There is no place for the file, because the folder has files to keep
-        for options, kept in [({'excludes': ['*.bak']}, 'old/deep/keep.bak'), ({'backupHidden': False}, 'old/.hidden')]:
+        for options, kept in [({'excludes': ['*.bak']}, 'old/deep/keep.bak'),
+                               ({'excludes': ['old/', '*.bak']}, 'old/deep/keep.bak'),
+                               ({'recursive': False, 'excludes': ['*.bak']}, 'old/deep/keep.bak'),
+                               ({'backupHidden': False}, 'old/.hidden')]:
             with self.subTest(options=options):
                 self.assertIn(kept, self.compareWithRsync(replace, expected=False, **options))
 

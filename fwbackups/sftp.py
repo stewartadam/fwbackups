@@ -668,7 +668,10 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
     def removeItem(src, dst, old, parent):
         # parent is the step that removes the folder it is in, or None
         isFolder = stat.S_ISDIR(old.st_mode)
-        if (not hidden and os.path.basename(src).startswith('.')) or (not recursive and isFolder) or wasExcluded(src, isFolder):
+        # Like rsync's /*/ filter, non-recursive mode protects direct subfolders.
+        # Their children are visited only when a file replaces the folder.
+        skipFolder = not recursive and isFolder and parent is None
+        if (not hidden and os.path.basename(src).startswith('.')) or skipFolder or wasExcluded(src, isFolder):
             keep(dst)
         elif isFolder:
             step = tasks.step(parent, attempt, src, dst, removeEmptied, old)
@@ -703,8 +706,8 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
         # at this point, excludes have been handled and we're ready to copy.
         if old is not None and stat.S_ISDIR(old.st_mode) and ((symlinks and os.path.islink(src)) or os.path.isfile(src)):
             step = tasks.step(None, attempt, src, dst, replaceFolder, old)
-            if wasExcluded(src, True):
-                keep(dst)
+            # A directory-only pattern doesn't exclude its replacement file.
+            # removeContents still checks each descendant before deleting it.
             folder = tasks.step(step, attempt, src, dst, removeEmptied, old)
             tasks.add(folder, attempt, src, dst, removeContents, old, folder)
             return
