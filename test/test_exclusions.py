@@ -24,6 +24,7 @@ import shutil
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 
 from fwbackups import config
 from fwbackups import const as constants
@@ -82,6 +83,18 @@ class ExclusionTests(unittest.TestCase):
 
     def test_wildcards_and_paths(self):
         self.check('[ab].lo?\n%s/sub/*' % SOURCE, {'a.log', 'sub/b.log', 'sub/c.txt'})
+
+    def test_wildcards_and_slashes(self):
+        """Only ** goes into subfolders"""
+        self.check('%s/*.log' % SOURCE, {'a.log'})
+        self.check('%s/**.log' % SOURCE, {'a.log', 'sub/b.log'})
+        self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'})
+        self.check('%s/sub?b.log' % SOURCE, set())
+
+    def test_tar_of_macos(self):
+        """It doesn't know the options about slashes"""
+        with mock.patch.object(constants, 'DARWIN', True):
+            self.assertEqual(backup.tarExcludes(['*.log', '**.txt']), ['--exclude=*.log', '--exclude=**.txt'])
 
     def test_shell_characters(self):
         """The shell doesn't expand, run or unquote anything in a pattern"""
