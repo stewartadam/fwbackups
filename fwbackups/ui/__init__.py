@@ -44,12 +44,12 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 gi.require_version('Adw', '1')
 from gi.repository import Adw
 
-from .log import LogPage
-from .onetime import OneTimePage
+from .log_page import LogPage
+from .one_time_page import OneTimePage
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
 from .set_configuration import SetConfigurationWindow
-from .sets import SetsPage
+from .sets_page import SetsPage
 
 # fwbackups 1.42.x scheduled its backups here
 SYSTEM_CRONTAB = '/etc/crontab'

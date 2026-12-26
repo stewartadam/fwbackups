@@ -26,7 +26,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import ui
-from fwbackups.ui.sets import SetsPage
+from fwbackups.ui.sets_page import SetsPage
 
 
 class SelectionTests(unittest.TestCase):

@@ -24,13 +24,13 @@ import unittest
 from unittest import mock
 
 from fwbackups import const as constants
-from fwbackups.ui import log
+from fwbackups.ui import log_page
 
 
 class LargeLogTests(unittest.TestCase):
     def setUp(self):
         self.app = mock.MagicMock()
-        patcher = mock.patch.object(log.widgets, 'TextViewConsole')
+        patcher = mock.patch.object(log_page.widgets, 'TextViewConsole')
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -38,7 +38,7 @@ class LargeLogTests(unittest.TestCase):
         with open(constants.LOGLOC, 'w') as fh:
             fh.write('x' * size)
         self.app.displayConfirm.return_value = answer
-        log.LogPage(self.app).setup()
+        log_page.LogPage(self.app).setup()
         return os.path.getsize(constants.LOGLOC)
 
     def test_small_log(self):
@@ -46,10 +46,10 @@ class LargeLogTests(unittest.TestCase):
         self.app.displayConfirm.assert_not_called()
 
     def test_clear(self):
-        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log.Gtk.ResponseType.YES), 0)
+        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log_page.Gtk.ResponseType.YES), 0)
 
     def test_keep(self):
-        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log.Gtk.ResponseType.NO), 1024 * 1024 + 1)
+        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log_page.Gtk.ResponseType.NO), 1024 * 1024 + 1)
         self.app.displayConfirm.assert_called_once()
 
 

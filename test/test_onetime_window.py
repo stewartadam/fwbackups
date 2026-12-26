@@ -27,7 +27,7 @@ from unittest import mock
 from fwbackups import config, ui
 from fwbackups.operations import Result
 from fwbackups.operations.backup import BackupStatus
-from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.one_time_page import OneTimePage
 
 
 def setUpModule():

@@ -26,9 +26,9 @@ from unittest import mock
 
 from fwbackups import config, ui
 from fwbackups.operations import restore
-from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.one_time_page import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
-from fwbackups.ui.sets import SetsPage
+from fwbackups.ui.sets_page import SetsPage
 
 
 def setUpModule():
