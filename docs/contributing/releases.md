@@ -47,8 +47,9 @@ The pull request keeps that version until you choose another or close it.
 1. Read the draft under the repository's Releases.
 2. To sign the tag, push it before you publish: `git tag -s v1.2.3 -m "Version 1.2.3" <commit>`, with the commit of the draft, then `git push origin v1.2.3`. Without it, publishing makes an unsigned tag.
 3. Publish the draft.
-4. Upload the user guide. Take the HTML pages from the `user-guide` artifact of the CI run of the release's commit on `main`, or [build them](../README). Upload them to `https://downloads.diffingo.com/fwbackups/docs/<version>-html/`, with the version exactly as in `fwbackups/VERSION`, because the Help menu opens that address. Upload them to `docs/html/` too, for the links that have no version.
-5. Update the [Flathub repository](https://github.com/flathub/com.diffingo.fwbackups) in one pull request:
+4. Check the **User guide** workflow. Publishing starts it, and it uploads the guide to `https://downloads.diffingo.com/fwbackups/docs/<version>-html/`, which the Help menu opens.
+5. For the newest release, run that workflow by hand with the release's tag, such as `gh workflow run user-guide.yml --ref main -f tag=v1.2.3`. This also replaces the guide in `docs/html/`, for the links that have no version. It leaves that one alone for a pre-release or a patch of an older version.
+6. Update the [Flathub repository](https://github.com/flathub/com.diffingo.fwbackups) in one pull request:
    * Set the new `tag` and `commit` in its `com.diffingo.fwbackups.json`
    * Copy any changes to `finish-args` in this repository's `com.diffingo.fwbackups.json`
    * Run `./regen-deps.sh` there to update `python3-modules.json` from the release's `uv.lock`
@@ -69,4 +70,14 @@ With `gh` signed in and the tags fetched, `python3 scripts/release.py prepare` m
 
 ## Setup
 
-The workflow needs **Allow GitHub Actions to create and approve pull requests**, under Settings > Actions > General > Workflow permissions. It uses no secrets.
+The **Release** workflow needs **Allow GitHub Actions to create and approve pull requests**, under Settings > Actions > General > Workflow permissions.
+
+The **User guide** workflow uploads to a Cloudflare R2 bucket. It needs an R2 API token with **Object Read & Write** permission for only the `diffingo-downloads` bucket, saved in these repository secrets under Settings > Secrets and variables > Actions:
+
+| Secret | Value |
+| --- | --- |
+| `R2_ACCESS_KEY_ID` | The token's access key ID |
+| `R2_SECRET_ACCESS_KEY` | The token's secret access key |
+| `R2_ACCOUNT_ID` | The Cloudflare account ID |
+
+Without them, only that workflow fails. The release is not affected: add the secrets and re-run the failed job.

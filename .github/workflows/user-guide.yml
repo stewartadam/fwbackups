@@ -1,0 +1,100 @@
+name: User guide
+
+# Puts the user guide of a published release online, where the Help menu opens it.
+# See docs/contributing/releases.md. Never runs for pull requests, as it uses secrets.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to upload again, such as v1.2.3. Also replaces docs/html/ if it is the newest.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: user-guide
+  cancel-in-progress: false
+
+jobs:
+  # Runs the repository's code and Publican, so it gets no secrets.
+  build:
+    name: Build the user guide
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      newest: ${{ steps.version.outputs.newest }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+          # All tags, to see whether this release is the newest.
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: python3 scripts/release.py version | tee -a "$GITHUB_OUTPUT"
+
+      - name: Install Publican
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends publican
+
+      - name: Build
+        run: docs/User_Guide/build.sh
+
+      - name: Upload the pages for the next job
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: user-guide
+          path: docs/html/
+          if-no-files-found: error
+
+  # Handles the pages only as data: it checks out nothing and runs no repository code.
+  upload:
+    name: Upload the user guide
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: user-guide
+          path: html
+
+      - name: Upload to downloads.diffingo.com
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 doesn't support the checksums that newer versions add to every request.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+          # Only when run by hand: replacing the guide that has no version in its address is a choice.
+          REPLACE_NEWEST: ${{ github.event_name == 'workflow_dispatch' && needs.build.outputs.newest == 'true' }}
+        run: |
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || -z "$R2_ACCOUNT_ID" ]]; then
+            echo "::error::The user guide of $VERSION is not online. Add the secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ACCOUNT_ID, then re-run this job. The release itself is fine."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ || ! -s html/index.html ]]; then
+            echo "::error::Unexpected version or pages"
+            exit 1
+          fi
+          folders=("$VERSION-html")
+          if [[ "$REPLACE_NEWEST" == true ]]; then folders+=(html); fi
+          for folder in "${folders[@]}"; do
+            copy=(aws s3 cp html "s3://diffingo-downloads/fwbackups/docs/$folder" --recursive --no-progress
+              --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com")
+            # Pages last: Cloudflare remembers for hours that a style or image was missing.
+            "${copy[@]}" --exclude '*.html'
+            "${copy[@]}" --exclude '*' --include '*.html'
+            echo "Uploaded https://downloads.diffingo.com/fwbackups/docs/$folder/index.html" >> "$GITHUB_STEP_SUMMARY"
+          done
