@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sq/>\n"
@@ -49,25 +49,33 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups ruan kopje të dokumenteve tuaja, njeherësh ose sipas një orari, "
+"dhe i rikthen kur ju duhen."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Ruani kopjet rezervë në kompjuterin tuaj, në një disk tjetër ose në një host "
+"të largët nëpërmjet SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Zgjidhni midis një kopjeje direkte të skedarëve dhe një arkivi, me ngjeshje "
+"opsionale"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopjoni vetëm skedarët që kanë ndryshuar (kopje rezervë rritëse) me kopjim "
+"direkt"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Konfiguroni disa kopje rezervë, secila me orarin e vet"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -497,7 +505,7 @@ msgstr "%(type)s sistem skedarësh, %(free)s i lirë nga %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Versioni i serverit SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -1106,6 +1114,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Dosja `%s' nuk po rikthehet, sepse shërben vetëm për informacion. Mund ta "
+"hapni ende brenda kopjes rezervë."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1296,13 +1306,15 @@ msgstr "fwbackups po punon"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Vetëm %(a)s nga %(b)s bajt mbërritën në server"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Çelësi i serverit nuk është ai në skedarin tuaj known_hosts. Dikush mund të "
+"po shtiret si serveri, ose ai u instalua përsëri."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
