@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+import os
 import sys
 from pathlib import Path
 
@@ -61,6 +62,11 @@ Defaults to tar engine and local destination unless specified otherwise.
 Supplying --remote* will have no effect unless thedestination type is
 `remote (ssh)'."""))
     print()
+    print(_("""Other users of this computer can see a password given with --remote-password
+while the backup runs. To keep it private, use one of these instead:
+  --remote-password-file=FILE  :  Connect using the password on the first line of FILE
+  FWBACKUPS_REMOTE_PASSWORD  :  Environment variable with the password"""))
+    print()
     print(_("""Exit status:
   0  :  Everything was backed up
   1  :  The backup failed or was cancelled
@@ -97,6 +103,7 @@ if __name__ == "__main__":
     parser.add_argument('--remote-host')
     parser.add_argument('--remote-username')
     parser.add_argument('--remote-password')
+    parser.add_argument('--remote-password-file')
     parser.add_argument('--remote-port')
     arguments = parser.parse()
     if arguments.help:
@@ -130,8 +137,18 @@ if __name__ == "__main__":
         options["RemoteHost"] = arguments.remote_host
     if arguments.remote_username is not None:
         options["RemoteUsername"] = arguments.remote_username
-    if arguments.remote_password is not None:
-        options["RemotePassword"] = config.encodePassword(arguments.remote_password)
+    # The password on the command line wins, then the file, then the environment
+    password = arguments.remote_password
+    if password is None and arguments.remote_password_file is not None:
+        try:
+            with open(arguments.remote_password_file, encoding='utf-8') as fh:
+                password = fh.readline().rstrip('\r\n')
+        except (OSError, UnicodeDecodeError) as error:
+            cli.exitWithUsageError(_('Could not read the password file: %s') % error)
+    if password is None:
+        password = os.environ.get('FWBACKUPS_REMOTE_PASSWORD')
+    if password is not None:
+        options["RemotePassword"] = config.encodePassword(password)
     if arguments.remote_port is not None:
         options["RemotePort"] = arguments.remote_port
     options["Excludes"] = '\n'.join(excludes)
