@@ -330,13 +330,14 @@ jobs:
       - name: Install Flatpak
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync \
+            xvfb xauth x11-utils libglib2.0-bin
           flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build and install
         run: flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse _build_flatpak com.diffingo.fwbackups.json
 
-      - name: Back up and restore inside the Flatpak
+      - name: Back up, restore and open the window inside the Flatpak
         run: test/flatpak.sh
 
   # Builds the user guide with Publican. The user-guide artifact has the HTML

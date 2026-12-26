@@ -29,7 +29,6 @@ import os
 import shutil
 import socket
 import stat
-import subprocess
 import tarfile
 import tempfile
 import threading
@@ -38,6 +37,7 @@ from unittest import mock
 
 import paramiko
 
+import fwbackups
 from fwbackups import config, sftp
 from fwbackups import const as constants
 from fwbackups.operations import backup
@@ -170,6 +170,11 @@ def tree(folder):
                   for parent, folders, files in os.walk(folder) for name in folders + files)
 
 
+def needsHostFolder(folder):
+    """Skips the test in the Flatpak, which has a folder of its own there. fwbackups refuses to use it."""
+    return unittest.skipIf(constants.IS_FLATPAK, "needs the host's %s" % folder)
+
+
 class SSHFolderTests(unittest.TestCase):
     def setUp(self):
         self.work = tempfile.mkdtemp(dir=SCRATCH)
@@ -208,6 +213,11 @@ class SSHFolderTests(unittest.TestCase):
     def uploaded(self, folder):
         return tree(folder + self.source)
 
+    def rsync(self, *args):
+        """Runs rsync, on the host if this is in the Flatpak"""
+        status, _stdout, stderr = fwbackups.execute(['rsync', *args])
+        self.assertEqual(status, 0, stderr)
+
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
 
@@ -245,6 +255,7 @@ class SSHFolderTests(unittest.TestCase):
                 os.environ.pop(name, None)
             return operation.getStagingFolder()
 
+    @needsHostFolder('/tmp')
     def test_archives_are_not_built_in_tmp_by_default(self):
         large = os.path.join(self.work, 'large')
         with mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large):
@@ -260,6 +271,7 @@ class SSHFolderTests(unittest.TestCase):
             with mock.patch.object(constants, 'IS_FLATPAK', True):
                 self.assertEqual(self.stagingFolder(), '/tmp')
 
+    @needsHostFolder('/tmp')
     def test_archive_in_the_large_temporary_folder(self):
         # Inside the source, like /var/tmp in a backup of /var
         large = os.path.join(self.source, 'large')
@@ -306,6 +318,7 @@ class SSHFolderTests(unittest.TestCase):
             fh.write(content)
         return path, content
 
+    @needsHostFolder('/tmp')
     def test_backup_is_complete_if_tmp_is_too_small(self):
         path, content = self.writeLargeFile()
         large = os.path.join(self.work, 'large')
@@ -477,6 +490,7 @@ class SSHFolderTests(unittest.TestCase):
                     names = [name for name in fh.getnames() if 'tmp [1]*' in name]
                 self.assertEqual(names, [os.path.join(self.source, 'tmp [1]*').lstrip('/')])
 
+    @needsHostFolder('/')
     def test_backup_of_the_root_folder_is_private(self):
         # Only / itself. The backup folder stands for it, but isn't as public.
         folder = self.backup(paths=['/'], Excludes='/?*')
@@ -528,11 +542,11 @@ class SSHFolderTests(unittest.TestCase):
                     local = os.path.join(self.work, 'local-%i-%s' % (number, symlinks))
                     remote = os.path.join(self.remote, '%i-%s' % (number, symlinks))
                     os.mkdir(local)
-                    subprocess.run(['rsync', '-rptR', '-l' if symlinks else '-L', '--exclude=' + pattern,
-                                    self.source, local], check=True)
+                    self.rsync('-rptR', '-l' if symlinks else '-L', '--exclude=' + pattern, self.source, local)
                     sftp.put(sftpClient, self.source, remote + home, symlinks=symlinks, excludes=[pattern])
                     self.assertEqual(self.uploaded(remote), self.uploaded(local))
 
+    @needsHostFolder('/dev/shm')
     def test_other_filesystems_are_left_out(self):
         # Mounting needs root, but a followed link leads to another filesystem too
         shm = '/dev/shm'
@@ -549,7 +563,7 @@ class SSHFolderTests(unittest.TestCase):
                 folder = self.backup(FollowLinks=1, SingleFilesystem=option)
                 local = os.path.join(self.work, 'local-%i' % option)
                 os.mkdir(local)
-                subprocess.run(['rsync', '-rptRL', *(['-x'] if option else []), self.source, local], check=True)
+                self.rsync('-rptRL', *(['-x'] if option else []), self.source, local)
                 self.assertEqual(self.uploaded(folder), self.uploaded(local))
                 self.assertEqual([name for name in contents if name in self.uploaded(folder)], [] if option else contents)
                 self.assertTrue(os.path.isdir(folder + self.source + '/other'))
