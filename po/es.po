@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/es/>\n"
@@ -33,11 +33,11 @@ msgstr "Realice copias de seguridad o restaure sus archivos"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "copia de seguridad;archivo;archivado;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
@@ -48,25 +48,33 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups guarda copias de sus documentos, ya sea una vez o según una "
+"programación, y las restaura cuando las necesite."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Guarde copias de seguridad en su equipo, en otra unidad o en un host remoto "
+"mediante SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Elija entre una copia directa de sus archivos y un archivo comprimido "
+"opcionalmente"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Copie solo los archivos que cambiaron (copia de seguridad incremental) con "
+"copia directa"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Configure varias copias de seguridad, cada una con su propio horario"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -87,7 +95,7 @@ msgstr "Copia de seguridad"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:44
 msgid "Backup schedule configuration"
-msgstr ""
+msgstr "Configuración de la programación de copias de seguridad"
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -154,6 +162,12 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estado de salida:\n"
+"  0  :  Todo se respaldó correctamente\n"
+"  1  :  Una copia de seguridad falló o fue cancelada, o no se encontró un "
+"conjunto\n"
+"  3  :  Una copia de seguridad finalizó con errores y se guardó como copia "
+"de seguridad parcial"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -286,11 +300,11 @@ msgstr "Tipo de destino desconocido `%s'"
 
 #: fwbackups/cli.py:268
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "El valor de nice debe ser un número entero entre -20 y 19"
 
 #: fwbackups/cli.py:270
 msgid "You must be root to set a niceness below 0"
-msgstr ""
+msgstr "Debe ser root para establecer un valor de nice inferior a 0"
 
 #: fwbackups/cli.py:274
 msgid ""
@@ -313,7 +327,7 @@ msgstr "Nombre de conjunto no válido"
 
 #: fwbackups/cli.py:292
 msgid "Requires at least one path to backup and a destination"
-msgstr ""
+msgstr "Se necesita al menos una ruta para la copia de seguridad y un destino"
 
 #: fwbackups/cli.py:295
 msgid "Destination type was not specified"
@@ -486,7 +500,7 @@ msgstr "%(type)s sistema de archivos, %(free)s libres de %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Versión del servidor SSH: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -635,6 +649,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"La carpeta temporal «%s» no se puede usar porque solo es visible dentro del "
+"Flatpak. Elija otra en las preferencias, como una carpeta dentro de su "
+"carpeta personal."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -642,6 +659,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"El destino «%s» no se puede usar porque solo es visible dentro del Flatpak. "
+"Elija otro, como una carpeta dentro de su carpeta personal."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -649,6 +668,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"No se pudieron restringir los permisos de «%(a)s» en el servidor, por lo que "
+"otros usuarios allí podrían leer la copia de seguridad: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -770,6 +791,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"El Flatpak no tiene acceso a la ruta «%s» de su equipo. La copia de "
+"seguridad estará incompleta."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -784,15 +807,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"No se pudo guardar la lista de paquetes, por lo que es posible que la copia "
+"de seguridad no la incluya por completo: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "No se encontró ningún gestor de paquetes compatible."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "No mostró ningún paquete (estado de salida %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -809,7 +834,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "La copia de seguridad no tiene toda la información del disco: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -1082,6 +1107,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"No se restaura la carpeta «%s», ya que es solo informativa. Aún puede "
+"abrirla en la copia de seguridad."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1265,18 +1292,21 @@ msgstr "fwbackups esta funcionando"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Solo llegaron %(a)s de %(b)s bytes al servidor"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"La clave del servidor no coincide con la de su archivo known_hosts. Es "
+"posible que alguien se esté haciendo pasar por el servidor, o que este se "
+"haya vuelto a instalar."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
-msgstr ""
+msgstr "Ignorando la configuración SSH %(a)s, no se pudo leer: %(b)s"
 
 #: fwbackups/sshconfig.py:114
 #, python-format
@@ -1526,7 +1556,7 @@ msgstr "Información faltante"
 
 #: fwbackups/ui/destination_form.py:87
 msgid "Please fill in the Host, Username and Folder fields."
-msgstr ""
+msgstr "Complete los campos Host, Nombre de usuario y Carpeta."
 
 #: fwbackups/ui/destination_form.py:150
 msgid "Please fill in the Folder field."
@@ -2446,7 +2476,7 @@ msgstr ""
 #: fwbackups/ui/set_configuration.py:313
 #, python-format
 msgid "Could not save set '%s'"
-msgstr ""
+msgstr "No se pudo guardar el conjunto «%s»"
 
 #: fwbackups/ui/set_configuration.py:314
 #, python-format
