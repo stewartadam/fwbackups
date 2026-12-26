@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Portuguese (Portugal) <https://hosted.weblate.org/projects/"
 "fwbackups/translations/pt_PT/>\n"
@@ -659,6 +659,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Não foi possível restringir as permissões de `%(a)s' no servidor, portanto "
+"outros utilizadores aí poderão conseguir ler a cópia de segurança: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -780,6 +782,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"O Flatpak não tem acesso ao caminho `%s' do seu computador. A cópia de "
+"segurança ficará incompleta."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -794,15 +798,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Não foi possível guardar a lista de pacotes, pelo que a cópia de segurança "
+"poderá não a ter completa: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Não foi encontrado nenhum gestor de pacotes suportado."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Não imprimiu quaisquer pacotes (estado de saída %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -810,16 +816,20 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Não foi possível obter a lista de pacotes. O ficheiro na cópia de segurança "
+"contém o motivo: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Não foi possível obter a informação do disco, pelo que a cópia de segurança "
+"não a contém: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "A cópia de segurança não contém toda a informação do disco: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -1290,6 +1300,8 @@ msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"A chave do servidor não é a mesma que consta no seu ficheiro known_hosts. "
+"Alguém pode estar a fazer-se passar pelo servidor, ou este foi reinstalado."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
