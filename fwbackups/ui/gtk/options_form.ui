@@ -1,0 +1,187 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface domain="fwbackups">
+  <requires lib="gtk" version="4.0"/>
+  <template class="FwbackupsOptionsForm" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="spacing">18</property>
+    <child>
+      <object class="GtkFrame">
+        <child type="label">
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">&lt;b&gt;Backup Format&lt;/b&gt;</property>
+            <property name="use-markup">1</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkGrid">
+            <property name="column-spacing">12</property>
+            <property name="row-spacing">2</property>
+            <child>
+              <object class="GtkCheckButton" id="archiveRadio">
+                <property name="label" translatable="yes">Archive (files and folders are packed into a tar archive)</property>
+                <property name="use-underline">1</property>
+                <property name="active">1</property>
+                <property name="hexpand">1</property>
+                <signal name="toggled" handler="onArchiveToggled"/>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="halign">start</property>
+                <property name="spacing">4</property>
+                <child>
+                  <object class="GtkCheckButton" id="compressCheck">
+                    <property name="label" translatable="yes">Compress archive using</property>
+                    <property name="margin-start">24</property>
+                    <property name="use-underline">1</property>
+                    <signal name="toggled" handler="onCompressToggled"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkComboBoxText" id="compressCombo">
+                    <property name="sensitive">0</property>
+                    <items>
+                      <item>gzip: fast, lightweight</item>
+                      <item>bzip2: slower, more efficient</item>
+                    </items>
+                  </object>
+                </child>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">1</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="copyRadio">
+                <property name="label" translatable="yes">Direct copy of the files and folders</property>
+                <property name="use-underline">1</property>
+                <property name="group">archiveRadio</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">2</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="incrementalCheck">
+                <property name="label" translatable="yes">Backups are incremental</property>
+                <property name="use-underline">1</property>
+                <property name="halign">start</property>
+                <property name="margin-start">24</property>
+                <property name="sensitive">0</property>
+                <property name="visible">0</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">3</property>
+                </layout>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkFrame">
+        <child type="label">
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">&lt;b&gt;Backup Options&lt;/b&gt;</property>
+            <property name="use-markup">1</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkGrid" id="optionsGrid">
+            <property name="column-spacing">12</property>
+            <property name="row-spacing">6</property>
+            <child>
+              <object class="GtkCheckButton" id="enabledCheck">
+                <property name="label" translatable="yes">Set is enabled</property>
+                <property name="use-underline">1</property>
+                <property name="visible">0</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">0</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="recursiveCheck">
+                <property name="label" translatable="yes">Include subfolders</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">1</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="backupHiddenCheck">
+                <property name="label" translatable="yes">Include hidden files</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">2</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="followLinksCheck">
+                <property name="label" translatable="yes">Follow links</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">3</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="diskInfoToFileCheck">
+                <property name="label" translatable="yes">Print disk geometry information to a file</property>
+                <property name="use-underline">1</property>
+                <property name="hexpand">1</property>
+                <layout>
+                  <property name="column">1</property>
+                  <property name="row">1</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="pkgListsToFileCheck">
+                <property name="label" translatable="yes">Print installed packages to a text file</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">1</property>
+                  <property name="row">2</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="sparseCheck">
+                <property name="label" translatable="yes">Handle sparse files efficiently</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">1</property>
+                  <property name="row">3</property>
+                </layout>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="singleFilesystemCheck">
+                <property name="label" translatable="yes">Do not cross filesystems</property>
+                <property name="use-underline">1</property>
+                <layout>
+                  <property name="column">0</property>
+                  <property name="row">4</property>
+                </layout>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

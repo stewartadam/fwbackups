@@ -17,6 +17,7 @@
 """
 The one-time backup page of the main window
 """
+import dataclasses
 from enum import IntEnum
 
 from fwbackups import config, widgets
@@ -26,7 +27,10 @@ from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
-from .page import COMPRESSED_ENGINES, Page, limitNiceScale
+from .page import Page
+
+# What is filled in at first
+DEFAULTS = config.BackupOptions(diskInfoToFile=True, singleFilesystem=False)
 
 
 class Step(IntEnum):
@@ -46,19 +50,26 @@ class OneTimePage(Page):
         self.backupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)
-        limitNiceScale(self.ui.main3NiceScale)
         self.ui.main3ControlNotebook.set_current_page(Step.PATHS)
         self.ui.main3ControlNotebook.set_show_tabs(False)
-        # Keep things clean...
-        self.refresh()
+        self._showOptions(DEFAULTS)
+
+    def _showOptions(self, options):
+        for form in (self.ui.main3Destination, self.ui.main3Options, self.ui.main3AdvancedOptions):
+            form.showOptions(options)
+
+    def _getOptions(self):
+        return config.BackupOptions(
+            **self.ui.main3Destination.getOptions(),
+            **self.ui.main3Options.getOptions(),
+            **self.ui.main3AdvancedOptions.getOptions())
 
     def refresh(self):
-        """Prepares the page for another backup. The server stays filled in, except the port."""
+        """Prepares the page for another backup. Most of what was filled in stays."""
         self.ui.main3Treeview.get_model().clear()
-        defaults = {'destinationType': DestinationType.LOCAL, 'destination': str(constants.USERHOME), 'remotePort': None}
-        self.ui.main3Destination.showOptions(config.BackupOptions(**self.ui.main3Destination.getOptions() | defaults))
-        self.ui.main3EngineRadio1.set_active(True)
-        self.ui.main3CompressCheck.set_active(False)
+        self._showOptions(dataclasses.replace(
+            self._getOptions(), destinationType=DestinationType.LOCAL, destination=DEFAULTS.destination, remotePort=None,
+            engine=Engine.TAR, pkgListsToFile=False, diskInfoToFile=False))
 
     def on_OneTimeTreeview_row_activated(self, widget, path, column):
         """Double click on OneTimeTreeview"""
@@ -75,22 +86,6 @@ class OneTimePage(Page):
     def on_main3RemoveButton_clicked(self, widget):
         """Remove path in One-time backup"""
         self.pathView.removePath()
-
-    def on_main3EngineRadio1_toggled(self, widget):
-        if self.ui.main3EngineRadio1.get_active():
-            self.ui.main3CompressCheck.set_sensitive(True)
-        else:
-            self.ui.main3CompressCheck.set_sensitive(False)
-            self.ui.main3CompressCheck.set_active(False)
-
-    def on_main3CompressCheck_toggled(self, widget):
-        """Unset the compression combo if not selected"""
-        if self.ui.main3CompressCheck.get_active():
-            self.ui.main3CompressCombo.set_sensitive(True)
-            self.ui.main3CompressCombo.set_active(0)
-        else:
-            self.ui.main3CompressCombo.set_active(-1)
-            self.ui.main3CompressCombo.set_sensitive(False)
 
     def on_main3NextButton_clicked(self, widget):
         """Next button on One Time backup"""
@@ -126,8 +121,6 @@ class OneTimePage(Page):
         self.ui.main3StartBackupButton.hide()
         self.ui.main3BackButton.show()
         self.ui.main3NextButton.show()
-        self.ui.main3PkgListsToFileCheck.set_active(False)
-        self.ui.main3DiskInfoToFileCheck.set_active(False)
         self.app._toggleLocked(False)
         self.app.setStatus(_('Idle'))
 
@@ -148,40 +141,7 @@ class OneTimePage(Page):
 
     def makeSettings(self):
         """Returns the config.OneTimeSettings for what is filled in"""
-        # Generate a list of paths
-        paths = []
-        treeiter = self.pathView.liststore.get_iter_first()
-        while treeiter:
-            # UI requires we store UTF-8 encoded strings, so we must decode from UTF-8
-            path = self.pathView.liststore.get_value(treeiter, 1)
-            paths.append(path)
-            treeiter = self.pathView.liststore.iter_next(treeiter)
-        if self.ui.main3EngineRadio2.get_active():
-            engine = Engine.RSYNC
-        elif self.ui.main3CompressCheck.get_active():
-            engine = COMPRESSED_ENGINES[self.ui.main3CompressCombo.get_active()]
-        else:
-            engine = Engine.TAR
-        start, end = self.ui.main3ExcludesTextview.get_buffer().get_bounds()
-        nice = int(self.ui.main3NiceScale.get_value())
-        # Incase they copied configs with a niceness preset, reset it to 0
-        # so the backup doesn't fail before it starts.
-        if constants.UID != 0 and nice < 0:
-            nice = 0
-        options = config.BackupOptions(
-            **self.ui.main3Destination.getOptions(),
-            recursive=self.ui.main3RecursiveCheck.get_active(),
-            pkgListsToFile=self.ui.main3PkgListsToFileCheck.get_active(),
-            diskInfoToFile=self.ui.main3DiskInfoToFileCheck.get_active(),
-            backupHidden=self.ui.main3BackupHiddenCheck.get_active(),
-            singleFilesystem=self.ui.main3SingleFilesystemCheck.get_active(),
-            sparse=self.ui.main3SparseCheck.get_active(),
-            followLinks=self.ui.main3FollowLinksCheck.get_active(),
-            incremental=False,  # not for one-time backups
-            engine=engine,
-            excludes=self.ui.main3ExcludesTextview.get_buffer().get_text(start, end, False).split('\n'),
-            nice=nice)
-        return config.OneTimeSettings(paths, options)
+        return config.OneTimeSettings(self.pathView.getPaths(), self._getOptions())
 
     def startBackup(self):
         """Start a one-time backup"""

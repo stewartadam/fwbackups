@@ -211,13 +211,13 @@ def setWindow():
     with choosePath('/chosen'):
         click('backupset2Destination.browseButton')
     expect(app.ui.backupset2Destination.localFolderEntry.get_text(), '/chosen')
-    app.ui.backupset4EngineRadio2.set_active(True)
-    app.ui.backupset4IncrementalCheck.set_active(True)
+    app.ui.backupset4Options.copyRadio.set_active(True)
+    app.ui.backupset4Options.incrementalCheck.set_active(True)
     expect(app.ui.backupset4OldToKeepSpin.is_sensitive(), False)
     app.ui.backupset2Destination.typeCombobox.set_active(1)
     expect(app.ui.backupset2Destination.notebook.get_current_page(), 1)
-    expect(app.ui.backupset4IncrementalCheck.get_active(), False)
-    expect(app.ui.backupset4IncrementalCheck.is_sensitive(), False)
+    expect(app.ui.backupset4Options.incrementalCheck.get_active(), False)
+    expect(app.ui.backupset4Options.incrementalCheck.is_sensitive(), False)
     with expectDialogs('Missing information', 'Missing information'):
         click('backupset2Destination.server.testButton')
         click('backupsetApplyButton')
@@ -238,9 +238,9 @@ def setWindow():
     app.ui.DaysWeekFromBox2.set_active(5)
     app.ui.MinutesAll.set_active(True)
     app.ui.HoursAtBox.set_active(7)
-    app.ui.backupset4EngineRadio1.set_active(True)
-    app.ui.backupset4CompressCheck.set_active(True)
-    expect(app.ui.backupset4CompressCombo.get_active(), 0)
+    app.ui.backupset4Options.archiveRadio.set_active(True)
+    app.ui.backupset4Options.compressCheck.set_active(True)
+    expect(app.ui.backupset4Options.compressCombo.get_active(), 0)
     with expectDialogs('Invalid set name', 'Invalid set name'):
         click('backupsetApplyButton')
         app.ui.backupset1NameEntry.set_text('temporary_config')
@@ -375,12 +375,12 @@ def backUpOnce():
     click('main3BackButton')
     expect(app.ui.main3StartBackupButton.get_visible(), False)
     click('main3NextButton')
-    app.ui.main3CompressCheck.set_active(True)
-    app.ui.main3CompressCombo.set_active(1)
-    app.ui.main3SparseCheck.set_active(True)
-    app.ui.main3PkgListsToFileCheck.set_active(False)
-    app.ui.main3NiceScale.set_value(3)
-    app.ui.main3ExcludesTextview.get_buffer().set_text('*.bak\n#*#')
+    app.ui.main3Options.compressCheck.set_active(True)
+    app.ui.main3Options.compressCombo.set_active(1)
+    app.ui.main3Options.sparseCheck.set_active(True)
+    app.ui.main3Options.pkgListsToFileCheck.set_active(False)
+    app.ui.main3AdvancedOptions.niceScale.set_value(3)
+    app.ui.main3AdvancedOptions.excludesTextview.get_buffer().set_text('*.bak\n#*#')
     with mock.patch.object(backup, 'OneTimeBackupOperation', side_effect=backup.OneTimeBackupOperation) as operation:
         click('main3StartBackupButton')
         waitForThread()
@@ -392,14 +392,15 @@ def backUpOnce():
     expected = {
         'destinationType': 'local', 'destination': destination, 'remoteHost': 'server', 'remoteUsername': 'me',
         'remotePort': 2222, 'remotePassword': 'secret', 'remoteFolder': '/backups', 'engine': 'tar.bz2', 'sparse': True,
-        'pkgListsToFile': False, 'incremental': False, 'nice': 3, 'excludes': ['*.bak', '#*#']}
+        'pkgListsToFile': False, 'diskInfoToFile': True, 'singleFilesystem': False, 'incremental': False, 'nice': 3, 'excludes': ['*.bak', '#*#']}
     expect({name: getattr(settings.options, name) for name in expected}, expected)
 
     click('main3FinishButton')
     expect(status(), 'Idle')
     expect(app.ui.main3ControlNotebook.get_current_page(), 0)
     expect(len(app.ui.main3Treeview.get_model()), 0)
-    expect(app.ui.main3CompressCheck.get_active(), False)
+    expect(app.ui.main3Options.compressCheck.get_active(), False)
+    expect(app.ui.main3Options.pkgListsToFileCheck.is_sensitive(), True)
     expect(app.ui.main3Destination.typeCombobox.get_active(), 0)
 
 
