@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sv/>\n"
@@ -805,12 +805,12 @@ msgstr "Kunde inte hämta en lista över gamla säkerhetskopior för set '%s'"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Ingen pakethanterare som stöds hittades."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Den skrev inte ut några paket (avslutningsstatus %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -829,7 +829,7 @@ msgstr "Kunde inte hämta en lista över gamla säkerhetskopior för set '%s'"
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Säkerhetskopian har inte all diskinformation: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -937,6 +937,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Kunde inte behålla behörigheterna eller datumet för %(count)i filer eller "
+"mappar på servern. Den första: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
@@ -1110,6 +1112,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Kunde inte återställa behörigheterna eller datumet för %(count)i filer eller "
+"mappar. Den första: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1117,6 +1121,8 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Kan inte återställa till ‘%s', eftersom Flatpak inte har åtkomst till den "
+"mappen på din dator. Välj en annan, till exempel en mapp i din hemmapp."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1233,6 +1239,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Servern skickade det osäkra filnamnet ‘%(name)s' för mappen ‘%(folder)s'. "
+"Det återställdes inte."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
