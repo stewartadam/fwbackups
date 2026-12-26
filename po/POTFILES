@@ -39,6 +39,8 @@ fwbackups/diskinfo.py
 fwbackups/filecopy.py
 fwbackups/hostfiles.py
 fwbackups/fwlogger.py
+bin/fwbackups-runonce.py
 bin/fwbackups.py
+bin/fwbackups-run.py
 data/com.diffingo.fwbackups.desktop.in
 data/com.diffingo.fwbackups.metainfo.xml.in
