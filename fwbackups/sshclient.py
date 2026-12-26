@@ -192,6 +192,12 @@ class SFTPClient:
     def listdir(self, path):
         return [name for name in _run(self._sftp.listdir(path)) if name not in (os.curdir, os.pardir)]
 
+    def listAttributes(self, path):
+        """Returns a dictionary with the names in a folder and their Attributes, like
+        from lstat(). That takes no more requests than listdir()."""
+        return {entry.filename: self._attributes(entry.attrs) for entry in _run(self._sftp.readdir(path))
+                if entry.filename not in (os.curdir, os.pardir)}
+
     def mkdir(self, path, mode=None):
         _run(self._sftp.mkdir(path, asyncssh.SFTPAttrs(permissions=mode)))
 

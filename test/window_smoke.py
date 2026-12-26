@@ -210,8 +210,8 @@ def setWindow():
     expect(app.ui.backupset4OldToKeepSpin.is_sensitive(), False)
     app.ui.backupset2DestinationTypeCombobox.set_active(1)
     expect(app.ui.backupset2DestinationTypeNotebook.get_current_page(), 1)
-    expect(app.ui.backupset4IncrementalCheck.get_active(), False)
-    expect(app.ui.backupset4IncrementalCheck.is_sensitive(), False)
+    expect(app.ui.backupset4IncrementalCheck.get_active(), True)  # it also works over SSH
+    expect(app.ui.backupset4IncrementalCheck.is_sensitive(), True)
     with expectDialogs('Missing information', 'Missing information'):
         click('backupset2TestSettingsButton')
         click('backupsetApplyButton')
@@ -233,6 +233,8 @@ def setWindow():
     app.ui.MinutesAll.set_active(True)
     app.ui.HoursAtBox.set_active(7)
     app.ui.backupset4EngineRadio1.set_active(True)
+    expect(app.ui.backupset4IncrementalCheck.get_active(), False)
+    expect(app.ui.backupset4IncrementalCheck.is_sensitive(), False)
     app.ui.backupset4CompressCheck.set_active(True)
     expect(app.ui.backupset4CompressCombo.get_active(), 0)
     with expectDialogs('Invalid set name', 'Invalid set name'):
