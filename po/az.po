@@ -9,15 +9,16 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-26 07:50+0000\n"
-"PO-Revision-Date: 2017-09-22 11:45+0000\n"
-"Last-Translator: AlexL <loginov.alex.valer@gmail.com>\n"
+"PO-Revision-Date: 2026-12-26 08:51+0000\n"
+"Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Azerbaijani <https://hosted.weblate.org/projects/fwbackups/"
 "translations/az/>\n"
 "Language: az\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: bin/fwbackups-run.py:41
 msgid ""
@@ -30,6 +31,15 @@ msgid ""
 "\n"
 "Set_Name(s) is space-seperated list of set names to run backups of."
 msgstr ""
+"İstifadə qaydası: fwbackups-run [SEÇİMLƏR] Dəst_Adı(ları)\n"
+"Seçimlər:\n"
+"  -v, --verbose  :  Ətraflılığı artır (sazlama mesajlarını çap et)\n"
+"  -h, --help  :  Bu mesajı çap et və çıx\n"
+"  -l, --silent  :  Mesajları yalnız jurnal faylına yaz\n"
+"  -f, --force :  Dəst deaktiv olsa belə ehtiyat nüsxəni icra et.\n"
+"\n"
+"Dəst_Adı(ları) icra ediləcək ehtiyat nüsxə dəstlərinin boşluqla ayrılmış "
+"siyahısıdır."
 
 #: bin/fwbackups-run.py:50
 msgid ""
@@ -41,12 +51,12 @@ msgstr ""
 
 #: bin/fwbackups-run.py:91
 msgid "Invalid usage: Requires at least one set name to backup"
-msgstr ""
+msgstr "Yanlış istifadə: Ehtiyat nüsxə üçün ən azı bir dəst adı tələb olunur"
 
 #: bin/fwbackups-run.py:106
 #, python-format
 msgid "The set configuration for '%s' was not found - skipping."
-msgstr ""
+msgstr "'%s' üçün dəst konfiqurasiyası tapılmadı - keçilir."
 
 #: bin/fwbackups-runonce.py:39
 msgid ""
@@ -88,88 +98,96 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Çıxış statusu:\n"
+"  0  :  Hər şey ehtiyat nüsxələndi\n"
+"  1  :  Ehtiyat nüsxələmə uğursuz oldu və ya ləğv edildi\n"
+"  3  :  Ehtiyat nüsxə xətalarla tamamlandı və qismən ehtiyat nüsxə kimi "
+"saxlanıldı"
 
 #: bin/fwbackups-runonce.py:126
 #, python-format
 msgid "No such engine `%s'"
-msgstr ""
+msgstr "Belə `%s' adlı mühərrik yoxdur"
 
 #: bin/fwbackups-runonce.py:132
 msgid "You must be root to set a niceness below 0"
-msgstr ""
+msgstr "0-dan aşağı niceness təyin etmək üçün root olmalısınız"
 
 #: bin/fwbackups-runonce.py:135
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "Nice dəyəri -20 ilə 19 arasında tam ədəd olmalıdır"
 
 #: bin/fwbackups-runonce.py:148
 msgid "Requires at least one path to backup and a destination"
-msgstr ""
+msgstr "Ən azı bir ehtiyat nüsxəsi yolu və təyinat tələb olunur"
 
 #: bin/fwbackups-runonce.py:154
 msgid "Destination type was not specified"
-msgstr ""
+msgstr "Təyinat növü göstərilməyib"
 
 #: bin/fwbackups-runonce.py:156
 msgid "An engine was not specified"
-msgstr ""
+msgstr "Mühərrik göstərilməyib"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
 #: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:88
 #: fwbackups/ui/gtk/main.ui:21
 msgid "fwbackups"
-msgstr ""
+msgstr "fwbackups"
 
 #: data/com.diffingo.fwbackups.desktop.in:3
 msgid "Backup or restore your files"
-msgstr ""
+msgstr "Fayllarınızın ehtiyat nüsxəsini çıxarın və ya bərpa edin"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
-msgstr ""
+msgstr "ehtiyat nüsxə;arxiv;arxivləşdirmə;"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:8
 msgid "Stewart Adam"
-msgstr ""
+msgstr "Stewart Adam"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:10
 msgid "A feature-rich, user-friendly backup program"
-msgstr ""
+msgstr "Zəngin funksiyalı, istifadəçi dostu ehtiyat nüsxələmə proqramı"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
 "A feature-rich user backup program that allows you to backup your documents "
 "on a one-off or recurring scheduled basis."
 msgstr ""
+"Sənədlərinizin birdəfəlik və ya təkrarlanan cədvəl əsasında ehtiyat "
+"nüsxəsini çıxarmağa imkan verən zəngin funksiyalı istifadəçi ehtiyat nüsxə "
+"proqramı."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:22
 msgid "Main window"
-msgstr ""
+msgstr "Əsas pəncərə"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:26
 msgid "Backup settings"
-msgstr ""
+msgstr "Ehtiyat nüsxə ayarları"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:30
 msgid "Backup schedule configuration"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə cədvəli konfiqurasiyası"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:34
 msgid "Log viewer"
-msgstr ""
+msgstr "Jurnal baxıcısı"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
 msgid "Error: %s"
-msgstr ""
+msgstr "Xəta: %s"
 
 #: fwbackups/cli.py:33
 msgid "Run with --help for usage information."
-msgstr ""
+msgstr "İstifadə məlumatı üçün --help ilə işə salın."
 
 #: fwbackups/cli.py:85
 msgid "An error occurred while initializing the backup operation!"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə əməliyyatını işə salarkən xəta baş verdi!"
 
 #. without this, the loop keeps a CPU core busy
 #. thread returned
@@ -177,56 +195,56 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2433 fwbackups/ui/__init__.py:2527
 #, python-format
 msgid "Thread returned with retval %s"
-msgstr ""
+msgstr "Axın geri qaytarılan dəyər ilə qayıtdı: %s"
 
 #: fwbackups/cli.py:94 fwbackups/operations/backup.py:1359
 #: fwbackups/ui/__init__.py:2272 fwbackups/ui/__init__.py:2438
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "Ehtiyat nüsxə alınarkən xəta baş verdi!"
 
 #: fwbackups/config.py:72
 #, python-format
 msgid "Could not create configuration folder `%s':"
-msgstr ""
+msgstr "Konfiqurasiya qovluğu yaradıla bilmədi: `%s':"
 
 #: fwbackups/config.py:78
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
-msgstr ""
+msgstr "`%s' qovluğu üzərində oxuma və yazma icazəniz yoxdur."
 
 #: fwbackups/config.py:172
 #, python-format
 msgid "Key %s of is not a dictionary of options"
-msgstr ""
+msgstr "Açar %s seçimlər lüğəti deyil"
 
 #: fwbackups/config.py:448
 #, python-format
 msgid "Set '%s' failed to pass section validation"
-msgstr ""
+msgstr "'%s' dəsti bölmə doğrulamasından keçə bilmədi"
 
 #: fwbackups/config.py:451
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
-msgstr ""
+msgstr "'%(a)s' bir dəst konfiqurasiya faylı deyil."
 
 #: fwbackups/config.py:455
 #, python-format
 msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
 "validate"
-msgstr ""
+msgstr "'%s' dəst konfiqurasiyasındakı 'General' bölməsi doğrulanmadı"
 
 #: fwbackups/config.py:458
 #, python-format
 msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
 "validate"
-msgstr ""
+msgstr "'%s' dəst konfiqurasiyasındakı 'Times' bölməsi doğrulanmadı"
 
 #: fwbackups/config.py:471
 #, python-format
 msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
-msgstr ""
+msgstr "'%(b)s' dəst konfiqurasiyasında naməlum seçim açarı '%(a)s' mövcuddur"
 
 #: fwbackups/config.py:476
 #, python-format
@@ -234,26 +252,30 @@ msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
 "validate: Missing options '%(b)s'"
 msgstr ""
+"'%(a)s' dəst konfiqurasiyasındakı 'Options' bölməsi doğrulanmadı: Çatışmayan "
+"seçimlər '%(b)s'"
 
 #: fwbackups/config.py:602
 msgid "One-time configuration failed to pass section validation"
-msgstr ""
+msgstr "Birdəfəlik konfiqurasiya bölmə doğrulamasından keçə bilmədi"
 
 #: fwbackups/config.py:605
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
-msgstr ""
+msgstr "'%(a)s' birdəfəlik konfiqurasiya faylı deyil."
 
 #: fwbackups/config.py:609
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
-msgstr ""
+msgstr "Birdəfəlik konfiqurasiya faylındakı 'General' bölməsi doğrulanmadı"
 
 #: fwbackups/config.py:621
 #, python-format
 msgid "Unknown option key '%s' present in one-time backup configuration file"
 msgstr ""
+"Birdəfəlik ehtiyat nüsxə konfiqurasiya faylında naməlum seçim açarı '%s' "
+"mövcuddur"
 
 #: fwbackups/config.py:626
 #, python-format
@@ -261,26 +283,29 @@ msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
 "failed to validate: Missing options '%s'"
 msgstr ""
+"Birdəfəlik ehtiyat nüsxə konfiqurasiya faylında 'Options' konfiqurasiya "
+"bölməsi doğrulanmadı: Çatışmayan seçimlər: '%s'"
 
 #: fwbackups/config.py:721
 msgid "Restore configuration failed to pass section validation"
-msgstr ""
+msgstr "Bərpa konfiqurasiyası bölmə doğrulamasından keçə bilmədi"
 
 #: fwbackups/config.py:724
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
-msgstr ""
+msgstr "'%(a)s' bərpa konfiqurasiya faylı deyil."
 
 #: fwbackups/config.py:728
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
 msgstr ""
+"Bərpa konfiqurasiya faylında 'General' konfiqurasiya bölməsi doğrulanmadı"
 
 #: fwbackups/config.py:738
 #, python-format
 msgid "Unknown option key '%s' present in restore configuration file"
-msgstr ""
+msgstr "Bərpa konfiqurasiya faylında naməlum seçim açarı '%s' mövcuddur"
 
 #: fwbackups/config.py:743
 #, python-format
@@ -288,25 +313,27 @@ msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
 "validate: Missing options '%s'"
 msgstr ""
+"Bərpa konfiqurasiya faylındakı 'Options' bölməsi doğrulanmadı: Çatışmayan "
+"seçimlər '%s'"
 
 #: fwbackups/config.py:826
 msgid "Preferences failed to pass section validation"
-msgstr ""
+msgstr "Seçimlər bölmə doğrulamasından keçə bilmədi"
 
 #: fwbackups/config.py:829
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
-msgstr ""
+msgstr "'{path}' fwbackups seçimlər faylı deyil."
 
 #: fwbackups/config.py:833
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
-msgstr ""
+msgstr "Seçimlər faylında 'General' konfiqurasiya bölməsi doğrulanmadı"
 
 #: fwbackups/config.py:844
 #, python-format
 msgid "Unknown option key '%s' present in preferences file"
-msgstr ""
+msgstr "Seçimlər faylında naməlum seçim açarı '%s' mövcuddur"
 
 #: fwbackups/config.py:849
 #, python-format
@@ -314,27 +341,29 @@ msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
 "Missing options '%s'"
 msgstr ""
+"Seçimlər faylında 'Options' konfiqurasiya bölməsi doğrulanmadı: Çatışmayan "
+"seçimlər: '%s'"
 
 #: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
 msgid "The temporary crontab file could not be written."
-msgstr ""
+msgstr "Müvəqqəti crontab faylı yazıla bilmədi."
 
 #: fwbackups/diagnostics.py:65
 msgid "unknown"
-msgstr ""
+msgstr "naməlum"
 
 #: fwbackups/diagnostics.py:161
 msgid "native"
-msgstr ""
+msgstr "yerli"
 
 #: fwbackups/diagnostics.py:170
 #, python-format
 msgid "Flatpak, runtime %s"
-msgstr ""
+msgstr "Flatpak, çalışma zamanı mühiti %s"
 
 #: fwbackups/diagnostics.py:171
 msgid "Flatpak"
-msgstr ""
+msgstr "Flatpak"
 
 #: fwbackups/diagnostics.py:180
 #, python-format
@@ -342,79 +371,81 @@ msgid ""
 "Environment: fwbackups %(version)s (%(packaging)s), Python %(python)s, "
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
+"Mühit: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
+"nüvə %(kernel)s, lokal %(locale)s, fayl adı kodlaşdırması %(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
 msgid "not set"
-msgstr ""
+msgstr "təyin edilməyib"
 
 #: fwbackups/diagnostics.py:197
 msgid "scheduled or other non-interactive run"
-msgstr ""
+msgstr "planlaşdırılmış və ya digər qeyri-interaktiv icra"
 
 #: fwbackups/diagnostics.py:198
 msgid "started from a terminal"
-msgstr ""
+msgstr "terminaldan başladılmış"
 
 #: fwbackups/diagnostics.py:199
 msgid "started manually from the fwbackups window"
-msgstr ""
+msgstr "fwbackups pəncərəsindən əl ilə başladıldı"
 
 #: fwbackups/diagnostics.py:200
 msgid "one-time backup"
-msgstr ""
+msgstr "birdəfəlik ehtiyat nüsxə"
 
 #: fwbackups/diagnostics.py:206
 #, python-format
 msgid "Run type: %(trigger)s; running as root: %(root)s"
-msgstr ""
+msgstr "İcra növü: %(trigger)s; root olaraq icra: %(root)s"
 
 #: fwbackups/diagnostics.py:208
 msgid "yes"
-msgstr ""
+msgstr "bəli"
 
 #: fwbackups/diagnostics.py:208
 msgid "no"
-msgstr ""
+msgstr "xeyr"
 
 #: fwbackups/diagnostics.py:247
 #, python-format
 msgid "%s: not found"
-msgstr ""
+msgstr "%s: tapılmadı"
 
 #: fwbackups/diagnostics.py:250
 #, python-format
 msgid "%s: unknown version"
-msgstr ""
+msgstr "%s: naməlum versiya"
 
 #: fwbackups/diagnostics.py:268
 #, python-format
 msgid "Tools: %s"
-msgstr ""
+msgstr "Alətlər: %s"
 
 #: fwbackups/diagnostics.py:390
 #, python-format
 msgid "%(type)s filesystem, free space unknown"
-msgstr ""
+msgstr "%(type)s fayl sistemi, boş yer naməlumdur"
 
 #: fwbackups/diagnostics.py:391
 #, python-format
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
-msgstr ""
+msgstr "%(type)s fayl sistemi, %(total)s üzərindən %(free)s boş"
 
 #: fwbackups/diagnostics.py:439
 #, python-format
 msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr ""
+msgstr "SSH server versiyası: %(banner)s; autentifikasiya üsulu: %(method)s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups bu məlumatı %s-dən ala bilmədi:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "heç bir disk tapılmadı"
 
 #: fwbackups/filecopy.py:176
 #, python-format
@@ -424,39 +455,39 @@ msgstr ""
 #: fwbackups/fwlogger.py:73
 #, python-format
 msgid "Could not set up the logger: %s"
-msgstr ""
+msgstr "Qeydiyyat jurnalı qurula bilmədi: %s"
 
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Flatpak-ın hansı fayllara giriş əldə edə biləcəyi yoxlanıla bilmədi: %s"
 
 #: fwbackups/hostfiles.py:129 fwbackups/hostfiles.py:134
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak kompüterinizin bu fayl və ya qovluğuna giriş əldə edə bilmir."
 
 #: fwbackups/operations/__init__.py:81
 msgid "Canceling the current operation!"
-msgstr ""
+msgstr "Cari əməliyyat ləğv edilir!"
 
 #: fwbackups/operations/__init__.py:85
 #, python-format
 msgid "Stopping process with ID %s"
-msgstr ""
+msgstr "ID %s olan proses dayandırılır"
 
 #: fwbackups/operations/__init__.py:88
 #, python-format
 msgid "Could not stop process %s: %s"
-msgstr ""
+msgstr "%s prosesi dayandırıla bilmədi: %s"
 
 #: fwbackups/operations/__init__.py:96
 msgid "The operation has been cancelled."
-msgstr ""
+msgstr "Əməliyyat ləğv edildi."
 
 #: fwbackups/operations/__init__.py:109
 #, python-format
 msgid "Error handling file `%s'"
-msgstr ""
+msgstr "`%s' faylının işlənməsində xəta"
 
 #: fwbackups/operations/__init__.py:110
 #, python-format
@@ -464,21 +495,23 @@ msgid ""
 "Output:\n"
 "%s"
 msgstr ""
+"Nəticə:\n"
+"%s"
 
 #: fwbackups/operations/__init__.py:126
 #, python-format
 msgid "Destination folder `%s' exists"
-msgstr ""
+msgstr "`%s' təyinat qovluğu mövcuddur"
 
 #: fwbackups/operations/__init__.py:131
 #, python-format
 msgid "Created destination folder `%s'"
-msgstr ""
+msgstr "`%s' təyinat qovluğu yaradıldı"
 
 #: fwbackups/operations/__init__.py:133
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
-msgstr ""
+msgstr "`%(a)s' təyinat qovluğu yaradıla bilmədi: %(b)s"
 
 #: fwbackups/operations/__init__.py:137
 #, python-format
@@ -486,17 +519,21 @@ msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
 "backed up system files, this operation may fail."
 msgstr ""
+"`%s' təyinat yerində oxuma və yazma icazələriniz yoxdur - sistem fayllarının "
+"ehtiyat nüsxəsini çıxarmısınızsa, bu əməliyyat uğursuz ola bilər."
 
 #: fwbackups/operations/backup.py:127
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "`%(folder)s\" qovluğunda qalıq arxivlər axtarıla bilmədi: %(error)s"
 
 #: fwbackups/operations/backup.py:152
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"`%(path)s\" (\n"
+"%(size)s), kəsilmiş ehtiyat nüsxələmədən qalan, silindi"
 
 #: fwbackups/operations/backup.py:155
 #, python-format
@@ -504,6 +541,7 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Kəsilmiş ehtiyat nüsxələmədən qalan `%(path)s\" silinə bilmədi: %(error)s"
 
 #: fwbackups/operations/backup.py:240
 #, python-format
@@ -512,6 +550,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"`%s\" müvəqqəti qovluğu istifadə edilə bilməz, çünki o yalnız Flatpak "
+"daxilində görünür. Tənzimləmələrdə başqa birini, məsələn ev qovluğunuzda "
+"yerləşən bir qovluğu seçin."
 
 #: fwbackups/operations/backup.py:242
 #, python-format
@@ -519,6 +560,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"`%s\" təyinatı istifadə edilə bilməz, çünki o yalnız Flatpak daxilində "
+"görünür. Başqa birini, məsələn ev qovluğunuzda yerləşən bir qovluğu seçin."
 
 #: fwbackups/operations/backup.py:254
 #, python-format
@@ -526,108 +569,114 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Serverdə `%(a)s\"-in icazələri məhdudlaşdırıla bilmədi, buna görə orada "
+"digər istifadəçilər ehtiyat nüsxəni oxuya bilər: %(b)s"
 
 #: fwbackups/operations/backup.py:269
 msgid "The backup was interrupted before it finished."
-msgstr ""
+msgstr "Ehtiyat nüsxələmə tamamlanmadan dayandırıldı."
 
 #: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
 #, python-format
 msgid "`%s' exists and will be overwritten."
-msgstr ""
+msgstr "`%s' mövcuddur və üzərinə yazılacaq."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
 msgid "No backup was created at `%s'."
-msgstr ""
+msgstr "`%s' ünvanında ehtiyat nüsxəsi yaradılmadı."
 
 #: fwbackups/operations/backup.py:310
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
+"Ehtiyat nüsxələmə xətalarla başa çatdı. O, qismən ehtiyat nüsxəsi olaraq "
+"`%s' kimi yadda saxlanıldı."
 
 #. not supported by every filesystem
 #: fwbackups/operations/backup.py:320
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
-msgstr ""
+msgstr "`%(a)s' diskə sinxronlaşdırıla bilmədi: %(b)s"
 
 #: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
 #, python-format
 msgid "Removing incomplete backup `%s'"
-msgstr ""
+msgstr "Natamam ehtiyat nüsxəsi `%s' silinir"
 
 #: fwbackups/operations/backup.py:344
 #, python-format
 msgid "Could not remove the incomplete backup: %s"
-msgstr ""
+msgstr "Tamamlanmamış ehtiyat nüsxəsi silinə bilmədi: %s"
 
 #: fwbackups/operations/backup.py:363
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
-msgstr ""
+msgstr "Mühit diaqnostikası toplana bilmədi: %s"
 
 #: fwbackups/operations/backup.py:373
 #, python-format
 msgid "Set options: %s"
-msgstr ""
+msgstr "Dəst seçimləri: %s"
 
 #: fwbackups/operations/backup.py:375
 #, python-format
 msgid "Could not summarize the set options: %s"
-msgstr ""
+msgstr "Dəst seçimləri yekunlaşdırıla bilmədi: %s"
 
 #: fwbackups/operations/backup.py:404
 #, python-format
 msgid "Destination: local folder on %s"
-msgstr ""
+msgstr "Təyinat: %s üzərində yerli qovluq"
 
 #. The whole archive is written here first, so it needs the room
 #: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Staging folder: local folder on %s"
-msgstr ""
+msgstr "Aralıq qovluq: %s üzərində yerli qovluq"
 
 #: fwbackups/operations/backup.py:416
 #, python-format
 msgid "Destination: remote folder (SSH) on %s"
-msgstr ""
+msgstr "Təyinat: %s üzərində uzaq qovluq (SSH)"
 
 #: fwbackups/operations/backup.py:418
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
 msgstr ""
+"Təyinat: uzaq qovluq (SSH); server fayl sistemi və ya boş yer barədə məlumat "
+"vermədi"
 
 #: fwbackups/operations/backup.py:423
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
-msgstr ""
+msgstr "Təyinat diaqnostikası toplana bilmədi: %s"
 
 #: fwbackups/operations/backup.py:429
 #, python-format
 msgid "Backup took %s"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə %s çəkdi"
 
 #: fwbackups/operations/backup.py:433
 #, python-format
 msgid "archive size %s"
-msgstr ""
+msgstr "arxiv ölçüsü %s"
 
 #: fwbackups/operations/backup.py:436
 #, python-format
 msgid "%s free at the destination"
-msgstr ""
+msgstr "Təyinat yerində %s boş yer"
 
 #: fwbackups/operations/backup.py:439
 #, python-format
 msgid "Could not summarize the backup: %s"
-msgstr ""
+msgstr "Ehtiyat nüsxəni ümumiləşdirmək mümkün olmadı: %s"
 
 #: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
-msgstr ""
+msgstr "`%s' yolu yoxdur və ya oxuna bilmir. Ehtiyat nüsxə natamam olacaq."
 
 #: fwbackups/operations/backup.py:459
 #, python-format
@@ -635,6 +684,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak kompüterinizin `%s\" yoluna giriş əldə edə bilmir. Ehtiyat nüsxə "
+"natamam olacaq."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:479
@@ -642,15 +693,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Paket siyahısı saxlanıla bilmədi, buna görə ehtiyat nüsxədə onun hamısı "
+"olmaya bilər: %s"
 
 #: fwbackups/operations/backup.py:494
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Dəstəklənən heç bir paket meneceri tapılmadı."
 
 #: fwbackups/operations/backup.py:511
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Heç bir paket çap edilmədi (çıxış statusu %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:519
@@ -658,56 +711,66 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Paket siyahısı əldə edilə bilmədi. Ehtiyat nüsxədəki faylda səbəb "
+"göstərilir: %s"
 
 #: fwbackups/operations/backup.py:529
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Disk məlumatı əldə edilə bilmədi, buna görə ehtiyat nüsxədə o yoxdur: %s"
 
 #: fwbackups/operations/backup.py:531
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Ehtiyat nüsxədə bütün disk məlumatı yoxdur: %s"
 
 #: fwbackups/operations/backup.py:575
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
 msgstr ""
+"Fayl sistemi sərhədlərini keçməmək seçimi aktiv idi, lakin MacOS tar bunu "
+"dəstəkləmir. Ehtiyat nüsxələmə konfiqurasiyanızda bu seçimi deaktiv edin və "
+"yenidən cəhd edin."
 
 #. no reason to give up a finished backup
 #: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
-msgstr ""
+msgstr "Müvəqqəti fayl `%(a)s' silinə bilmədi: %(b)s"
 
 #: fwbackups/operations/backup.py:611
 #, python-format
 msgid "Attempting to connect to SFTP server %s..."
-msgstr ""
+msgstr "SFTP server %s ilə əlaqə qurulmağa cəhd edilir..."
 
 #: fwbackups/operations/backup.py:624
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
-msgstr ""
+msgstr "SFTP host {RemoteHost} ilə əlaqə uğurla quruldu."
 
 #: fwbackups/operations/backup.py:628
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
-msgstr ""
+msgstr "Əlaqə uğurla quruldu, lakin SFTP təyinat yolu \"%s\" qovluq deyil."
 
 #: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
 msgstr ""
+"Əlaqə quruldu, lakin autentifikasiya uğursuz oldu. Xahiş olunur istifadəçi "
+"adı və parolu yoxlayıb yenidən cəhd edin."
 
 #: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
 msgstr ""
+"Serverlə əlaqə vaxtı bitdi. Zəhmət olmasa ayarlarınızı yoxlayın və yenidən "
+"cəhd edin."
 
 #: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
 #, python-format
@@ -716,6 +779,9 @@ msgid ""
 "Error %(a)s: %(b)s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Serverlə əlaqə qurula bilmədi.\n"
+"Xəta %(a)s: %(b)s\n"
+"Zəhmət olmasa tənzimləmələrinizi yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/operations/backup.py:641 fwbackups/operations/restore.py:186
 #: fwbackups/ui/__init__.py:1521
@@ -725,32 +791,36 @@ msgid ""
 "occurred: %s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Xəta baş verdiyi üçün serverə qoşulma qurula bilmədi: %s\n"
+"Zəhmət olmasa paramterlərinizi yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/operations/backup.py:645
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
 msgstr ""
+"Ehtiyat nüsxə təyinatı ya tapılmadı, ya da kifayət qədər icazə olmadığı üçün "
+"yazıla bilmir."
 
 #: fwbackups/operations/backup.py:650
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
-msgstr ""
+msgstr "SFTP serverinə {RemoteHost} qoşulma uğursuz oldu:"
 
 #: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
 #, python-format
 msgid "Starting subprocess with PID %s"
-msgstr ""
+msgstr "PID %s ilə alt proses başladılır"
 
 #: fwbackups/operations/backup.py:715
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
-msgstr ""
+msgstr "PID %(a)s olan alt proses %(b)s statusu ilə sona çatdı"
 
 #: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
-msgstr ""
+msgstr "Proses %(a)s statusu ilə sona çatdı. Xətalar: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
 #: fwbackups/operations/backup.py:723
@@ -759,27 +829,29 @@ msgid ""
 "The backup command succeeded, but printed these messages:\n"
 "%s"
 msgstr ""
+"Ehtiyat nüsxələmə əmri uğurlu oldu, lakin bu mesajları çap etdi:\n"
+"%s"
 
 #: fwbackups/operations/backup.py:733
 #, python-format
 msgid "%(status)s (%(count)i times)"
-msgstr ""
+msgstr "%(status)s (%(count)i dəfə)"
 
 #: fwbackups/operations/backup.py:736
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
-msgstr ""
+msgstr "%(tool)s çıxış statusu: %(statuses)s"
 
 #: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
 #: fwbackups/operations/backup.py:796
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
-msgstr ""
+msgstr "Yol ehtiyat nüsxələnir %(a)i/%(b)i: %(c)s"
 
 #: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
-msgstr ""
+msgstr "Əmr icra olunur: nice -n %(a)i %(b)s %(c)s"
 
 #: fwbackups/operations/backup.py:771
 #, python-format
@@ -787,6 +859,8 @@ msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
 "disabled."
 msgstr ""
+"%s istifadə edilərkən: Bütün yollar eyni anda ehtiyat nüsxələnməlidir - "
+"İrəliləyiş bildirişi deaktiv ediləcək."
 
 #: fwbackups/operations/backup.py:781
 #, python-brace-format
@@ -794,12 +868,15 @@ msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
 "host."
 msgstr ""
+"SFTP serverinə {RemoteHost} qoşulub; yollar birbaşa uzaq host üzərinə "
+"ehtiyat nüsxələnir."
 
 #: fwbackups/operations/backup.py:812
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Bu fayl və ya qovluq deyil, ya da serverdə onun üçün qovluq yaradıla bilmədi."
 
 #: fwbackups/operations/backup.py:816
 #, python-format
@@ -807,6 +884,8 @@ msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
 "%(b)s"
 msgstr ""
+"`%(a)s' yolunun hamısı serverə yüklənə bilmədi:\n"
+"%(b)s"
 
 #. Not an error: some servers don't support it, and no data is missing
 #: fwbackups/operations/backup.py:829
@@ -815,17 +894,21 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Serverdə %(count)i fayl və ya qovluğun icazələri və ya tarixi saxlanıla "
+"bilmədi. Birincisi: %(error)s"
 
 #: fwbackups/operations/backup.py:831
 #, python-format
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
+"Serverə %(files)i fayl yükləndi: %(local)s göndərildi, %(remote)s qəbul "
+"edildi"
 
 #: fwbackups/operations/backup.py:849
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
-msgstr ""
+msgstr "İcra edilən əmr: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
 #: fwbackups/operations/backup.py:863
 #, python-brace-format
@@ -833,57 +916,61 @@ msgid ""
 "Could not sent backup archive to remote server because temporary destination "
 "'{dest}' was not found"
 msgstr ""
+"Yedəkləmə arxivi uzaq serverə göndərilə bilmədi, çünki müvəqqəti təyinat '"
+"{dest}' tapılmadı"
 
 #: fwbackups/operations/backup.py:866
 msgid "Sending files to server via SFTP"
-msgstr ""
+msgstr "Fayllar SFTP vasitəsilə serverə göndərilir"
 
 #: fwbackups/operations/backup.py:874
 msgid "The destination folder on the server could not be used."
-msgstr ""
+msgstr "Serverdəki təyinat qovluğu istifadə edilə bilmədi."
 
 #: fwbackups/operations/backup.py:875
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
-msgstr ""
+msgstr "Arxiv serverə yükləndi: %(local)s göndərildi, %(remote)s qəbul edildi"
 
 #. the uploaded file is cut off
 #: fwbackups/operations/backup.py:884
 #, python-format
 msgid "Could not upload the archive to the server: %s"
-msgstr ""
+msgstr "Arxiv serverə yüklənə bilmədi: %s"
 
 #: fwbackups/operations/backup.py:897
 msgid "This function is designed to be subclassed"
-msgstr ""
+msgstr "Bu funksiya alt sinif üçün nəzərdə tutulub"
 
 #: fwbackups/operations/backup.py:908
 msgid "Starting one-time backup operation"
-msgstr ""
+msgstr "Birdəfəlik yedəkləmə əməliyyatı başladılır"
 
 #: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
 msgid "There are no paths to backup!"
-msgstr ""
+msgstr "Yedəklənəcək heç bir yol yoxdur!"
 
 #: fwbackups/operations/backup.py:988
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"Bu təyinata eyni dəqiqədə başqa birdəfəlik yedəkləmə başladılıb. Zəhmət "
+"olmasa bir dəqiqə sonra yenidən cəhd edin."
 
 #: fwbackups/operations/backup.py:1012
 msgid "Finished one-time backup"
-msgstr ""
+msgstr "Birdəfəlik yedəkləmə tamamlandı"
 
 #. Execute the command
 #: fwbackups/operations/backup.py:1105
 #, python-format
 msgid "Executing '%s' command"
-msgstr ""
+msgstr "'%s' əmri icra edilir"
 
 #: fwbackups/operations/backup.py:1123
 msgid "Command returned with a non-zero exit status!"
-msgstr ""
+msgstr "Əmr sıfırdan fərqli çıxış statusu ilə qayıtdı!"
 
 #: fwbackups/operations/backup.py:1142
 #, python-format
@@ -891,56 +978,59 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Bu dəstin başqa yedəkləməsinin işlək olub-olmadığı yoxlanıla bilmədi, buna "
+"görə tamamlanmamış yedəkləmələr təmizlənməyəcək: %s"
 
 #: fwbackups/operations/backup.py:1165
 #, python-format
 msgid "Removing old backup `%s'"
-msgstr ""
+msgstr "Köhnə yedəkləmə silinir: `%s'"
 
 #: fwbackups/operations/backup.py:1177
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
-msgstr ""
+msgstr "Köhnə ehtiyat nüsxəsi `%(a)s' %(b)s üzərində silinir"
 
 #: fwbackups/operations/backup.py:1235
 #, python-format
 msgid "Updating the previous backup `%s'"
-msgstr ""
+msgstr "Əvvəlki yedəkləmə yenilənir: `%s'"
 
 #: fwbackups/operations/backup.py:1239
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
-msgstr ""
+msgstr "Tamamlanmamış ehtiyat nüsxəsi `%s' davam etdirilir"
 
 #. the backup itself is fine
 #: fwbackups/operations/backup.py:1254
 #, python-format
 msgid "Could not remove old backups: %s"
-msgstr ""
+msgstr "Köhnə yedəkləmələr silinə bilmədi: %s"
 
 #: fwbackups/operations/backup.py:1256
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
-msgstr ""
+msgstr "Köhnə yedəkləmələr: %(removed)i silindi, %(kept)i saxlanıldı"
 
 #: fwbackups/operations/backup.py:1269
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
+"`%s' dəstinin başqa ehtiyat nüsxələməsi hələ işləyir, buna görə bu buraxıldı."
 
 #: fwbackups/operations/backup.py:1336
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
-msgstr ""
+msgstr "`%s' dəstinin avtomatik ehtiyat nüsxələmə əməliyyatı başladılır"
 
 #: fwbackups/operations/backup.py:1373
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
-msgstr ""
+msgstr "'%s' dəstinin avtomatik yedəkləmə əməliyyatı tamamlandı"
 
 #: fwbackups/operations/restore.py:92
 msgid "Starting restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatı başladılır"
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:126
@@ -960,16 +1050,16 @@ msgstr ""
 #. check if server settings are OK
 #: fwbackups/operations/restore.py:158
 msgid "Attempting to connect to server"
-msgstr ""
+msgstr "Serverə qoşulmağa cəhd edilir"
 
 #: fwbackups/operations/restore.py:201
 #, python-format
 msgid "Restoring to: local folder on %s"
-msgstr ""
+msgstr "Bərpa edilir: %s üzərindəki yerli qovluq"
 
 #: fwbackups/operations/restore.py:204
 msgid "Receiving files from server"
-msgstr ""
+msgstr "Fayllar serverdən alınır"
 
 #: fwbackups/operations/restore.py:220
 #, python-format
@@ -981,13 +1071,13 @@ msgstr ""
 #. All done!
 #: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
 msgid "Finished restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatı tamamlandı"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:235
 #, python-format
 msgid "Source `%s' is not a file or folder!"
-msgstr ""
+msgstr "`%s' mənbəyi fayl və ya qovluq deyil!"
 
 #. oops, something is up
 #: fwbackups/operations/restore.py:242
@@ -1052,7 +1142,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:252
 #, python-format
 msgid "<b>Welcome</b>, %s"
-msgstr ""
+msgstr "<b>Xoş gəlmisiniz</b>, %s"
 
 #. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
@@ -1076,21 +1166,21 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:286
 msgid "Could not setup the fwbackups configuration folder"
-msgstr ""
+msgstr "fwbackups konfiqurasiya qovluğu qurula bilmədi"
 
 #: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
 #, python-format
 msgid "The following error occured: %s"
-msgstr ""
+msgstr "Aşağıdakı xəta baş verdi: %s"
 
 #: fwbackups/ui/__init__.py:294
 #, python-format
 msgid "Validation error: %s"
-msgstr ""
+msgstr "Doğrulama xətası: %s"
 
 #: fwbackups/ui/__init__.py:295
 msgid "Preferences could not be read"
-msgstr ""
+msgstr "Seçimlər oxuna bilmədi"
 
 #: fwbackups/ui/__init__.py:295
 msgid ""
@@ -1106,6 +1196,8 @@ msgstr ""
 #: fwbackups/ui/__init__.py:344
 msgid "Previous installation of fwbackups 1.42.x or older detected"
 msgstr ""
+"fwbackups 1.42.x və ya daha köhnə versiyasının əvvəlki quraşdırılması aşkar "
+"edildi"
 
 #: fwbackups/ui/__init__.py:344
 msgid ""
@@ -1119,11 +1211,12 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:352
 msgid "fwbackups administrator started"
-msgstr ""
+msgstr "fwbackups administratoru başladıldı"
 
 #: fwbackups/ui/__init__.py:362
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
+"cron bu sistemdə tapılmadı; planlaşdırılmış ehtiyat nüsxələr işləməyəcək"
 
 #: fwbackups/ui/__init__.py:365
 msgid "Scheduled backups will not run"
@@ -1148,11 +1241,13 @@ msgid ""
 "The log file is becoming large (%s). Would you like to clear it? This will "
 "permanently remove all entries from the log."
 msgstr ""
+"Qeyd faylı böyüyür (%s). Onu təmizləmək istəyirsiniz? Bu, qeyddəki bütün "
+"yazıları həmişəlik siləcək."
 
 #. else the window would not open
 #: fwbackups/ui/__init__.py:500
 msgid "A backup of /etc/crontab could not be created"
-msgstr ""
+msgstr "/etc/crontab faylının ehtiyat nüsxəsi yaradıla bilmədi"
 
 #: fwbackups/ui/__init__.py:500
 msgid ""
@@ -1166,7 +1261,7 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:503
 msgid "Cleaning up /etc/crontab from previous installation of fwbackups"
-msgstr ""
+msgstr "fwbackups-un əvvəlki quraşdırılmasından /etc/crontab təmizlənir"
 
 #: fwbackups/ui/__init__.py:510
 #, python-format
@@ -1181,15 +1276,15 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:516
 msgid "Regenerating crontab"
-msgstr ""
+msgstr "Crontab yenidən yaradılır"
 
 #: fwbackups/ui/__init__.py:517
 msgid "Please wait... Regenerating crontab"
-msgstr ""
+msgstr "Zəhmət olmasa gözləyin... Crontab yenidən yaradılır"
 
 #: fwbackups/ui/__init__.py:524
 msgid "Failed to schedule backups"
-msgstr ""
+msgstr "Ehtiyat nüsxələrini planlaşdırmaq alınmadı"
 
 #: fwbackups/ui/__init__.py:524
 msgid ""
@@ -1197,16 +1292,20 @@ msgid ""
 "schedule backups as a result.\n"
 "Please install a cron service from your package manager and try again."
 msgstr ""
+"Sisteminizdə cron xidməti tapılmadı və nəticədə fwbackups ehtiyat "
+"nüsxələrini planlaşdıra bilməyəcək.\n"
+"Zəhmət olmasa paket meneceriniz vasitəsilə cron xidmətini quraşdırın və "
+"yenidən cəhd edin."
 
 #. Writing without knowing the current entries would discard them
 #: fwbackups/ui/__init__.py:528
 #, python-brace-format
 msgid "Unable to read the crontab: {error}"
-msgstr ""
+msgstr "Crontab oxuna bilmədi: {error}"
 
 #: fwbackups/ui/__init__.py:529
 msgid "Error reading the crontab"
-msgstr ""
+msgstr "Crontab oxunarkən xəta"
 
 #: fwbackups/ui/__init__.py:530
 msgid ""
@@ -1214,13 +1313,16 @@ msgid ""
 "be read. Your existing crontab entries were not changed.\n"
 "\n"
 msgstr ""
+"Ehtiyat nüsxələmə cədvəli yenilənmədi, çünki cari crontab oxuna bilmədi. "
+"Mövcud crontab qeydləriniz dəyişdirilmədi.\n"
+"\n"
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
 #: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
-msgstr ""
+msgstr "'%s' dəsti üçün konfiqurasiya təhlil edilə bilmədi"
 
 #: fwbackups/ui/__init__.py:543
 #, python-format
@@ -1228,6 +1330,8 @@ msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
 "properly scheduled. Other sets are unaffected by this error."
 msgstr ""
+"'%s' dəst konfiqurasiya faylı doğrulanmadı, buna görə düzgün "
+"planlaşdırılmaya bilər. Digər dəstlər bu xətadan təsirlənmir."
 
 #: fwbackups/ui/__init__.py:550
 #, python-format
@@ -1235,16 +1339,20 @@ msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
 "a bug report."
 msgstr ""
+"Daxili xəta: '%s' dəsti üçün yaradılan giriş təhlil edilə bilmədi. Zəhmət "
+"olmasa xəta hesabatı göndərin."
 
 #: fwbackups/ui/__init__.py:553
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
 msgstr ""
+"'%s' dəsti üçün avtomatlaşdırılmış ehtiyat nüsxələr planlaşdırıla bilmədi"
 
 #: fwbackups/ui/__init__.py:554
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
+"fwbackups bir xəta baş verdiyi üçün crontab qeydini yenidən yarada bilmədi:\n"
 
 #: fwbackups/ui/__init__.py:555
 #, python-format
@@ -1254,32 +1362,38 @@ msgid ""
 "The crontab entry associated with the error was:\n"
 "%(b)s"
 msgstr ""
+"%(a)s\n"
+"\n"
+"Xəta ilə əlaqəli crontab qeydi bu idi:\n"
+"%(b)s"
 
 #. After all is done, log an message
 #: fwbackups/ui/__init__.py:558
 #, python-format
 msgid "Saving set `%s' to the crontab"
-msgstr ""
+msgstr "`%s' dəsti crontaba yadda saxlanılır"
 
 #: fwbackups/ui/__init__.py:568
 #, python-format
 msgid "Unable to write new crontab: %s"
-msgstr ""
+msgstr "Yeni crontab yazıla bilmədi: %s"
 
 #: fwbackups/ui/__init__.py:572
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
 msgstr ""
+"Crontab-ın ehtiyat nüsxəsi bərpa edildi; ehtiyat nüsxələmə cədvəlinə edilən "
+"son dəyişikliklər saxlanılmadı."
 
 #: fwbackups/ui/__init__.py:574
 #, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
-msgstr ""
+msgstr "Crontab-ın ehtiyat nüsxəsi bərpa edilə bilmədi: {error}"
 
 #: fwbackups/ui/__init__.py:576
 msgid "Error saving backup schedule to crontab"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə cədvəli crontab-a yazılarkən xəta"
 
 #: fwbackups/ui/__init__.py:577
 msgid ""
@@ -1288,74 +1402,79 @@ msgid ""
 "valid.\n"
 "\n"
 msgstr ""
+"Ehtiyat nüsxələmə cədvəlinə edilən dəyişikliklər düzgün saxlanılmamış ola "
+"bilər. Əgər bir ehtiyat nüsxə dəsti üçün xüsusi cron qeydindən istifadə "
+"edirsinizsə, dəyərlərin düzgün olduğunu yoxlayın.\n"
+"\n"
 
 #: fwbackups/ui/__init__.py:584
 msgid "fwbackups is working"
-msgstr ""
+msgstr "fwbackups işləyir"
 
 #: fwbackups/ui/__init__.py:585
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
 msgstr ""
+"Hazırda bir əməliyyat davam edir. Onu ləğv edib yenə də çıxmaq istəyirsiniz?"
 
 #: fwbackups/ui/__init__.py:587
 msgid "Please wait... Canceling operations"
-msgstr ""
+msgstr "Zəhmət olmasa gözləyin... Əməliyyatlar ləğv edilir"
 
 #: fwbackups/ui/__init__.py:600
 msgid "fwbackups detected more than one alive threads!"
-msgstr ""
+msgstr "fwbackups birdən çox canlı iplik aşkar etdi!"
 
 #: fwbackups/ui/__init__.py:605
 #, python-format
 msgid "Closed dead Paramiko thread: %s"
-msgstr ""
+msgstr "Ölü Paramiko ipliyi bağlandı: %s"
 
 #. FIXME: Figure out how to kill other thread types. For now, just log.
 #: fwbackups/ui/__init__.py:608
 #, python-format
 msgid "Could not close thread %s!"
-msgstr ""
+msgstr "%s ipliyi bağlana bilmədi!"
 
 #: fwbackups/ui/__init__.py:609
 msgid "Please submit a bug report and include this message."
-msgstr ""
+msgstr "Zəhmət olmasa xəta hesabatı göndərin və bu mesajı daxil edin."
 
 #. Shutdown logging & quit the GTK mainloop
 #: fwbackups/ui/__init__.py:613
 msgid "fwbackups administrator closed"
-msgstr ""
+msgstr "fwbackups administratoru bağlandı"
 
 #: fwbackups/ui/__init__.py:624
 msgid "Creating thread"
-msgstr ""
+msgstr "İplik yaradılır"
 
 #: fwbackups/ui/__init__.py:625
 msgid "testConnection(): Creating thread"
-msgstr ""
+msgstr "testConnection(): İplik yaradılır"
 
 #: fwbackups/ui/__init__.py:628
 msgid "Attempting to connect"
-msgstr ""
+msgstr "Qoşulmağa cəhd edilir"
 
 #: fwbackups/ui/__init__.py:633
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
-msgstr ""
+msgstr "testConnection(): Axın retval %s ilə qaytarılır"
 
 #: fwbackups/ui/__init__.py:635
 msgid "Success!"
-msgstr ""
+msgstr "Uğurlu!"
 
 #: fwbackups/ui/__init__.py:635
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
-msgstr ""
+msgstr "fwbackups '%s' üzərində qoşula və doğrulama apara bildi."
 
 #: fwbackups/ui/__init__.py:637
 msgid "Remote destination is not usable"
-msgstr ""
+msgstr "Uzaq təyinat yeri istifadə edilə bilmir"
 
 #: fwbackups/ui/__init__.py:637
 #, python-format
@@ -1363,10 +1482,12 @@ msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
 "Please verify your settings and try again."
 msgstr ""
+"'%(b)s' üzərindəki '%(a)s' qovluğu ya mövcud deyil, ya da qovluq deyil. "
+"Zəhmət olmasa parametrlərinizi yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
 msgid "Authentication failed"
-msgstr ""
+msgstr "Doğrulama uğursuz oldu"
 
 #: fwbackups/ui/__init__.py:639
 #, python-format
@@ -1374,45 +1495,47 @@ msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
 "verify the username and password and try again."
 msgstr ""
+"'%s' ilə əlaqə quruldu, lakin doğrulama uğursuz oldu. Zəhmət olmasa "
+"istifadəçi adını və şifrəni yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:641
 #, python-format
 msgid "The server '%s' is not responding"
-msgstr ""
+msgstr "'%s' serveri cavab vermir"
 
 #: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
 msgid "Please verify your settings and try again."
-msgstr ""
+msgstr "Zəhmət olmasa parametrlərinizi yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
 #, python-format
 msgid "A connection to '%s' could not be established"
-msgstr ""
+msgstr "'%s' ilə əlaqə qurula bilmədi"
 
 #: fwbackups/ui/__init__.py:643
 #, python-format
 msgid "Error %(a)s: %(b)s"
-msgstr ""
+msgstr "Xəta %(a)s: %(b)s"
 
 #: fwbackups/ui/__init__.py:645
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
-msgstr ""
+msgstr "Xəta: %s. Zəhmət olmasa parametrlərinizi yoxlayın və yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
 #: fwbackups/ui/__init__.py:1523
 msgid "Unexpected error"
-msgstr ""
+msgstr "Gözlənilməz xəta"
 
 #: fwbackups/ui/__init__.py:647
 msgid "An unknown error occurred while testing for connectivity."
-msgstr ""
+msgstr "Əlaqə yoxlanılarkən naməlum xəta baş verdi."
 
 #: fwbackups/ui/__init__.py:660 fwbackups/ui/__init__.py:663
 #: fwbackups/ui/__init__.py:946 fwbackups/widgets.py:497
 #: fwbackups/widgets.py:500 fwbackups/widgets.py:618
 msgid "Choose file(s)"
-msgstr ""
+msgstr "Fayl(lar)ı seçin"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1420,7 +1543,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510
 msgid "_Open"
-msgstr ""
+msgstr "_Aç"
 
 #: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
 #: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
@@ -1428,29 +1551,29 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
 #: fwbackups/widgets.py:499 fwbackups/widgets.py:510 fwbackups/widgets.py:617
 msgid "_Cancel"
-msgstr ""
+msgstr "_Ləğv et"
 
 #: fwbackups/ui/__init__.py:664
 msgid "Configuration files (*.conf)"
-msgstr ""
+msgstr "Konfiqurasiya faylları (*.conf)"
 
 #: fwbackups/ui/__init__.py:725
 msgid "File Exists"
-msgstr ""
+msgstr "Fayl Mövcuddur"
 
 #: fwbackups/ui/__init__.py:726
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
-msgstr ""
+msgstr "'%s.conf' artıq mövcuddur! Onun üzərinə yazmaq istəyirsiniz?"
 
 #: fwbackups/ui/__init__.py:732
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
-msgstr ""
+msgstr "Dəst `%(a)s' `%(b)s' ünvanına ixrac edildi"
 
 #: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
-msgstr ""
+msgstr "Dəstləri İxrac Et"
 
 #: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
 #: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
@@ -1458,38 +1581,38 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1377 fwbackups/widgets.py:508
 #: fwbackups/widgets.py:511
 msgid "Choose folder(s)"
-msgstr ""
+msgstr "Qovluq(lar) seçin"
 
 #: fwbackups/ui/__init__.py:752
 msgid "Sets exported"
-msgstr ""
+msgstr "Dəstlər ixrac edildi"
 
 #: fwbackups/ui/__init__.py:752
 msgid "The selected sets were exported successfully."
-msgstr ""
+msgstr "Seçilmiş dəstlər uğurla ixrac edildi."
 
 #: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
 #: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
 #: fwbackups/ui/__init__.py:2241
 msgid "No set has been selected"
-msgstr ""
+msgstr "Heç bir dəst seçilməyib"
 
 #: fwbackups/ui/__init__.py:779
 msgid "You must select a set to duplicate."
-msgstr ""
+msgstr "Dublikat etmək üçün dəst seçməlisiniz."
 
 #: fwbackups/ui/__init__.py:783
 msgid "_copy"
-msgstr ""
+msgstr "_köçür"
 
 #: fwbackups/ui/__init__.py:890
 msgid "A feature-rich user backup program"
-msgstr ""
+msgstr "Funksiyalarla zəngin istifadəçi ehtiyat nüsxə proqramı"
 
 #: fwbackups/ui/__init__.py:935
 #, python-format
 msgid "Resetting preference '%(a)s' to 0"
-msgstr ""
+msgstr "'%(a)s' seçimi 0-a sıfırlanır"
 
 #: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
 #: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
@@ -1497,7 +1620,7 @@ msgstr ""
 #: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2135
 #: fwbackups/ui/__init__.py:2141
 msgid "Missing information"
-msgstr ""
+msgstr "Məlumat çatışmır"
 
 #: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1305
 #: fwbackups/ui/__init__.py:1394 fwbackups/ui/__init__.py:1566
@@ -1507,16 +1630,16 @@ msgstr ""
 
 #: fwbackups/ui/__init__.py:1162
 msgid "You must select a set to edit."
-msgstr ""
+msgstr "Redaktə etmək üçün dəst seçməlisiniz."
 
 #: fwbackups/ui/__init__.py:1179
 msgid "You must select a set to remove."
-msgstr ""
+msgstr "Silmək üçün bir dəst seçməlisiniz."
 
 #: fwbackups/ui/__init__.py:1181
 #, python-format
 msgid "Delete backup set '%s'?"
-msgstr ""
+msgstr "Ehtiyat nüsxə dəsti '%s' silinsin?"
 
 #: fwbackups/ui/__init__.py:1181
 msgid ""
@@ -1524,6 +1647,9 @@ msgid ""
 "action will not delete any existing backups, or files and folders associated "
 "with the set."
 msgstr ""
+"Bu əməliyyat ehtiyat nüsxə dəstinin konfiqurasiyasını həmişəlik siləcək. Bu "
+"əməliyyat mövcud ehtiyat nüsxələri və ya dəstlə əlaqəli fayl və qovluqları "
+"silməyəcək."
 
 #: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
 #, python-format
@@ -1531,21 +1657,23 @@ msgid ""
 "An error occured while removing set `%(a)s':\n"
 "%(b)s"
 msgstr ""
+"'%(a)s' dəstini silərkən xəta baş verdi:\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1189
 #, python-format
 msgid "Could not remove backup set '%s'"
-msgstr ""
+msgstr "'%s' ehtiyat nüsxə dəsti silinə bilmədi"
 
 #: fwbackups/ui/__init__.py:1197
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
-msgstr ""
+msgstr "'%s' dəsti üçün avtomatlaşdırılmış ehtiyat nüsxə planı silinə bilmədi"
 
 #: fwbackups/ui/__init__.py:1201
 #, python-format
 msgid "Removing set `%s'"
-msgstr ""
+msgstr "`%s' dəsti silinir"
 
 #: fwbackups/ui/__init__.py:1211
 #, python-format
@@ -1553,40 +1681,42 @@ msgid ""
 "An unexpected error occured while attempting to obtain the selected set:\n"
 "%s"
 msgstr ""
+"Seçilmiş dəsti əldə etməyə çalışarkən gözlənilməz xəta baş verdi:\n"
+"%s"
 
 #: fwbackups/ui/__init__.py:1253
 msgid "You must select a set to restore."
-msgstr ""
+msgstr "Bərpa etmək üçün bir dəst seçməlisiniz."
 
 #: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
 msgid "Please fill in the Folder field."
-msgstr ""
+msgstr "Zəhmət olmasa Qovluq sahəsini doldurun."
 
 #: fwbackups/ui/__init__.py:1418
 msgid "Log cleared"
-msgstr ""
+msgstr "Jurnal təmizləndi"
 
 #: fwbackups/ui/__init__.py:1423
 msgid "Clear the old log entries?"
-msgstr ""
+msgstr "Köhnə qeydləri silmək istəyirsiniz?"
 
 #: fwbackups/ui/__init__.py:1424
 msgid "This action will permanently remove all log entries."
-msgstr ""
+msgstr "Bu əməliyyat bütün qeyd yazılarını həmişəlik siləcək."
 
 #: fwbackups/ui/__init__.py:1442
 #, python-format
 msgid "Log saved to file `%s'"
-msgstr ""
+msgstr "Jurnal `%s' faylına yadda saxlanıldı"
 
 #: fwbackups/ui/__init__.py:1508
 msgid "Previous backups could not be found"
-msgstr ""
+msgstr "Əvvəlki ehtiyat nüsxələri tapılmadı"
 
 #: fwbackups/ui/__init__.py:1509
 #, python-format
 msgid "The destination folder for set '%s' was not found."
-msgstr ""
+msgstr "'%s' dəsti üçün təyinat qovluğu tapılmadı."
 
 #: fwbackups/ui/__init__.py:1512
 #, python-format
@@ -1594,14 +1724,16 @@ msgid ""
 "fwbackups was unable to authenticate on the remote server. Please verify the "
 "username and password for set '%s' and try again."
 msgstr ""
+"fwbackups uzaq serverdə doğrulama apara bilmədi. Zəhmət olmasa '%s' dəsti "
+"üçün istifadəçi adı və parolu yoxlayıb yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:1514
 msgid "Remote server is not responding"
-msgstr ""
+msgstr "Uzaq server cavab vermir"
 
 #: fwbackups/ui/__init__.py:1517 fwbackups/ui/__init__.py:1520
 msgid "Connection failed"
-msgstr ""
+msgstr "Bağlantı uğursuz oldu"
 
 #: fwbackups/ui/__init__.py:1518
 #, python-format
@@ -1610,6 +1742,9 @@ msgid ""
 "Error %(a)s: %(b)s\n"
 "Please verify your settings and try again."
 msgstr ""
+"Server ilə bağlantı qurula bilmədi:\n"
+"Xəta %(a)s: %(b)s\n"
+"Zəhmət olmasa tənzimləmələrinizi yoxlayıb yenidən cəhd edin."
 
 #: fwbackups/ui/__init__.py:1535
 #, python-format
@@ -1617,33 +1752,37 @@ msgid ""
 "Error obtaining file listing in destination %(a)s:\n"
 "%(b)s"
 msgstr ""
+"%(a)s təyinatında fayl siyahısı alınarkən xəta baş verdi:\n"
+"%(b)s"
 
 #: fwbackups/ui/__init__.py:1536
 #, python-format
 msgid "Could not get a list of old backups for set '%s'"
-msgstr ""
+msgstr "Köhnə ehtiyat nüsxələrin siyahısı '%s' dəsti üçün alına bilmədi"
 
 #: fwbackups/ui/__init__.py:1536
 msgid ""
 "If the destination is on removable media such as an external hard disk, "
 "please attach it and try again."
 msgstr ""
+"Əgər təyinat xarici sərt disk kimi çıxarıla bilən qurğudadırsa, zəhmət "
+"olmasa onu qoşub yenidən cəhd edin."
 
 #. We can't start a restore if there are no set dates
 #: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
 #: fwbackups/ui/__init__.py:1640
 msgid "No backups found"
-msgstr ""
+msgstr "Heç bir ehtiyat nüsxə tapılmadı"
 
 #. finished with errors
 #: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "%(date)s - %(engine)s (partial)"
-msgstr ""
+msgstr "%(date)s - %(engine)s (qismən)"
 
 #: fwbackups/ui/__init__.py:1631
 msgid "Please select a backup date."
-msgstr ""
+msgstr "Zəhmət olmasa ehtiyat nüsxə tarixi seçin."
 
 #: fwbackups/ui/__init__.py:1640
 #, python-format
@@ -1651,80 +1790,89 @@ msgid ""
 "The backup set '%s' does not have any stored backups yet! Choose another "
 "set, or alternatively choose a different restore source."
 msgstr ""
+"'%s' ehtiyat nüsxə dəstinin hələ heç bir saxlanmış ehtiyat nüsxəsi yoxdur! "
+"Başqa bir dəst seçin, və ya fərqli bərpa mənbəyi seçin."
 
 #: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
 msgid "Restore source"
-msgstr ""
+msgstr "Bərpa mənbəyi"
 
 #: fwbackups/ui/__init__.py:1647
 msgid "Please enter the location of the local archive."
-msgstr ""
+msgstr "Zəhmət olmasa yerli arxivin yerini daxil edin."
 
 #: fwbackups/ui/__init__.py:1650
 msgid "Wrong file type"
-msgstr ""
+msgstr "Yanlış fayl növü"
 
 #: fwbackups/ui/__init__.py:1651
 msgid ""
 "The file you selected is not a supported archive.\n"
 "Supported archives types are tar with no, gzip or bzip2 compression."
 msgstr ""
+"Seçdiyiniz fayl dəstəklənən arxiv deyil.\n"
+"Dəstəklənən arxiv növləri sıxılmamış, gzip və ya bzip2 ilə sıxılmış tar "
+"formatlarıdır."
 
 #: fwbackups/ui/__init__.py:1658
 msgid "Please enter the location of the local folder."
-msgstr ""
+msgstr "Zəhmət olmasa yerli qovluğun yerini daxil edin."
 
 #: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
 #: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
 #: fwbackups/ui/__init__.py:1740 fwbackups/ui/__init__.py:1743
 msgid "Select a Folder"
-msgstr ""
+msgstr "Qovluq Seçin"
 
 #: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
 msgid "Invalid set name"
-msgstr ""
+msgstr "Yanlış dəst adı"
 
 #: fwbackups/ui/__init__.py:1757
 msgid "Please enter a set name."
-msgstr ""
+msgstr "Zəhmət olmasa dəst adı daxil edin."
 
 #: fwbackups/ui/__init__.py:1760
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr ""
+"'temporary_name' qorunan bir addır. Zəhmət olmasa dəst üçün başqa ad seçin."
 
 #: fwbackups/ui/__init__.py:1764
 #, python-format
 msgid "Overwrite settings for set '%s'?"
-msgstr ""
+msgstr "'%s' dəstinin tənzimləmələri üzərinə yazılsın?"
 
 #: fwbackups/ui/__init__.py:1765
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
 msgstr ""
+"Bu, saxlanılan parametrləri cari parametrlərlə əvəz edəcək. Davam etmək "
+"istədiyinizə əminsiniz?"
 
 #: fwbackups/ui/__init__.py:1876
 msgid "Error parsing configuration file"
-msgstr ""
+msgstr "Konfiqurasiya faylını təhlil edərkən xəta"
 
 #: fwbackups/ui/__init__.py:1877
 msgid "fwbackups will using the default times instead."
-msgstr ""
+msgstr "fwbackups bunun əvəzinə standart vaxtlardan istifadə edəcək."
 
 #: fwbackups/ui/__init__.py:1890
 #, python-format
 msgid "Unknown destination type `%s'"
-msgstr ""
+msgstr "Naməlum təyinat növü `%s'"
 
 #: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
 msgid "Parsing configuration files"
-msgstr ""
+msgstr "Konfiqurasiya faylları təhlil edilir"
 
 #: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
+"`%s' faylı təhlil edilmir: konfiqurasiya faylları `.conf' ilə bitməlidir"
 
 #: fwbackups/ui/__init__.py:2158
 #, python-format
@@ -1747,21 +1895,21 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2172
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
-msgstr ""
+msgstr "Dəst adı `%(a)s'-dən `%(b)s-ə dəyişdirilir"
 
 #: fwbackups/ui/__init__.py:2174
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
-msgstr ""
+msgstr "`%(a)s' dəstinin `%(b)s adına dəyişdirilməsi uğursuz oldu: %(c)s"
 
 #: fwbackups/ui/__init__.py:2175
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
-msgstr ""
+msgstr "'%(a)s' dəsti '%(b)s' adına dəyişdirilə bilmədi"
 
 #: fwbackups/ui/__init__.py:2181
 msgid "Error creating the automated backup schedules"
-msgstr ""
+msgstr "Avtomatlaşdırılmış ehtiyat nüsxələmə cədvəllərini yaratma xətası"
 
 #: fwbackups/ui/__init__.py:2182
 #, python-format
@@ -1769,103 +1917,105 @@ msgid ""
 "The crontab could not be written because an error occured:\n"
 "%s"
 msgstr ""
+"Xəta baş verdiyi üçün crontab yazıla bilmədi:\n"
+"%s"
 
 #. creating a set
 #: fwbackups/ui/__init__.py:2184
 #, python-format
 msgid "Creating set `%s'"
-msgstr ""
+msgstr "Dəst yaradılır: `%s'"
 
 #. editing a set
 #: fwbackups/ui/__init__.py:2188
 #, python-format
 msgid "Saving changes to set `%s'"
-msgstr ""
+msgstr "Dəstə dəyişikliklər saxlanılır: `%s'"
 
 #: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Ehtiyat nüsxəsi alınır: %(c)s"
 
 #: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
 #, python-format
 msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr ""
+msgstr "[%(a)i/%(b)i] Fayllar ehtiyat nüsxələnir... Zəhmət olmasa gözləyin"
 
 #: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
 msgid "Cleaning old backups"
-msgstr ""
+msgstr "Köhnə ehtiyat nüsxələrinin təmizlənməsi"
 
 #: fwbackups/ui/__init__.py:2231 fwbackups/ui/__init__.py:2400
 msgid "Sending files to remote server"
-msgstr ""
+msgstr "Fayllar uzaq serverə göndərilir"
 
 #: fwbackups/ui/__init__.py:2233 fwbackups/ui/__init__.py:2402
 msgid "Executing user command"
-msgstr ""
+msgstr "İstifadəçi əmri icra edilir"
 
 #: fwbackups/ui/__init__.py:2241
 msgid "You must select to initiate a manual set backup."
-msgstr ""
+msgstr "Manual dəst ehtiyat nüsxəsini başlatmaq üçün seçim etməlisiniz."
 
 #: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
 #: fwbackups/ui/__init__.py:2508
 msgid "Initializing"
-msgstr ""
+msgstr "İşə salınır"
 
 #: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
 msgid "Backup started"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə başladı"
 
 #: fwbackups/ui/__init__.py:2249
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
-msgstr ""
+msgstr "'%(a)s' dəstinin ehtiyat nüsxələmə əməliyyatı başladılır"
 
 #: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
 #: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
 #: fwbackups/ui/__init__.py:2513 fwbackups/ui/__init__.py:2578
 msgid "Please wait..."
-msgstr ""
+msgstr "Zəhmət olmasa gözləyin..."
 
 #: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
 #: fwbackups/ui/__init__.py:2518
 msgid "Working"
-msgstr ""
+msgstr "İşləyir"
 
 #. error
 #: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
 #: fwbackups/ui/__init__.py:2442 fwbackups/ui/__init__.py:2467
 #: fwbackups/ui/__init__.py:2533 fwbackups/ui/__init__.py:2559
 msgid "<span color=\"Red\">Error</span>"
-msgstr ""
+msgstr "<span color=\"Red\">Xəta</span>"
 
 #: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
 #, python-format
 msgid "An error occurred while initializing the backup operation: %s"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə əməliyyatını işə salarkən xəta baş verdi: %s"
 
 #: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
 msgid "Error initializing backup"
-msgstr ""
+msgstr "Ehtiyat nüsxələməni işə salma xətası"
 
 #: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
 msgid "Backup complete"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə tamamlandı"
 
 #: fwbackups/ui/__init__.py:2297
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
-msgstr ""
+msgstr "`%(a)s' dəstinin avtomatik ehtiyat nüsxələmə əməliyyatı tamamlandı"
 
 #: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
 #: fwbackups/ui/__init__.py:2556
 msgid "<span color=\"dark green\">Operation complete</span>"
-msgstr ""
+msgstr "<span color=\"dark green\">Əməliyyat tamamlandı</span>"
 
 #: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
 msgid "Error during backup"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə zamanı xəta"
 
 #: fwbackups/ui/__init__.py:2302
 #, python-format
@@ -1873,65 +2023,67 @@ msgid ""
 "An error occured while performing the automatic backup operation of set "
 "`%(a)s'"
 msgstr ""
+"`%(a)s' dəstinin avtomatik ehtiyat nüsxələmə əməliyyatını yerinə yetirərkən "
+"xəta baş verdi"
 
 #: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
 msgid "Backup cancelled"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə ləğv edildi"
 
 #: fwbackups/ui/__init__.py:2305
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
-msgstr ""
+msgstr "`%(a)s' dəstinin avtomatik ehtiyat nüsxələmə əməliyyatı ləğv edildi"
 
 #: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
 #: fwbackups/ui/__init__.py:2567
 msgid "<span color=\"red\">Operation cancelled</span>"
-msgstr ""
+msgstr "<span color=\"red\">Əməliyyat ləğv edildi</span>"
 
 #: fwbackups/ui/__init__.py:2307 fwbackups/ui/__init__.py:2476
 #: fwbackups/ui/__init__.py:2568
 msgid "Operation cancelled"
-msgstr ""
+msgstr "Əməliyyat ləğv edildi"
 
 #: fwbackups/ui/__init__.py:2318 fwbackups/ui/__init__.py:2488
 #: fwbackups/ui/__init__.py:2579
 msgid "Cancelling..."
-msgstr ""
+msgstr "Ləğv edilir..."
 
 #: fwbackups/ui/__init__.py:2413
 msgid "Starting a one-time backup operation"
-msgstr ""
+msgstr "Birdəfəlik ehtiyat nüsxələmə əməliyyatı başladılır"
 
 #: fwbackups/ui/__init__.py:2464
 msgid "Finished the one-time backup operation"
-msgstr ""
+msgstr "Bir dəfəlik ehtiyat nüsxə əməliyyatı tamamlandı"
 
 #: fwbackups/ui/__init__.py:2469
 msgid "An error occured while performing the one-time backup operation"
-msgstr ""
+msgstr "Bir dəfəlik ehtiyat nüsxə əməliyyatı zamanı xəta baş verdi"
 
 #: fwbackups/ui/__init__.py:2474
 msgid "The one-time backup operation was cancelled"
-msgstr ""
+msgstr "Bir dəfəlik ehtiyat nüsxə əməliyyatı ləğv edildi"
 
 #. no "current file" yet
 #: fwbackups/ui/__init__.py:2500
 msgid "Receiving files from remote server"
-msgstr ""
+msgstr "Uzaq serverdən fayllar alınır"
 
 #. we have a 'current file'
 #: fwbackups/ui/__init__.py:2502
 #, python-format
 msgid "Restoring: %s"
-msgstr ""
+msgstr "Bərpa edilir: %s"
 
 #: fwbackups/ui/__init__.py:2510
 msgid "Restore started"
-msgstr ""
+msgstr "Bərpa başladı"
 
 #: fwbackups/ui/__init__.py:2510
 msgid "Starting a restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatı başladılır"
 
 #: fwbackups/ui/__init__.py:2529
 msgid "There was an error while performing the restore!"
@@ -1940,71 +2092,74 @@ msgstr ""
 #: fwbackups/ui/__init__.py:2536
 #, python-format
 msgid "An error occurred while initializing the restore operation: %s"
-msgstr ""
+msgstr "Bərpa əməliyyatının başladılması zamanı xəta baş verdi: %s"
 
 #: fwbackups/ui/__init__.py:2537
 msgid "Error initializing restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatını başlatarkən xəta"
 
 #: fwbackups/ui/__init__.py:2555
 msgid "Restore finished"
-msgstr ""
+msgstr "Bərpa tamamlandı"
 
 #: fwbackups/ui/__init__.py:2555
 msgid "Finished the restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatı tamamlandı"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "Error during restore"
-msgstr ""
+msgstr "Bərpa zamanı xəta"
 
 #: fwbackups/ui/__init__.py:2561
 msgid "An error occured while performing the restore operation"
-msgstr ""
+msgstr "Bərpa əməliyyatı zamanı xəta baş verdi"
 
 #: fwbackups/ui/__init__.py:2566
 msgid "Restore cancelled"
-msgstr ""
+msgstr "Bərpa ləğv edildi"
 
 #: fwbackups/ui/__init__.py:2566
 msgid "The restore operation was cancelled"
-msgstr ""
+msgstr "Bərpa əməliyyatı ləğv edildi"
 
 #: fwbackups/ui/gtk/BugReport.ui:69
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
-msgstr ""
+msgstr "<span size=\"larger\" weight=\"bold\">Üzr istəyirik!</span>"
 
 #: fwbackups/ui/gtk/BugReport.ui:81
 msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
 msgstr ""
+"fwbackups gözlənilməz bir xəta ilə qarşılaşdı. Proqramdan istifadəni davam "
+"etdirə bilərsiniz, lakin proqramdan çıxıb fwbackups-u yenidən açmağınız "
+"tövsiyə olunur."
 
 #: fwbackups/ui/gtk/BugReport.ui:117
 msgid "_Details"
-msgstr ""
+msgstr "_Təfərrüatlar"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
-msgstr ""
+msgstr "Dəsti Konfiqurasiya Et"
 
 #: fwbackups/ui/gtk/backupset.ui:174
 msgid "Paths"
-msgstr ""
+msgstr "Yollar"
 
 #: fwbackups/ui/gtk/backupset.ui:203
 msgid "Destination Type:"
-msgstr ""
+msgstr "Təyinat Növü:"
 
 #: fwbackups/ui/gtk/backupset.ui:267 fwbackups/ui/gtk/backupset.ui:328
 #: fwbackups/ui/gtk/main.ui:607 fwbackups/ui/gtk/main.ui:693
 #: fwbackups/ui/gtk/restore.ui:202
 msgid "Folder:"
-msgstr ""
+msgstr "Qovluq:"
 
 #: fwbackups/ui/gtk/backupset.ui:294 fwbackups/ui/gtk/main.ui:635
 msgid "/folder"
-msgstr ""
+msgstr "/qovluq"
 
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
 #: fwbackups/ui/gtk/restore.ui:253
@@ -2019,210 +2174,221 @@ msgstr ""
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
 #: fwbackups/ui/gtk/restore.ui:277
 msgid "Host:"
-msgstr ""
+msgstr "Host:"
 
 #: fwbackups/ui/gtk/backupset.ui:351 fwbackups/ui/gtk/main.ui:669
 #: fwbackups/ui/gtk/restore.ui:289
 msgid "Username:"
-msgstr ""
+msgstr "İstifadəçi adı:"
 
 #: fwbackups/ui/gtk/backupset.ui:363 fwbackups/ui/gtk/main.ui:681
 #: fwbackups/ui/gtk/restore.ui:301
 msgid "Password:"
-msgstr ""
+msgstr "Parol:"
 
 #: fwbackups/ui/gtk/backupset.ui:380 fwbackups/ui/gtk/main.ui:709
 msgid "_Test Settings"
-msgstr ""
+msgstr "_Tənzimləmələri sına"
 
 #: fwbackups/ui/gtk/backupset.ui:403 fwbackups/ui/gtk/main.ui:733
 #: fwbackups/ui/gtk/restore.ui:366
 msgid "Hide password"
-msgstr ""
+msgstr "Şifrəni gizlət"
 
 #: fwbackups/ui/gtk/backupset.ui:451 fwbackups/ui/gtk/main.ui:792
 #: fwbackups/ui/gtk/restore.ui:402
 msgid "Port:"
-msgstr ""
+msgstr "Port:"
 
 #: fwbackups/ui/gtk/backupset.ui:502
 msgid "Destination"
-msgstr ""
+msgstr "Təyinat"
 
 #: fwbackups/ui/gtk/backupset.ui:529
 msgid ""
 "Use the same syntax a crontab does to enter your settings. To obtain "
 "examples and more information on crontab syntax, click 'Help'."
 msgstr ""
+"Tənzimləmələrinizi daxil etmək üçün crontab-ın istifadə etdiyi eyni "
+"sintaksisdən istifadə edin. Crontab sintaksisi haqqında nümunələr və daha "
+"çox məlumat əldə etmək üçün 'Kömək' düyməsini basın."
 
 #: fwbackups/ui/gtk/backupset.ui:622
 msgid ""
 "No field verification is performed on a manual field to test if the input is "
 "valid. Please make sure there are no errors."
 msgstr ""
+"Manual sahədə daxil edilən məlumatın düzgünlüyünü yoxlamaq üçün heç bir sahə "
+"təsdiqi aparılmır. Xahiş edirik, heç bir xəta olmadığından əmin olun."
 
 #: fwbackups/ui/gtk/backupset.ui:689
 msgid "Manual Configuration"
-msgstr ""
+msgstr "Əl ilə Konfiqurasiya"
 
 #: fwbackups/ui/gtk/backupset.ui:720
 msgid "All Months"
-msgstr ""
+msgstr "Bütün Aylar"
 
 #: fwbackups/ui/gtk/backupset.ui:732
 msgid "Only during:"
-msgstr ""
+msgstr "Yalnız bu zaman:"
 
 #: fwbackups/ui/gtk/backupset.ui:743 fwbackups/ui/gtk/backupset.ui:903
 msgid "From:"
-msgstr ""
+msgstr "Başlanğıc:"
 
 #: fwbackups/ui/gtk/backupset.ui:808 fwbackups/ui/gtk/backupset.ui:960
 msgid "To:"
-msgstr ""
+msgstr "Qədər:"
 
 #: fwbackups/ui/gtk/backupset.ui:853
 msgid "<b>Months</b>"
-msgstr ""
+msgstr "<b>Aylar</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:879
 msgid "Only on:"
-msgstr ""
+msgstr "Yalnız bu gündə:"
 
 #: fwbackups/ui/gtk/backupset.ui:891
 msgid "All days of the week"
-msgstr ""
+msgstr "Həftənin bütün günləri"
 
 #: fwbackups/ui/gtk/backupset.ui:1000
 msgid "<b>Days of the week</b>"
-msgstr ""
+msgstr "<b>Həftənin günləri</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1026
 msgid "At:"
-msgstr ""
+msgstr "Saat:"
 
 #: fwbackups/ui/gtk/backupset.ui:1037
 msgid "All Hours"
-msgstr ""
+msgstr "Bütün saatlar"
 
 #: fwbackups/ui/gtk/backupset.ui:1089
 msgid "<b>Hours</b>"
-msgstr ""
+msgstr "<b>Saatlar</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1113
 msgid "Only at:"
-msgstr ""
+msgstr "Yalnız:"
 
 #: fwbackups/ui/gtk/backupset.ui:1124
 msgid "All Minutes"
-msgstr ""
+msgstr "Bütün Dəqiqələr"
 
 #: fwbackups/ui/gtk/backupset.ui:1155
 msgid "<b>Minute</b>"
-msgstr ""
+msgstr "<b>Dəqiqə</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1173
 msgid "Easy Configuration"
-msgstr ""
+msgstr "Asan Konfiqurasiya"
 
 #: fwbackups/ui/gtk/backupset.ui:1187
 msgid ""
 "Your backup will run whenever <b>all</b> of the criteria below match the "
 "system time and date."
 msgstr ""
+"Ehtiyat nüsxəniz aşağıdakı meyarların <b>hamısı</b> sistem vaxtı və tarixinə "
+"uyğun gəldikdə işləyəcək."
 
 #: fwbackups/ui/gtk/backupset.ui:1212
 msgid "Times"
-msgstr ""
+msgstr "Vaxtlar"
 
 #: fwbackups/ui/gtk/backupset.ui:1238 fwbackups/ui/gtk/main.ui:865
 msgid "Archive (files and folders are packed into a tar archive)"
-msgstr ""
+msgstr "Arxiv (fayllar və qovluqlar tar arxivinə yığılır)"
 
 #: fwbackups/ui/gtk/backupset.ui:1252 fwbackups/ui/gtk/main.ui:879
 msgid "Direct copy of the files and folders"
-msgstr ""
+msgstr "Fayl və qovluqların birbaşa surəti"
 
 #: fwbackups/ui/gtk/backupset.ui:1278 fwbackups/ui/gtk/main.ui:897
 msgid "Compress archive using"
-msgstr ""
+msgstr "Arxivi bununla sıxışdır"
 
 #: fwbackups/ui/gtk/backupset.ui:1305
 msgid "Backups are incremental"
-msgstr ""
+msgstr "Ehtiyat nüsxələr artımlıdır"
 
 #: fwbackups/ui/gtk/backupset.ui:1322 fwbackups/ui/gtk/main.ui:922
 msgid "<b>Backup Format</b>"
-msgstr ""
+msgstr "<b>Yedəkləmə Formatı</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1341
 msgid "Set is enabled"
-msgstr ""
+msgstr "Dəst aktivdir"
 
 #: fwbackups/ui/gtk/backupset.ui:1353
 msgid "Include subfolders"
-msgstr ""
+msgstr "Alt qovluqları daxil et"
 
 #: fwbackups/ui/gtk/backupset.ui:1366 fwbackups/ui/gtk/main.ui:980
 msgid "Print disk geometry information to a file"
-msgstr ""
+msgstr "Disk həndəsəsi məlumatını fayla çap et"
 
 #: fwbackups/ui/gtk/backupset.ui:1379 fwbackups/ui/gtk/main.ui:967
 msgid "Print installed packages to a text file"
-msgstr ""
+msgstr "Quraşdırılmış paketləri mətn faylına çap et"
 
 #: fwbackups/ui/gtk/backupset.ui:1391 fwbackups/ui/gtk/main.ui:992
 msgid "Include hidden files"
-msgstr ""
+msgstr "Gizli faylları daxil et"
 
 #: fwbackups/ui/gtk/backupset.ui:1403 fwbackups/ui/gtk/main.ui:1004
 msgid "Handle sparse files efficiently"
-msgstr ""
+msgstr "Seyrək faylları səmərəli idarə et"
 
 #: fwbackups/ui/gtk/backupset.ui:1414 fwbackups/ui/gtk/main.ui:1015
 msgid "Follow links"
-msgstr ""
+msgstr "Keçidləri izlə"
 
 #: fwbackups/ui/gtk/backupset.ui:1426 fwbackups/ui/gtk/main.ui:1026
 msgid "Do not cross filesystems"
-msgstr ""
+msgstr "Fayl sistemlərini keçmə"
 
 #: fwbackups/ui/gtk/backupset.ui:1438 fwbackups/ui/gtk/backupset.ui:1498
 #: fwbackups/ui/gtk/main.ui:1038
 msgid "<b>Backup Options</b>"
-msgstr ""
+msgstr "<b>Ehtiyat Nüsxə Seçimləri</b>"
 
 #: fwbackups/ui/gtk/backupset.ui:1455
 msgid "Number of old backups to keep:"
-msgstr ""
+msgstr "Saxlanılacaq köhnə ehtiyat nüsxələrinin sayı:"
 
 #: fwbackups/ui/gtk/backupset.ui:1484
 msgid ""
 "A value of  '0' makes a new backup always replace an older one. This option "
 "is unavailable with incremental backups."
 msgstr ""
+"'0' dəyəri yeni ehtiyat nüsxənin həmişə köhnəsini əvəz etməsinə səbəb olur. "
+"Bu seçim artımlı ehtiyat nüsxələrdə mövcud deyil."
 
 #: fwbackups/ui/gtk/backupset.ui:1520
 msgid "Options (Simple)"
-msgstr ""
+msgstr "Seçimlər (Sadə)"
 
 #: fwbackups/ui/gtk/backupset.ui:1570
 msgid "Command to run before backup:"
-msgstr ""
+msgstr "Yedəkləmədən əvvəl icra ediləcək əmr:"
 
 #: fwbackups/ui/gtk/backupset.ui:1581
 msgid "Command to run after backup:"
-msgstr ""
+msgstr "Yedəkləmədən sonra icra ediləcək əmr:"
 
 #: fwbackups/ui/gtk/backupset.ui:1592 fwbackups/ui/gtk/main.ui:1102
 msgid "Nice value of backup process:"
-msgstr ""
+msgstr "Yedəkləmə prosesinin nice dəyəri:"
 
 #: fwbackups/ui/gtk/backupset.ui:1603
 msgid ""
 "Exclude from backup:\n"
 " (newline separated)"
 msgstr ""
+"Ehtiyat nüsxədən çıxar:\n"
+" (yeni sətirlə ayrılmış)"
 
 #: fwbackups/ui/gtk/backupset.ui:1649
 msgid ""
@@ -2232,14 +2398,19 @@ msgid ""
 "\n"
 "For a description of each, see the user manual."
 msgstr ""
+"Əmrlərdə aşağıdakı nişanlardan istifadə edilə bilər:\n"
+"[destination], [set], [date], [backup], [remote_host], [remote_port], "
+"[remote_username], [remote_password]\n"
+"\n"
+"Hər birinin təsviri üçün istifadəçi təlimatına baxın."
 
 #: fwbackups/ui/gtk/backupset.ui:1679
 msgid "Options (Advanced)"
-msgstr ""
+msgstr "Seçimlər (Əlavə)"
 
 #: fwbackups/ui/gtk/backupset.ui:1708
 msgid "<b>Name:</b>"
-msgstr ""
+msgstr "<b>Ad:</b>"
 
 #: fwbackups/ui/gtk/confirm_dia.ui:36 fwbackups/ui/gtk/error_dia.ui:36
 #: fwbackups/ui/gtk/info_dia.ui:35 fwbackups/ui/gtk/warning_dia.ui:39
@@ -2248,61 +2419,69 @@ msgid ""
 "\n"
 "Secondary text"
 msgstr ""
+"<span size=\"larger\" weight=\"bold\">Əsas mətn</span>\n"
+"\n"
+"İkinci mətn"
 
 #: fwbackups/ui/gtk/confirm_dia.ui:49 fwbackups/ui/gtk/info_dia.ui:47
 #: fwbackups/ui/gtk/warning_dia.ui:53
 msgid "Don't show me this message again"
-msgstr ""
+msgstr "Bu mesajı bir daha göstərmə"
 
 #: fwbackups/ui/gtk/error_dia.ui:48
 msgid "Details"
-msgstr ""
+msgstr "Təfərrüatlar"
 
 #: fwbackups/ui/gtk/export_dia.ui:44
 msgid "<span size=\"larger\" weight=\"bold\">Export Sets</span>"
-msgstr ""
+msgstr "<span size=\"larger\" weight=\"bold\">Dəstləri İxrac Et</span>"
 
 #: fwbackups/ui/gtk/export_dia.ui:57
 msgid "Select the set you would like to export."
-msgstr ""
+msgstr "İxrac etmək istədiyiniz dəsti seçin."
 
 #: fwbackups/ui/gtk/export_dia.ui:96
 msgid "_Export"
-msgstr ""
+msgstr "_İxrac et"
 
 #: fwbackups/ui/gtk/main.ui:70
 msgid "To start, click one of the buttons on the above or use the menus."
 msgstr ""
+"Başlamaq üçün yuxarıdakı düymələrdən birini klikləyin və ya menyulardan "
+"istifadə edin."
 
 #: fwbackups/ui/gtk/main.ui:81
 msgid ""
 "Please do not forget to check your fwbackups log regularly to be informed "
 "about any errors and/or failed backup runs."
 msgstr ""
+"Zəhmət olmasa, hər hansı xəta və/və ya uğursuz ehtiyat nüsxələmə "
+"əməliyyatları barədə məlumatlı olmaq üçün fwbackups jurnalını müntəzəm "
+"yoxlamağı unutmayın."
 
 #: fwbackups/ui/gtk/main.ui:95
 msgid "<b>Welcome</b>"
-msgstr ""
+msgstr "<b>Xoş gəlmisiniz</b>"
 
 #: fwbackups/ui/gtk/main.ui:120 fwbackups/ui/gtk/main.ui:131
 msgid "<i>Not Loaded</i>"
-msgstr ""
+msgstr "<i>Yüklənməyib</i>"
 
 #: fwbackups/ui/gtk/main.ui:143
 msgid "Total backup sets:"
-msgstr ""
+msgstr "Ümumi ehtiyat nüsxəsi dəstləri:"
 
 #: fwbackups/ui/gtk/main.ui:154
 msgid "Failed backup runs:"
-msgstr ""
+msgstr "Uğursuz ehtiyat nüsxəsi icraları:"
 
 #: fwbackups/ui/gtk/main.ui:169
 msgid "<b>Status</b>"
-msgstr ""
+msgstr "<b>Vəziyyət</b>"
 
 #: fwbackups/ui/gtk/main.ui:188
 msgid "Overview"
-msgstr ""
+msgstr "Ümumi baxış"
 
 #: fwbackups/ui/gtk/main.ui:383 fwbackups/ui/gtk/main.ui:1138
 #: fwbackups/ui/gtk/restore.ui:583
@@ -2311,7 +2490,7 @@ msgstr "Vəziyyət:"
 
 #: fwbackups/ui/gtk/main.ui:393 fwbackups/ui/gtk/main.ui:1149
 msgid "Backup progress:"
-msgstr ""
+msgstr "Ehtiyat nüsxələmə gedişatı:"
 
 #: fwbackups/ui/gtk/main.ui:407
 msgid "Backup Sets"
@@ -2319,167 +2498,171 @@ msgstr ""
 
 #: fwbackups/ui/gtk/main.ui:829
 msgid "Destination type:"
-msgstr ""
+msgstr "Təyinat növü:"
 
 #: fwbackups/ui/gtk/main.ui:941
 msgid "Enabled"
-msgstr ""
+msgstr "Aktiv"
 
 #: fwbackups/ui/gtk/main.ui:954
 msgid "Recursive"
-msgstr ""
+msgstr "Rekursiv"
 
 #: fwbackups/ui/gtk/main.ui:1090
 msgid "Exclude from backup (newline separated):"
-msgstr ""
+msgstr "Ehtiyat nüsxədən çıxar (yeni sətirlə ayrılmış):"
 
 #: fwbackups/ui/gtk/main.ui:1114
 msgid "<b>Advanced Options</b>"
-msgstr ""
+msgstr "<b>Əlavə Seçimlər</b>"
 
 #: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
 msgid "%s"
-msgstr ""
+msgstr "%s"
 
 #: fwbackups/ui/gtk/main.ui:1285
 msgid "One-Time Backup"
-msgstr ""
+msgstr "Bir Dəfəlik Ehtiyat Nüsxə"
 
 #: fwbackups/ui/gtk/main.ui:1361
 msgid "_Save to File"
-msgstr ""
+msgstr "_Fayla Saxla"
 
 #: fwbackups/ui/gtk/main.ui:1409
 msgid "Log Viewer"
-msgstr ""
+msgstr "Jurnal Görüntüləyicisi"
 
 #: fwbackups/ui/gtk/main.ui:1543
 msgid "Restore"
-msgstr ""
+msgstr "Bərpa"
 
 #: fwbackups/ui/gtk/preferences.ui:29
 msgid "Enable debug log messages"
-msgstr ""
+msgstr "Sazlama qeyd mesajlarını aktivləşdir"
 
 #: fwbackups/ui/gtk/preferences.ui:75
 msgid "Override temporary directory:"
-msgstr ""
+msgstr "Müvəqqəti qovluğu əvəz et:"
 
 #: fwbackups/ui/gtk/preferences.ui:94
 msgid "Enable notifications"
-msgstr ""
+msgstr "Bildirişləri aktiv et"
 
 #: fwbackups/ui/gtk/preferences.ui:107
 msgid "<b>Options</b>"
-msgstr ""
+msgstr "<b>Seçimlər</b>"
 
 #: fwbackups/ui/gtk/preferences.ui:141
 msgid "Click to reset \"Don't show me again\" messages"
-msgstr ""
+msgstr "\"Bir daha göstərmə\" mesajlarını sıfırlamaq üçün klikləyin"
 
 #: fwbackups/ui/gtk/preferences.ui:174
 msgid "Preferences"
-msgstr ""
+msgstr "Tənzimləmələr"
 
 #: fwbackups/ui/gtk/restore.ui:63
 msgid "Set:"
-msgstr ""
+msgstr "Dəst:"
 
 #: fwbackups/ui/gtk/restore.ui:73
 msgid "Date:"
-msgstr ""
+msgstr "Tarix:"
 
 #: fwbackups/ui/gtk/restore.ui:147
 msgid "Archive:"
-msgstr ""
+msgstr "Arxiv:"
 
 #: fwbackups/ui/gtk/restore.ui:242
 msgid "/"
-msgstr ""
+msgstr "/"
 
 #: fwbackups/ui/gtk/restore.ui:313
 msgid "Location:"
-msgstr ""
+msgstr "Yer:"
 
 #: fwbackups/ui/gtk/restore.ui:328
 msgid "Test Settings"
-msgstr ""
+msgstr "Parametrləri Sına"
 
 #: fwbackups/ui/gtk/restore.ui:351
 msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
 msgstr ""
+"Qeyd: fwbackups əvvəlcə uzaq ehtiyat nüsxəsini diskə köçürəcək, sonra onu "
+"açacaq. Zəhmət olmasa kifayət qədər disk sahəsinin olduğundan əmin olun."
 
 #: fwbackups/ui/gtk/restore.ui:451
 msgid "Source type:"
-msgstr ""
+msgstr "Mənbə növü:"
 
 #: fwbackups/ui/gtk/restore.ui:463
 msgid "Restore to:"
-msgstr ""
+msgstr "Bərpa et:"
 
 #: fwbackups/ui/gtk/restore.ui:516
 msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
 msgstr ""
+"Məsləhət: '/' daxil etmək və ya 'Fayl Sistemi' seçmək faylları ilkin "
+"yerlərinə bərpa edəcək."
 
 #: fwbackups/ui/gtk/restore.ui:542
 msgid "Restore Progress:"
-msgstr ""
+msgstr "Bərpa Gedişi:"
 
 #: fwbackups/ui/gtk/restore.ui:660
 msgid "_Finish"
-msgstr ""
+msgstr "_Bitir"
 
 #: fwbackups/ui/gtk/restore.ui:673
 msgid "Restore Files"
-msgstr ""
+msgstr "Faylları Bərpa Et"
 
 #: fwbackups/widgets.py:158
 msgid "Previous log messages"
-msgstr ""
+msgstr "Əvvəlki jurnal mesajları"
 
 #: fwbackups/widgets.py:162
 msgid "No previous log messages to display"
-msgstr ""
+msgstr "Göstəriləcək əvvəlki jurnal mesajı yoxdur"
 
 #: fwbackups/widgets.py:163
 msgid "Current session's log messages"
-msgstr ""
+msgstr "Cari sessiyanın jurnal mesajları"
 
 #: fwbackups/widgets.py:477
 msgid "Access"
-msgstr ""
+msgstr "Giriş"
 
 #: fwbackups/widgets.py:483
 msgid "Path"
-msgstr ""
+msgstr "Yol"
 
 #: fwbackups/widgets.py:535
 msgid "Please select a path before choosing an action."
-msgstr ""
+msgstr "Əməliyyat seçməzdən əvvəl yol seçin."
 
 #: fwbackups/widgets.py:568
 msgid "Export"
-msgstr ""
+msgstr "İxrac et"
 
 #: fwbackups/widgets.py:574
 msgid "Set"
-msgstr ""
+msgstr "Dəst"
 
 #: fwbackups/widgets.py:609
 msgid "Bug Report"
-msgstr ""
+msgstr "Xəta Hesabatı"
 
 #: fwbackups/widgets.py:615
 msgid "Choose a destination"
-msgstr ""
+msgstr "Təyinat yeri seçin"
 
 #: fwbackups/widgets.py:617
 msgid "_Save"
-msgstr ""
+msgstr "_Saxla"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
