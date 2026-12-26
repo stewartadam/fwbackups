@@ -65,7 +65,8 @@
         <p>Other changes:</p>
         <ul>
           <li>Host names, user names, keys and ports can come from ~/.ssh/config.</li>
-          <li>Disk information can be saved without root permissions.</li>
+          <li>Disk information can be saved without root permissions. Backups now have it in a visible folder, together with the package list.</li>
+          <li>The log viewer shows new messages as they are written, including those of scheduled backups.</li>
           <li>Restoring a folder keeps permissions, dates and links.</li>
           <li>Translations work again.</li>
         </ul>
