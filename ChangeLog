@@ -1,5 +1,10 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
+|| Version 1.44.2 changes ||
+  * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
+    - Saved schedules with extra spaces or tabs now keep their intended
+      backup times when editing a set or updating the crontab (#252)
+
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     - In the Flatpak, "Direct copy" backups of the home folder to a remote host

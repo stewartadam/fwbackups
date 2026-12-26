@@ -46,6 +46,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-26" version="1.44.2">
+      <description translate="no">
+        <ul>
+          <li>Saved schedules with extra spaces or tabs now keep their intended backup times.</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-26" version="1.44.1">
       <description translate="no">
         <ul>
