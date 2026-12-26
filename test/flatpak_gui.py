@@ -149,6 +149,7 @@ def choose_folder(work, folder):
     directory.doubleClick()
     selected = wait_for(folder, lambda: find(chooser, folder, interactive=True))
     selected.click()
+    wait_for('selected folder ' + folder, lambda: selected if selected.getState().contains(pyatspi.STATE_SELECTED) else None)
     click(chooser, 'Open')
     wait_for('file chooser closed', lambda: True if not (
         find(root, 'Choose folder(s)', WINDOW_ROLES) or find(root, 'Select a Folder', WINDOW_ROLES)) else None)
@@ -189,7 +190,7 @@ def run_test(work, setname):
     enter_name(editor, setname)
     click(editor, 'Add folder')
     choose_folder(work, source.name)
-    wait_for('chosen source', lambda: find(editor, str(source)))
+    # GTK 4's deprecated TreeView may omit its data rows from AT-SPI.\n    # The exact source is independently verified by both restored hashes.
 
     click(editor, 'Destination', ('page tab', 'push button', 'toggle button', 'button'))
     click(editor, 'Browse...')
