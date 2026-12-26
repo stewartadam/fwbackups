@@ -595,58 +595,55 @@ class BackupOperation(operations.Common):
         return paths
 
     def parseCommand(self):
-        """Parse options to retrieve the correct command"""
+        """Returns the command for the engine and options of this backup, as a
+        list of arguments. The paths to back up still have to be added."""
         self.options = self.getOptions(self.config)
         if self.options['DestinationType'] == 'remote (ssh)':
             self.workDest = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME, os.path.basename(self.incompletePath(self.dest)))
         if self.options['Engine'] == 'rsync':
             # Always with -r: without it, rsync skips folders altogether. If
             # subfolders are not wanted, backupPaths() excludes them.
-            command = 'rsync -r -g -o -p -t -R'
+            command = ['rsync', '-r', '-g', '-o', '-p', '-t', '-R']
             if self.options['Incremental']:
-                command += ' -u --del'
+                command += ['-u', '--del']
             if not self.options['BackupHidden']:
-                command += ' --exclude=.*'
+                command.append('--exclude=.*')
             if self.options['SingleFilesystem']:
-                command += ' --one-file-system'
+                command.append('--one-file-system')
             if self.options['Sparse']:
-                command += ' -S'
+                command.append('-S')
             if self.options['FollowLinks']:
-                command += ' -L'
+                command.append('-L')
             else:
-                command += ' -l'
+                command.append('-l')
             for pattern in self.ownTempPatterns():
                 # Unlike --exclude, this lets --del remove what an earlier version copied
-                command += ' ' + shlex.quote('--filter=hide ' + pattern)
+                command.append('--filter=hide ' + pattern)
         elif self.options['Engine'] == 'tar':
-            command = "tar rf '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
+            command = ['tar', 'rf', self.workDest]
         elif self.options['Engine'] == 'tar.gz':
             # DON'T rfz - Can't use r (append) and z (gzip) together
-            command = "tar cfz '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
+            command = ['tar', 'cfz', self.workDest]
         elif self.options['Engine'] == 'tar.bz2':
             # DON'T rfz - Can't use r (append) and j (bzip2) together
-            command = "tar cfj '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
+            command = ['tar', 'cfj', self.workDest]
         # --
         if self.options['Engine'] in ['tar', 'tar.gz', 'tar.bz2']:  # they share command options
             if not self.options['Recursive']:
-                command += ' --no-recursion'
+                command.append('--no-recursion')
             if not self.options['BackupHidden']:
-                command += ' --exclude=.*'
+                command.append('--exclude=.*')
             if self.options['Sparse']:
-                command += ' -S'
+                command.append('-S')
             if self.options['FollowLinks']:
-                command += ' -h'
+                command.append('-h')
             if self.options['SingleFilesystem']:
                 if constants.DARWIN:
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
-                command += ' --one-file-system'
-            for pattern in self.ownTempPatterns():
-                command += ' ' + shlex.quote('--exclude=' + pattern)
-        # The command runs in a shell, but only tar or rsync may interpret the patterns
-        for pattern in parseExcludes(self.options['Excludes']):
-            command += ' ' + shlex.quote('--exclude=' + pattern)
-        # Finally...
+                command.append('--one-file-system')
+            command += ['--exclude=' + pattern for pattern in self.ownTempPatterns()]
+        command += ['--exclude=' + pattern for pattern in parseExcludes(self.options['Excludes'])]
         return command
 
     def addListFilesToBackup(self, pkgListfiles, command, engine, paths):
@@ -734,60 +731,68 @@ class BackupOperation(operations.Common):
         return result
 
     def tarArguments(self, paths):
-        """Returns what to put after the tar command to add the paths, and the
-        text to send to its stdin (or None)"""
-        def quote(paths):
-            # This is a fancy way for getting "'one' 'two' 'three'"
-            return "'%s'" % "' '".join(fwbackups.escapeQuotes(path, 1) for path in paths)
-
-        lists = ''
+        """Returns the arguments that make tar add the paths, and the text to
+        send to its stdin (or None)"""
+        lists = []
         if self.listsPath in paths:
             paths = [path for path in paths if path != self.listsPath]
             # At the top of the archive, not under the path of the temporary folder.
             # -C has no effect on the other paths, because they are absolute.
-            lists = "-C %s %s" % (quote([self.listsPath.split('/./')[0]]),
-                                  quote(os.path.join(LISTS_FOLDER, name) for name in sorted(os.listdir(self.listsPath))))
+            lists = ['-C', self.listsPath.split('/./')[0]]
+            lists += [os.path.join(LISTS_FOLDER, name) for name in sorted(os.listdir(self.listsPath))]
             if not paths:
                 return lists, None
         if self.options['Recursive']:
-            return (quote(paths) + ' ' + lists).strip(), None
+            return [*paths, *lists], None
         # The files in a folder may not all fit on a command line
-        return ('--null -T - ' + lists).strip(), '\0'.join(self.pathsToArchive(paths))
+        return ['--null', '-T', '-', *lists], '\0'.join(self.pathsToArchive(paths))
+
+    def runCommand(self, command, **kwargs):
+        """Runs a command and waits for it to finish, while letting it be
+        cancelled. Returns its exit status and what it printed to stderr. See
+        fwbackups.executeSub() for the command and the other arguments."""
+        sub = fwbackups.executeSub(command, env=self.environment, text=False, **kwargs)
+        self.pids.append(sub.pid)
+        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
+        errors = b''
+        stderr = sub.stderr.fileno()
+        # Don't wait for the end of stderr: something that the command left
+        # running in the background can keep it open
+        os.set_blocking(stderr, False)
+        while True:
+            finished = sub.poll() is not None
+            try:
+                while data := os.read(stderr, 65536):
+                    errors += data
+            except BlockingIOError:  # nothing more for now
+                pass
+            if finished:
+                break
+            time.sleep(0.01)
+        self.pids.remove(sub.pid)
+        sub.stderr.close()
+        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s') % {'a': sub.pid, 'b': sub.returncode})
+        # It can have file names in it that aren't valid text
+        return sub.returncode, errors.decode('utf-8', 'replace')
 
     def runBackupCommand(self, command, path, stdin=None):
-        """Runs a backup command in a shell and waits for it to finish, while
-        letting it be cancelled. Logs its exit status and anything it printed
-        to stderr. Returns True if it exited successfully. The text in stdin,
-        if any, is sent to the command."""
+        """Runs a backup command, a list of arguments, see runCommand(). Logs
+        its exit status and anything it printed to stderr. Returns True if it
+        exited successfully. The text in stdin, if any, is sent to the command."""
+        command = ['nice', '-n', str(self.options['Nice']), *command]
+        self.logger.logmsg('DEBUG', _('Running command: %s') % shlex.join(command))
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
-        if not constants.IS_FLATPAK:
-            # Replace the shell, or cancelling only kills that and not the command
-            command = 'exec ' + command
         with tempfile.TemporaryFile() as stdinFile:
             # Not a pipe: writing to one waits until the command reads it
             stdinFile.write(os.fsencode(stdin or ''))
             stdinFile.seek(0)
-            sub = fwbackups.executeSub(command, env=self.environment, shell=True, pass_fds=locks, stdinfd=stdinFile)
-        self.pids.append(sub.pid)
-        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-        # track stderr, using nonblocking I/O
-        errors = []
-        os.set_blocking(sub.stderr.fileno(), False)
-        while sub.poll() in ["", None]:
-            time.sleep(0.01)
-            data = sub.stderr.readline()
-            if data:
-                errors.append(data)
-        errors += sub.stderr.readlines()
-        self.pids.remove(sub.pid)
-        retval = sub.poll()
+            retval, errors = self.runCommand(command, pass_fds=locks, stdinfd=stdinFile)
         self.commandStatuses.append(retval)
         # Backup paths are absolute, so tar says "Removing leading `/' from member
         # names" for every archive. It tells us nothing, so leave it out.
-        output = ''.join(line for line in ''.join(errors).splitlines(True) if 'Removing leading' not in line).strip()
-        self.logger.logmsg('DEBUG', _('Subprocess with PID %(a)s exited with status %(b)s') % {'a': sub.pid, 'b': retval})
+        output = ''.join(line for line in errors.splitlines(True) if 'Removing leading' not in line).strip()
         if retval != constants.EXIT_STATUS_OK:
             self.checkInterrupted(retval)
             self.logger.logmsg('ERROR', 'An error occurred while backing up path \'%s\'.\nPlease check the error output below to determine if any files are incomplete or missing.' % str(path))
@@ -840,8 +845,7 @@ class BackupOperation(operations.Common):
                 self._current += 1
                 arguments, stdin = self.tarArguments([path])
                 self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
-                if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
+                if not self.runBackupCommand(command + arguments, path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] in ('tar.gz', 'tar.bz2'):
@@ -851,8 +855,7 @@ class BackupOperation(operations.Common):
             arguments, stdin = self.tarArguments(paths)
             self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
             self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-            self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s") % {'a': self.options['Nice'], 'b': command, 'c': arguments})
-            if not self.runBackupCommand("nice -n %i %s %s" % (self.options['Nice'], command, arguments), path, stdin):
+            if not self.runBackupCommand(command + arguments, path, stdin):
                 wasAnError = True
 
         elif self.options['Engine'] == 'rsync':
@@ -927,16 +930,14 @@ class BackupOperation(operations.Common):
                 for path in paths:
                     self.ifCancel()
                     self._current += 1
-                    pathCommand = command
+                    pathCommand = list(command)
                     if not self.options['Recursive']:
                         # With -R, rsync leaves out what is before a `/./' in the path
                         folder = os.path.normpath('/' + path.split('/./', 1)[-1].lstrip('/')).rstrip('/')
                         # Escape wildcards in the path; only the last * is one
                         folder = re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
-                        pathCommand += ' ' + shlex.quote('--exclude=%s/*/' % folder)
-                    path = fwbackups.escapeQuotes(path, 1)
-                    self.logger.logmsg('DEBUG', _("Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'") % {'a': self.options['Nice'], 'b': pathCommand, 'c': path, 'd': fwbackups.escapeQuotes(self.workDest, 1)})
-                    if not self.runBackupCommand("nice -n %i %s '%s' '%s'" % (self.options['Nice'], pathCommand, path, fwbackups.escapeQuotes(self.workDest, 1)), path):
+                        pathCommand.append('--exclude=%s/*/' % folder)
+                    if not self.runBackupCommand([*pathCommand, path, self.workDest], path):
                         wasAnError = True
 
         self.logCommandStatuses()
@@ -1192,25 +1193,11 @@ class SetBackupOperation(BackupOperation):
             raise ValueError('Unknown command type value "%s"' % cmd_type)
         # Execute the command
         self.logger.logmsg('INFO', _("Executing '%s' command") % cmd_type_str)
-        sub = fwbackups.executeSub(command, env=self.environment, shell=True)
-        self.pids.append(sub.pid)
-        self.logger.logmsg('DEBUG', _('Starting subprocess with PID %s') % sub.pid)
-        # track stdout
-        errors = []
-        # use nonblocking I/O
-        os.set_blocking(sub.stderr.fileno(), False)
-        while sub.poll() in ["", None]:
-            time.sleep(0.01)
-            data = sub.stderr.readline()
-            if data:
-                errors += data
-        errors += sub.stderr.readlines()
-        self.pids.remove(sub.pid)
-        retval = sub.poll()
+        retval, errors = self.runCommand(command, shell=True)
         # Something wrong?
         if retval != constants.EXIT_STATUS_OK:
             self.logger.logmsg('ERROR', _('Command returned with a non-zero exit status!'))
-            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': ''.join(errors)})
+            self.logger.logmsg('ERROR', _('Process exited with status %(a)s. Errors: %(b)s') % {'a': str(retval), 'b': errors})
 
     def acquireLock(self):
         """Marks this set as being backed up until releaseLock() is called.
