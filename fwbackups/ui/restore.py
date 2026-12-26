@@ -329,45 +329,18 @@ class RestoreWindow(Page):
 
     def on_restore1BrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Select a Folder'), self.ui.restore,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Select a Folder'), self.ui.restore,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.restore1DestinationEntry.set_text(destination)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.restore, _('Select a Folder'), Gtk.FileChooserAction.SELECT_FOLDER,
+                            lambda paths: self.ui.restore1DestinationEntry.set_text(paths[0]))
 
     def on_restore1ArchiveBrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Select a Folder'), self.ui.restore,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Select a Folder'), self.ui.restore,
-                                     Gtk.FileChooserAction.OPEN,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.restore1ArchiveEntry.set_text(destination)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.restore, _('Select a Folder'), Gtk.FileChooserAction.OPEN,
+                            lambda paths: self.ui.restore1ArchiveEntry.set_text(paths[0]))
 
     def on_restore1FolderBrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Select a Folder'), self.ui.restore,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Select a Folder'), self.ui.restore,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.restore1FolderEntry.set_text(destination)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.restore, _('Select a Folder'), Gtk.FileChooserAction.SELECT_FOLDER,
+                            lambda paths: self.ui.restore1FolderEntry.set_text(paths[0]))
 
     def startRestore(self):
         """Start a restore"""

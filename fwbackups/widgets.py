@@ -319,95 +319,38 @@ class GenericDia:
         self.user_responded.set()
 
 
-class PathBrowser(GenericDia):
-    """Wrapper for generic path dialogs"""
-
-    def __init__(self, dialog, title, parent, ffilter=None):
-        """Initialize.
-          widget: The widget to use
-          ffilter: List for filter creation.
-              > 1st value is filter pattern
-              > 2nd value is the description
-      """
-        GenericDia.__init__(self, dialog, title, parent)
-        if ffilter:
-            self.ffilter = Gtk.FileFilter()
-            for pattern in ffilter[:-1]:
-                self.ffilter.add_pattern(pattern)
-            self.ffilter.set_name(ffilter[-1])
-            self.dialog.add_filter(self.ffilter)
-        else:
-            self.ffilter = None
-
-    def destroy(self):
-        """Destroy the dialog and the filter"""
-        GenericDia.destroy(self)
-        self.dialog.destroy()
-
-    def set_current_folder(self, path):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.set_current_folder(path)
-
-    def set_select_multiple(self, multipleBool):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.set_select_multiple(multipleBool)
-
-    def set_do_overwrite_confirmation(self, overwriteBool):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.set_do_overwrite_confirmation(overwriteBool)
-
-    def set_action(self, action):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.set_action(action)
-
-    def set_title(self, title):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.set_title(title)
-
-    def get_filename(self):
-        """Wrapper+compat: See GTK+ help."""
-        return self.dialog.get_file().get_path()
-
-    def get_filenames(self):
-        """Wrapper+compat: See GTK+ help."""
-        return [gfile.get_path() for gfile in self.dialog.get_files()]
-
-    def set_filename(self, filename):
-        """Wrapper+compat: See GTK+ help."""
-        return self.dialog.set_file(Gio.File.new_for_path(filename))
-
-    def add_filter(self, ffilter):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.add_filter(ffilter)
-
-    def remove_filter(self, ffilter):
-        """Wrapper: See GTK+ help."""
-        return self.dialog.remove_filter(ffilter)
+# The choosers that are open. Nothing else refers to them until the user answers.
+_openChoosers = set()
 
 
-class PathDia(PathBrowser):
-    """Wrapper for path selection dialog"""
+def choosePaths(parent, title, action, onChosen, onCancelled=None, multiple=False, pattern=None):
+    """Asks for a file or folder, and returns without waiting for the answer. onChosen is
+    called with the list of paths that the user chose.
+      action: A Gtk.FileChooserAction
+      onCancelled: Called if the user chose nothing
+      multiple: Whether more than one can be chosen
+      pattern: Tuple with the pattern of the files to show and its description"""
+    acceptLabel = _("_Save") if action == Gtk.FileChooserAction.SAVE else _("_Open")
+    dialog = Gtk.FileChooserNative.new(title, parent, action, acceptLabel, _("_Cancel"))
+    dialog.set_select_multiple(multiple)
+    if pattern:
+        ffilter = Gtk.FileFilter()
+        ffilter.add_pattern(pattern[0])
+        ffilter.set_name(pattern[1])
+        dialog.add_filter(ffilter)
 
-    def __init__(self, dialog, title, parent, mode, ffilter=None, multiple=True):
-        """Inititalize.
-          mode: The gtk filebowser mode (open, save, file, etc)
-          ffilter: File filter to use (see PathBrowser)
-          multiple: Select multiple files or folders at once? Defaults to True
-      """
-        PathBrowser.__init__(self, dialog, title, parent, ffilter)
-        dialog.set_action(mode)
-        dialog.set_select_multiple(multiple)
+    def onResponse(dialog, response):
+        paths = [gfile.get_path() for gfile in dialog.get_files()]
+        _openChoosers.discard(dialog)
+        dialog.destroy()
+        if response == Gtk.ResponseType.ACCEPT:
+            onChosen(paths)
+        elif onCancelled:
+            onCancelled()
 
-
-class SaveDia(PathBrowser):
-    """Wrapper for save dialog"""
-
-    def __init__(self, dialog, title, parent, ffilter=None):
-        """Inititalize."""
-        PathBrowser.__init__(self, dialog, title, parent, ffilter)
-        dialog.set_action(Gtk.FileChooserAction.SAVE)
-        dialog.set_do_overwrite_confirmation(True)
-        dialog.set_select_multiple(False)
+    dialog.connect('response', onResponse)
+    _openChoosers.add(dialog)
+    dialog.show()
 
 
 class ConfirmDia(GenericDia):
@@ -536,25 +479,15 @@ class PathView(View):
 
     def addFile(self):
         """Add a file to the pathview"""
-        widget = Gtk.FileChooserNative.new(_('Choose file(s)'), self.parent,
-                                           Gtk.FileChooserAction.OPEN,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = PathDia(widget, _('Choose file(s)'), self.parent, Gtk.FileChooserAction.OPEN, multiple=True)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            self.add(fileDialog.get_filenames(), self._buildListstoreIndex(self.liststore, 1))
-        fileDialog.destroy()
+        choosePaths(self.parent, _('Choose file(s)'), Gtk.FileChooserAction.OPEN, self._addNew, multiple=True)
 
     def addFolder(self):
         """Add a folder to the pathview"""
-        widget = Gtk.FileChooserNative.new(_('Choose folder(s)'), self.parent,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = PathDia(widget, _('Choose folder(s)'), self.parent, Gtk.FileChooserAction.SELECT_FOLDER, multiple=True)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            self.add(fileDialog.get_filenames(), self._buildListstoreIndex(self.liststore, 1))
-        fileDialog.destroy()
+        choosePaths(self.parent, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER, self._addNew, multiple=True)
+
+    def _addNew(self, paths):
+        """Adds the paths that aren't in the pathview yet"""
+        self.add(paths, self._buildListstoreIndex(self.liststore, 1))
 
     def add(self, paths, values):
         """Add a generic path"""
@@ -650,21 +583,6 @@ class bugReport(GenericDia):
             of `parent'"""
         GenericDia.__init__(self, dialog, _('Bug Report'), parent)
         textview.get_buffer().set_text(tracebackText)
-
-
-def saveFilename(parent):
-    """Displays a filechooser (save) and returns the chosen filename"""
-    widget = Gtk.FileChooserNative.new(_('Choose a destination'), parent,
-                                       Gtk.FileChooserAction.SAVE,
-                                       _("_Save"), _("_Cancel"))
-    fileDialog = PathDia(widget, _('Choose file(s)'), parent, Gtk.FileChooserAction.SAVE, multiple=False)
-    response = fileDialog.run()
-    if response == Gtk.ResponseType.ACCEPT:
-        return fileDialog.get_filename()
-    else:
-        filename = None
-    fileDialog.destroy()
-    return filename
 
 
 class PortSpin:

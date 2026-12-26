@@ -84,11 +84,14 @@ class LogPage(Page):
 
     def on_LogViewerSaveToFileButton_clicked(self, widget):
         """Save log to file"""
-        saveFilename = widgets.saveFilename(self.ui.main)
-        if saveFilename:
-            saveto = open(saveFilename, 'w')
-            readfrom = open(constants.LOGLOC, 'r')
-            saveto.write(readfrom.read())
-            readfrom.close()
-            saveto.close()
-            self.app.logger.logmsg('DEBUG', _("Log saved to file `%s'") % saveFilename)
+        widgets.choosePaths(self.ui.main, _('Choose a destination'), Gtk.FileChooserAction.SAVE,
+                            lambda paths: self._saveTo(paths[0]))
+
+    def _saveTo(self, saveFilename):
+        """Copies the log to this file"""
+        saveto = open(saveFilename, 'w')
+        readfrom = open(constants.LOGLOC, 'r')
+        saveto.write(readfrom.read())
+        readfrom.close()
+        saveto.close()
+        self.app.logger.logmsg('DEBUG', _("Log saved to file `%s'") % saveFilename)

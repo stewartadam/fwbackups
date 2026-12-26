@@ -81,17 +81,8 @@ class PreferencesWindow(Page):
 
     def on_preferencesCustomizeTempDirBrowseButton_clicked(self, widget):
         """Open the file browser"""
-        widget = Gtk.FileChooserNative.new(_('Choose file(s)'), self.ui.main,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.main,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            tempDir = fileDialog.get_filenames()[0]
-            self.ui.preferencesCustomizeTempDirEntry.set_text(tempDir)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.main, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
+                            lambda paths: self.ui.preferencesCustomizeTempDirEntry.set_text(paths[0]))
 
     def on_preferencesCloseButton_clicked(self, widget):
         """Close the preferences window"""

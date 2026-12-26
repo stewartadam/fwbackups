@@ -116,17 +116,8 @@ class SetConfigurationWindow(Page):
 
     def on_backupset2FolderBrowseButton_clicked(self, widget):
         """Open the file browser to choose a folder"""
-        widget = Gtk.FileChooserNative.new(_('Choose folder(s)'), self.ui.backupset,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.backupset,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            destination = fileDialog.get_filenames()[0]
-            self.ui.backupset2LocalFolderEntry.set_text(destination)
-        fileDialog.destroy()
+        widgets.choosePaths(self.ui.backupset, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
+                            lambda paths: self.ui.backupset2LocalFolderEntry.set_text(paths[0]))
 
     def on_backupset2TestSettingsButton_clicked(self, widget):
         """Test the remote settings"""
