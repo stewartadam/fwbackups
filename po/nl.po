@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/fwbackups/"
 "translations/nl/>\n"
@@ -48,25 +48,32 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups slaat kopieën van uw documenten op, eenmalig of volgens een "
+"schema, en herstelt ze wanneer u ze nodig heeft."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Sla back-ups op op uw computer, op een andere schijf of op een externe host "
+"via SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Kies tussen een directe kopie van uw bestanden en een archief, met optionele "
+"compressie"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopieer alleen gewijzigde bestanden (incrementele back-up) met directe kopie"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Configureer meerdere back-ups, elk met een eigen schema"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -156,6 +163,11 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Afsluitstatus:\n"
+"  0  :  Alles is geback-upt\n"
+"  1  :  Een back-up is mislukt of geannuleerd, of een set is niet gevonden\n"
+"  3  :  Een back-up is voltooid met fouten en is opgeslagen als "
+"gedeeltelijke back-up"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -209,6 +221,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Afsluitstatus:\n"
+"  0  :  Alles is geback-upt\n"
+"  1  :  De back-up is mislukt of geannuleerd\n"
+"  3  :  Een back-up is voltooid met fouten en is opgeslagen als "
+"gedeeltelijke back-up"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -492,16 +509,16 @@ msgstr "%(type)s-bestandssysteem, %(free)s vrij van %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "SSH-serverversie: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups kon deze informatie niet ophalen van %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "geen schijven gevonden"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -511,11 +528,12 @@ msgstr "Kon de logger niet instellen: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Kon niet controleren tot welke bestanden de Flatpak toegang heeft: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
+"De Flatpak heeft geen toegang tot dit bestand of deze map van uw computer."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -620,12 +638,15 @@ msgstr ""
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
 msgstr ""
+"Kan niet zoeken naar achtergebleven archieven in `%(folder)s': %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"'%(path)s' (%(size)s) verwijderd, achtergelaten door een back-up die werd "
+"onderbroken"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -633,6 +654,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Kan '%(path)s' niet verwijderen, achtergelaten door een back-up die werd "
+"onderbroken: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -641,6 +664,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"De tijdelijke map '%s' kan niet worden gebruikt, omdat deze alleen zichtbaar "
+"is binnen de Flatpak. Kies een andere in de voorkeuren, bijvoorbeeld een map "
+"in uw persoonlijke map."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -648,6 +674,9 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"De bestemming '%s' kan niet worden gebruikt, omdat deze alleen zichtbaar is "
+"binnen de Flatpak. Kies een andere, bijvoorbeeld een map in uw persoonlijke "
+"map."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -655,6 +684,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Kon de rechten van '%(a)s' op de server niet beperken, waardoor andere "
+"gebruikers daar mogelijk de back-up kunnen lezen: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -775,6 +806,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"De Flatpak heeft geen toegang tot het pad '%s' van uw computer. De back-up "
+"zal onvolledig zijn."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -789,15 +822,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Kon de pakketlijst niet opslaan, waardoor de back-up mogelijk niet alles "
+"bevat: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Er is geen ondersteunde pakketbeheerder gevonden."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Er zijn geen pakketten weergegeven (afsluitstatus %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -805,16 +840,18 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Kan de pakketlijst niet ophalen. Het bestand in de back-up bevat de reden: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Kan de schijfinformatie niet ophalen, dus de back-up bevat deze niet: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "De back-up bevat niet alle schijfinformatie: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -1083,6 +1120,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Map '%s' wordt niet hersteld, omdat deze alleen ter informatie is. U kunt "
+"deze nog steeds openen in de back-up."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1272,13 +1311,16 @@ msgstr "fwbackups is actief"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Slechts %(a)s van %(b)s bytes zijn op de server aangekomen"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"De sleutel van de server komt niet overeen met die in uw known_hosts-"
+"bestand. Mogelijk doet iemand zich voor als de server, of is deze opnieuw "
+"geïnstalleerd."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
