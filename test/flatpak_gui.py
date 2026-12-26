@@ -41,6 +41,16 @@ def name_of(node):
     return (node.name or '').replace('_', '').strip()
 
 
+def control_name(node):
+    """GTK 4 may expose a labelled button with an empty accessible name."""
+    name = name_of(node)
+    if name or node.roleName not in BUTTON_ROLES:
+        return name
+    labels = [name_of(child) for child in nodes(node)
+              if child.roleName == 'label' and name_of(child)]
+    return labels[0] if len(labels) == 1 else name
+
+
 def visible(node):
     return node.showing and node.visible
 
@@ -50,7 +60,7 @@ def find(parent, name=None, roles=None, contains=None, interactive=False):
         try:
             if not visible(node):
                 continue
-            if name is not None and name_of(node) != name:
+            if name is not None and control_name(node) != name:
                 continue
             if contains is not None and contains not in name_of(node):
                 continue
