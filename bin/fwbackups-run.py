@@ -16,7 +16,6 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
-import getopt
 import os
 import sys
 from pathlib import Path
@@ -55,38 +54,17 @@ Set_Name(s) is space-seperated list of set names to run backups of."""))
 
 # Only if we're in main execution
 if __name__ == "__main__":
-    verbose = False
-    printToo = True
-    forceRun = False
-    try:
-        avalableOptions = ["help", "verbose", "silent", "force"]
-        # letter = plain options
-        # letter: = option with arg
-        (opts, rest_args) = getopt.gnu_getopt(sys.argv[1:], "hvlf", avalableOptions)
-    except (getopt.GetoptError) as e:
-        cli.exitWithUsageError(e)
-    # Remove options from paths
-    sets = [setPath for setPath in sys.argv[1:]]
-    for i in opts:
-        for ii in i:
-            try:
-                sets.remove(ii)
-            except BaseException:
-                pass
-    # Parse args, take action
-    if opts == []:
-        pass
-    else:
-        for (opt, value) in opts:
-            if opt == "-h" or opt == "--help":
-                usage()
-                sys.exit(1)
-            if opt == "-v" or opt == "--verbose":
-                verbose = True
-            if opt == "-l" or opt == "--silent":
-                printToo = False
-            if opt == "-f" or opt == "--force":
-                forceRun = True
+    parser = cli.ArgumentParser()
+    parser.add_argument('-l', '--silent', action='store_true')
+    parser.add_argument('-f', '--force', action='store_true')
+    arguments = parser.parse()
+    if arguments.help:
+        usage()
+        sys.exit(1)
+    verbose = arguments.verbose
+    printToo = not arguments.silent
+    forceRun = arguments.force
+    sets = arguments.rest
     if not len(sets) >= 1:
         cli.exitWithUsageError(_('Invalid usage: Requires at least one set name to backup'))
     runner = cli.BackupRunner(cli.setupLogger(verbose, printToo))

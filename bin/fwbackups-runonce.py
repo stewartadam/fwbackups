@@ -15,7 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-import getopt
 import sys
 from pathlib import Path
 
@@ -85,64 +84,56 @@ if __name__ == "__main__":
     options["RemoteUsername"] = ''
     options["RemotePassword"] = ''
     options["RemotePort"] = ''
-    verbose = False
-    paths = []
-    excludes = []
-    try:
-        avalableOptions = ["help", "verbose", "recursive", "hidden", "sparse",
-                           "packages2file", "diskinfo2file", "destination-type=",
-                           "engine=", "exclude=", "nice=", "remote-host=", "remote-username=",
-                           "remote-port=", "remote-password="]
-
-        # letter = plain options
-        # letter: = option with arg
-        (opts, paths) = getopt.gnu_getopt(sys.argv[1:], "hvripdse:x:n:", avalableOptions)
-    except (getopt.GetoptError) as e:
-        cli.exitWithUsageError(e)
-    # Parse args, take action
-    if opts == []:
-        pass
-    else:
-        for (opt, value) in opts:
-            if opt == "-h" or opt == "--help":
-                usage()
-                sys.exit(1)
-            if opt == "-v" or opt == "--verbose":
-                verbose = True
-            if opt == "-r" or opt == "--recursive":
-                options["Recursive"] = 1
-            if opt == "-i" or opt == "--hidden":
-                options["BackupHidden"] = 1
-            if opt == "-p" or opt == "--packages2file":
-                options["PkgListsToFile"] = 1
-            if opt == "-d" or opt == "--diskinfo2file":
-                options["DiskInfoToFile"] = 1
-            if opt == "-s" or opt == "--sparse":
-                options["Sparse"] = 1
-            if opt == "-e" or opt == "--engine":
-                if value in ['tar', 'tar.gz', 'tar.bz2', 'rsync']:
-                    options["Engine"] = value
-                else:
-                    cli.exitWithUsageError(_('No such engine `%s\'') % value)
-            if opt == "-x" or opt == "--exclude":
-                excludes.append(value)
-            if opt == "-n" or opt == "--nice":
-                if int(value) >= -20 and int(value) <= 19:
-                    if constants.UID != 0 and int(value) < 0:
-                        cli.exitWithUsageError(_('You must be root to set a niceness below 0'))
-                    options["Nice"] = value
-                else:
-                    cli.exitWithUsageError(_('Nice value must be an integer between -20 and 19'))
-            if opt == "--destination-type":
-                options["DestinationType"] = value
-            if opt == "--remote-host":
-                options["RemoteHost"] = value
-            if opt == "--remote-username":
-                options["RemoteUsername"] = value
-            if opt == "--remote-password":
-                options["RemotePassword"] = config.encodePassword(value)
-            if opt == "--remote-port":
-                options["RemotePort"] = value
+    parser = cli.ArgumentParser()
+    parser.add_argument('-r', '--recursive', action='store_true')
+    parser.add_argument('-i', '--hidden', action='store_true')
+    parser.add_argument('-p', '--packages2file', action='store_true')
+    parser.add_argument('-d', '--diskinfo2file', action='store_true')
+    parser.add_argument('-s', '--sparse', action='store_true')
+    parser.add_argument('-e', '--engine')
+    parser.add_argument('-x', '--exclude', action='append', default=[])
+    parser.add_argument('-n', '--nice')
+    parser.add_argument('--destination-type')
+    parser.add_argument('--remote-host')
+    parser.add_argument('--remote-username')
+    parser.add_argument('--remote-password')
+    parser.add_argument('--remote-port')
+    arguments = parser.parse()
+    if arguments.help:
+        usage()
+        sys.exit(1)
+    verbose = arguments.verbose
+    paths = arguments.rest
+    excludes = arguments.exclude
+    options["Recursive"] = int(arguments.recursive)
+    options["BackupHidden"] = int(arguments.hidden)
+    options["PkgListsToFile"] = int(arguments.packages2file)
+    options["DiskInfoToFile"] = int(arguments.diskinfo2file)
+    options["Sparse"] = int(arguments.sparse)
+    if arguments.engine is not None:
+        if arguments.engine not in ['tar', 'tar.gz', 'tar.bz2', 'rsync']:
+            cli.exitWithUsageError(_('No such engine `%s\'') % arguments.engine)
+        options["Engine"] = arguments.engine
+    if arguments.nice is not None:
+        try:
+            nice = int(arguments.nice)
+        except ValueError:
+            nice = None
+        if nice is None or not -20 <= nice <= 19:
+            cli.exitWithUsageError(_('Nice value must be an integer between -20 and 19'))
+        if constants.UID != 0 and nice < 0:
+            cli.exitWithUsageError(_('You must be root to set a niceness below 0'))
+        options["Nice"] = arguments.nice
+    if arguments.destination_type is not None:
+        options["DestinationType"] = arguments.destination_type
+    if arguments.remote_host is not None:
+        options["RemoteHost"] = arguments.remote_host
+    if arguments.remote_username is not None:
+        options["RemoteUsername"] = arguments.remote_username
+    if arguments.remote_password is not None:
+        options["RemotePassword"] = config.encodePassword(arguments.remote_password)
+    if arguments.remote_port is not None:
+        options["RemotePort"] = arguments.remote_port
     options["Excludes"] = '\n'.join(excludes)
     if len(paths) < 2:
         cli.exitWithUsageError(_('Requires at least one path to backup and a destination'))
