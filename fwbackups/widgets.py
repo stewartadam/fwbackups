@@ -44,6 +44,7 @@ class TextViewConsole:
         self.buffer = self.textview.get_buffer()
         self.endMark = self.buffer.create_mark("End", self.buffer.get_end_iter(), False)
         self.startMark = self.buffer.create_mark("Start", self.buffer.get_start_iter(), False)
+        self.scrollSource = None  # the pending goBottom(), if any
 
         # setup styles
         self.style_banner = Gtk.TextTag.new("banner")
@@ -134,7 +135,15 @@ class TextViewConsole:
         self.textview.scroll_to_iter(self.buffer.get_start_iter(), 0.0, False, 0, 0)
 
     def goBottom(self):
-        self.textview.scroll_to_iter(self.buffer.get_end_iter(), 0.0, False, 0, 0)
+        """Scroll to the end, once GTK has worked out the height of the new lines"""
+        # Scrolling right away uses the old or estimated heights and stops short of the end.
+        if self.scrollSource is None:
+            self.scrollSource = GLib.idle_add(self._scrollToEnd, priority=GLib.PRIORITY_LOW)
+
+    def _scrollToEnd(self):
+        self.scrollSource = None
+        self.textview.scroll_to_mark(self.endMark, 0.0, False, 0, 0)
+        return GLib.SOURCE_REMOVE
 
     def write_log_line(self, i):
         """Wrapper for write_line for log messages"""
