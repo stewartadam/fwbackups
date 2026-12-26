@@ -1,6 +1,10 @@
-window {
+/* Pad the content of a window, not the window itself: that would also inset its title bar.
+   GTK's own file chooser and the About window have their own spacing. */
+window:not(.filechooser) > box,
+window > grid {
   padding: 1em;
 }
+
 .dialog-action-area {
   margin-right: 0;
   margin-bottom: 0;
