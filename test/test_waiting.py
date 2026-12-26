@@ -21,11 +21,16 @@ restore or a connection test.
 Needs GTK 4 and libadwaita, but no display: the window's widgets and the operations
 themselves are stand-ins.
 """
+import os
+import threading
 import time
 import unittest
 from unittest import mock
 
+import main_loop
+
 from fwbackups import config, sftp, ui
+from fwbackups import const as constants
 from fwbackups.operations import Progress, Result, restore
 from fwbackups.ui.one_time_page import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
@@ -97,8 +102,60 @@ class WaitingTests(unittest.TestCase):
     def test_connection_test(self):
         with mock.patch.object(sftp, 'testConnection', finishLater):
             ui.fwbackupsApp.testConnection(self.app, None, mock.Mock(), 'server', 'me', '', 22, '/backups')
+            self.app.displayInfo.assert_not_called()  # it returned before the end
+            checks = main_loop.runUntil(lambda: self.app.displayInfo.called)
         self.assertEqual(self.app.displayInfo.call_args.args[1], 'Success!')
-        self.assertWaited()
+        self.assertLess(checks, MAX_CHECKS)
+
+
+class BackupDatesTests(unittest.TestCase):
+    """The restore window asks the server for the backups of a set"""
+
+    def setUp(self):
+        self.app = mock.MagicMock()
+        self.window = RestoreWindow(self.app)
+        self.dates = self.app.ui.restore1SetDateCombobox
+        self.mayAnswer = {'first': threading.Event(), 'second': threading.Event()}
+        self.addCleanup(lambda: [event.set() for event in self.mayAnswer.values()])
+        for name in self.mayAnswer:
+            path = os.path.join(constants.SETLOC, name + '.conf')
+            conf = config.BackupSetConf(path, create=True)
+            self.addCleanup(os.remove, path)
+            conf.save(['/etc'], {**conf.getOptions(), 'DestinationType': 'remote (ssh)', 'RemoteFolder': name},
+                      {'Custom': 'False', 'Entry': '0 0 * * *'})
+        patcher = mock.patch.object(self.window, 'getRemoteBackupDates', side_effect=self.answer)
+        self.ask = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def answer(self, conf):
+        name = conf.get('Options', 'RemoteFolder')
+        self.mayAnswer[name].wait(30)
+        return ['Backup-%s-2026-01-02_03-04.tar' % name]
+
+    def test_can_restore_after_the_answer(self):
+        self.window._populateDates('first')
+        self.app.ui.restoreStartButton.set_sensitive.assert_called_with(False)
+        self.mayAnswer['first'].set()
+        main_loop.runUntil(lambda: self.window.awaitedSet is None)
+        self.app.ui.restoreStartButton.set_sensitive.assert_called_with(True)
+        self.assertEqual(self.window.backupNames, ['Backup-first-2026-01-02_03-04.tar'])
+
+    def test_choosing_another_set_meanwhile(self):
+        self.window._populateDates('first')
+        self.window._populateDates('second')
+        self.mayAnswer['second'].set()
+        main_loop.runUntil(lambda: self.window.awaitedSet is None)
+        self.mayAnswer['first'].set()
+        with mock.patch.object(self.window, '_onRemoteBackupDates', wraps=self.window._onRemoteBackupDates) as late:
+            main_loop.runUntil(lambda: late.called)
+        self.assertEqual(self.window.backupNames, ['Backup-second-2026-01-02_03-04.tar'])
+
+    def test_asks_once_for_the_same_set(self):
+        self.window._populateDates('first')
+        self.window._populateDates('first')
+        self.mayAnswer['first'].set()
+        main_loop.runUntil(lambda: self.window.awaitedSet is None)
+        self.ask.assert_called_once()
 
 
 if __name__ == '__main__':
