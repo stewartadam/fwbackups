@@ -174,7 +174,7 @@ class RoundTripTestCase(unittest.TestCase):
 class LocalTests(RoundTripTestCase):
     remote = False
 
-    def backup(self, engine):
+    def backup(self, engine, **options):
         """Backs up the source and returns the path of the backup"""
         path = os.path.join(constants.SETLOC, 'docs.conf')
         if os.path.exists(path):
@@ -183,7 +183,7 @@ class LocalTests(RoundTripTestCase):
         place = {'Destination': self.backups}
         if self.remote:
             place = {'DestinationType': 'remote (ssh)', 'RemoteFolder': self.backups, **self.server()}
-        conf.save([self.source], {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, **place},
+        conf.save([self.source], {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, **place, **options},
                   {'Custom': False, 'Entry': '0 0 * * *'})
         operation = backup.SetBackupOperation(path)
         self.assertTrue(operation.start(), self.errors)
@@ -213,6 +213,24 @@ class LocalTests(RoundTripTestCase):
                 # Nothing else is left there, such as a downloaded archive
                 self.assertEqual(os.listdir(self.destination), [self.work.split(os.sep)[1]])
         self.assertEqual(self.errors, [])
+
+    def assertListsAreOnlyRestoredToOtherFolders(self, engine):
+        lists = os.path.join(self.destination, backup.LISTS_FOLDER)
+        path = self.backup(engine, DiskInfoToFile=1)
+        realpath = os.path.realpath
+        # A stand-in for /, which the tests must not write to
+        with mock.patch.object(os.path, 'realpath', lambda path, **options: '/' if path == self.destination else realpath(path, **options)):
+            self.assertTrue(self.restoreSet(path), self.errors)
+        self.assertFalse(os.path.exists(lists))
+        self.assertTrue(os.path.exists(self.destination + self.source))
+        self.assertTrue(self.restoreSet(path), self.errors)
+        self.assertIn('Disk Information (lsblk).txt', os.listdir(lists))
+
+    def test_lists_in_a_folder(self):
+        self.assertListsAreOnlyRestoredToOtherFolders('rsync')
+
+    def test_lists_in_an_archive(self):
+        self.assertListsAreOnlyRestoredToOtherFolders('tar.gz')
 
     def test_rsync(self):
         self.assertRoundTrip('rsync')

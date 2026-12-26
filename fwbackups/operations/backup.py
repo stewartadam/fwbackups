@@ -60,6 +60,9 @@ ONETIME_NAME = 'OneTime'
 # that looks for finished backups.
 INCOMPLETE_PREFIX = 'Incomplete-'  # still running, or cut off
 PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
+# The folder with the package lists and disk information, at the top of a backup.
+# Everything else there is a file or folder of /, so this must not look like one.
+LISTS_FOLDER = 'Disk and Package Information (fwbackups)'
 # For large temporary files: unlike /tmp, it is normally on disk
 LARGE_TEMP_FOLDER = '/var/tmp'
 
@@ -183,8 +186,9 @@ class BackupOperation(operations.Common):
         # True while there may be an incomplete backup to clean up
         self.incompleteExists = False
         self.lockFile = None
-        # Temporary folder with the disk information, if the set includes it
-        self.diskInfoFolder = None
+        # The path to back up for the package lists and disk information, if there
+        # are any. What is before the `/./' is a temporary folder.
+        self.listsPath = None
 
     def incompletePath(self, path):
         """Returns the path to use for the backup 'path' until it is finished"""
@@ -469,6 +473,15 @@ class BackupOperation(operations.Common):
         errors = sub.communicate()[1]
         return sub.returncode, errors.decode('utf-8', errors='replace').strip()
 
+    def createListsFolder(self):
+        """Creates the temporary folder for the package lists and disk information,
+        unless it exists. Returns its path."""
+        if self.listsPath is None:
+            path = os.path.join(tempfile.mkdtemp(prefix='fwbackups-lists-'), os.curdir, LISTS_FOLDER)
+            os.mkdir(path, 0o700)
+            self.listsPath = path
+        return self.listsPath
+
     def createPkgLists(self):
         """Create the pkg lists in tempdir. A list that could not be made has the
         reason in it. Returns their paths."""
@@ -487,6 +500,12 @@ class BackupOperation(operations.Common):
         problems = []
         listed = False
 
+        def create(name):
+            path = os.path.join(self.createListsFolder(), name)
+            fh = open(path, 'w', encoding='utf-8', opener=lambda path, flags: os.open(path, flags, 0o600))
+            pkgListFiles.append(path)
+            return path, fh
+
         def addProblem(fh, tool, reason):
             fh.write(_('fwbackups could not get this information from %s:') % tool + '\n\n' + reason + '\n')
             problems.append('%s: %s' % (tool, reason.splitlines()[0]))
@@ -498,9 +517,8 @@ class BackupOperation(operations.Common):
             if status != 0:
                 notFound = errors or notFound  # such as why the host can't be reached
                 continue
-            fd, path = tempfile.mkstemp(suffix='.txt', prefix='%s - Package list - tmp' % name)
-            pkgListFiles.append(path)
-            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            path, fh = create('%s - Package list.txt' % name)
+            with fh:
                 status, errors = self.runListCommand(command, fh)
                 size = os.path.getsize(path)
                 if status == 0 and size:
@@ -510,9 +528,7 @@ class BackupOperation(operations.Common):
                     fh.write('\n')
                 addProblem(fh, tool, errors or _('It printed no packages (exit status %s).') % status)
         if not pkgListFiles:
-            fd, path = tempfile.mkstemp(suffix='.txt', prefix='Package list - tmp')
-            pkgListFiles.append(path)
-            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            with create('Package list.txt')[1] as fh:
                 addProblem(fh, ', '.join(tool for tool, _name, _command in tools), notFound)
         for problem in problems:
             # Another package manager may be installed without being used for the system
@@ -521,8 +537,7 @@ class BackupOperation(operations.Common):
     def createDiskInfo(self):
         """Save the disk layout to files in a folder in tempdir. Returns their paths."""
         try:
-            self.diskInfoFolder = tempfile.mkdtemp(prefix='Disk Information - tmp')
-            paths, problems, saved = diskinfo.save(self.diskInfoFolder, self.environment)
+            paths, problems, saved = diskinfo.save(self.createListsFolder(), self.environment)
         except OSError as error:  # such as a full disk: the backup can do without
             paths, problems, saved = [], [str(error)], False
         if not saved:
@@ -588,8 +603,8 @@ class BackupOperation(operations.Common):
     def addListFilesToBackup(self, pkgListfiles, command, engine, paths):
         """Adds the pkglist and diskinfo to the backup"""
         self.ifCancel()
-        for file in pkgListfiles:
-            paths.append(file)
+        if pkgListfiles:
+            paths.append(self.listsPath)
 
     def deleteListFiles(self, pkgListfiles):
         """Delete the list files in the tempdir"""
@@ -599,8 +614,8 @@ class BackupOperation(operations.Common):
                 os.remove(file)
             except OSError as error:  # no reason to give up a finished backup
                 self.logger.logmsg('WARNING', _('Could not remove temporary file `%(a)s\': %(b)s') % {'a': file, 'b': error})
-        if self.diskInfoFolder:
-            shutil.rmtree(self.diskInfoFolder, ignore_errors=True)
+        if self.listsPath:
+            shutil.rmtree(self.listsPath.split('/./')[0], ignore_errors=True)
 
     def checkRemoteServer(self):
         """Checks if a connection to the remote server can be established"""
@@ -673,11 +688,23 @@ class BackupOperation(operations.Common):
     def tarArguments(self, paths):
         """Returns what to put after the tar command to add the paths, and the
         text to send to its stdin (or None)"""
-        if self.options['Recursive']:
+        def quote(paths):
             # This is a fancy way for getting "'one' 'two' 'three'"
-            return "'%s'" % "' '".join(fwbackups.escapeQuotes(path, 1) for path in paths), None
+            return "'%s'" % "' '".join(fwbackups.escapeQuotes(path, 1) for path in paths)
+
+        lists = ''
+        if self.listsPath in paths:
+            paths = [path for path in paths if path != self.listsPath]
+            # At the top of the archive, not under the path of the temporary folder.
+            # -C has no effect on the other paths, because they are absolute.
+            lists = "-C %s %s" % (quote([self.listsPath.split('/./')[0]]),
+                                  quote(os.path.join(LISTS_FOLDER, name) for name in sorted(os.listdir(self.listsPath))))
+            if not paths:
+                return lists, None
+        if self.options['Recursive']:
+            return (quote(paths) + ' ' + lists).strip(), None
         # The files in a folder may not all fit on a command line
-        return '--null -T -', '\0'.join(self.pathsToArchive(paths))
+        return ('--null -T - ' + lists).strip(), '\0'.join(self.pathsToArchive(paths))
 
     def runBackupCommand(self, command, path, stdin=None):
         """Runs a backup command in a shell and waits for it to finish, while
@@ -794,6 +821,14 @@ class BackupOperation(operations.Common):
                             break
                         self._current += 1
                         self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                        if path == self.listsPath:
+                            try:
+                                sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
+                                         attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]))
+                            except OSError as error:
+                                wasAnError = True
+                                self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                            continue
                         place = self.hostFiles.find(path)
                         if place is None:  # already reported by checkPaths()
                             if not self.hostFiles.hasSharedFolders(path):

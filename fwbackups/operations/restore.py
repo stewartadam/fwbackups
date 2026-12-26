@@ -26,6 +26,7 @@ from enum import Enum
 import fwbackups
 from fwbackups import config, diagnostics, filecopy, hostfiles, operations, sftp
 from fwbackups.i18n import _
+from fwbackups.operations.backup import LISTS_FOLDER
 
 
 class RestoreStatus(Enum):
@@ -95,16 +96,38 @@ class RestoreOperation(operations.Common):
         self.hostFiles = hostfiles.HostFiles()
         self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
 
+    def isListsFolder(self, path):
+        """Returns True if the backup is restored to / and path is the folder there
+        with the package lists and disk information. That is about the backup and
+        never was a folder of this computer. Most users can't write to / either."""
+        return os.path.basename(path) == LISTS_FOLDER and os.path.realpath(os.path.dirname(path)) == '/'
+
+    def checkPath(self, path):
+        """Called for each path before it is restored. Returns False to leave it
+        out, and raises a HidingError if it can't be restored."""
+        if self.isListsFolder(path):
+            self.logger.logmsg('INFO', _("Not restoring the folder `%s', because it is only for information. You can still open it in the backup.") % LISTS_FOLDER)
+            return False
+        self.hostFiles.checkWrite(path)
+        return True
+
     def restoreArchive(self):
         """Restores the local archive Source to Destination. Raises a
         CopyTreeError if files were left out."""
         errors = []
+        listsFolder = os.path.join(self.options['Destination'], LISTS_FOLDER)
+        skipped = []
 
         def cancelOrFilter(member, path):
             """Called for each member, before it is extracted"""
             self.ifCancel()
             member = extractionFilter(member, path)
             target = os.path.join(path, member.name)
+            if member.name.split('/')[0] == LISTS_FOLDER and self.isListsFolder(listsFolder):
+                if not skipped:
+                    self.checkPath(listsFolder)  # logs it, once for all of its files
+                skipped.append(target)
+                return None
             try:
                 self.hostFiles.checkWrite(target)
             except hostfiles.HidingError as error:
@@ -131,7 +154,7 @@ class RestoreOperation(operations.Common):
         attributeErrors = []
         try:
             filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors,
-                              checkCancel=self.ifCancel, checkPath=self.hostFiles.checkWrite)
+                              checkCancel=self.ifCancel, checkPath=self.checkPath)
         finally:
             self.logAttributeErrors(attributeErrors)
 
@@ -209,7 +232,7 @@ class RestoreOperation(operations.Common):
                 try:
                     attributeErrors = []
                     sftp.receive(sftpClient, self.options['RemoteSource'], self.options['Destination'], attributeErrors,
-                                 checkCancel=self.ifCancel, checkPath=self.hostFiles.checkWrite)
+                                 checkCancel=self.ifCancel, checkPath=self.checkPath)
                     self.logAttributeErrors(attributeErrors)
                     # This is used later to terminate the restore operation early
                     remoteSourceIsFolder = sftp.isFolder(sftpClient, self.options['RemoteSource'])

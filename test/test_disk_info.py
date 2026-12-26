@@ -183,7 +183,7 @@ class BackupTests(DiskInfoTestCase):
             operation = backup.SetBackupOperation(setPath)
             with mock.patch.object(operation.logger, 'logmsg', wraps=operation.logger.logmsg) as logmsg:
                 self.assertTrue(operation.start())  # also if there is no disk information
-        self.assertFalse(operation.diskInfoFolder and os.path.exists(operation.diskInfoFolder))
+        self.assertFalse(operation.listsPath and os.path.exists(operation.listsPath.split('/./')[0]))
         [path] = glob.glob(os.path.join(destination, 'Backup-diskinfo-*'))
         return path, [call.args for call in logmsg.call_args_list if 'disk information' in call.args[1]]
 
@@ -201,7 +201,7 @@ class BackupTests(DiskInfoTestCase):
         self.asUser(1000)
         self.fake('lsblk', LSBLK % '')
         path, messages = self.backUp('rsync')
-        files = glob.glob(path + '/**/Disk Information*/*', recursive=True)
+        files = glob.glob(path + '/Disk and Package Information (fwbackups)/*')
         self.assertCountEqual(map(os.path.basename, files), ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt'])
         self.assertEqual(messages, [])
 
