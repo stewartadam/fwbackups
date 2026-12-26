@@ -42,28 +42,9 @@ Use `Notes: none (specific reason)` when users won't notice the change. CI check
 
 Don't edit `ChangeLog` in a pull request. It is written from these notes when a release is made.
 
-## Making a releases
+## Making a release
 
-To release a new version, please:
-
-* Add `ChangeLog` entries [from the pull requests' notes](docs/contributing/release-notes.md#writing-the-changelog-for-a-release)
-* Update the version in `fwbackups/VERSION`, such as `1.2.3` or `1.2.3-beta.1`. fwbackups and the package read it from there
-* Add the release to `data/com.diffingo.fwbackups.metainfo.xml.in`, with `~` instead of `-` for a pre-release, such as `1.2.3~beta.1`. The tests check that the two match
-* Update version in `productnumber` in `docs/User_Guide/en_US/Book_Info.xml`
-* Update revision history in `docs/User_Guide/en_US/Revision_History.xml`
-* Update `Version` in `fwbackups.spec`, with `1.2.3~b1` for `1.2.3-beta.1`, and add a changelog entry. The tests check the version
-* Generate docs using publican (see `docs/README`)
-* Upload the HTML docs to `https://downloads.diffingo.com/fwbackups/docs/<version>-html/`, with the version exactly as in `fwbackups/VERSION`, because the Help menu opens that address. Upload them to `docs/html/` too, for the links that have no version
-
-Then run `uv build` in a clean checkout, which writes the source archive and the wheel to `dist/`.
-
-Once the release is tagged, update the [Flathub repository](https://github.com/flathub/com.diffingo.fwbackups) in one pull request:
-
-* Set the new `tag` and `commit` in its `com.diffingo.fwbackups.json`
-* Copy any changes to `finish-args` in this repository's `com.diffingo.fwbackups.json`
-* Run `./regen-deps.sh` there to update `python3-modules.json` from the release's `uv.lock`
-
-Flathub's bot may open a pull request that changes only the tag and commit. Don't merge it by itself if the permissions or dependencies changed too.
+A workflow keeps a pull request open that prepares the next release. Merging it makes a draft release on GitHub, and publishing the draft makes the release. See [Releases](docs/contributing/releases.md) for the steps, including those that are still done by hand.
 
 ## Translations
 

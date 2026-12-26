@@ -76,17 +76,19 @@ Pull requests from Dependabot and Weblate are exempt, because their descriptions
 
 To check a description before opening a pull request, run `python3 scripts/release_notes.py check description.md`.
 
-## Writing the ChangeLog for a release
+## The ChangeLog of a release
 
-With `gh` signed in and the tags fetched, run this on an up-to-date `main`:
+The [release workflow](releases.md) collects the notes of every pull request merged since the last release, and writes them to `ChangeLog` and the store listing in the pull request that prepares the next one. Polish the wording there: merge entries about the same thing and drop what users won't look for.
+
+To see the notes so far, with `gh` signed in and the tags fetched, run this on an up-to-date `main`:
 
 ```sh
 git fetch origin --tags
 python3 scripts/release_notes.py changelog
 ```
 
-It prints the notes of every pull request merged since the last tag as `ChangeLog` bullets, ordered by area. Use `--from` and `--to` to choose another range. Paste them under the heading of the new version and polish the wording: merge entries about the same thing and drop what users won't look for.
+It prints them as `ChangeLog` bullets, ordered by area. Use `--from` and `--to` to choose another range.
 
-Merged pull requests without valid notes, such as those from before this check existed, are listed as warnings and left out. If one matters, fix its description and run the command again. Changes pushed without a pull request, and Dependabot and Weblate updates, are not included.
+Merged pull requests without valid notes, such as those from before this check existed, are listed as warnings and left out. If one matters, fix its description, then run the command or the workflow again. Changes pushed without a pull request, and Dependabot and Weblate updates, are not included.
 
 A stacked pull request is included when the one below it is merged with a merge commit. Squashing the lower one drops the notes of those merged into it, so copy them over first.

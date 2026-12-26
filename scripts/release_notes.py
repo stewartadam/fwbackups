@@ -148,8 +148,11 @@ def selectPulls(pulls, commits):
                   key=lambda pull: pull['number'])
 
 
-def formatChangelog(pulls):
-    """Returns (text, warnings): the pull requests' notes as ChangeLog entries"""
+def collectEntries(pulls):
+    """
+    Returns (entries, warnings) from the notes of pull requests: a list of
+    (type, area, text, number), ordered by area, then by type.
+    """
     entries = []
     warnings = []
     for pull in pulls:
@@ -160,29 +163,38 @@ def formatChangelog(pulls):
         except NotesError as error:
             warnings.append(f'#{pull["number"]} ({pull["title"]}) is left out: {error}')
             continue
-        for kind, area, text in notes:
-            entries.append((AREAS.index(area), TYPES.index(kind), pull['number'], text))
+        entries += [(kind, area, text, pull['number']) for kind, area, text in notes]
     # Sorting is stable, so entries of one pull request keep their order.
-    entries.sort(key=lambda entry: entry[:3])
-    text = ''.join(textwrap.fill(f'{text.rstrip(".")} (#{number})', width=78,
+    entries.sort(key=lambda entry: (AREAS.index(entry[1]), TYPES.index(entry[0]), entry[3]))
+    return entries, warnings
+
+
+def formatEntries(entries):
+    """Returns entries from collectEntries as ChangeLog bullets"""
+    return ''.join(textwrap.fill(f'{text.rstrip(".")} (#{number})', width=78,
                                  initial_indent='    - ', subsequent_indent='      ',
                                  break_long_words=False, break_on_hyphens=False) + '\n'
-                   for _, _, number, text in entries)
-    return text, warnings
+                   for _, _, text, number in entries)
 
 
-def _run(*command):
+def formatChangelog(pulls):
+    """Returns (text, warnings): the pull requests' notes as ChangeLog entries"""
+    entries, warnings = collectEntries(pulls)
+    return formatEntries(entries), warnings
+
+
+def run(*command, stdin=None):
     """Runs a command and returns its output"""
-    return subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    return subprocess.run(command, check=True, input=stdin, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
-def _closedPulls(repository):
+def closedPulls(repository):
     """Returns every closed pull request of the repository"""
     pulls = []
     page = 1
     while True:
-        batch = json.loads(_run('gh', 'api', f'repos/{repository}/pulls'
-                                             f'?state=closed&per_page=100&page={page}'))
+        batch = json.loads(run('gh', 'api', f'repos/{repository}/pulls'
+                                            f'?state=closed&per_page=100&page={page}'))
         pulls += batch
         if len(batch) < 100:
             return pulls
@@ -219,9 +231,9 @@ def _checkCommand(args):
 def _changelogCommand(args):
     """Prints the ChangeLog entries for a range of commits"""
     # The tag of the release itself, if it is there already, is not the start.
-    start = args.start or _run('git', 'describe', '--tags', '--abbrev=0', f'{args.end}^')
-    commits = _run('git', 'rev-list', f'{start}..{args.end}').splitlines()
-    pulls = selectPulls(_closedPulls(args.repo), commits)
+    start = args.start or run('git', 'describe', '--tags', '--abbrev=0', f'{args.end}^')
+    commits = run('git', 'rev-list', f'{start}..{args.end}').splitlines()
+    pulls = selectPulls(closedPulls(args.repo), commits)
     text, warnings = formatChangelog(pulls)
     print(f'{len(pulls)} pull requests merged in {start}..{args.end}', file=sys.stderr)
     for warning in warnings:
