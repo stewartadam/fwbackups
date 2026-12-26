@@ -382,7 +382,8 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
 
     if not os.path.exists(dst):
         os.mkdir(dst)
-    receiveContents(src, dst, None)
+    # Also as a task: if it is cancelled in there, finish() waits for the others
+    tasks.add(None, receiveContents, src, dst, None)
     tasks.finish()
     if errors:
         raise DownloadError(sorted(errors))
