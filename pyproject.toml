@@ -14,6 +14,7 @@ keywords = [
 dependencies = [
     "asyncssh[bcrypt,ifaddr]>=2.25.0,<3",
     "PyGObject>=3.42.2,<4",
+    "backports.zstd>=1.0.0,<2; python_version < '3.14'",
 ]
 
 # The files in bin/ start the same functions from a source tree

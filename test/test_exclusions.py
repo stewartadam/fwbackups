@@ -21,7 +21,6 @@ Needs tar and rsync, but no network and no SSH server.
 """
 import os
 import shutil
-import tarfile
 import tempfile
 import unittest
 from unittest import mock
@@ -29,11 +28,14 @@ from unittest import mock
 from fwbackups import config
 from fwbackups import const as constants
 from fwbackups.operations import backup
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 SOURCE = os.path.join(SCRATCH, 'source')
 CANARY = os.path.join(SCRATCH, 'canary')
-ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2']
+ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2', 'tar.zst']
 FILES = {'keep.txt', 'a.log', 'sub/b.log', 'sub/c.txt', 'cache/d', '$HOME', "it's", 'say "hi"',
          'two words', '`touch canary`'}
 

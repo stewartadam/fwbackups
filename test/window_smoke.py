@@ -22,7 +22,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import GLib, Gtk
 
-from fwbackups import config, sftp, ui, widgets
+from fwbackups import capabilities, config, sftp, ui, widgets
 from fwbackups import const as constants
 from fwbackups.operations import Progress, Result, backup, restore
 
@@ -182,6 +182,7 @@ def unchangedSets():
             ('* * * * *', False, {'engine': 'tar.gz', **flipped}),
             ('0 23 * 2-5 1-3', False, {'engine': 'rsync', 'incremental': True, 'oldToKeep': 0}),
             ('0 0 * 1-2,11-12 0-1,5-7', False, {'engine': 'rsync', 'oldToKeep': 2, **remote}),
+            ('0 1 * 1 2', False, {'engine': 'tar.zst', 'oldToKeep': 1}),
             ('*/5 1,2 3 4 5', True, {'engine': 'tar.bz2', **advanced})):
         path = os.path.join(restored, 'case.conf')
         config.BackupSetConf(path, True).save([source, '/other'], dataclasses.replace(options, **changes),
@@ -393,6 +394,12 @@ def backUpOnce():
     buffer.set_text('')
     expect(advanced.wildcardWarning.get_visible(), False)
     app.ui.main3Options.compressCheck.set_active(True)
+    for available, warns in ((set(), True), (set(capabilities.Capability), False)):
+        with mock.patch.object(capabilities, 'detect', return_value=available):
+            app.ui.main3Options.compressCombo.set_active(2)
+        expect(app.ui.main3Options.zstdMissingLabel.get_visible(), warns)
+        app.ui.main3Options.compressCombo.set_active(0)
+        expect(app.ui.main3Options.zstdMissingLabel.get_visible(), False)
     app.ui.main3Options.compressCombo.set_active(1)
     app.ui.main3Options.sparseCheck.set_active(True)
     app.ui.main3Options.pkgListsToFileCheck.set_active(False)

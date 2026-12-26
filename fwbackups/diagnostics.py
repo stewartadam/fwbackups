@@ -58,6 +58,7 @@ ENGINE_TOOLS = {
     Engine.TAR: ['tar'],
     Engine.TAR_GZ: ['tar', 'gzip'],
     Engine.TAR_BZ2: ['tar', 'bzip2'],
+    Engine.TAR_ZST: ['tar', 'zstd'],
     Engine.RSYNC: ['rsync'],
 }
 VERSION_ARGUMENTS = {'bzip2': '--help'}

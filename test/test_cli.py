@@ -105,7 +105,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_runonce_engines(self):
         """fwbackups-runonce makes a backup, starting without any settings"""
-        for engine in ['tar', 'tar.gz', 'tar.bz2', 'copy', 'rsync']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst', 'copy', 'rsync']:
             with self.subTest(engine=engine):
                 for folder in [self.destination, os.path.join(self.home, '.fwbackups')]:
                     shutil.rmtree(folder, ignore_errors=True)

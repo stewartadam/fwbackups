@@ -33,6 +33,7 @@ class Capability(StrEnum):
     PACMAN = 'pacman'
     DPKG = 'dpkg'
     PIGZ = 'pigz'
+    ZSTD = 'zstd'
 
 
 class DetectionError(Exception):

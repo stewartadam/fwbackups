@@ -161,7 +161,7 @@ class ProbeTests(unittest.TestCase):
                 continue
             line = diagnostics.tool_versions(engine)
             for tool in tools:
-                self.assertIn(tool, line)
+                self.assertIn({'zstd': 'Zstandard'}.get(tool, tool), line)
         self.assertIn('asyncssh', diagnostics.tool_versions('no such engine', remote=True))
 
 

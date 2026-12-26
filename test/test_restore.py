@@ -24,13 +24,15 @@ import io
 import os
 import shutil
 import stat
-import tarfile
 import tempfile
 import unittest
 from unittest import mock
 
 from fwbackups import config, filecopy, fwlogger
 from fwbackups.operations import Result, restore
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 OLD = 1000000000  # 2001-09-09
 

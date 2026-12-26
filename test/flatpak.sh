@@ -140,14 +140,15 @@ until [ -e "$work/uploading" ]; do
     [ "$tries" -le 60 ] || { echo 'The first backup did not reach the server'; exit 1; }
     sleep 1
 done
-for engine in tar.gz rsync; do
+for engine in tar.gz tar.zst rsync; do
     backUpToServer "home-$engine" "$engine" "$work" || { echo "The $engine backup failed or is not complete"; exit 1; }
 done
 find "$cache" -name 'Incomplete-Backup-first-*' | grep . || { echo 'The archive of the first backup is not in the home folder'; exit 1; }
 # Only complete backups have names that start with Backup-
 tar tzf "$work/server/Backup-home-tar.gz-"*.tar.gz > "$work/names-tar.gz"
+tar --zstd -tf "$work/server/Backup-home-tar.zst-"*.tar.zst > "$work/names-tar.zst"
 (cd "$work/server/Backup-home-rsync-"* && find .) > "$work/names-rsync"
-for engine in tar.gz rsync; do
+for engine in tar.gz tar.zst rsync; do
     grep "${work#/}/documents/file$" "$work/names-$engine"
     grep -q "/cache/tmp" "$work/names-$engine"
     if grep 'Incomplete-Backup-first-' "$work/names-$engine"; then

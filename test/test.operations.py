@@ -148,7 +148,7 @@ times = config.SetTimes(entry="0 0 * 1 0")
 backupOptions = options
 
 for destType in ["remote (ssh)", "local"]:
-  for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+  for engine in ["rsync", "tar", "tar.gz", "tar.bz2", "tar.zst"]:
     print(_("*** Running %(a)s backup with engine %(b)s") % {'a': destType, 'b': engine})
     options["destinationType"] = destType
     options["engine"] = engine
@@ -175,7 +175,7 @@ options["remotePort"] = 22
 options["remoteUsername"] = username
 options["sourceType"] = config.SourceType.SET
 
-for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+for engine in ["rsync", "tar", "tar.gz", "tar.bz2", "tar.zst"]:
   setName = "backup-remote (ssh)-%s" % engine
   print(_("*** Running restore of remote test backup %s") % setName)
   SETPATH = os.path.join(TESTDIR, "%s.conf" % setName)
@@ -208,7 +208,7 @@ options["remotePort"] = 22
 options["remoteUsername"] = ''
 options["remoteSource"] = ''
 options["sourceType"] = config.SourceType.SET
-for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+for engine in ["rsync", "tar", "tar.gz", "tar.bz2", "tar.zst"]:
   setName = "backup-local-%s" % engine
   print(_("*** Running restore of local test backup %s") % setName)
   listing = os.listdir(DESTDIR_BACKUP)
@@ -260,7 +260,7 @@ options["remotePort"] = 22
 options["remoteUsername"] = ''
 options["remoteSource"] = ''
 for item in os.listdir(DESTDIR_BACKUP):
-  if not item.endswith('.tar') and  not item.endswith('.tar.gz') and not item.endswith('.tar.bz2'):
+  if not item.endswith('.tar') and  not item.endswith('.tar.gz') and not item.endswith('.tar.bz2') and not item.endswith('.tar.zst'):
     options["source"] = os.path.join(DESTDIR_BACKUP, item)
     options["sourceType"] = config.SourceType.LOCAL_FOLDER
     break
@@ -328,7 +328,7 @@ print('\n')
 
 # A backup with errors
 for destType in ["local", "remote (ssh)"]:
-  for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+  for engine in ["rsync", "tar", "tar.gz", "tar.bz2", "tar.zst"]:
     print(_("*** Running %(a)s backup of a missing path with engine %(b)s") % {'a': destType, 'b': engine})
     backupOptions["destinationType"] = destType
     backupOptions["engine"] = engine
@@ -372,7 +372,7 @@ interruptedFolder = os.path.join(remotefolder, "interrupted")
 backupOptions["destinationType"] = "remote (ssh)"
 backupOptions["remoteFolder"] = interruptedFolder
 backupOptions["oldToKeep"] = 0
-for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
+for engine in ["rsync", "tar", "tar.gz", "tar.bz2", "tar.zst"]:
   print(_("*** Running interrupted remote backups with engine %s") % engine)
   backupOptions["engine"] = engine
   setName = "backup-interrupted-%s" % engine

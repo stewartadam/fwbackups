@@ -27,7 +27,6 @@ import os
 import shutil
 import socket
 import stat
-import tarfile
 import tempfile
 import unittest
 from unittest import mock
@@ -37,6 +36,9 @@ import ssh_server
 from fwbackups import config, fwlogger
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 OLD = 1000000000  # 2001-09-09
 
@@ -205,6 +207,9 @@ class LocalTests(RoundTripTestCase):
     def test_tar_bz2(self):
         self.assertRoundTrip('tar.bz2')
 
+    def test_tar_zst(self):
+        self.assertRoundTrip('tar.zst')
+
 
 class SSHTests(LocalTests):
     remote = True
@@ -233,7 +238,7 @@ class FailedRestoreTests(RoundTripTestCase):
     def test_truncated_archive(self):
         with open(os.path.join(self.source, 'big'), 'wb') as fh:
             fh.write(os.urandom(100000))  # doesn't compress, so it is most of the archive
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             path = self.makeArchive(engine)
             os.truncate(path, os.path.getsize(path) // 2)
             for options in [{'sourceType': config.SourceType.SET, 'source': path}, {'sourceType': config.SourceType.LOCAL_ARCHIVE, 'source': path},
