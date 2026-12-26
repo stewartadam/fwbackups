@@ -24,16 +24,18 @@ import io
 import os
 import shutil
 import stat
+import sys
 import tarfile
 import tempfile
 import threading
+import time
 import unittest
 from typing import ClassVar
 from unittest import mock
 
 import ssh_server
 
-from fwbackups import config, fwlogger
+from fwbackups import config, fwlogger, sftp
 from fwbackups.operations import restore
 
 OLD = 1000000000  # 2001-09-09
@@ -328,6 +330,46 @@ class SSHRestoreTests(unittest.TestCase):
         secret = os.path.join(self.destination, 'home', 'docs')
         self.cancel(self.prepare(), lambda: os.path.isdir(secret))
         self.assertEqual(os.listdir(secret), [])
+
+    def test_cancel_is_logged_once(self):
+        """Although several files are being downloaded"""
+        for number in range(sftp.PARALLEL_TRANSFERS):
+            with open(os.path.join(self.remote, 'home', str(number)), 'w'):
+                pass
+        operation = self.prepare()
+        opened = threading.Barrier(sftp.PARALLEL_TRANSFERS, operation.cancelOperation)
+        with (mock.patch.object(sftp, 'receiveFile', lambda *args: (opened.wait(30), args[-1]())),
+              self.assertLogs(operation.logger, 'INFO') as logs):
+            self.assertRaises(SystemExit, operation.start)
+        self.assertEqual(sum('has been cancelled' in line for line in logs.output), 1, logs.output)
+
+    def test_cancel_waits_for_running_downloads(self):
+        """The connection is closed afterwards, so nothing may still use it"""
+        os.chmod(self.remote, 0o700)
+        for name in 'abc':
+            with open(os.path.join(self.remote, name), 'w'):
+                pass
+        started, cancelled = threading.Event(), threading.Event()
+        finished = []
+        operation = self.prepare()
+
+        def slowDownload(*_args):
+            started.set()
+            cancelled.wait(30)
+            time.sleep(0.2)
+            finished.append(True)
+
+        def cancelLater():
+            # Once a download runs, while the files of the backup are still being listed
+            if sys._getframe(2).f_code.co_name == 'receiveContents' and started.wait(1):
+                cancelled.set()
+                raise SystemExit
+
+        with (mock.patch.object(sftp, 'receiveFile', slowDownload),
+              mock.patch.object(operation, 'ifCancel', cancelLater)):
+            self.assertRaises(SystemExit, operation.start)
+            self.assertTrue(started.is_set())
+            self.assertTrue(finished)
 
     def test_cancel_while_the_server_is_slow(self):
         """The restore stops right away, not once the server answers"""

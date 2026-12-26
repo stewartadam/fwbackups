@@ -20,6 +20,7 @@ Functions for operations on remote computers
 import os
 import re
 import stat
+import threading
 
 from fwbackups import filecopy, sshclient
 from fwbackups.i18n import _
@@ -44,6 +45,121 @@ class DownloadError(IOError):
         self.errors = errors
 
 
+# How many files to transfer at once. Each small file takes several requests to
+# the server, one after the other, so most of the time is spent on waiting.
+PARALLEL_TRANSFERS = 32
+
+
+class _Step:
+    """Something to do once all its parts are done, such as removing a folder
+    after what is in it. It is a part of its parent, which can be None."""
+
+    def __init__(self, parent, function, args):
+        self.parent = parent
+        self.function = function
+        self.args = args
+        self.parts = 0
+
+
+class _Tasks:
+    """Runs functions in several threads. They can add more, and those run
+    first: then a folder is finished before the next one is listed, instead of
+    keeping the whole tree in memory."""
+
+    def __init__(self):
+        self._changed = threading.Condition()
+        self._waiting = []
+        self._running = 0
+        self._threads = 0
+        self._error = None
+
+    def step(self, parent, function, *args):
+        """Returns a step that runs function(*args) after its parts. Add at
+        least one with add()."""
+        if parent:
+            with self._changed:
+                parent.parts += 1
+        return _Step(parent, function, args)
+
+    def add(self, step, function, *args):
+        """Runs function(*args) as soon as possible, as a part of step unless
+        that is None"""
+        with self._changed:
+            if self._error:
+                return
+            if step:
+                step.parts += 1
+            self._waiting.append((step, function, args))
+            if self._threads < min(PARALLEL_TRANSFERS, self._running + len(self._waiting)):
+                self._threads += 1
+                threading.Thread(target=self._work, daemon=True).start()
+            self._changed.notify()
+
+    def finish(self):
+        """Waits until everything has run. If a function raises an error, what
+        didn't start yet is left out, and the error is raised here."""
+        with self._changed:
+            while self._threads:
+                self._changed.wait()
+            if self._error:
+                raise self._error
+
+    def _work(self):
+        while True:
+            with self._changed:
+                while not self._waiting:
+                    if not self._running:  # nobody is left to add something
+                        self._threads -= 1
+                        self._changed.notify_all()
+                        return
+                    self._changed.wait()
+                step, function, args = self._waiting.pop()
+                self._running += 1
+            try:
+                function(*args)
+                while step and self._isDone(step):
+                    step.function(*step.args)
+                    step = step.parent
+            except BaseException as error:
+                with self._changed:
+                    self._error = self._error or error
+                    self._waiting.clear()
+            with self._changed:
+                self._running -= 1
+                if not self._running:
+                    self._changed.notify_all()
+
+    def _isDone(self, step):
+        """Takes note that a part of step is done. Returns True if it was the
+        last one."""
+        with self._changed:
+            step.parts -= 1
+            return not step.parts
+
+
+def _raiseOnce(function):
+    """Returns a function that calls the given one until that raises an error,
+    and from then on only raises the same error. So when a transfer is cancelled,
+    that is logged once and not by each thread."""
+    lock = threading.Lock()
+    raised = []
+
+    def call():
+        with lock:
+            if not raised:
+                try:
+                    function()
+                except BaseException as error:
+                    raised.append(error)
+            if raised:
+                raise raised[0]
+
+    return call
+
+
+_statsLock = threading.Lock()
+
+
 def _upload(sftp, src, dst, stats=None):
     """Uploads the local file src to the remote path dst. Raises an IOError if the
     remote file is smaller than the local one afterwards. If stats is a
@@ -51,9 +167,11 @@ def _upload(sftp, src, dst, stats=None):
     'remoteBytes' entries."""
     attributes = sftp.put(src, dst)
     if stats is not None:
-        stats['files'] = stats.get('files', 0) + 1
-        stats['localBytes'] = stats.get('localBytes', 0) + os.path.getsize(src)
-        stats['remoteBytes'] = stats.get('remoteBytes', 0) + (attributes.st_size or 0)
+        size = os.path.getsize(src)
+        with _statsLock:
+            stats['files'] = stats.get('files', 0) + 1
+            stats['localBytes'] = stats.get('localBytes', 0) + size
+            stats['remoteBytes'] = stats.get('remoteBytes', 0) + (attributes.st_size or 0)
     return attributes
 
 
@@ -121,17 +239,26 @@ def remove(sftp, path):
 
 def rmtree(sftp, folder):
     """Remove folder on remote host recursively"""
-    mode = sftp.lstat(folder).st_mode
-    if mode & stat.S_IRWXU != stat.S_IRWXU:
-        # A backup of a read-only folder is read-only too: make it removable
-        sftp.chmod(folder, stat.S_IMODE(mode) | stat.S_IRWXU)
-    for name in sftp.listdir(folder):
-        fullpath = os.path.join(folder, name)
-        if isFolder(sftp, fullpath):
-            rmtree(sftp, fullpath)
+    tasks = _Tasks()
+
+    def removeFolder(folder, step):
+        mode = sftp.lstat(folder).st_mode
+        if mode & stat.S_IRWXU != stat.S_IRWXU:
+            # A backup of a read-only folder is read-only too: make it removable
+            sftp.chmod(folder, stat.S_IMODE(mode) | stat.S_IRWXU)
+        for name in sftp.listdir(folder):
+            tasks.add(step, removeItem, os.path.join(folder, name), step)
+
+    def removeItem(path, parent):
+        if isFolder(sftp, path):
+            step = tasks.step(parent, sftp.rmdir, path)
+            tasks.add(step, removeFolder, path, step)
         else:
-            sftp.remove(fullpath)
-    sftp.rmdir(folder)
+            sftp.remove(path)
+
+    step = tasks.step(None, sftp.rmdir, folder)
+    tasks.add(step, removeFolder, folder, step)
+    tasks.finish()
 
 
 def receive(sftp, src, dst, attributeErrors=None, checkCancel=None, checkPath=None):
@@ -205,49 +332,61 @@ def receiveFolder(sftp, src, dst, attributeErrors=None, checkCancel=None, checkP
        it can be any folder that the user chose. See receive() for
        attributeErrors, checkCancel and checkPath."""
     errors = []
-    if not os.path.exists(dst):
-        os.mkdir(dst)
-    for name in sftp.listdir(src):
-        if checkCancel is not None:
-            checkCancel()
-        if name in ('', os.curdir, os.pardir) or '/' in name or os.sep in name:
-            # Not a name that a folder can contain. A malicious server could use
-            # one like `../name' to write outside of the folder to restore to.
-            errors.append(_("The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It was not restored.") % {
-                'name': name, 'folder': src})
-            continue
-        src_abs = os.path.join(src, name)
-        dst_abs = os.path.join(dst, name)
+    tasks = _Tasks()
+    if checkCancel is not None:
+        checkCancel = _raiseOnce(checkCancel)
+
+    def attempt(src, dst, function, *args):
         try:
-            if checkPath is not None and checkPath(dst_abs) is False:
-                continue
-            mode = sftp.lstat(src_abs).st_mode
-            if stat.S_ISLNK(mode):
-                filecopy.symlink(os.fsdecode(sftp.readlink(src_abs)), dst_abs)
-                continue
-            if os.path.islink(dst_abs):
-                # Such as from restoring an older backup. Replace the link: what
-                # it points to can be outside of the folder to restore to.
-                os.remove(dst_abs)
-            if stat.S_ISDIR(mode):
-                if os.path.exists(dst_abs):
-                    filecopy.makePrivate(dst_abs, mode)
-                else:
-                    os.mkdir(dst_abs, 0o700)
-                try:
-                    receiveFolder(sftp, src_abs, dst_abs, attributeErrors, checkCancel, checkPath)
-                except DownloadError as error:
-                    errors += error.errors
-                # Only now: adding files changes the date, and isn't possible if
-                # the folder is read-only
-                _receiveAttributes(sftp, src_abs, dst_abs, attributeErrors)
-            else:
-                receiveFile(sftp, src_abs, dst_abs, attributeErrors, mode, checkCancel)
+            function(src, dst, *args)
         except OSError as reason:
             # carry on with the rest
-            errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
+            errors.append('%s --> %s: %s' % (src, dst, reason))
+
+    def receiveContents(src, dst, step):
+        for name in sftp.listdir(src):
+            if checkCancel is not None:
+                checkCancel()
+            if name in ('', os.curdir, os.pardir) or '/' in name or os.sep in name:
+                # Not a name that a folder can contain. A malicious server could use
+                # one like `../name' to write outside of the folder to restore to.
+                errors.append(_("The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It was not restored.") % {
+                    'name': name, 'folder': src})
+                continue
+            tasks.add(step, attempt, os.path.join(src, name), os.path.join(dst, name), receiveItem, step)
+
+    def receiveItem(src, dst, parent):
+        if checkCancel is not None:
+            checkCancel()
+        if checkPath is not None and checkPath(dst) is False:
+            return
+        mode = sftp.lstat(src).st_mode
+        if stat.S_ISLNK(mode):
+            filecopy.symlink(os.fsdecode(sftp.readlink(src)), dst)
+            return
+        if os.path.islink(dst):
+            # Such as from restoring an older backup. Replace the link: what
+            # it points to can be outside of the folder to restore to.
+            os.remove(dst)
+        if stat.S_ISDIR(mode):
+            if os.path.exists(dst):
+                filecopy.makePrivate(dst, mode)
+            else:
+                os.mkdir(dst, 0o700)
+            # The attributes come last: adding files changes the date, and isn't
+            # possible if the folder is read-only
+            step = tasks.step(parent, _receiveAttributes, sftp, src, dst, attributeErrors)
+            tasks.add(step, attempt, src, dst, receiveContents, step)
+        else:
+            receiveFile(sftp, src, dst, attributeErrors, mode, checkCancel)
+
+    if not os.path.exists(dst):
+        os.mkdir(dst)
+    # Also as a task: if it is cancelled in there, finish() waits for the others
+    tasks.add(None, receiveContents, src, dst, None)
+    tasks.finish()
     if errors:
-        raise DownloadError(errors)
+        raise DownloadError(sorted(errors))
     return True
 
 
@@ -431,53 +570,50 @@ def putFolder(sftp, src, dst, symlinks=False, excludes=(), stats=None, hidden=Tr
     the end. See put(), but excludes are Exclude objects."""
     if _isExcluded(src, symlinks, excludes):
         return
+    # Unless device is None, a folder on another device is created, but its
+    # contents are left out
     device = os.stat(src).st_dev if singleFilesystem else None
-    errors = _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, device, checkPath)
-    if errors:
-        raise UploadError(errors)
-
-
-def _putFolder(sftp, src, dst, symlinks, excludes, stats, hidden, recursive, attributes, device, checkPath):
-    """Does the work of putFolder(). Returns a list of error messages, one for
-    each file or folder that could not be uploaded. Unless device is None, a
-    folder on another device is created, but its contents are left out."""
     errors = []
-    dst = os.path.join(dst, os.path.basename(src))
-    try:
+    tasks = _Tasks()
+
+    def putContents(src, dst):
         if not exists(sftp, dst):
             sftp.mkdir(dst)
         if attributes is not None:
             attributes.addFolder(src, dst)
         if device is not None and os.stat(src).st_dev != device:
-            return []
-        items = os.listdir(src)
-    except OSError as reason:
-        return ['%s --> %s: %s' % (src, dst, reason)]
-    for item in items:
-        # make absolute paths
-        src_abs = os.path.join(src, item)
-        dst_abs = os.path.join(dst, item)
-        if (not hidden and item.startswith('.')) or _isExcluded(src_abs, symlinks, excludes):
-            continue
+            return
+        for item in os.listdir(src):
+            if hidden or not item.startswith('.'):
+                tasks.add(None, attempt, os.path.join(src, item), os.path.join(dst, item), putItem)
+
+    def putItem(src, dst):
+        if _isExcluded(src, symlinks, excludes):
+            return
+        if checkPath is not None and (recursive or not os.path.isdir(src)):
+            checkPath(src)
+        # at this point, excludes have been handled and we're ready to copy.
+        if symlinks and os.path.islink(src):
+            sftp.symlink(os.readlink(src), dst)
+        elif os.path.isdir(src):
+            if recursive:
+                putContents(src, dst)
+        elif os.path.isfile(src):
+            _uploadWithAttributes(sftp, src, dst, stats, attributes)
+        else:
+            print(_('`%s\' is not a file, folder or link! Skipping.') % src)
+
+    def attempt(src, dst, function):
         try:
-            if checkPath is not None and (recursive or not os.path.isdir(src_abs)):
-                checkPath(src_abs)
-            # at this point, excludes have been handled and we're ready to copy.
-            if symlinks and os.path.islink(src_abs):
-                linkto = os.readlink(src_abs)
-                sftp.symlink(linkto, dst_abs)
-            elif os.path.isdir(src_abs):
-                if recursive:
-                    # run this again in the subfolder, uploading to the parent folder
-                    errors += _putFolder(sftp, src_abs, os.path.dirname(dst_abs), symlinks, excludes, stats, hidden, recursive, attributes, device, checkPath)
-            elif os.path.isfile(src_abs):
-                _uploadWithAttributes(sftp, src_abs, dst_abs, stats, attributes)
-            else:
-                print(_('`%s\' is not a file, folder or link! Skipping.') % src_abs)
+            function(src, dst)
         except OSError as reason:
             # don't halt the entire copy, just print the errors at the end
-            errors.append('%s --> %s: %s' % (src_abs, dst_abs, reason))
-    return errors
+            errors.append('%s --> %s: %s' % (src, dst, reason))
+
+    tasks.add(None, attempt, src, os.path.join(dst, os.path.basename(src)), putContents)
+    tasks.finish()
+    if errors:
+        raise UploadError(sorted(errors))
 
 
 def testConnection(host, username, password, port, path):
