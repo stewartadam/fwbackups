@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:16+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/hr/>\n"
@@ -51,25 +51,32 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups sprema kopije vaših dokumenata, jednokratno ili prema rasporedu, "
+"te ih vraća kada vam zatrebaju."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Spremajte sigurnosne kopije na svom računalu, na drugom disku ili na "
+"udaljenom poslužitelju putem SSH-a"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Birajte između izravne kopije datoteka i arhive, uz mogućnost kompresije"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopirajte samo datoteke koje su se promijenile (inkrementalna sigurnosna "
+"kopija) uz izravno kopiranje"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Postavite više sigurnosnih kopija, svaku s vlastitim rasporedom"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -488,7 +495,7 @@ msgstr "%(type)s datotečni sustav, %(free)s slobodno od %(total)s"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "Verzija SSH poslužitelja: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
@@ -1077,6 +1084,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Mapa `%s' se ne vraća, jer služi samo za informaciju. I dalje je možete "
+"otvoriti u sigurnosnoj kopiji."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1264,13 +1273,15 @@ msgstr "fwbackups radi"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Na poslužitelj je stiglo samo %(a)s od %(b)s bajtova"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Ključ poslužitelja ne odgovara onom u vašoj datoteci known_hosts. Netko se "
+"možda lažno predstavlja kao poslužitelj, ili je ponovno instaliran."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
