@@ -187,7 +187,7 @@ class PackageListTests(unittest.TestCase):
                         self.assertEqual(fh.read(), 'a-package\n')
                     self.assertEqual(sorted(os.listdir(path + source)), ['file', 'folder'] if recursive else ['file'])
                     self.assertFalse(os.path.exists(path + temporary))
-                    self.assertEqual(os.listdir(temporary), [])
+                    self.assertEqual(os.listdir(os.path.join(temporary, backup.OWN_TEMP_NAME)), [])
 
 
 if __name__ == '__main__':

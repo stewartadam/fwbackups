@@ -17,6 +17,7 @@
 """
 This file contains the logic for the backup operation
 """
+import errno
 import fcntl
 import functools
 import os
@@ -65,6 +66,9 @@ PARTIAL_PREFIX = 'Partial-'  # ran to the end, but with errors
 LISTS_FOLDER = 'Disk and Package Information (fwbackups)'
 # For large temporary files: unlike /tmp, it is normally on disk
 LARGE_TEMP_FOLDER = '/var/tmp'
+# All temporary files are in a folder with this name, so that backups can leave it
+# out. The user ID is there because users share folders such as /var/tmp.
+OWN_TEMP_NAME = 'com.diffingo.fwbackups-%i' % constants.UID
 
 # Shared by all running one-time backups. The names of the locks of sets start
 # with a dot, so this isn't one of them.
@@ -116,6 +120,26 @@ def lockIfUnused(path):
         return None
 
 
+def isOwnFolder(path):
+    """Returns True if path is a folder that no other user could have put there,
+    such as in /var/tmp, to read or replace what is written to it. Raises an
+    OSError if it doesn't exist."""
+    info = os.lstat(path)
+    return stat.S_ISDIR(info.st_mode) and info.st_uid in (constants.UID, 0)
+
+
+def createOwnTempFolder(folder):
+    """Creates the folder for the temporary files of fwbackups in folder, unless
+    it exists. Returns its path. Raises an OSError if it can't be used."""
+    path = os.path.join(folder, OWN_TEMP_NAME)
+    try:
+        os.mkdir(path, 0o700)
+    except FileExistsError:
+        if not isOwnFolder(path):
+            raise PermissionError(errno.EPERM, _('It is not a folder, or it belongs to another user'), path) from None
+    return path
+
+
 def removeLeftoverArchives(logger):
     """Removes the archives that backups to a server left in the temporary
     folder when they were cut off, for example by a crash. Leaves those of
@@ -123,9 +147,13 @@ def removeLeftoverArchives(logger):
     # Backups that cron started may use another folder than this process, because
     # it depends on the environment
     folders = [BackupOperation(logger).getStagingFolder(), tempfile.gettempdir(), LARGE_TEMP_FOLDER]
-    for folder in dict.fromkeys(folders):
+    for folder in dict.fromkeys(os.path.join(folder, OWN_TEMP_NAME) for folder in folders):
         try:
+            if not isOwnFolder(folder):
+                continue
             names = os.listdir(folder)
+        except FileNotFoundError:
+            continue
         except OSError as error:
             logger.logmsg('DEBUG', _('Could not look for leftover archives in `%(folder)s\': %(error)s') % {'folder': folder, 'error': error})
             continue
@@ -241,6 +269,7 @@ class BackupOperation(operations.Common):
             return True
         folder = os.path.dirname(self.workDest)
         if self.usesStagingFolder():
+            folder = self.getStagingFolder()
             message = _("The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. Choose another one in the preferences, such as a folder in your home folder.")
         else:
             message = _("The destination `%s' can't be used, because it is only visible inside the Flatpak. Choose another one, such as a folder in your home folder.")
@@ -385,7 +414,7 @@ class BackupOperation(operations.Common):
 
     def getStagingFolder(self):
         """Returns the local temporary folder where archives are built before
-        they are uploaded to a remote host."""
+        they are uploaded to a remote host. They are in OWN_TEMP_NAME in there."""
         prefs = config.PrefsConf(create=True)
         folder = prefs.get('Preferences', 'TempDir')
         if folder:
@@ -399,6 +428,25 @@ class BackupOperation(operations.Common):
                 os.path.isdir(LARGE_TEMP_FOLDER) and os.access(LARGE_TEMP_FOLDER, os.R_OK | os.W_OK | os.X_OK):
             return LARGE_TEMP_FOLDER
         return folder
+
+    def ownTempPatterns(self):
+        """Returns patterns to exclude the folders with temporary files of fwbackups:
+        those of this backup, and of others that run at the same time"""
+        folders = set()
+        for tempFolder in {self.getStagingFolder(), tempfile.gettempdir()}:
+            folder = os.path.join(os.path.abspath(tempFolder), OWN_TEMP_NAME)
+            folders.add(folder)
+            # The set may reach it by another path, such as /home if that is a link to
+            # /var/home. tar and rsync compare the path as it is in the set.
+            realFolder = os.path.realpath(folder)
+            for path in self.config.getPaths():
+                realPath = os.path.realpath(path)
+                if os.path.commonpath([realPath, realFolder]) == realPath:
+                    folders.add(os.path.normpath(os.path.join(path, os.path.relpath(realFolder, realPath))))
+        # For rsync, a backslash only escapes if there is a wildcard in the pattern
+        return [re.sub(r'[\\*?\[]', r'\\\g<0>', folder)
+                if self.options['Engine'] != 'rsync' or re.search(r'[*?\[]', folder) else folder
+                for folder in sorted(folders)]
 
     def logDestinationDiagnostics(self):
         """Logs the filesystem type and free space of where the backup will be
@@ -477,7 +525,7 @@ class BackupOperation(operations.Common):
         """Creates the temporary folder for the package lists and disk information,
         unless it exists. Returns its path."""
         if self.listsPath is None:
-            path = os.path.join(tempfile.mkdtemp(prefix='fwbackups-lists-'), os.curdir, LISTS_FOLDER)
+            path = os.path.join(tempfile.mkdtemp(prefix='lists-', dir=createOwnTempFolder(tempfile.gettempdir())), os.curdir, LISTS_FOLDER)
             os.mkdir(path, 0o700)
             self.listsPath = path
         return self.listsPath
@@ -550,7 +598,7 @@ class BackupOperation(operations.Common):
         """Parse options to retrieve the correct command"""
         self.options = self.getOptions(self.config)
         if self.options['DestinationType'] == 'remote (ssh)':
-            self.workDest = os.path.join(self.getStagingFolder(), os.path.basename(self.incompletePath(self.dest)))
+            self.workDest = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME, os.path.basename(self.incompletePath(self.dest)))
         if self.options['Engine'] == 'rsync':
             # Always with -r: without it, rsync skips folders altogether. If
             # subfolders are not wanted, backupPaths() excludes them.
@@ -567,6 +615,9 @@ class BackupOperation(operations.Common):
                 command += ' -L'
             else:
                 command += ' -l'
+            for pattern in self.ownTempPatterns():
+                # Unlike --exclude, this lets --del remove what an earlier version copied
+                command += ' ' + shlex.quote('--filter=hide ' + pattern)
         elif self.options['Engine'] == 'tar':
             command = "tar rf '%s'" % fwbackups.escapeQuotes(self.workDest, 1)
         elif self.options['Engine'] == 'tar.gz':
@@ -590,10 +641,8 @@ class BackupOperation(operations.Common):
                     self.logger.logmsg('ERROR', _('Do not cross filesystem boundaries was enabled, but MacOS tar does not support this. Disable this option in your backup configuration and try again.'))
                     raise ValueError
                 command += ' --one-file-system'
-            if self.usesStagingFolder():
-                # It may be in a folder that is backed up. tar only leaves out its own
-                # archive when it doesn't compress it.
-                command += ' ' + shlex.quote('--exclude=' + re.sub(r'[\\*?\[]', r'\\\g<0>', self.workDest))
+            for pattern in self.ownTempPatterns():
+                command += ' ' + shlex.quote('--exclude=' + pattern)
         # The command runs in a shell, but only tar or rsync may interpret the patterns
         for pattern in parseExcludes(self.options['Excludes']):
             command += ' ' + shlex.quote('--exclude=' + pattern)
@@ -773,6 +822,12 @@ class BackupOperation(operations.Common):
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
         self.commandStatuses = []
+        if self.usesStagingFolder():
+            try:
+                createOwnTempFolder(self.getStagingFolder())
+            except OSError as error:
+                self.logger.logmsg('ERROR', _("The temporary folder `%(folder)s' can't be used: %(error)s") % {'folder': self.getStagingFolder(), 'error': error})
+                return False
         # An rsync backup to a server doesn't write anything on this computer
         created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
             self.createPrivateLocal()
@@ -808,7 +863,7 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
                 uploaded = {}
                 remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
-                excludes = parseExcludes(self.options['Excludes'])
+                excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
                 attributes = sftp.AttributeCopier(sftpClient)
                 checkPath = functools.partial(self.hostFiles.checkRead, followLinks=self.options['FollowLinks'])
                 self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
@@ -1241,8 +1296,9 @@ class SetBackupOperation(BackupOperation):
         """Makes room for the new backup. Partial backups that have to go in any
         case are removed now; full ones have to wait, see finishBackup()"""
         if self.options['DestinationType'] == 'remote (ssh)':
-            staging = self.getStagingFolder()
-            self.removeLocal(self.findLeftovers(os.listdir(staging)), staging)
+            staging = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME)
+            if os.path.exists(staging) and isOwnFolder(staging):
+                self.removeLocal(self.findLeftovers(os.listdir(staging)), staging)
         listing = self.listDestination()
         self.removeBackups(self.findLeftovers(listing))
         # A backup from this same minute isn't an old one: it gets replaced

@@ -85,8 +85,9 @@ home = os.environ['HOME']
 with open(home + '/port') as fh:
     port = int(fh.read())
 conf = config.BackupSetConf(os.path.join(constants.SETLOC, 'server.conf'), create=True)
-conf.save([home + '/documents'],
-          {**conf.getOptions(), 'Engine': 'tar.gz', 'PkgListsToFile': 0, 'DestinationType': 'remote (ssh)',
+# With the folder that the archive is made in, which has to be left out
+conf.save([home + '/documents', home + '/.var/app/com.diffingo.fwbackups/cache/tmp'],
+          {**conf.getOptions(), 'Engine': 'tar.gz', 'PkgListsToFile': 0, 'BackupHidden': 1, 'DestinationType': 'remote (ssh)',
            'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user',
            'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': home + '/server'},
           {'Custom': False, 'Entry': '0 0 * * *'})
@@ -95,6 +96,12 @@ PYTHON
 )
 env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
 tar xzOf "$work/server/Backup-server-"*.tar.gz "${work#/}/documents/file" | grep -x content
+tar tzf "$work/server/Backup-server-"*.tar.gz > "$work/names"
+grep "/cache/tmp/" "$work/names"
+if grep com.diffingo.fwbackups- "$work/names"; then
+    echo 'The backup includes temporary files of fwbackups'
+    exit 1
+fi
 
 echo '== The tests of backups and restores'
 # The other tests replace programs that run on the host, or need rsync in the sandbox
