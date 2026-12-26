@@ -25,7 +25,9 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
+from fwbackups.operations import restore
 from fwbackups.ui.onetime import OneTimePage
+from fwbackups.ui.restore import RestoreWindow
 
 
 def setUpModule():
@@ -49,13 +51,19 @@ class LoggedErrorTests(unittest.TestCase):
         page.saveConfiguration = mock.Mock()
         page.startBackup()
 
+    @staticmethod
+    def startRestore(app):
+        window = RestoreWindow(app)
+        window.progress = mock.Mock()
+        window.startRestore()
+
     def test_errors(self):
         crashing = mock.MagicMock()
         crashing.start.side_effect = ValueError('broken')
         crashing.getProgress.return_value = [0, 0, 0, '']
         for operation in ((ui.backup, 'SetBackupOperation', ui.fwbackupsApp.startSetBackup),
                           (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
-                          (ui.restore, 'RestoreOperation', ui.fwbackupsApp.startRestore)):
+                          (restore, 'RestoreOperation', self.startRestore)):
             for case, behaviour in (('cannot start', {'side_effect': ValueError('broken')}),
                                     ('crashes', {'return_value': crashing})):
                 with self.subTest(operation=operation[1], case=case):
