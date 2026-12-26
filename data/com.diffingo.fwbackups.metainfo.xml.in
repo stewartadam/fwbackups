@@ -46,6 +46,14 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-26" version="1.44.1">
+      <description translate="no">
+        <ul>
+          <li>In the Flatpak, "Direct copy" backups of the home folder to a remote host leave out installed Flatpak apps instead of being saved as partial. The data of the apps is still included.</li>
+          <li>The restore and bug report windows no longer open too wide.</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-26" version="1.44.0">
       <description translate="no">
         <p>This release makes backups and restores more reliable, and fixes two kinds of security problems:</p>

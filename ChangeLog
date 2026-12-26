@@ -1,5 +1,14 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
+|| Version 1.44.1 changes ||
+  * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
+    - In the Flatpak, "Direct copy" backups of the home folder to a remote host
+      leave out installed Flatpak apps (~/.local/share/flatpak) instead of
+      being saved as partial. The data of the apps is still included (#187)
+    - The restore and bug report windows no longer open too wide, and GTK no
+      longer logs warnings about their size (#176)
+    - Quitting no longer prints a warning about a timer (#177)
+
 || Version 1.44.0 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     Changes that may need your attention:
