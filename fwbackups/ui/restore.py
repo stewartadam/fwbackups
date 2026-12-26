@@ -18,7 +18,6 @@
 The restore window
 """
 import os
-import socket
 import time
 
 from gi.repository import Gtk
@@ -124,23 +123,11 @@ class RestoreWindow(Page):
             # Check return value
             if isinstance(thread.retval, list):
                 listing = thread.retval
-            elif type(thread.exception) in [IOError, OSError]:
+            elif isinstance(thread.exception, FileNotFoundError):
                 self.app.displayInfo(self.ui.restore, _("Previous backups could not be found"),
                                  _("The destination folder for set '%s' was not found.") % setName)
-            elif isinstance(thread.exception, sftp.AuthenticationError):
-                self.app.displayInfo(self.ui.restore, _("Authentication failed"),
-                                 _("fwbackups was unable to authenticate on the remote server. Please verify the username and password for set '%s' and try again.") % setName)
-            elif isinstance(thread.exception, socket.timeout):
-                self.app.displayInfo(self.ui.restore, _("Remote server is not responding"),
-                                 _("Please verify your settings and try again."))
-            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
-                self.app.displayInfo(self.ui.restore, _("Connection failed"),
-                                 _("A connection to the server could not be established:\nError %(a)s: %(b)s\nPlease verify your settings and try again.") % {'a': type(thread.exception), 'b': str(thread.exception)})
-            elif isinstance(thread.exception, sftp.SSHError):
-                self.app.displayInfo(self.ui.restore, _("Connection failed"),
-                                 _("A connection to the server could not be established because an error occurred: %s\nPlease verify your settings and try again.") % str(thread.exception))
             else:
-                self.app.displayInfo(self.ui.restore, _('Unexpected error'), thread.traceback)
+                self.app.displayInfo(self.ui.restore, *sftp.describeError(thread.exception, setConfig.get('Options', 'RemoteHost')))
             # Restore sensitivity to the widgets
             self.ui.restore1SourceTypeCombobox.set_sensitive(True)
             self.ui.restore1SetDateCombobox.set_sensitive(True)

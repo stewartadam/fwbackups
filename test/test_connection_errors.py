@@ -19,16 +19,33 @@ Tests that an error in a thread reaches the code that reports it.
 
 Needs GTK 4 and libadwaita, but no display and no SSH server.
 """
+import base64
 import os
 import socket
 import unittest
 from unittest import mock
+
+import ssh_server
 
 import fwbackups
 from fwbackups import config, sftp, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
 from fwbackups.ui.restore import RestoreWindow
+
+
+def listBackups(options, folder='/backups'):
+    """Chooses a set with these options in the restore window. Returns the stand-in for the app."""
+    path = os.path.join(constants.SETLOC, 'docs.conf')
+    if os.path.exists(path):
+        os.remove(path)
+    conf = config.BackupSetConf(path, create=True)
+    conf.save(['/etc'], {**conf.getOptions(), 'DestinationType': 'remote (ssh)', 'RemoteFolder': folder, **options,
+                         'RemotePassword': base64.b64encode(options['RemotePassword'].encode()).decode('ascii')},
+              {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+    app = mock.MagicMock()
+    RestoreWindow(app)._populateDates('docs')
+    return app
 
 
 class PickyError(Exception):
@@ -49,6 +66,21 @@ class ThreadErrorTests(unittest.TestCase):
                 self.assertIn(str(error), thread.traceback)
 
 
+class MessageTests(unittest.TestCase):
+    def test_each_kind_of_error(self):
+        for error, title, reason in [
+                (sftp.AuthenticationError('denied'), 'Authentication failed', 'verify the username'),
+                (TimeoutError('timed out'), "The server 'nas' is not responding", 'verify your settings'),
+                (socket.gaierror(-2, 'Name or service not known'), "A connection to 'nas' could not be established", 'Name or service not known'),
+                (sftp.SSHError('Protocol error.'), "A connection to 'nas' could not be established", 'Error: Protocol error. Please'),
+                (OSError(), "A connection to 'nas' could not be established", 'Error: OSError. Please'),
+                (ValueError('odd'), 'Unexpected error', 'ValueError: odd')]:
+            with self.subTest(error=error):
+                found = sftp.describeError(error, 'nas')
+                self.assertEqual(found[0], title)
+                self.assertIn(reason, found[1])
+
+
 class UnreachableServerTests(unittest.TestCase):
     """Nothing listens on the port: neither the folder nor the settings of the
     set are to blame, so the message must be about the connection."""
@@ -64,7 +96,7 @@ class UnreachableServerTests(unittest.TestCase):
     def assertConnectionError(self, logger):
         errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn('A connection to the server could not be established', errors[0])
+        self.assertIn("A connection to '127.0.0.1' could not be established", errors[0])
 
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)
@@ -102,7 +134,7 @@ class TimeoutTests(unittest.TestCase):
     def assertTimeout(self, logger):
         errors = [call.args[1] for call in logger.logmsg.call_args_list if call.args[0] == 'ERROR']
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn('has timed out', errors[0])
+        self.assertIn("The server 'nas' is not responding", errors[0])
 
     def test_backup(self):
         operation = backup.BackupOperation.__new__(backup.BackupOperation)
@@ -125,17 +157,21 @@ class TimeoutTests(unittest.TestCase):
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
 
     def test_list_of_backups_in_the_restore_window(self):
-        path = os.path.join(constants.SETLOC, 'docs.conf')
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
-                   'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'tar',
-                   'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
-                   'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '/backups', 'Sparse': 0,
-                   'SingleFilesystem': 0, **self.options, 'RemotePassword': 'cGFzc3dvcmQ='}
-        config.BackupSetConf(path, create=True).save(['/etc'], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
-        app = mock.MagicMock()
-        RestoreWindow(app)._populateDates('docs')
+        app = listBackups(self.options)
         app.displayInfo.assert_called_once()
         self.assertIn('is not responding', app.displayInfo.call_args.args[1])
+
+
+class MissingFolderTests(unittest.TestCase):
+    """The connection works, so the message must be about the folder"""
+
+    def test_list_of_backups_in_the_restore_window(self):
+        server = ssh_server.Server()
+        self.addCleanup(server.close)
+        app = listBackups({'RemoteHost': '127.0.0.1', 'RemotePort': server.port, 'RemoteUsername': 'user',
+                           'RemotePassword': 'secret'}, '/missing')
+        app.displayInfo.assert_called_once()
+        self.assertEqual(app.displayInfo.call_args.args[1], 'Previous backups could not be found')
 
 
 if __name__ == '__main__':

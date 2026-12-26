@@ -224,6 +224,13 @@ class BackupOperation(operations.Common):
         folder, name = os.path.split(path)
         return os.path.join(folder, INCOMPLETE_PREFIX + name)
 
+    def setName(self, name, date):
+        """Decides what the backup is called, now and once it is finished"""
+        self.dest = os.path.join(self.options['Destination'], '%s-%s-%s' % (BACKUP_NAME, name, date))
+        if self.options['Engine'] != 'rsync':  # then it is a file, not a folder
+            self.dest += '.' + self.options['Engine']
+        self.workDest = self.incompletePath(self.dest)
+
     def releaseLock(self):
         """Undoes acquireLock()"""
         if self.lockFile is not None:
@@ -591,7 +598,6 @@ class BackupOperation(operations.Common):
     def parseCommand(self):
         """Returns the command for the engine and options of this backup, as a
         list of arguments. The paths to back up still have to be added."""
-        self.options = self.getOptions(self.config)
         if self.destination.remote:
             self.workDest = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME, os.path.basename(self.incompletePath(self.dest)))
         if self.options['Engine'] == 'rsync':
@@ -640,15 +646,8 @@ class BackupOperation(operations.Common):
         command += ['--exclude=' + pattern for pattern in parseExcludes(self.options['Excludes'])]
         return command
 
-    def addListFilesToBackup(self, pkgListfiles, command, engine, paths):
-        """Adds the pkglist and diskinfo to the backup"""
-        self.ifCancel()
-        if pkgListfiles:
-            paths.append(self.listsPath)
-
     def deleteListFiles(self, pkgListfiles):
         """Delete the list files in the tempdir"""
-        self.ifCancel()
         for file in pkgListfiles:
             try:
                 os.remove(file)
@@ -658,51 +657,11 @@ class BackupOperation(operations.Common):
             shutil.rmtree(self.listsPath.split('/./')[0], ignore_errors=True)
 
     def checkRemoteServer(self):
-        """Checks if a connection to the remote server can be established"""
-        if not self.destination.remote:
-            # back-compat, but this should be refactored
-            return True
-
-        self.logger.logmsg('DEBUG', _('Attempting to connect to SFTP server %s...') % self.options['RemoteHost'])
-        thread = fwbackups.runFuncAsThread(sftp.testConnection,
-                                           self.options['RemoteHost'], self.options['RemoteUsername'],
-                                           self.options['RemotePassword'], self.options['RemotePort'],
-                                           self.options['RemoteFolder'])
-        while thread.retval is None:
-            time.sleep(0.1)
-
-        # check for errors, if any
-        import socket
-
-        if thread.retval is True:
-            self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=self.options['RemoteHost']))
-            return True
-        else:
-            if thread.exception is None:
-                self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
-            if isinstance(thread.exception, sftp.AuthenticationError):
-                self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
-                                            'failed. Please verify the username and password ' +
-                                            'and try again.'))
-            elif isinstance(thread.exception, socket.timeout):
-                self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
-                                            'Please verify your settings and try again.'))
-            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                            'Error %(a)s: %(b)s' +
-                                            '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-            elif isinstance(thread.exception, sftp.SSHError):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                            'because an error occurred: %s' +
-                                            '\nPlease verify your settings and try again.') % str(thread.exception))
-            elif isinstance(thread.exception, IOError):
-                self.logger.logmsg('ERROR', _('The backup destination was either not ' +
-                                            'found or it cannot be written to due to insufficient permissions.'))
-            # push actual error to logs
-            tracebackText = ''.join(traceback.format_exception(thread.exception))
-            self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=self.options['RemoteHost']) + "\n" + tracebackText)
-
-            return False
+        """Checks if the server can be reached and has the destination folder"""
+        isFolder = self.testServer(self.options['RemoteFolder'])
+        if isFolder is False:
+            self.logger.logmsg('ERROR', _('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
+        return bool(isFolder)
 
     def pathsToArchive(self, paths):
         """Returns the paths to add to a tar archive. If subfolders are not
@@ -808,6 +767,11 @@ class BackupOperation(operations.Common):
         tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
         self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
 
+    def startPath(self, number, total, path):
+        """Says which path is backed up now"""
+        self.setProgress(BackupStatus.BACKING_UP, current=number, total=total)
+        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': number, 'b': total, 'c': path})
+
     def uploadPaths(self, paths):
         """Copies the paths to a folder on the server, like rsync does to a local one.
         Returns False if some files are missing there."""
@@ -820,14 +784,13 @@ class BackupOperation(operations.Common):
             excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
             attributes = sftp.AttributeCopier(sftpClient)
             self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
-            for path in paths:
+            for number, path in enumerate(paths, 1):
                 if self.toCancel:
                     # Check if we need to cancel in between paths
                     # If so, break and close the SFTP session
                     # Immediately after, self.ifCancel() is run.
                     break
-                self._current += 1
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                self.startPath(number, len(paths), path)
                 if path == self.listsPath:
                     try:
                         sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
@@ -897,12 +860,8 @@ class BackupOperation(operations.Common):
 
     def backupPaths(self, paths, command):
         """Does the actual copying dirty work"""
-        # this is in common
-        self._current = 0
         if len(paths) == 0:
             return True
-        self._total = len(paths)
-        self._status = BackupStatus.BACKING_UP
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
         self.commandStatuses = []
@@ -920,21 +879,18 @@ class BackupOperation(operations.Common):
                 self.removeIfEmpty()
             return False
         if self.options['Engine'] == 'tar':
-            for path in paths:
+            for number, path in enumerate(paths, 1):
                 self.ifCancel()
-                self._current += 1
+                self.startPath(number, len(paths), path)
                 arguments, stdin = self.tarArguments([path])
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                 if not self.runBackupCommand(command + arguments, path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] in ('tar.gz', 'tar.bz2'):
-            self._total = 1
-            self._current = 1
             path = ' '.join(paths)
             arguments, stdin = self.tarArguments(paths)
             self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
-            self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+            self.startPath(1, 1, path)
             if not self.runBackupCommand(command + arguments, path, stdin):
                 wasAnError = True
 
@@ -944,9 +900,9 @@ class BackupOperation(operations.Common):
                 if not self.uploadPaths(paths):
                     wasAnError = True
             else:  # destination is local
-                for path in paths:
+                for number, path in enumerate(paths, 1):
                     self.ifCancel()
-                    self._current += 1
+                    self.startPath(number, len(paths), path)
                     pathCommand = list(command)
                     if not self.options['Recursive']:
                         # With -R, rsync leaves out what is before a `/./' in the path
@@ -971,14 +927,68 @@ class BackupOperation(operations.Common):
                 wasAnError = True
             else:
                 self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))
-                self._status = BackupStatus.SENDING_TO_REMOTE
+                self.setProgress(BackupStatus.SENDING_TO_REMOTE)
                 if not self.uploadArchive():
                     wasAnError = True
 
-        # finally, we do this
-        self._current = self._total
         self.ifCancel()
         return (not wasAnError)
+
+    def prepare(self):
+        """Called before there is anything of the backup at the destination.
+        Returns False, after logging why, if it can't be made."""
+        return True
+
+    def makeBackup(self):
+        """Makes the backup and returns the Result. If this raises an exception, such
+        as OperationCancelled, discardIncomplete() has to be called."""
+        paths = self.parsePaths(self.config)
+        if not paths:
+            self.logger.logmsg('WARNING', _('There are no paths to backup!'))
+            return Result.FAILED
+        pathsReadable = self.checkPaths(paths)
+        self.ifCancel()
+
+        # check if server settings are OK
+        if self.destination.remote and not self.checkRemoteServer():
+            return Result.FAILED
+        if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
+                not self.destination.remote and \
+                not self.prepareDestinationFolder(self.options['Destination']):
+            return Result.FAILED
+        self.ifCancel()
+        command = self.parseCommand()
+        if not self.prepare():
+            return Result.FAILED
+        self.ifCancel()
+        # After old backups were removed, so the free space is what the backup gets
+        self.logDestinationDiagnostics()
+        self.ifCancel()
+
+        self.setProgress(BackupStatus.INITIALIZING)
+        pkgListfiles = []
+        try:
+            if self.options['PkgListsToFile']:
+                pkgListfiles += self.createPkgLists()
+            if self.options['DiskInfoToFile']:
+                pkgListfiles += self.createDiskInfo()
+            self.ifCancel()
+            if pkgListfiles:
+                paths.append(self.listsPath)
+            # Now that the paths & commands are set up...
+            retval = self.backupPaths(paths, command) and pathsReadable
+        finally:
+            self.deleteListFiles(pkgListfiles)
+        self.ifCancel()
+        result = self.finishBackup(retval)
+
+        if not self.destination.remote:
+            try:
+                octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
+                os.chmod(self.dest, octal_permissions)
+            except BaseException:
+                pass  # might be ntfs
+        return result
 
 ######################
 ######################
@@ -994,16 +1004,7 @@ class OneTimeBackupOperation(BackupOperation):
         self.options = self.getOptions(self.config)
         # Parse backup folder format
         date = time.strftime('%Y-%m-%d_%H-%M')
-        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, ONETIME_NAME, date))
-        # IF tar || tar.gz, add .tar || tar.gz respectively to the dest since
-        # the dest is to be a file, not a folder...
-        if self.options['Engine'] == 'tar':
-            self.dest += '.tar'
-        elif self.options['Engine'] == 'tar.gz':
-            self.dest += '.tar.gz'
-        elif self.options['Engine'] == 'tar.bz2':
-            self.dest += '.tar.bz2'
-        self.workDest = self.incompletePath(self.dest)
+        self.setName(ONETIME_NAME, date)
 
     def incompleteInUse(self):
         """Returns True if the name to write to is already taken. It has the
@@ -1026,68 +1027,25 @@ class OneTimeBackupOperation(BackupOperation):
         except OSError:  # then it can't remove anything either
             self.releaseLock()
 
-    def run(self):
-        """Start the one-time backup"""
-        self.acquireLock()
-        try:
-            return self.makeBackup()
-        finally:
-            self.releaseLock()
-
-    def makeBackup(self):
-        """One-time backup"""
-        startTime = time.time()
-        self.logDiagnostics('one-time')
-        paths = self.parsePaths(self.config)
-        if not paths:
-            self.logger.logmsg('WARNING', _('There are no paths to backup!'))
-            return Result.FAILED
-        pathsReadable = self.checkPaths(paths)
-
-        # check if server settings are OK
-        if self.destination.remote and not self.checkRemoteServer():
-            return Result.FAILED
-
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
-
-        if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                not self.destination.remote and \
-                not self.prepareDestinationFolder(self.options['Destination']):
-            return Result.FAILED
-        self.ifCancel()
-        self.logDestinationDiagnostics()
-        self.ifCancel()
-
-        command = self.parseCommand()
+    def prepare(self):
+        """Checks that no other backup is using the same name"""
         if self.incompleteInUse():
             self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
-            return Result.FAILED
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
+            return False
+        return True
 
-        # Now that the paths & commands are set up...
+    def run(self):
+        """One-time backup"""
+        startTime = time.time()
+        self.acquireLock()
         try:
-            retval = self.backupPaths(paths, command) and pathsReadable
-
-            self.deleteListFiles(pkgListfiles)
-            self.ifCancel()
+            self.logDiagnostics('one-time')
+            result = self.makeBackup()
         except BaseException:  # including when cancelled
             self.discardIncomplete()
             raise
-        result = self.finishBackup(retval)
-
-        if not self.destination.remote:
-            try:
-                octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
-                os.chmod(self.dest, octal_permissions)
-            except BaseException:
-                pass  # might be ntfs
-
-        # All done!
+        finally:
+            self.releaseLock()
         self.logSummary(startTime)
         self.logger.logmsg('INFO', _('Finished one-time backup'))
         return result
@@ -1113,17 +1071,7 @@ class SetBackupOperation(BackupOperation):
         # Parse backup folder format
         # date stored as class variable due to re-use in user commands later
         self.date = time.strftime('%Y-%m-%d_%H-%M')
-        self.dest = os.path.join(self.options['Destination'], "%s-%s-%s" % (BACKUP_NAME, self.config.getSetName(), self.date))
-        # set-specific options
-        # IF tar || tar.gz, add .tar || tar.gz respectively to the dest since
-        # the dest is to be a file, not a folder...
-        if self.options['Engine'] == 'tar':
-            self.dest += '.tar'
-        elif self.options['Engine'] == 'tar.gz':
-            self.dest += '.tar.gz'
-        elif self.options['Engine'] == 'tar.bz2':
-            self.dest += '.tar.bz2'
-        self.workDest = self.incompletePath(self.dest)
+        self.setName(self.config.getSetName(), self.date)
 
     def getOptions(self, conf, forceEnabled=False):
         """Subclass getOptions to run a set even if it is disabled"""
@@ -1249,6 +1197,17 @@ class SetBackupOperation(BackupOperation):
         self.oldBackups = [backup for backup in self.oldBackups if backup[0] not in names]
         self.removedCount += len(names)
 
+    def prepare(self):
+        """Removes what is left of interrupted backups, and old backups that have to go"""
+        self.setProgress(BackupStatus.CLEANING_OLD)
+        self.oldBackups = []
+        self.removedCount = 0
+        if self.updatesInPlace():
+            self.prepareInPlace()
+        else:
+            self.prepareDestination()
+        return True
+
     def prepareDestination(self):
         """Makes room for the new backup. Partial backups that have to go in any
         case are removed now; full ones have to wait, see finishBackup()"""
@@ -1321,64 +1280,6 @@ class SetBackupOperation(BackupOperation):
         finally:
             self.releaseLock()
 
-    def makeBackup(self):
-        """Makes the backup, without the user commands. Returns the Result.
-        Raises OperationCancelled if it was cancelled."""
-        # Get the list of paths...
-        paths = self.parsePaths(self.config)
-        if not paths:
-            self.logger.logmsg('WARNING', _('There are no paths to backup!'))
-            return Result.FAILED
-        pathsReadable = self.checkPaths(paths)
-
-        self.ifCancel()
-
-        # check if server settings are OK
-        if self.destination.remote and not self.checkRemoteServer():
-            return Result.FAILED
-
-        self._status = BackupStatus.CLEANING_OLD
-        if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                not self.destination.remote and \
-                not self.prepareDestinationFolder(self.options['Destination']):
-            return Result.FAILED
-        self.ifCancel()
-
-        # Remove old stuff
-        self.oldBackups = []
-        self.removedCount = 0
-        if self.updatesInPlace():
-            self.prepareInPlace()
-        else:
-            self.prepareDestination()
-        self.ifCancel()
-        # After the cleanup, so the free space is what the backup gets
-        self.logDestinationDiagnostics()
-        self.ifCancel()
-
-        self._status = BackupStatus.INITIALIZING
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
-        self.ifCancel()
-        command = self.parseCommand()
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
-        # Now that the paths & commands are set up...
-        retval = self.backupPaths(paths, command) and pathsReadable
-        self.deleteListFiles(pkgListfiles)
-        result = self.finishBackup(retval)
-
-        if not self.destination.remote:
-            try:
-                octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
-                os.chmod(self.dest, octal_permissions)
-            except BaseException:
-                pass  # might be ntfs
-        return result
-
     def runBackup(self):
         """Back up the set, between its user commands"""
         self.logger.logmsg('INFO', _('Starting automatic backup operation of set `%s\'') % self.config.getSetName())
@@ -1386,7 +1287,7 @@ class SetBackupOperation(BackupOperation):
         self.logDiagnostics(self.trigger)
 
         if self.options["CommandBefore"]:
-            self._status = BackupStatus.EXECING_USER_COMMAND
+            self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options["CommandBefore"], self.date)
             self.execute_user_command(1, tokenized_command)
@@ -1408,7 +1309,7 @@ class SetBackupOperation(BackupOperation):
             self.discardIncomplete()
 
         if self.options["CommandAfter"]:
-            self._status = BackupStatus.EXECING_USER_COMMAND
+            self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options["CommandAfter"], self.date, bool(result))
             self.execute_user_command(2, tokenized_command)

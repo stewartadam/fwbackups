@@ -21,10 +21,12 @@ __all__ = ['backup', 'restore']
 
 import os
 import shutil
+import traceback
+from dataclasses import dataclass, replace
 from enum import Enum
 
 import fwbackups
-from fwbackups import OperationCancelled, config
+from fwbackups import OperationCancelled, config, sftp
 from fwbackups.i18n import _
 
 
@@ -37,6 +39,16 @@ class Result(Enum):
 
     def __bool__(self):
         return self is Result.SUCCESS
+
+
+@dataclass(frozen=True)
+class Progress:
+    """What an operation is doing. status is a BackupStatus or RestoreStatus, or None
+    before it starts. While there are paths to back up, current is the number of the
+    one it is at, out of total."""
+    status: Enum = None
+    current: int = 0
+    total: int = 0
 
 
 class Common:
@@ -54,11 +66,9 @@ class Common:
             self.logger = fwlogger.getLogger()
         else:
             self.logger = logger
-        # Totals: Nothing so far
-        self._status = 0
-        self._current = 0
-        self._total = 0
-        self._currentName = ''
+        self.progress = Progress()
+        # Called with the Progress whenever it changes, in the thread of the operation
+        self.onProgress = None
         # No pids to kill, we're not cancelling
         self.pids = []
         self.toCancel = False
@@ -112,11 +122,11 @@ class Common:
                 fh.close()
             raise OperationCancelled
 
-    def getProgress(self):
-        """Get the progress of the operation. Returns the path number that is
-        currently being backed up, the total number of paths and the current file
-        name being processed as a list."""
-        return [self._status, self._current, self._total, self._currentName]
+    def setProgress(self, status, **changes):
+        """Changes the progress, and tells onProgress about it"""
+        self.progress = replace(self.progress, status=status, **changes)
+        if self.onProgress is not None:
+            self.onProgress(self.progress)
 
     def onError(self, func, path, error):
         """Handles errors when performing file operations. May be subclassed."""
@@ -133,6 +143,21 @@ class Common:
             os.remove(path)
         except OSError as error:
             self.onError(os.remove, path, error)
+
+    def testServer(self, path):
+        """Connects to the server in the options. Returns whether path is a folder
+        there. If there is no connection, logs an error and returns None."""
+        host = self.options['RemoteHost']
+        self.logger.logmsg('DEBUG', _('Attempting to connect to SFTP server %s...') % host)
+        try:
+            isFolder = sftp.testConnection(host, self.options['RemoteUsername'], self.options['RemotePassword'],
+                                           self.options['RemotePort'], path)
+        except Exception as error:
+            self.logger.logmsg('ERROR', '\n'.join(sftp.describeError(error, host)))
+            self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=host) + "\n" + traceback.format_exc())
+            return None
+        self.logger.logmsg('DEBUG', _('Connecting to SFTP host {RemoteHost} succeeded.').format(RemoteHost=host))
+        return isFolder
 
     def prepareDestinationFolder(self, folder, createNonExistant=True):
         """Prepare a destination folder for an operation"""
