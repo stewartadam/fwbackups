@@ -44,6 +44,17 @@ class SelectionTests(unittest.TestCase):
             SetsPage(app).on_main2EditSetButton_clicked(None)
         app.displayWarning.assert_not_called()
 
+    def test_failing_to_remove_the_schedule_names_the_set(self):
+        app = mock.MagicMock()
+        app.ui.main2Iconview.get_model.return_value.get_value.return_value = 'docs'
+        app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
+        app.regenerateCrontab.side_effect = OSError('disk full')
+        page = SetsPage(app)
+        with mock.patch.object(page, 'refresh'), mock.patch('os.remove'):
+            page.on_main2RemoveSetButton_clicked(None)
+        self.assertEqual(app.displayError.call_args.args[1],
+                         "Could not remove the automated backup schedule for set 'docs'")
+
     def test_set_actions_need_a_selection(self):
         for selected in ([], ['path']):
             with self.subTest(selected=selected):
