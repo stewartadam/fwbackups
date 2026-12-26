@@ -24,9 +24,17 @@ GitHub holds back the checks of a pull request made by a workflow. Select **Appr
 
 ### The version
 
-Fixes alone make a patch release, such as `1.2.4` after `1.2.3`. A `feature`, `improvement` or `change` makes a minor one, such as `1.3.0`. A `release/*` branch only makes patch releases. A pre-release is followed by the next one, such as `1.3.0-beta.2` after `1.3.0-beta.1`.
+fwbackups is an app, not a library, so its versions, `1.x.y`, don't follow semantic versioning strictly:
 
-To choose another version, such as a first pre-release or the final version after one, run the workflow by hand from the Actions tab, or with:
+* `1` only changes when a maintainer chooses it by hand.
+* `x` goes up for breaking changes. These are the notes [marked with `!`](release-notes.md#breaking-changes). A `feature`, `improvement` or `change` raises it too.
+* `y` goes up for bug fixes and patches to an existing release, which are releases with only `fix` and `misc` notes.
+
+For example, `1.2.3` is followed by `1.2.4` or `1.3.0`. A pre-release is followed by the next one, such as `1.3.0-beta.2` after `1.3.0-beta.1`.
+
+A `release/*` branch only makes `y` releases. The **Release notes** check refuses a breaking change in a pull request for such a branch, and the workflow fails if one got in anyway.
+
+To choose another version, such as `2.0.0`, a first pre-release or the final version after one, run the workflow by hand from the Actions tab, or with:
 
 ```sh
 gh workflow run release.yml --ref main -f version=1.3.0-beta.1

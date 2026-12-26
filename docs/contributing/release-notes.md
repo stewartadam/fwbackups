@@ -56,6 +56,16 @@ Pick the area where a user would look for the change.
 
 To add an area, change `AREAS` in `scripts/release_notes.py` and this table together.
 
+### Breaking changes
+
+Put a `!` after the tag when users have to do something after updating, or when something they rely on works differently or is gone:
+
+```markdown
+Notes: fix(ssh)!: Backups on a remote host can now be read only by the account that made them.
+```
+
+It works with every type. The next release then raises the `x` in `1.x.y`, and lists the entry under "Changes that may need your attention". Pull requests for a `release/*` branch can't have one, because [those branches only make patch releases](releases.md#the-version).
+
 ## What to write
 
 Entries tell someone who uses fwbackups what is different after they update. They are not a summary of the pull request.
@@ -70,7 +80,7 @@ Update the notes when the scope of the pull request changes.
 
 ## The check
 
-The **Release notes** job checks the description when a pull request is opened, updated or edited. It fails when the `Notes:` line is missing, repeated, empty or a placeholder, when `none` has no reason, when an entry has no known `type(area):` tag, and when there are too many entries or one is too long. After a failure, edit the description; the check runs again by itself.
+The **Release notes** job checks the description when a pull request is opened, updated or edited. It fails when the `Notes:` line is missing, repeated, empty or a placeholder, when `none` has no reason, when an entry has no known `type(area):` tag, when a breaking change is meant for a `release/*` branch, and when there are too many entries or one is too long. After a failure, edit the description; the check runs again by itself.
 
 Pull requests from Dependabot and Weblate are exempt, because their descriptions are generated.
 

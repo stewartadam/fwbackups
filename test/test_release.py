@@ -30,10 +30,11 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 
 import release
 import release_notes
+from release_notes import Note
 
 DATE = datetime.date(2027, 1, 5)
-ENTRIES = [('change', 'backup', 'Sets & "paths" <changed>.', 12), ('feature', 'ssh', 'New', 11),
-           ('fix', 'cli', 'word ' * 20 + 'end.', 13)]
+ENTRIES = [Note('fix', 'backup', 'Sets & "paths" <changed>.', True, 12), Note('feature', 'ssh', 'New', number=11),
+           Note('fix', 'cli', 'word ' * 20 + 'end.', number=13)]
 REPO = 'repos/stewartadam/fwbackups'
 
 
@@ -41,13 +42,20 @@ REPO = 'repos/stewartadam/fwbackups'
     ('1.44.0', ['v1.44.0'], ['fix', 'misc'], 'main', '1.44.1'),
     ('1.44.0', ['v1.44.0'], ['fix', 'improvement'], 'main', '1.45.0'),
     ('1.44.0', ['v1.44.0'], ['change'], 'main', '1.45.0'),
+    ('1.44.0', ['v1.44.0'], ['misc', 'fix!'], 'main', '1.45.0'),
     # A patch release from another branch took 1.44.1
     ('1.44.0', ['v1.44.0', 'v1.44.1', 'v1.43.8rc3', '1.43.7'], ['fix'], 'main', '1.44.2'),
     ('1.44.0', ['v1.44.0', 'v1.45.0'], ['feature'], 'release/1.44', '1.44.1'),
     ('1.45.0-beta.9', ['v1.45.0-beta.9'], ['feature'], 'main', '1.45.0-beta.10'),
 ])
 def test_next_version(current, tags, kinds, branch, expected):
-    assert release.nextVersion(current, tags, kinds, branch) == expected
+    notes = [Note(kind.rstrip('!'), 'cli', 'Text', kind.endswith('!')) for kind in kinds]
+    assert release.nextVersion(current, tags, notes, branch) == expected
+
+
+def test_no_breaking_change_in_a_patch_release():
+    with pytest.raises(release.ReleaseError, match='release/1.44 only makes patch releases.*#12'):
+        release.nextVersion('1.44.0', ['v1.44.0'], ENTRIES, 'release/1.44')
 
 
 def test_versions_are_sorted():

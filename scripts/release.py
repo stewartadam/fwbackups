@@ -44,7 +44,12 @@ BOOK_INFO = 'docs/User_Guide/en-US/Book_Info.xml'
 REVISIONS = 'docs/User_Guide/en-US/Revision_History.xml'
 FILES = (VERSION_FILE, CHANGELOG, SPEC, METAINFO, BOOK_INFO, REVISIONS)
 
-# The headings in the ChangeLog, and the types of notes listed below each.
+# The types of notes that make a 1.x.0 release rather than a 1.x.y one, as any
+# note marked as breaking does.
+MINOR_TYPES = ('feature', 'improvement', 'change')
+
+# The headings in the ChangeLog, and the types of notes listed below each. Those
+# marked as breaking are below the first.
 HEADINGS = (('Changes that may need your attention', ('change',)),
             ('New features and improvements', ('feature', 'improvement')),
             ('Fixes', ('fix',)),
@@ -73,14 +78,14 @@ def isPrerelease(version):
     return '-' in version
 
 
-def nextVersion(current, tags, kinds, branch):
+def nextVersion(current, tags, notes, branch):
     """
     Returns the version of the next release from branch.
 
-    current is the version there, tags are the names of all tags and kinds the
-    types of the notes. Fixes alone make a patch release, anything new a minor
-    one. release/ branches only make patch releases. After a pre-release, the
-    next one of the same stage follows.
+    current is the version there, tags are the names of all tags and notes the
+    Notes since the last release. The first number never changes by itself.
+    release/ branches only make patch releases. After a pre-release, the next one
+    of the same stage follows.
     """
     released = [version for version in (tag.removeprefix('v') for tag in tags) if parseVersion(version)]
     if branch.startswith('release/'):
@@ -90,15 +95,23 @@ def nextVersion(current, tags, kinds, branch):
     major, minor, patch, stable, stage, number = parseVersion(newest)
     if not stable:
         return f'{major}.{minor}.{patch}-{stage}.{number + 1}'
-    if branch.startswith('release/') or not {'feature', 'improvement', 'change'} & set(kinds):
+    breaking = [f'#{note.number}' for note in notes if note.breaking]
+    if branch.startswith('release/'):
+        if breaking:
+            raise ReleaseError(f'{branch} only makes patch releases, but these have breaking changes: '
+                               f'{", ".join(breaking)}. Choose a version by hand, or correct their notes.')
         return f'{major}.{minor}.{patch + 1}'
-    return f'{major}.{minor + 1}.0'
+    if breaking or any(note.kind in MINOR_TYPES for note in notes):
+        return f'{major}.{minor + 1}.0'
+    return f'{major}.{minor}.{patch + 1}'
 
 
 def grouped(entries):
     """Yields (heading, entries) for every heading that has entries"""
+    attention = HEADINGS[0][0]
     for heading, kinds in HEADINGS:
-        group = [entry for entry in entries if entry[0] in kinds]
+        group = [note for note in entries
+                 if (heading == attention if note.breaking else note.kind in kinds)]
         if group:
             yield heading, group
 
@@ -160,7 +173,7 @@ def updateFiles(files, version, entries, date):
              '      <description translate="no">']
     for heading, group in grouped(entries):
         lines += [f'        <p>{heading}:</p>', '        <ul>']
-        lines += [f'          <li>{escape(text.rstrip("."))}.</li>' for _, _, text, _ in group]
+        lines += [f'          <li>{escape(note.text.rstrip("."))}.</li>' for note in group]
         lines += ['        </ul>']
     lines += ['      </description>', '    </release>']
     if not entries:
@@ -223,7 +236,7 @@ def describePull(version, chosen, warnings, missing):
     if missing:
         parts += ['## Not in the ChangeLog yet', '',
                   "This branch has commits of yours, so it isn't updated any more. These were merged since:", '',
-                  *(f'- {text} (#{number})' for _, _, text, number in missing), '']
+                  *(f'- {note.text} (#{note.number})' for note in missing), '']
     parts += ['## Before merging', '',
               ('- Edit the wording in `ChangeLog` and in the metainfo file, which app stores show, by pushing to '
                'this branch. The branch is no longer updated after that.'),
@@ -298,7 +311,7 @@ class Release:
         skipped = releasedElsewhere(self.files[CHANGELOG], start.removeprefix('v'), version or current)
         self.entries, self.warnings = release_notes.collectEntries(
             [pull for pull in pulls if pull['number'] not in skipped])
-        self.version = version or nextVersion(current, tags, [entry[0] for entry in self.entries], branch)
+        self.version = version or nextVersion(current, tags, self.entries, branch)
         print(f'{len(self.entries)} notes since {start}: {self.version}', file=sys.stderr)
 
     def updatedFiles(self):
@@ -365,7 +378,7 @@ def _proposeCommand(args):
         changelog = run('gh', 'api', '-H', 'Accept: application/vnd.github.raw+json',
                         f'{repo}/contents/{CHANGELOG}?ref={branch}')
         listed = set(re.findall(r'#\d+', changelogSections(changelog).get(version, '')))
-        missing = [entry for entry in release.entries if f'#{entry[3]}' not in listed]
+        missing = [note for note in release.entries if f'#{note.number}' not in listed]
         print(f'::warning::{branch} has commits by others, so only its description is updated.')
     else:
         _commit(repo, branch, f'chore(release): prepare {version}', release.updatedFiles())
