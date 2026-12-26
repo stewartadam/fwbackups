@@ -285,9 +285,8 @@ class SSHFolderTests(unittest.TestCase):
                    'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemotePort': server.port,
                    'RemoteUsername': 'user', 'PkgListsToFile': 0, 'DiskInfoToFile': 1, 'SingleFilesystem': 0}
         if kind == 'one-time':
-            conf = config.OneTimeConf(constants.ONETIMELOC, True)
-            conf.save([path], {**conf.getOptions(), **options})
-            operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+            settings = config.OneTimeSettings([path], {**config._BACKUP_OPTIONS, **options})
+            operation = backup.OneTimeBackupOperation(settings)
         else:
             setPath = os.path.join(constants.SETLOC, 'other.conf')
             conf = config.BackupSetConf(setPath, create=True)

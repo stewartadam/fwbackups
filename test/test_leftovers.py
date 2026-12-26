@@ -115,9 +115,8 @@ class LeftoverTests(unittest.TestCase):
     def test_keeps_archives_while_a_one_time_backup_runs(self):
         name = 'Incomplete-Backup-OneTime-%s.tar' % DATE
         self.add(name)
-        onetime = config.OneTimeConf(constants.ONETIMELOC, True)
-        onetime.save([], {**onetime.getOptions(), 'SingleFilesystem': 0})
-        operations = [backup.OneTimeBackupOperation(constants.ONETIMELOC, mock.MagicMock()) for _i in range(2)]
+        settings = config.OneTimeSettings([], {**config._BACKUP_OPTIONS, 'SingleFilesystem': 0})
+        operations = [backup.OneTimeBackupOperation(settings, mock.MagicMock()) for _i in range(2)]
         remaining = []
 
         def makeBackup():

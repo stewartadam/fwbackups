@@ -371,13 +371,15 @@ def backUpOnce():
     app.ui.main3PkgListsToFileCheck.set_active(False)
     app.ui.main3NiceScale.set_value(3)
     app.ui.main3ExcludesTextview.get_buffer().set_text('*.bak\n#*#')
-    click('main3StartBackupButton')
-    waitForThread()
+    with mock.patch.object(backup, 'OneTimeBackupOperation', side_effect=backup.OneTimeBackupOperation) as operation:
+        click('main3StartBackupButton')
+        waitForThread()
     expect(status(), 'Operation complete')
 
-    conf = config.OneTimeConf(constants.ONETIMELOC)
-    expect(conf.getPaths(), [source])
-    options = conf.getOptions()
+    expect(os.path.exists(constants.ONETIMELOC), False)
+    settings = operation.call_args.args[0]
+    expect(settings.getPaths(), [source])
+    options = settings.getOptions()
     expected = {
         'DestinationType': 'local', 'Destination': destination, 'RemoteHost': 'server', 'RemoteUsername': 'me',
         'RemotePort': '2222', 'RemoteFolder': '/backups', 'Engine': 'tar.bz2', 'Sparse': '1',

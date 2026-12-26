@@ -995,12 +995,12 @@ class BackupOperation(operations.Common):
 
 
 class OneTimeBackupOperation(BackupOperation):
-    def __init__(self, onetPath, logger=None):
-        """Initializes a one-time backup operation. If no logger is specified, a new one
-        will be created. logger will be created if needed."""
+    def __init__(self, settings, logger=None):
+        """Initializes a one-time backup operation with a config.OneTimeSettings. If
+        no logger is specified, a new one will be created."""
         BackupOperation.__init__(self, logger)
         self.logger.logmsg('INFO', _('Starting one-time backup operation'))
-        self.config = config.OneTimeConf(onetPath)
+        self.config = settings
         self.options = self.getOptions(self.config)
         # Parse backup folder format
         date = time.strftime('%Y-%m-%d_%H-%M')

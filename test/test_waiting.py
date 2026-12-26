@@ -68,7 +68,7 @@ class WaitingTests(unittest.TestCase):
     def startOneTimeBackup(app):
         page = OneTimePage(app)
         page.backupProgress = mock.Mock()
-        page.saveConfiguration = mock.Mock()
+        page.makeSettings = mock.Mock()
         page.startBackup()
 
     @staticmethod

@@ -41,7 +41,7 @@ USERHOME = pathlib.Path.home()
 
 LOC = USERHOME.joinpath('.fwbackups')  # The fwbackups configuration directory
 SETLOC = LOC.joinpath('Sets')  # The location to store set configuration files
-ONETIMELOC = LOC.joinpath('fwbackups-OneTime.conf')  # The location to store the one-time backup configuration file
+ONETIMELOC = LOC.joinpath('fwbackups-OneTime.conf')  # Where versions before 1.45.0 stored the settings of the last one-time backup
 PREFSLOC = LOC.joinpath('fwbackups-prefs.conf')  # The location of the preferences file
 RESTORELOC = LOC.joinpath('fwbackups-Restore.conf')  # Where versions before 1.45.0 stored the settings of the last restore
 LOGLOC = LOC.joinpath('fwbackups-userlog.txt')  # The location to store the log file

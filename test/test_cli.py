@@ -23,7 +23,6 @@ Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder, including the fwbackups configuration and log.
 """
 import base64
-import configparser
 import json
 import os
 import shutil
@@ -48,6 +47,26 @@ conf = config.BackupSetConf(str(const.SETLOC / (name + '.conf')), create=True)
 options = conf.getOptions()
 options.update(json.loads(changes))
 conf.save(paths, options, {'Custom': 'False', 'Entry': '0 0 * * *'})
+"""
+
+
+# Runs bin/fwbackups-runonce.py, but only writes down the settings of the backup
+SAVE_ONE_TIME_SETTINGS = """
+import json, runpy, sys
+from fwbackups.operations import Result, backup
+
+class Operation:
+    def __init__(self, settings, logger):
+        with open(output, 'w') as fh:
+            json.dump([settings.getPaths(), settings.getOptions()], fh)
+
+    def start(self):
+        return Result.SUCCESS
+
+output, script, *arguments = sys.argv[1:]
+backup.OneTimeBackupOperation = Operation
+sys.argv = [script, *arguments]
+runpy.run_path(script, run_name='__main__')
 """
 
 
@@ -110,8 +129,7 @@ class CommandLineTests(unittest.TestCase):
                     'PkgListsToFile': '0', 'DiskInfoToFile': '0', 'Sparse': '0', 'SingleFilesystem': '0',
                     'FollowLinks': '0', 'Incremental': '0', 'Nice': '0', 'Excludes': '', 'RemoteHost': '',
                     'RemoteUsername': '', 'RemotePassword': '', 'RemotePort': ''}
-        # A folder that can't be created, so that nothing is backed up
-        destination = os.path.join(self.source, 'file', 'destination')
+        output = os.path.join(self.home, 'settings.json')
         # Only the first line counts, without its line ending but with its spaces
         passwordFile = os.path.join(self.home, 'password')
         with open(passwordFile, 'w', encoding='utf-8') as fh:
@@ -152,17 +170,16 @@ class CommandLineTests(unittest.TestCase):
                 if args[:1] == ['environment']:
                     args = args[1:]
                     env = dict(env, FWBACKUPS_REMOTE_PASSWORD='pässword 2')
-                # Not check(): a refused SSH connection is logged with its traceback
-                command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
-                                       self.source, self.missing, destination)
-                result = subprocess.run(command, env=env, timeout=60, stdout=subprocess.DEVNULL, check=False)
-                self.assertEqual(result.returncode, FAILED)
-                settings = configparser.RawConfigParser()
-                settings.optionxform = str
-                settings.read(os.path.join(self.home, '.fwbackups', 'fwbackups-OneTime.conf'))
-                self.assertEqual(dict(settings['Options']),
-                                 {**defaults, 'Destination': destination, 'RemoteFolder': destination, **changes})
-                self.assertEqual(sorted(settings['Paths'].values()), [self.missing, self.source])
+                _python, *command = self.command('fwbackups-runonce', '--destination-type=local', '--engine=tar', *args,
+                                                 self.source, self.missing, self.destination)
+                subprocess.run([sys.executable, '-c', SAVE_ONE_TIME_SETTINGS, output, *command], env=env, timeout=60,
+                               stdout=subprocess.DEVNULL, check=True)
+                with open(output) as fh:
+                    paths, options = json.load(fh)
+                self.assertEqual({option: str(value) for option, value in options.items()},
+                                 {**defaults, 'Destination': self.destination, 'RemoteFolder': self.destination, **changes})
+                self.assertEqual(paths, [self.missing, self.source])
+                self.assertFalse(os.path.exists(os.path.join(self.home, '.fwbackups', 'fwbackups-OneTime.conf')))
 
     def test_password_warning(self):
         """A password on the command line gets a warning that names the private ways"""

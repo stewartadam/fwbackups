@@ -454,8 +454,7 @@ class InterruptedBackupTests(unittest.TestCase):
                    'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
                    'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
                    'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
-        config.OneTimeConf(constants.ONETIMELOC, True).save([SOURCE], options)
-        operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+        operation = backup.OneTimeBackupOperation(config.OneTimeSettings([SOURCE], options))
         open(operation.workDest, 'w').close()
         self.assertFalse(operation.start())
         self.assertEqual(self.listing(), [os.path.basename(operation.workDest)])
