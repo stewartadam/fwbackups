@@ -30,7 +30,7 @@ echo content > "$work/documents/file"
 command=$(sandboxPython - <<'PYTHON'
 import os
 
-from fwbackups import config
+from fwbackups import config, scheduling
 from fwbackups import const as constants
 
 assert constants.IS_FLATPAK
@@ -39,7 +39,7 @@ conf = config.BackupSetConf(os.path.join(constants.SETLOC, "my 'docs'.conf"), cr
 home = os.environ['HOME']
 conf.save([home + '/documents'], {**conf.getOptions(), 'Destination': home + '/backups', 'PkgListsToFile': 0, 'DiskInfoToFile': 1},
           {'Custom': False, 'Entry': '0 0 * * *'})
-print(conf.getCronLineText()[5])
+print(scheduling._cron_line(conf.getSetName(), conf.get('Times', 'Entry')).command)
 PYTHON
 )
 echo "$command"
@@ -100,7 +100,7 @@ import base64
 import os
 import sys
 
-from fwbackups import config
+from fwbackups import config, scheduling
 from fwbackups import const as constants
 
 name, engine, *paths = sys.argv[1:]
@@ -113,7 +113,7 @@ conf.save(paths,
            'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user', 'Excludes': home + '/server',
            'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': home + '/server'},
           {'Custom': False, 'Entry': '0 0 * * *'})
-print(conf.getCronLineText()[5])
+print(scheduling._cron_line(conf.getSetName(), conf.get('Times', 'Entry')).command)
 PYTHON
     )
     env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
