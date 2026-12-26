@@ -20,10 +20,8 @@ This file contains the logic for the restore operation
 import os
 import stat
 import tarfile
-import time
 from enum import Enum
 
-import fwbackups
 from fwbackups import (
     OperationCancelled,
     config,
@@ -186,38 +184,9 @@ class RestoreOperation(operations.Common):
         stays."""
         wasErrors = False
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
-        if self.options['RemoteSource']:  # check if server settings are OK
-            self.logger.logmsg('DEBUG', _('Attempting to connect to server'))
-            thread = fwbackups.runFuncAsThread(sftp.testConnection,
-                                               self.options['RemoteHost'], self.options['RemoteUsername'],
-                                               self.options['RemotePassword'], self.options['RemotePort'],
-                                               self.options['RemoteSource'])
-            while thread.retval is None:
-                time.sleep(0.1)
-            # Check for errors, if any
-            import socket
-
-            if thread.retval is True:
-                pass
-            elif isinstance(thread.exception, sftp.AuthenticationError):
-                self.logger.logmsg('ERROR', _('A connection was established, but authentication ' +
-                                              'failed. Please verify the username and password ' +
-                                              'and try again.'))
-                return Result.FAILED
-            elif isinstance(thread.exception, socket.timeout):
-                self.logger.logmsg('ERROR', _('A connection to the server has timed out. ' +
-                                              'Please verify your settings and try again.'))
-                return Result.FAILED
-            elif isinstance(thread.exception, (socket.gaierror, socket.error)):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established.\n' +
-                                              'Error %(a)s: %(b)s' +
-                                              '\nPlease verify your settings and try again.') % {'a': type(thread.exception), 'b': str(thread.exception)})
-                return Result.FAILED
-            elif isinstance(thread.exception, sftp.SSHError):
-                self.logger.logmsg('ERROR', _('A connection to the server could not be established ' +
-                                              'because an error occurred: %s' +
-                                              '\nPlease verify your settings and try again.') % str(thread.exception))
-                return Result.FAILED
+        # It may be a file or a folder
+        if self.options['RemoteSource'] and self.testServer(self.options['RemoteSource']) is None:
+            return Result.FAILED
         self.ifCancel()
         # source types:     'set' 'local archive' 'local folder'
         #                   'remote archive (SSH)', 'remote folder (SSH)'

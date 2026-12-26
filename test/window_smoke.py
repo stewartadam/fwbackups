@@ -206,7 +206,7 @@ def restoreSources():
                             'RemoteSource': '/backups/' + names[0], **server})
 
     for error, title in ((FileNotFoundError('missing'), 'Previous backups could not be found'),
-                         (socket.gaierror('no such host'), 'Connection failed'),
+                         (socket.gaierror('no such host'), "A connection to 'server' could not be established"),
                          (ValueError('odd'), 'Unexpected error')):
         activate('restore1')
         with mock.patch.object(sftp, 'connect', side_effect=error), expectDialogs(title):
