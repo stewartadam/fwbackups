@@ -27,16 +27,6 @@ from fwbackups import config
 from fwbackups.i18n import _
 
 
-class OperationError(Exception):
-    """An Operation error"""
-
-    def __init__(self, value):
-        self.value = value
-
-    def __str__(self):
-        return repr(self.value)
-
-
 class Common:
     """Base class for all operations"""
     # Options that getOptions() converts, besides those of the SSH connection

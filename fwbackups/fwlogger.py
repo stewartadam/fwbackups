@@ -97,9 +97,9 @@ class fwLogger(logging.Logger):
             loghandler.setFormatter(logformatter)
             # add handler to logger
             self.addHandler(loghandler)
-        except Exception as error:
+        except OSError as error:
             from fwbackups import fwbackupsError
-            raise fwbackupsError(_('Could not set up the logger: %s') % str(error))
+            raise fwbackupsError(_('Could not set up the logger: %s') % str(error)) from error
 
     def setPrintToo(self, printToo):
         """If printToo is True, print messages to stdout as we log them"""

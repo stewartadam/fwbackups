@@ -30,7 +30,7 @@ sys.path.append(os.path.join(os.getcwd(), '..'))
 from fwbackups.i18n import _
 from fwbackups.const import USER
 from fwbackups import config
-from fwbackups.operations import backup, restore, OperationError
+from fwbackups.operations import backup, restore
 from fwbackups import sftp
 
 TESTDIR = os.path.join(os.getcwd(), 'tests')
@@ -163,7 +163,7 @@ for destType in ["remote (ssh)", "local"]:
     operation = backup.SetBackupOperation(SETPATH)
     operation.logger.setPrintToo(True)
     if not operation.start():
-      raise OperationError(_("Backup failed!"))
+      raise RuntimeError(_("Backup failed!"))
     print('\n')
 
 #
@@ -203,7 +203,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   operation = restore.RestoreOperation(RESTOREPATH)
   operation.logger.setPrintToo(True)
   if not operation.start():
-    raise OperationError(_("Restore failed!"))
+    raise RuntimeError(_("Restore failed!"))
   print('\n')
 
 # Local set backups
@@ -232,7 +232,7 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
   operation = restore.RestoreOperation(RESTOREPATH)
   operation.logger.setPrintToo(True)
   if not operation.start():
-    raise OperationError(_("Restore failed!"))
+    raise RuntimeError(_("Restore failed!"))
   print('\n')
 
 # Local archive
@@ -257,7 +257,7 @@ restoreConfig.save(options)
 operation = restore.RestoreOperation(RESTOREPATH)
 operation.logger.setPrintToo(True)
 if not operation.start():
-  raise OperationError(_("Restore failed!"))
+  raise RuntimeError(_("Restore failed!"))
 print('\n')
 
 # Local folder
@@ -282,7 +282,7 @@ restoreConfig.save(options)
 operation = restore.RestoreOperation(RESTOREPATH)
 operation.logger.setPrintToo(True)
 if not operation.start():
-  raise OperationError(_("Restore failed!"))
+  raise RuntimeError(_("Restore failed!"))
 print('\n')
 
 # Remote archive (SSH)
@@ -313,7 +313,7 @@ restoreConfig.save(options)
 operation = restore.RestoreOperation(RESTOREPATH)
 operation.logger.setPrintToo(True)
 if not operation.start():
-  raise OperationError(_("Restore failed!"))
+  raise RuntimeError(_("Restore failed!"))
 print('\n')
 
 # Remote folder (SSH)
@@ -344,7 +344,7 @@ restoreConfig.save(options)
 operation = restore.RestoreOperation(RESTOREPATH)
 operation.logger.setPrintToo(True)
 if not operation.start():
-  raise OperationError(_("Restore failed!"))
+  raise RuntimeError(_("Restore failed!"))
 print('\n')
 
 # A backup with errors
@@ -359,7 +359,7 @@ for destType in ["local", "remote (ssh)"]:
     operation = backup.SetBackupOperation(SETPATH)
     operation.logger.setPrintToo(True)
     if operation.start():
-      raise OperationError(_("Backup with errors was reported as successful!"))
+      raise RuntimeError(_("Backup with errors was reported as successful!"))
     print('\n')
 
 # Remote backups that are cut off must not count as finished ones
@@ -419,17 +419,17 @@ for engine in ["rsync", "tar", "tar.gz", "tar.bz2"]:
     retval = operation.start()
     sftp.put = real_put
     if retval != expected:
-      raise OperationError(_("Interrupted backup returned %s") % retval)
+      raise RuntimeError(_("Interrupted backup returned %s") % retval)
     if remote_listing() != [good]:
-      raise OperationError(_("Unexpected backups after an interruption: %s") % remote_listing())
+      raise RuntimeError(_("Unexpected backups after an interruption: %s") % remote_listing())
     if os.path.exists(operation.workDest):
-      raise OperationError(_("The temporary archive was left behind"))
+      raise RuntimeError(_("The temporary archive was left behind"))
   # OldToKeep is 0, so only a finished backup may replace the good one
   operation = backup.SetBackupOperation(SETPATH)
   if not operation.start():
-    raise OperationError(_("Backup failed!"))
+    raise RuntimeError(_("Backup failed!"))
   if remote_listing() != [os.path.basename(operation.dest)]:
-    raise OperationError(_("Unexpected backups after a finished backup: %s") % remote_listing())
+    raise RuntimeError(_("Unexpected backups after a finished backup: %s") % remote_listing())
   print('\n')
 
 # A remote backup that finishes with errors is a partial one, and never replaces a full one
@@ -468,8 +468,8 @@ for engine in ["rsync", "tar"]:
     retval = operation.start()
     sftp._upload = real_upload
     if retval != (not errors):
-      raise OperationError(_("Backup did not return the expected result"))
+      raise RuntimeError(_("Backup did not return the expected result"))
     expected = [os.path.basename(operation.dest)] + (fullBackups if errors else fullBackups[1:])
     if operation.dest.count("Partial-") != int(errors) or remote_listing() != sorted(expected):
-      raise OperationError(_("Unexpected backups: %s") % remote_listing())
+      raise RuntimeError(_("Unexpected backups: %s") % remote_listing())
   print('\n')
