@@ -585,7 +585,7 @@ class SetConfigurationWindow(Page):
         self.action = None
         self.ui.backupset.hide()
         self.app._toggleLocked(False)
-        self.app.main2IconviewRefresh()
+        self.app.setsPage.refresh()
 
     def on_backupsetCancelButton_clicked(self, widget):
         """Cancel - Run and hide!"""

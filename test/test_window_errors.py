@@ -26,13 +26,14 @@ import unittest
 from unittest import mock
 
 from fwbackups import ui
+from fwbackups.ui.sets import SetsPage
 
 
 class SelectionTests(unittest.TestCase):
     def test_editing_without_a_selection_warns(self):
         app = mock.MagicMock()
         app.ui.main2Iconview.get_selected_items.return_value = []
-        ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
+        SetsPage(app).on_main2EditSetButton_clicked(None)
         app.displayWarning.assert_called_once()
         app.setConfigurationWindow.editSet.assert_not_called()
 
@@ -40,7 +41,7 @@ class SelectionTests(unittest.TestCase):
         app = mock.MagicMock()
         app.ui.main2Iconview.get_model.side_effect = TypeError
         with self.assertRaises(TypeError):
-            ui.fwbackupsApp.on_main2EditSetButton_clicked(app, None)
+            SetsPage(app).on_main2EditSetButton_clicked(None)
         app.displayWarning.assert_not_called()
 
     def test_set_actions_need_a_selection(self):
@@ -48,7 +49,7 @@ class SelectionTests(unittest.TestCase):
             with self.subTest(selected=selected):
                 app, view = mock.MagicMock(), mock.Mock()
                 view.get_selected_items.return_value = selected
-                ui.fwbackupsApp.on_main2Iconview_selection_changed(app, view)
+                SetsPage(app).on_main2Iconview_selection_changed(view)
                 app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
 
 
