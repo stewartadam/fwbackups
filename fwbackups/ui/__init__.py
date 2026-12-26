@@ -536,7 +536,6 @@ class fwbackupsApp(Adw.Application):
         widgets.doGtkEvents()
         # Purge existing fwbackups entries from the crontab
         try:
-            originalCronLines = cron.read()
             fwbackupCronLines = cron.clean_fwbackups_entries()
         except FileNotFoundError:
             self.displayWarning(self.ui.main, _("Failed to schedule backups"), _("A cron service was not found on your system, and fwbackups will be unable to schedule backups as a result.\nPlease install a cron service from your package manager and try again."))
@@ -565,7 +564,7 @@ class fwbackupsApp(Adw.Application):
                 try:
                     crontabLine = cron.crontabLine(*entry)
                     if not crontabLine.is_parsable():
-                        raise cron.CronError(_("Internal error: generated entry for set '%s' was not parsable. Please submit a bug report.") % setName)
+                        raise cron.CronError(_("Invalid backup schedule for set %s.") % setName)
                     fwbackupCronLines.append(crontabLine)
                 except Exception as error:
                     self.displayError(self.ui.main, _("Could not schedule automated backups for set '%s'") % setName,
@@ -584,12 +583,7 @@ class fwbackupsApp(Adw.Application):
             (etype, evalue, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, evalue, tb))
             self.logger.logmsg('WARNING', _("Unable to write new crontab: %s") % tracebackText)
-            # Restore backup first, so the crontab is not left empty while the dialog is open
-            try:
-                cron.write(originalCronLines)
-                self.logger.logmsg('INFO', _("A backup of the crontab was restored; the latest changes to the backup schedule not have been saved."))
-            except Exception as restoreError:
-                self.logger.logmsg('ERROR', _("A backup of the crontab could not be restored: {error}").format(error=restoreError))
+            # A rejected replacement leaves the original crontab installed.
             failedCrontab = getattr(error, 'crontab', None)
             self.displayError(self.ui.main, _("Error saving backup schedule to crontab"),
                               _("Changes made to the backup schedule may not have been correctly saved. If you are using custom cron entry for a backup set, verify the values are valid.\n\n") + str(error.args[0] if error.args else error),
@@ -1773,6 +1767,10 @@ class fwbackupsApp(Adw.Application):
         """Check if a filename exists, or if none is set."""
         if name is None or name == '':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
+            return False
+        if name.casefold() == backup.ONETIME_NAME.casefold():
+            self.displayInfo(self.ui.backupset, _("Invalid set name"),
+                             _("'%s' is reserved for one-time backups. Please choose another name for the set.") % backup.ONETIME_NAME)
             return False
         if name == 'temporary_config':
             self.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
