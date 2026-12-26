@@ -403,17 +403,6 @@ def _statusCommand(args):
     print(f'draft={json.dumps(not drafted)}')
 
 
-def _versionCommand(args):
-    """Prints the version here and whether it is the newest full release, for GITHUB_OUTPUT"""
-    version = _readFiles()[VERSION_FILE].strip()
-    released = [tag.removeprefix('v') for tag in _tags()]
-    newest = not isPrerelease(version) and not any(
-        parseVersion(other) > parseVersion(version) for other in released
-        if parseVersion(other) and not isPrerelease(other))
-    print(f'version={version}')
-    print(f'newest={json.dumps(newest)}')
-
-
 def _notesCommand(args):
     """Prints the notes of the version here, in Markdown"""
     files = _readFiles()
@@ -437,8 +426,6 @@ def main(argv=None):
         subparser.set_defaults(run=command)
     status = commands.add_parser('status', help='print whether the version here is released')
     status.set_defaults(run=_statusCommand)
-    version = commands.add_parser('version', help='print the version here and whether it is the newest')
-    version.set_defaults(run=_versionCommand)
     notes = commands.add_parser('notes', help='print the notes of the version here in Markdown')
     notes.set_defaults(run=_notesCommand)
 

@@ -206,15 +206,3 @@ def test_a_wrong_version_is_refused(monkeypatch, capsys, version):
     assert release.main(['propose', '--version', version]) == 1
     assert version in capsys.readouterr().err
     assert github.writes == []
-
-
-@pytest.mark.parametrize('version, tags, newest', [
-    ('1.45.0', ['v1.44.1', 'v1.45.0', 'v1.46.0-beta.1', 'v1.43.8rc3'], 'true'),
-    ('1.44.1', ['v1.44.1', 'v1.45.0'], 'false'),
-    ('1.46.0-beta.1', ['v1.45.0', 'v1.46.0-beta.1'], 'false'),
-])
-def test_newest_version(monkeypatch, capsys, version, tags, newest):
-    monkeypatch.setattr(release, '_readFiles', lambda: {release.VERSION_FILE: f'{version}\n'})
-    monkeypatch.setattr(release, '_tags', lambda: tags)
-    assert release.main(['version']) == 0
-    assert capsys.readouterr().out == f'version={version}\nnewest={newest}\n'

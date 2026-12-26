@@ -36,9 +36,17 @@ jobs:
           # All tags, to see whether this release is the newest.
           fetch-depth: 0
 
+      # From the tag, so that it also works for releases from before this workflow.
       - name: Read the version
         id: version
-        run: python3 scripts/release.py version | tee -a "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          newest=$(git tag --list | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort --version-sort | tail -n 1)
+          {
+            echo "version=${TAG#v}"
+            if [[ "$TAG" == "$newest" ]]; then echo newest=true; else echo newest=false; fi
+          } | tee -a "$GITHUB_OUTPUT"
 
       - name: Install Publican
         run: |
