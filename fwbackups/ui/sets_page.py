@@ -21,8 +21,8 @@ import os
 
 from gi.repository import GdkPixbuf, Gtk
 
-from fwbackups import config, filecopy, widgets
 from fwbackups import const as constants
+from fwbackups import sets, widgets
 from fwbackups.diagnostics import Trigger
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
@@ -111,7 +111,7 @@ class SetsPage(Page):
             selected = self.ui.main2Iconview.get_selected_items()[0]
             iterator = model.get_iter(selected)
             setName = model.get_value(iterator, 0)
-            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
+            setPath = sets.getPath(setName)
         except IndexError:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to remove.'))
             return
@@ -209,7 +209,7 @@ class SetsPage(Page):
 
         self.app.runner = BackupRunner(
             self.app, self.backupProgress,
-            lambda: backup.SetBackupOperation(os.path.join(constants.SETLOC, "%s.conf" % name), forceRun=True, trigger=Trigger.WINDOW),
+            lambda: backup.SetBackupOperation(sets.getPath(name), forceRun=True, trigger=Trigger.WINDOW),
             started=Notification(constants.EventType.BACKUP_STARTED, _('Backup started'),
                                  _('Starting a set backup operation of \'%(a)s\'') % {'a': name}),
             ended={
@@ -240,57 +240,14 @@ class SetsPage(Page):
         widgets.choosePaths(self.ui.main, _('Choose file(s)'), Gtk.FileChooserAction.OPEN, self._importSets,
                             onCancelled=self.refresh, pattern=('*.conf', _('Configuration files (*.conf)')))
 
-    def _importSets(self, oldSetPaths):
+    def _importSets(self, paths):
         """Imports sets from these files"""
-        for oldSetPath in oldSetPaths:
-            # Attempt to use the original set name
-            oldSetName = os.path.basename(os.path.splitext(oldSetPath)[0])
-            setName = oldSetName
-            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-            # If original set name exists, append a number
-            if os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % setName)):
-                counter = 1
-                while True:
-                    setName = "%s%s" % (oldSetName, counter)
-                    setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-                    if os.path.exists(setPath):
-                        counter += 1
-                    else:
-                        break
-                        os.path.join(constants.SETLOC, "%s.conf" % setName)
-            # Load the old set configuration
-            oldSetConf = config.ConfigFile(oldSetPath)
-            if "General" not in oldSetConf.sections():
-                # Very old configuration file. New sections/structure will be created
-                setConf = config.BackupSetConf(setPath, True)
-                paths = []
-                # Parse the paths section from the pre-1.43.0 config file
-                for path in oldSetConf.options("paths"):
-                    paths.append(oldSetConf.get("paths", path))
-                if oldSetConf.get("prefs", "autotar"):
-                    paths.append("/etc")
-                options = config.SetOptions(
-                    pkgListsToFile=oldSetConf.getboolean('prefs', 'autorpm'),
-                    oldToKeep=int(oldSetConf.get('prefs', 'tokeep')),
-                    # this can only be done if the user is root
-                    diskInfoToFile=constants.UID == 0 and oldSetConf.getboolean('prefs', 'autodiskinfo'))
-                # Save the options to the new/imported backup set configuration
-                setConf.save(paths, options, config.SetTimes())
-            else:
-                # The new, post-1.43 config type. The below is in case .conf is in the
-                # set name, as well as the filename
-                filecopy.copy(oldSetPath, setPath)
-                # This imports and validates the configuration automatically
-                setConf = config.BackupSetConf(setPath)
+        for path in paths:
+            sets.importSet(path)
         # Now that all sets have been imported, regenerate the crontab to schedule
         # the new backup sets.
         self.app.regenerateCrontab()
         self.refresh()
-
-    def _exportSet(self, setName, folder):
-        """Copies the set's configuration file to the folder"""
-        filecopy.copy(os.path.join(constants.SETLOC, "%s.conf" % setName), folder)
-        self.app.logger.info(_('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': folder})
 
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""
@@ -324,12 +281,9 @@ class SetsPage(Page):
         path = os.path.join(folder, "%s.conf" % setName)
 
         def export():
-            self._exportSet(setName, folder)
+            sets.exportSet(setName, folder)
+            self.app.logger.info(_('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': folder})
             exportOthers()
-
-        def overwrite():
-            os.remove(path)
-            export()
 
         def exportOthers():
             self._exportRemaining(remaining, folder)
@@ -337,7 +291,7 @@ class SetsPage(Page):
         if os.path.exists(path):
             self.app.displayConfirm(self.ui.export_dia, _("File Exists"),
                                     _("'%s.conf' already exists! Would you like to overwrite it?") % setName,
-                                    onYes=overwrite, onNo=exportOthers)
+                                    onYes=export, onNo=exportOthers)
         else:
             export()
 
@@ -356,16 +310,9 @@ class SetsPage(Page):
             selected = self.ui.main2Iconview.get_selected_items()[0]
             iterator = self.ui.main2Iconview.get_model().get_iter(selected)
             setName = self.ui.main2Iconview.get_model().get_value(iterator, 0)
-            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
         except IndexError:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to duplicate.'))
             return
-        newSetName = setName
-        while True:
-            newSetName += _("_copy")
-            newSetPath = os.path.join(constants.SETLOC, "%s.conf" % newSetName)
-            if not os.path.exists(newSetPath):
-                break
-        filecopy.copy(setPath, newSetPath)
+        sets.duplicateSet(setName)
         self.app.regenerateCrontab()
         self.refresh()

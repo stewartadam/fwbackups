@@ -22,7 +22,7 @@ import time
 
 from gi.repository import Gtk
 
-from fwbackups import config, scheduling, sshconfig, widgets
+from fwbackups import config, scheduling, sets, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, Engine
 from fwbackups.i18n import _
@@ -60,7 +60,7 @@ class SetConfigurationWindow(Page):
         self.editedSet = setName
         self.app._toggleLocked(True, [self.ui.BackupSetsRadioTool, self.ui.backupset])
         self.ui.backupset.show()
-        setConf = config.BackupSetConf(os.path.join(constants.SETLOC, "%s.conf" % setName))
+        setConf = config.BackupSetConf(sets.getPath(setName))
         self.ui.backupset1NameEntry.set_text(setName)
         self.showConfiguration(setConf.getPaths(), setConf.getOptions(), setConf.getTimes())
 
@@ -217,7 +217,7 @@ class SetConfigurationWindow(Page):
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
         elif name == constants.NEWSETLOC.stem:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
-        elif os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % name)):
+        elif os.path.exists(sets.getPath(name)):
             self.app.displayConfirm(self.ui.backupset,
                                     _("Overwrite settings for set '%s'?") % name,
                                     _("This will overwrite the stored settings with the current ones. Are you sure you want to continue?"),
@@ -460,7 +460,7 @@ class SetConfigurationWindow(Page):
 
     def _saveSet(self, newName):
         """Saves the settings as a set with this name, and closes the window"""
-        newPath = os.path.join(constants.SETLOC, "%s.conf" % newName)
+        newPath = sets.getPath(newName)
         # Save the new set configuration before anything else changes
         isNewFile = not os.path.exists(newPath)
         try:
@@ -477,7 +477,7 @@ class SetConfigurationWindow(Page):
         # editing a set - check if we need to rename
         name = self.editedSet
         if name not in (None, newName):
-            namepath = os.path.join(constants.SETLOC, "%s.conf" % name)
+            namepath = sets.getPath(name)
             # Where file names ignore case, both names can be the same file
             if os.path.isfile(namepath) and not os.path.samefile(namepath, newPath):
                 try:

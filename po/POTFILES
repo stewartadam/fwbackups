@@ -31,6 +31,7 @@ fwbackups/operations/restore.py
 fwbackups/widgets.py
 fwbackups/i18n.py
 fwbackups/scheduling.py
+fwbackups/sets.py
 fwbackups/sftp.py
 fwbackups/sshclient.py
 fwbackups/sshconfig.py
