@@ -224,23 +224,61 @@ class SSHFolderTests(unittest.TestCase):
         with open(folder + os.path.join(self.source, 'c.txt')) as fh:  # was-link pointed there
             self.assertEqual(fh.read(), os.path.join(self.source, 'c.txt'))
 
+    def compareWithRsync(self, change, expected=True, **options):
+        """Makes an incremental backup over SSH and a local one, calls change(), updates
+        both with the options and checks that they are the same. Returns what is there."""
+        shutil.rmtree(self.work)
+        self.setUp()
+        local = os.path.join(self.work, 'local')
+        os.mkdir(local)
+        for name in ['old/keep.bak', 'old/deep/keep.bak', 'old/deep/file', 'old/.hidden', 'old/empty/file']:
+            write(os.path.join(self.source, name))
+        places = [(self.remote, {}), (local, {'destinationType': 'local', 'destination': local})]
+        for _place, where in places:
+            self.backup(incremental=True, **where)
+        change()
+        found = [self.uploaded(os.path.join(place, os.path.basename(self.backup(incremental=True, expected=expected, **where, **options))))
+                 for place, where in places]
+        self.assertEqual(*found)
+        return found[0]
+
     def test_incremental_matches_rsync(self):
         """The same changes give the same result as in a local incremental backup"""
-        for options in [{}, {'excludes': ['a.png', '/**/deep/']}, {'recursive': False}, {'backupHidden': False}, {'followLinks': True}]:
+        def delete():
+            for name in ['a.png', 'c.txt', '.hidden', 'sub/a.png', 'link']:
+                os.remove(os.path.join(self.source, name))
+            for name in ['sub/deep', 'old']:
+                shutil.rmtree(os.path.join(self.source, name))
+
+        for options, kept in [({}, None), ({'excludes': ['a.png', '/**/deep/']}, 'old/deep/file'),
+                              ({'excludes': ['*.bak']}, 'old/deep/keep.bak'), ({'recursive': False}, 'old/deep/file'),
+                              ({'backupHidden': False}, 'old/.hidden'), ({'followLinks': True}, None)]:
             with self.subTest(options=options):
-                shutil.rmtree(self.work)
-                self.setUp()
-                local = os.path.join(self.work, 'local')
-                os.mkdir(local)
-                places = {}
-                for isUpdate, changes in enumerate([{}, options]):
-                    for place, where in [(self.remote, {}), (local, {'destinationType': 'local', 'destination': local})]:
-                        places[place] = os.path.join(place, os.path.basename(self.backup(incremental=True, **where, **changes)))
-                    if not isUpdate:
-                        for name in ['a.png', 'c.txt', '.hidden', 'sub/a.png', 'sub/deep/e.txt', 'link']:
-                            os.remove(os.path.join(self.source, name))
-                        os.rmdir(os.path.join(self.source, 'sub/deep'))
-                self.assertEqual(self.uploaded(places[self.remote]), self.uploaded(places[local]))
+                found = self.compareWithRsync(delete, **options)
+                self.assertNotIn('old/empty', [] if not options.get('recursive', True) else found)
+                if kept:
+                    self.assertIn(kept, found)
+                else:
+                    self.assertNotIn('old', found)
+
+    def test_incremental_replaces_a_folder(self):
+        def replace():
+            shutil.rmtree(os.path.join(self.source, 'old'))
+            write(os.path.join(self.source, 'old'))
+            os.utime(os.path.join(self.source, 'old'))  # rsync leaves a newer folder alone
+
+        self.assertNotIn('old/deep', self.compareWithRsync(replace))
+        # There is no place for the file, because the folder has files to keep
+        for options, kept in [({'excludes': ['*.bak']}, 'old/deep/keep.bak'), ({'backupHidden': False}, 'old/.hidden')]:
+            with self.subTest(options=options):
+                self.assertIn(kept, self.compareWithRsync(replace, expected=False, **options))
+
+    def test_incremental_replaces_the_path_of_a_set(self):
+        path = os.path.join(self.source, 'sub')
+        self.backup(paths=[path], incremental=True)
+        shutil.rmtree(path)
+        write(path)
+        self.assertEqual(self.uploaded(self.backup(paths=[path], incremental=True)), ['sub'])
 
     def test_incremental_into_read_only_folders(self):
         folders = [os.path.join(self.source, name) for name in ('sub/deep', 'sub', '')]
