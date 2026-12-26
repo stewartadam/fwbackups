@@ -459,11 +459,12 @@ class AttributeCopier:
             self.addFolder(localRoot + parent, os.path.normpath(root + os.sep + parent))
             parent = os.path.dirname(parent)
 
-    def finish(self):
-        """Copies the attributes of the folders, subfolders first: a folder may
-        not be accessible anymore afterwards"""
+    def finish(self, root):
+        """Copy folder attributes, subfolders first. The backup directory
+        must stay private even when it represents the source folder /."""
         for dst in sorted(self.folders, reverse=True):
-            self.copy(self.folders[dst], dst)
+            if os.path.normpath(dst) != os.path.normpath(root):
+                self.copy(self.folders[dst], dst)
         self.folders = {}
 
 
