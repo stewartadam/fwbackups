@@ -216,21 +216,20 @@ class SetConfigurationWindow(Page):
             self.ui.backupset4CompressCombo.set_sensitive(False)
 
     # SAVING AND SHOWING THE SETTINGS
-    def _verifySetName(self, name, parent, entry):
-        """Check if a filename exists, or if none is set."""
-        if name is None or name == '':
+    def _verifySetName(self, name, onVerified):
+        """Calls onVerified if a set can be saved under this name, after asking if
+        that overwrites one. Otherwise tells the user what is wrong."""
+        if not name:
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("Please enter a set name."))
-            return False
-        if name == 'temporary_config':
+        elif name == 'temporary_config':
             self.app.displayInfo(self.ui.backupset, _("Invalid set name"), _("'temporary_name' is a reserved name. Please choose another name for the set."))
-            return False
-        if os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % name)):
-            response = self.app.displayConfirm(self.ui.backupset,
-                                               _("Overwrite settings for set '%s'?") % name,
-                                               _("This will overwrite the stored settings with the current ones. Are you sure you want to continue?"))
-            if response == Gtk.ResponseType.NO:
-                return False
-        return name
+        elif os.path.exists(os.path.join(constants.SETLOC, "%s.conf" % name)):
+            self.app.displayConfirm(self.ui.backupset,
+                                    _("Overwrite settings for set '%s'?") % name,
+                                    _("This will overwrite the stored settings with the current ones. Are you sure you want to continue?"),
+                                    onYes=onVerified)
+        else:
+            onVerified()
 
     def _setDefaultTimes(self):
         """Set the default times (no manual, everything @ 12:00"""
@@ -531,11 +530,11 @@ class SetConfigurationWindow(Page):
                     or not self.ui.backupset2RemoteFolderEntry.get_text():
                 self.app.displayInfo(self.ui.backupset, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
                 return
-        newName = self._verifySetName(self.ui.backupset1NameEntry.get_text(),
-                                      self.ui.backupset,
-                                      self.ui.backupset1NameEntry)
-        if newName is False:
-            return
+        newName = self.ui.backupset1NameEntry.get_text()
+        self._verifySetName(newName, onVerified=lambda: self._saveSet(newName))
+
+    def _saveSet(self, newName):
+        """Saves the settings as a set with this name, and closes the window"""
         newPath = os.path.join(constants.SETLOC, "%s.conf" % newName)
         # Save the new set configuration before anything else changes
         isNewFile = not os.path.exists(newPath)
@@ -549,7 +548,7 @@ class SetConfigurationWindow(Page):
             self.app.logger.logmsg('ERROR', _("Could not save set '%(a)s': %(b)s") % {'a': newName, 'b': error})
             self.app.displayError(self.ui.backupset, _("Could not save set '%s'") % newName,
                                   _("Your changes were not saved and the previous settings were kept. The following error occurred:\n%s") % error)
-            return False
+            return
         # editing a set - check if we need to rename
         if self.action is not None:
             action, name = self.action.split(';')
@@ -563,12 +562,12 @@ class SetConfigurationWindow(Page):
                         self.app.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s") % {'a': name, 'b': newName})
                     except OSError as error:
                         self.app.logger.logmsg('DEBUG', _("Renaming set `%(a)s' to `%(b)s failed: %(c)s") % {'a': name, 'b': newName, 'c': error})
-                        self.app.displayInfo(self.ui.backupset, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
+                        self.app.displayInfo(self.ui.main, _("Could not rename set '%(a)s' to '%(b)s'") % {'a': name, 'b': newName}, str(error))
         # Update the schedule
         try:
             self.app.regenerateCrontab()
         except Exception as error:
-            self.app.displayInfo(self.ui.backupset,
+            self.app.displayInfo(self.ui.main,
                                  _("Error creating the automated backup schedules"),
                                  _('The crontab could not be written because an error occured:\n%s') % error)
         if self.action is None:  # creating a set

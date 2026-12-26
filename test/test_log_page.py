@@ -34,22 +34,24 @@ class LargeLogTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def sizeAfterSetup(self, size, answer=None):
+    def sizeAfterCheck(self, size, answer=None):
         with open(constants.LOGLOC, 'w') as fh:
             fh.write('x' * size)
-        self.app.displayConfirm.return_value = answer
-        log_page.LogPage(self.app).setup()
+        self.app.displayConfirm.side_effect = lambda *args, onYes: answer and onYes()
+        page = log_page.LogPage(self.app)
+        page.setup()
+        page.checkSize()
         return os.path.getsize(constants.LOGLOC)
 
     def test_small_log(self):
-        self.assertEqual(self.sizeAfterSetup(1024 * 1024), 1024 * 1024)
+        self.assertEqual(self.sizeAfterCheck(1024 * 1024), 1024 * 1024)
         self.app.displayConfirm.assert_not_called()
 
     def test_clear(self):
-        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log_page.Gtk.ResponseType.YES), 0)
+        self.assertEqual(self.sizeAfterCheck(1024 * 1024 + 1, True), 0)
 
     def test_keep(self):
-        self.assertEqual(self.sizeAfterSetup(1024 * 1024 + 1, log_page.Gtk.ResponseType.NO), 1024 * 1024 + 1)
+        self.assertEqual(self.sizeAfterCheck(1024 * 1024 + 1, False), 1024 * 1024 + 1)
         self.app.displayConfirm.assert_called_once()
 
 

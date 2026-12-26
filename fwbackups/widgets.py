@@ -19,9 +19,6 @@
 Classes used by the GUI, mostly to make callbacks easier
 """
 import os
-import threading
-import time
-from xml.sax.saxutils import escape
 
 import gi
 
@@ -281,44 +278,6 @@ class ProgressBar:
         self.progressbar.set_text(text)
 
 
-class GenericDia:
-    """Wrapper for the generic dialog"""
-
-    def __init__(self, dialog, title, parent):
-        """Initialize"""
-        self.response = 0
-        self.dialog = dialog
-        self.dialog.set_title(title)
-        self.dialog.set_transient_for(parent)
-
-        self.user_responded = threading.Event()
-        self.dialog.connect("response", self.on_response)
-
-    def run(self):
-        """Run the dialog"""
-        self.dialog.show()
-        # compat: preserve a blocking API without blocking the main UI thread now
-        # that Gtk.Dialog.run() is gone
-        while not self.user_responded.wait(0.01):
-            doGtkEvents()
-            time.sleep(0.01)
-        return self.response
-
-    def destroy(self):
-        """Hide the dialog, don't kill it!"""
-        self.dialog.hide()
-
-    def runAndDestroy(self):
-        """Executes run() and destroy()"""
-        response = self.run()
-        self.destroy()
-        return response
-
-    def on_response(self, widget, response_id):
-        self.response = response_id
-        self.user_responded.set()
-
-
 # The choosers that are open. Nothing else refers to them until the user answers.
 _openChoosers = set()
 
@@ -351,85 +310,6 @@ def choosePaths(parent, title, action, onChosen, onCancelled=None, multiple=Fals
     dialog.connect('response', onResponse)
     _openChoosers.add(dialog)
     dialog.show()
-
-
-class ConfirmDia(GenericDia):
-    """Wrapper for confirmation dialog"""
-
-    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, dontShowMe=False):
-        """Initialize"""
-        GenericDia.__init__(self, dialog, '', parent)
-        labelWidget.set_text('<span size="larger" weight="bold">%s</span>\n\n%s' % (escape(primaryText), escape(secondaryText)))
-        labelWidget.set_use_markup(True)
-        self.dontShowMe = dontShowMe
-        if self.dontShowMe:
-            self.dontShowMe.set_active(False)
-            self.dontShowMe.show()
-
-    def destroy(self):
-        """Destroy the dialog, hide checkmark"""
-        if self.dontShowMe:
-            self.dontShowMe.hide()
-        GenericDia.destroy(self)
-
-
-class ErrorDia(GenericDia):
-    """Wrapper for error dialog"""
-
-    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, details=None, detailsExpander=None, detailsTextView=None):
-        """Initialize. If details are given, they are shown in a collapsed
-        expander below the message, for text the user may need to diagnose
-        the error (for example the crontab that cron rejected)."""
-        GenericDia.__init__(self, dialog, '', parent)
-        labelWidget.set_markup('<span size="larger" weight="bold">%s</span>\n\n%s' % (escape(primaryText), escape(secondaryText)))
-        labelWidget.set_use_markup(True)
-        self.detailsExpander = detailsExpander
-        if detailsExpander is not None:
-            # The dialog is reused, so reset the expander from any previous error
-            detailsExpander.set_expanded(False)
-            detailsExpander.set_visible(bool(details))
-            detailsTextView.get_buffer().set_text(details or '')
-
-
-class InfoDia(GenericDia):
-    """Wrapper for error dialog"""
-
-    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, dontShowMe=False):
-        """Initialize"""
-        GenericDia.__init__(self, dialog, '', parent)
-
-        labelWidget.set_text('<span size="larger" weight="bold">%s</span>\n\n%s' % (escape(primaryText), escape(secondaryText)))
-        labelWidget.set_use_markup(True)
-        self.dontShowMe = dontShowMe
-        if self.dontShowMe:
-            self.dontShowMe.set_active(False)
-            self.dontShowMe.show()
-
-    def destroy(self):
-        """Destroy the dialog, hide checkmark"""
-        if self.dontShowMe:
-            self.dontShowMe.hide()
-        GenericDia.destroy(self)
-
-
-class WarningDia(GenericDia):
-    """Wrapper for warning dialog"""
-
-    def __init__(self, dialog, parent, labelWidget, primaryText, secondaryText, dontShowMe=False):
-        """Initialize"""
-        GenericDia.__init__(self, dialog, '', parent)
-        labelWidget.set_text('<span size="larger" weight="bold">%s</span>\n\n%s' % (escape(primaryText), escape(secondaryText)))
-        labelWidget.set_use_markup(True)
-        self.dontShowMe = dontShowMe
-        if self.dontShowMe:
-            self.dontShowMe.set_active(False)
-            self.dontShowMe.show()
-
-    def destroy(self):
-        """Destroy the dialog, hide checkmark"""
-        if self.dontShowMe:
-            self.dontShowMe.hide()
-        GenericDia.destroy(self)
 
 
 class View:
@@ -573,16 +453,6 @@ class ExportView(View):
         """Clears & reloads the view contents"""
         self._clear()
         self._load()
-
-
-class bugReport(GenericDia):
-    """Wrapper for a bug report dialog"""
-
-    def __init__(self, dialog, textview, parent, tracebackText):
-        """Uses `dialog' to show bug report `traceback' in `textview' on top
-            of `parent'"""
-        GenericDia.__init__(self, dialog, _('Bug Report'), parent)
-        textview.get_buffer().set_text(tracebackText)
 
 
 class PortSpin:
