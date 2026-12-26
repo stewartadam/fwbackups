@@ -57,6 +57,14 @@ To release a new version, please:
 
 Then do `meson setup _build;meson dist -C _build`.
 
+Once the release is tagged, update the [Flathub repository](https://github.com/flathub/com.diffingo.fwbackups) in one pull request:
+
+* Set the new `tag` and `commit` in its `com.diffingo.fwbackups.json`
+* Copy any changes to `finish-args` in this repository's `com.diffingo.fwbackups.json`
+* Run `./regen-deps.sh` there to update `python3-modules.json` from the release's `uv.lock`
+
+Flathub's bot may open a pull request that changes only the tag and commit. Don't merge it by itself if the permissions or dependencies changed too.
+
 ## Translations
 
 Translations happen on [Weblate](https://hosted.weblate.org/projects/fwbackups/), which commits translated `po/*.po` files back to this repository. Please don't edit `po/*.po` by hand.
