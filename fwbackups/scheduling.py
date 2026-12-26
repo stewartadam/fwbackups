@@ -15,7 +15,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-When backup sets run.
+When backup sets run, and what starts them.
 """
 
 import os
@@ -23,11 +23,12 @@ import re
 from dataclasses import astuple, dataclass
 
 import fwbackups
-from fwbackups import cron
+from fwbackups import cron, fwlogger, systemd
 from fwbackups.i18n import _
 
 from . import const as constants
 
+DAYS_OF_WEEK = ('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat')
 # The name and the lowest and highest value of each time field, in cron's order
 FIELDS = (('minute', 0, 59), ('hour', 0, 23), ('day of month', 1, 31),
           ('month', 1, 12), ('day of week', 0, 7))
@@ -38,8 +39,8 @@ class ScheduleError(ValueError):
 
 
 class SchedulingError(Exception):
-    """The schedule of the sets could not be saved, and was left as it was. `details` holds
-    the text that was rejected, if any."""
+    """The schedule of the sets could not be saved. `details` holds the text that was
+    rejected, if any."""
 
     def __init__(self, message, details=None):
         Exception.__init__(self, message)
@@ -138,6 +139,24 @@ class Schedule:
         """Returns the values that each field stands for, as sets"""
         return [_parse_field(text, *field) for text, field in zip(astuple(self), FIELDS)]
 
+    def calendar_events(self):
+        """Returns the schedule as a list of systemd calendar events. systemd runs once
+        when several of them fall on the same time."""
+        minutes, hours, days, months, weekdays = self._values()
+        weekdays = {day % 7 for day in weekdays}  # both 0 and 7 are Sunday
+
+        def join(values, count):
+            return '*' if len(values) == count else ','.join('%02d' % value for value in sorted(values))
+
+        def event(days, weekdays):
+            prefix = '' if len(weekdays) == 7 else ','.join(DAYS_OF_WEEK[day] for day in sorted(weekdays)) + ' '
+            return f'{prefix}*-{join(months, 12)}-{join(days, 31)} {join(hours, 24)}:{join(minutes, 60)}:00'
+
+        if self.dayOfMonth.startswith('*') or self.dayOfWeek.startswith('*'):
+            return [event(days, weekdays)]
+        # With both days limited, cron runs when either of them matches
+        return [event(days, range(7)), event(range(1, 32), weekdays)]
+
 
 def load_sets():
     """Reads the configuration of every set. Returns a dictionary of the set names and
@@ -171,19 +190,15 @@ def _cron_line(setName, entry):
     return line
 
 
-def apply(sets, isOurs=cron.is_fwbackups_entry):
-    """Schedules the sets, a dictionary of set names and their configuration, in place of
-    the ones that are scheduled now. isOurs tells which crontab lines to replace.
-
-    Returns a dictionary of the errors for sets that cannot be scheduled; the others are
-    still scheduled. Raises SchedulingError if nothing could be changed."""
+def _apply_cron(sets, isOurs):
+    """Replaces the entries in the crontab. Returns and raises the same as apply()."""
     try:
         original = cron.read()
     except FileNotFoundError as error:
-        raise SchedulingError(_("A cron service was not found on your system, and fwbackups will be unable to schedule backups as a result.\nPlease install a cron service from your package manager and try again.")) from error
+        raise SchedulingError(_("Neither systemd nor a cron service was found on your system, so scheduled backups will not run.\nPlease install a cron service from your package manager and try again.")) from error
     except cron.CronError as error:
         # Writing without knowing the current entries would discard them
-        raise SchedulingError(_("The current crontab could not be read:\n{error}").format(error=error.value)) from error
+        raise SchedulingError(_("The current crontab could not be read, and was not changed:\n{error}").format(error=error.value)) from error
     lines = [line for line in original if not isOurs(line)]
     errors = {}
     for setName, setConf in sets.items():
@@ -196,5 +211,75 @@ def apply(sets, isOurs=cron.is_fwbackups_entry):
             raise SchedulingError(_("The temporary crontab file could not be written."))
     except cron.CronError as error:
         # cron keeps the old crontab when it rejects a new one
-        raise SchedulingError(error.value, error.crontab) from error
+        raise SchedulingError(_("The previous backup schedule was kept:\n{error}").format(error=error.value), error.crontab) from error
     return errors
+
+
+def _leave_cron(isOurs):
+    """Removes the entries from the crontab, now that the sets have timers"""
+    logger = fwlogger.getLogger()
+    if not cron.is_available():
+        return
+    try:
+        original = cron.read()
+    except (cron.CronError, FileNotFoundError) as error:
+        # Such as for users who are not allowed to use cron
+        logger.logmsg('WARNING', _("Could not check the crontab for old backup schedules: {error}").format(error=error))
+        return
+    lines = [line for line in original if not isOurs(line)]
+    if len(lines) == len(original):
+        return
+    # cron also runs backups while the user is logged out
+    try:
+        systemd.enable_lingering()
+    except systemd.SystemdError as error:
+        logger.logmsg('WARNING', _("Scheduled backups will not run while you are logged out: {error}").format(error=error))
+    error = None
+    try:
+        written = cron.write(lines)
+    except cron.CronError as cronError:
+        written, error = False, cronError
+    if not written:
+        raise SchedulingError(_("The new backup schedule was saved, but the old one could not be removed from the crontab. Backups may run twice until you remove the lines that end with '{signature}'.").format(signature=constants.CRON_SIGNATURE)) from error
+    logger.logmsg('INFO', _("Moved the backup schedule from cron to systemd"))
+
+
+def _apply_systemd(sets, isOurs):
+    """Updates the timers. Returns and raises the same as apply()."""
+    schedules = {}
+    errors = {}
+    for setName, setConf in sets.items():
+        if setConf.get('Options', 'Enabled') not in ('1', 'True'):
+            continue
+        try:
+            schedules[setName] = Schedule.parse(setConf.get('Times', 'Entry'))
+        except ScheduleError as error:
+            errors[setName] = error
+    try:
+        systemd.schedule(schedules)
+    except systemd.SystemdError as error:
+        raise SchedulingError(str(error)) from error
+    _leave_cron(isOurs)
+    return errors
+
+
+def apply(sets, isOurs=cron.is_fwbackups_entry):
+    """Schedules the sets, a dictionary of set names and their configuration, in place of
+    the ones that are scheduled now. This uses systemd, or cron on systems without it.
+    isOurs tells which crontab lines are from fwbackups.
+
+    Returns a dictionary of the errors for sets that cannot be scheduled; the others are
+    still scheduled. Raises SchedulingError if the schedule could not be saved."""
+    if systemd.is_available():
+        return _apply_systemd(sets, isOurs)
+    errors = _apply_cron(sets, isOurs)
+    try:
+        systemd.remove_units()
+    except systemd.SystemdError as error:
+        fwlogger.getLogger().logmsg('WARNING', str(error))
+    return errors
+
+
+def is_available():
+    """Returns False if there is nothing that can start scheduled backups"""
+    return systemd.is_available() or cron.is_available()

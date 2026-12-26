@@ -470,7 +470,7 @@ class WindowTest(ConfigTestCase):
             write(setPath(name), text)
         with open(setPath('binary'), 'wb') as fh:
             fh.write(b'\xff\xfe\x00')
-        ui.fwbackupsApp.regenerateCrontab(self.app)
+        ui.fwbackupsApp.updateSchedule(self.app)
         self.assertEqual(len(self.scheduled), 2, self.scheduled)
         self.assertIn("'a-good'", self.scheduled[0])
         self.assertIn("'z-good'", self.scheduled[1])
@@ -498,7 +498,7 @@ class WindowTest(ConfigTestCase):
         self.applyRename(lambda conf: conf.save(['/new'], conf.getOptions(), TIMES))
         self.assertEqual(os.listdir(constants.SETLOC), ['papers.conf'])
         self.assertEqual(config.BackupSetConf(setPath('papers')).getPaths(), ['/new'])
-        self.app.regenerateCrontab.assert_called_once()
+        self.app.updateSchedule.assert_called_once()
         self.app.displayError.assert_not_called()
 
 

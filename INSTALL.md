@@ -23,20 +23,20 @@ If you do want to build from source, fwbackups is built with [uv](https://docs.a
 - GTK 4
 - libadwaita 1.x
 - gettext
-- cronie (or any other cron service that provides `crontab`)
+- systemd, or on systems without it, cronie (or any other cron service that provides `crontab`)
 - `tar` (archive engine) or `rsync` (direct copy engine) binaries on system `$PATH`
 
 These packages can be installed on Fedora-based systems:
 
 ```sh
-dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
+dnf install uv python3-pip rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
 python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
 On Ubuntu/Debian-based systems:
 
 ```sh
-apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
+apt-get install python3-pip rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
 python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
 ```
 
@@ -91,7 +91,7 @@ sudo python3 -m pip install --break-system-packages dist/*.whl
 
 `pip` keeps the packages from your OS package manager and only downloads what is missing. The `--break-system-packages` option is needed on distributions that reserve the system Python for their own packages.
 
-This installs to `/usr/local` on most systems. cron only looks for programs in `/usr/bin` and `/bin`, so scheduled backups also need:
+This installs to `/usr/local` on most systems. On systems without systemd, cron only looks for programs in `/usr/bin` and `/bin`, so scheduled backups also need:
 
 ```sh
 sudo ln -s /usr/local/bin/fwbackups-run /usr/bin/fwbackups-run
@@ -100,7 +100,7 @@ sudo ln -s /usr/local/bin/fwbackups-run /usr/bin/fwbackups-run
 To uninstall fwbackups:
 
 ```sh
-sudo rm /usr/bin/fwbackups-run
+sudo rm -f /usr/bin/fwbackups-run
 sudo python3 -m pip uninstall --break-system-packages fwbackups
 ```
 

@@ -15,7 +15,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Tests reading and writing schedules.
+Tests reading and writing schedules, and converting them for systemd.
 """
 import unittest
 
@@ -40,6 +40,37 @@ class ScheduleTests(unittest.TestCase):
         for hour in (' 1', '1 2', '1\n', ''):
             with self.subTest(hour=hour), self.assertRaises(ScheduleError):
                 Schedule('0', hour, '*', '*', '*')
+
+
+class CalendarTests(unittest.TestCase):
+    def check(self, entry, *events):
+        with self.subTest(entry=entry):
+            self.assertEqual(Schedule.parse(entry).calendar_events(), list(events))
+
+    def test_times(self):
+        self.check('* * * * *', '*-*-* *:*:00')
+        self.check('0 0 * * *', '*-*-* 00:00:00')
+        self.check('*/20 8-10 * * *', '*-*-* 08,09,10:00,20,40:00')
+        self.check('5,1-9/4 0 * * *', '*-*-* 00:01,05,09:00')
+
+    def test_dates(self):
+        self.check('0 0 1 */6 *', '*-01,07-01 00:00:00')
+        self.check('0 0 31 * *', '*-*-31 00:00:00')
+
+    def test_days_of_the_week(self):
+        self.check('0 0 * * 1-5', 'Mon,Tue,Wed,Thu,Fri *-*-* 00:00:00')
+        self.check('0 0 * * 0', 'Sun *-*-* 00:00:00')
+        self.check('0 0 * * 7', 'Sun *-*-* 00:00:00')
+        self.check('0 0 * * 0-7', '*-*-* 00:00:00')
+
+    def test_either_day_matches_when_both_are_limited(self):
+        self.check('0 0 13 * 5', '*-*-13 00:00:00', 'Fri *-*-* 00:00:00')
+
+    def test_both_days_must_match_when_one_starts_with_a_star(self):
+        self.check('0 0 */15 * 1', 'Mon *-*-01,16,31 00:00:00')
+
+    def test_ranges_run_into_the_next_week(self):
+        self.assertEqual(Schedule.simple(0, 0, None, (5, 1)).calendar_events(), ['Sun,Mon,Fri,Sat *-*-* 00:00:00'])
 
 
 class SimpleTests(unittest.TestCase):

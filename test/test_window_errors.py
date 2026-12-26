@@ -48,7 +48,7 @@ class SelectionTests(unittest.TestCase):
         app = mock.MagicMock()
         app.ui.main2Iconview.get_model.return_value.get_value.return_value = 'docs'
         app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
-        app.regenerateCrontab.side_effect = OSError('disk full')
+        app.updateSchedule.side_effect = OSError('disk full')
         page = SetsPage(app)
         with mock.patch.object(page, 'refresh'), mock.patch('os.remove'):
             page.on_main2RemoveSetButton_clicked(None)

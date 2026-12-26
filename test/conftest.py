@@ -31,6 +31,11 @@ HOME = os.path.join(SCRATCH, 'home')
 tempfile.tempdir = SCRATCH  # the test files' own temporary folders go here too
 os.environ['HOME'] = HOME
 os.environ['USERPROFILE'] = HOME
+# Keeps the tests away from the user's real systemd, and from its folder. In the
+# Flatpak, commands on the host need the bus, and no test that runs there uses systemd.
+if not os.path.exists('/.flatpak-info'):
+    for name in ('XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_CONFIG_HOME'):
+        os.environ.pop(name, None)
 
 # This must come after the above: fwbackups reads the home folder on import.
 from fwbackups import const as constants

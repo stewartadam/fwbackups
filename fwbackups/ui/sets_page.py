@@ -127,7 +127,7 @@ class SetsPage(Page):
                 self.refresh()
                 return
             try:
-                self.app.regenerateCrontab()
+                self.app.updateSchedule()
             except Exception as error:
                 message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
                 self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'") % setName, message)
@@ -280,9 +280,9 @@ class SetsPage(Page):
                     filecopy.copy(oldSetPath, setPath)
                     # This imports and validates the configuration automatically
                     setConf = config.BackupSetConf(setPath)
-            # Now that all sets have been imported, regenerate the crontab to schedule
+            # Now that all sets have been imported, update the schedule with
             # the new backup sets.
-            self.app.regenerateCrontab()
+            self.app.updateSchedule()
         fileDialog.destroy()
         self.refresh()
 
@@ -355,5 +355,5 @@ class SetsPage(Page):
             if not os.path.exists(newSetPath):
                 break
         filecopy.copy(setPath, newSetPath)
-        self.app.regenerateCrontab()
+        self.app.updateSchedule()
         self.refresh()
