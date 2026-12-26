@@ -328,6 +328,50 @@ class SSHFolderTests(unittest.TestCase):
             self.backup(incremental=True)
         self.update(['c.txt'], 7)
 
+    def test_source_disappears_after_check(self):
+        missing = os.path.join(self.source, 'a.png')
+        kept = os.path.join(self.source, 'c.txt')
+        old = os.path.join(self.remote, 'Backup-docs-2001-01-01_00-00')
+        os.mkdir(old)
+        check = backup.BackupOperation.checkPaths
+        put = sftp.put
+
+        def checked(operation, paths):
+            self.assertTrue(check(operation, paths))
+            os.remove(missing)
+            return True
+
+        def upload(client, src, *args, **kwargs):
+            if src == missing:
+                os.remove(missing)
+            return put(client, src, *args, **kwargs)
+
+        for step, patch in [('lookup', mock.patch.object(backup.BackupOperation, 'checkPaths', checked)),
+                            ('upload', mock.patch.object(sftp, 'put', upload))]:
+            with self.subTest(step=step), patch:
+                write(missing)
+                folder = self.backup(paths=[missing, kept], expected=False)
+                self.assertTrue(os.path.basename(folder).startswith('Partial-Backup-'))
+                self.assertTrue(os.path.isfile(folder + kept))
+                self.assertTrue(os.path.isdir(old))
+                self.assertTrue(any(missing in message for level, message in self.messages if level == 'ERROR'))
+                shutil.rmtree(folder)
+
+    def test_archive_scan_error(self):
+        scan = os.scandir
+
+        def denied(path):
+            if path == self.source:
+                raise PermissionError(path)
+            return scan(path)
+
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            with self.subTest(engine=engine), mock.patch('os.scandir', denied):
+                path = self.backup(expected=False, engine=engine, recursive=False)
+                self.assertTrue(os.path.basename(path).startswith('Partial-Backup-'))
+                with tarfile.open(path) as archive:
+                    self.assertIn(self.source.lstrip('/'), archive.getnames())
+
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))
 
@@ -601,7 +645,19 @@ class SSHFolderTests(unittest.TestCase):
     @needsHostFolder('/')
     def test_backup_of_the_root_folder_is_private(self):
         # Only / itself. The backup folder stands for it, but isn't as public.
-        folder = self.backup(paths=['/'], excludes=['/?*'])
+        modes = []
+        client = sshclient.SFTPClient
+        chmod = client.chmod
+
+        def record(connection, path, mode):
+            if os.path.dirname(os.path.normpath(path)) == self.remote:
+                modes.append(mode)
+            return chmod(connection, path, mode)
+
+        with mock.patch.object(client, 'chmod', record):
+            folder = self.backup(paths=['/'], excludes=['/?*'])
+        self.assertTrue(modes)
+        self.assertEqual(set(modes), {0o700})
         self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), 0o700)
 
     def test_archive_on_a_server_without_permissions_is_only_a_warning(self):

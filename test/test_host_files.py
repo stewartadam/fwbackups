@@ -203,7 +203,7 @@ class HostFilesTests(unittest.TestCase):
         # fwbackups lists the files, tar only gets their names
         operation = backup.BackupOperation()
         operation.options = config.SetOptions(recursive=False, followLinks=False, engine='rsync')
-        self.assertEqual(operation.pathsToArchive([self.etc]), [self.etc, self.etc + '/fstab'])
+        self.assertEqual(operation.pathsToArchive([self.etc]), ([self.etc, self.etc + '/fstab'], True))
         operation.options = dataclasses.replace(operation.options, engine='tar')
         operation.logger = mock.Mock()
         self.assertFalse(operation.checkPaths([self.hidden]))
