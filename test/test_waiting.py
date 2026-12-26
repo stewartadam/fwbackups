@@ -144,6 +144,20 @@ class BackupDatesTests(unittest.TestCase):
             main_loop.runUntil(lambda: late.called)
         self.assertEqual(self.window.backupNames, ['Backup-second-2026-01-02_03-04.tar'])
 
+    def test_returning_to_the_first_set(self):
+        with mock.patch('fwbackups.ui.restore.runInBackground') as run:
+            for name in ('first', 'second', 'first'):
+                self.window._populateDates(name)
+        old, other, latest = [call.kwargs['onEnd'] for call in run.call_args_list]
+        old(mock.Mock(retval=None, exception=FileNotFoundError()))
+        other(mock.Mock(retval=[]))
+        self.app.displayInfo.assert_not_called()
+        self.app.ui.restoreStartButton.set_sensitive.assert_called_with(False)
+        backups = ['Backup-first-2026-01-02_03-04.tar']
+        latest(mock.Mock(retval=backups))
+        self.assertEqual(self.window.backupNames, backups)
+        self.app.ui.restoreStartButton.set_sensitive.assert_called_with(True)
+
     def test_asks_once_for_the_same_set(self):
         self.window._populateDates('first')
         self.window._populateDates('first')

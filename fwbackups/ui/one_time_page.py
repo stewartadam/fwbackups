@@ -133,7 +133,6 @@ class OneTimePage(Page):
         self.ui.main3FinishButton.set_sensitive(False)
         self.ui.main3CancelBackupButton.set_sensitive(True)
         self.startBackup()
-        self.ui.main3FinishButton.set_sensitive(True)
 
     def on_main3CancelBackupButton_clicked(self, widget):
         """Cancel one-time backup on Main"""

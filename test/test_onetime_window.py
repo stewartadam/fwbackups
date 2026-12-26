@@ -62,7 +62,9 @@ class CancelTests(unittest.TestCase):
         page.makeSettings = mock.Mock()
 
         with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup):
-            page.startBackup()
+            page.on_main3StartBackupButton_clicked(None)
+        app.ui.main3FinishButton.set_sensitive.assert_called_once_with(False)
+        self.assertIs(app.operationInProgress, True)
         page.cancelBackup()
         main_loop.runUntil(lambda: app.release.called)
 
