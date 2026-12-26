@@ -53,6 +53,7 @@
           <li>SSH backups of / keep the backup folder private throughout the transfer.</li>
           <li>Existing sets named OneTime keep running and need a new name the next time you save them.</li>
           <li>Saved schedules with extra spaces or tabs keep their intended times. Invalid numeric schedules no longer block valid ones.</li>
+          <li>Screen readers can identify previously unnamed navigation, backup and restore controls.</li>
         </ul>
       </description>
     </release>

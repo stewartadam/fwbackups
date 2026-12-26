@@ -17,6 +17,8 @@
     - OneTime is reserved for one-time backups, regardless of case.
       Existing sets with this name keep running as before. Choose another
       name the next time you save the set (#262)
+    - Screen readers can identify navigation, cancel buttons, backup and
+      restore form fields, and other previously unnamed controls (#265)
 
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
