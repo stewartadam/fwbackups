@@ -9,7 +9,14 @@ set -eu
 app=com.diffingo.fwbackups
 tests=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$HOME/fwbackups-test-XXXXXX")
-trap 'rm -rf "$work"' EXIT
+first=
+cleanUp() {
+    # Let the backup that is still held finish, or it would write to the folder again
+    rm -f "$work/hold"
+    [ -z "$first" ] || wait "$first" || true
+    rm -rf "$work"
+}
+trap cleanUp EXIT
 
 # Use the installed fwbackups and not the one in this repository
 sandboxPython() {
@@ -57,9 +64,24 @@ import paramiko
 sys.path.insert(0, sys.argv[1])
 import test_ssh_folder
 
+home = os.environ['HOME']
+openFile = test_ssh_folder.FileServer.open
+
+
+def open_(self, path, flags, attr):
+    """Holds the upload of the backup of the set `first' while the file `hold' exists"""
+    folder, name = os.path.split(path)
+    if folder == home + '/server' and '-first-' in name and os.path.exists(home + '/hold'):
+        open(home + '/uploading', 'w').close()
+        while os.path.exists(home + '/hold'):
+            time.sleep(0.1)
+    return openFile(self, path, flags, attr)
+
+
+test_ssh_folder.FileServer.open = open_
 listener = socket.create_server(('127.0.0.1', 0))
 threading.Thread(target=test_ssh_folder.serve, args=(listener, paramiko.ECDSAKey.generate()), daemon=True).start()
-port = os.path.join(os.environ['HOME'], 'port')
+port = home + '/port'
 with open(port + '.new', 'w') as fh:
     fh.write(str(listener.getsockname()[1]))
 os.rename(port + '.new', port)
@@ -74,27 +96,35 @@ until [ -e "$work/port" ]; do
     sleep 1
 done
 mkdir "$work/server"
-command=$(sandboxPython - <<'PYTHON'
+# Saves a set that backs up to the server, and runs it like cron does.
+# Usage: backUpToServer name engine path...
+backUpToServer() {
+    command=$(sandboxPython - "$@" <<'PYTHON'
 import base64
 import os
+import sys
 
 from fwbackups import config
 from fwbackups import const as constants
 
+name, engine, *paths = sys.argv[1:]
 home = os.environ['HOME']
 with open(home + '/port') as fh:
     port = int(fh.read())
-conf = config.BackupSetConf(os.path.join(constants.SETLOC, 'server.conf'), create=True)
-# With the folder that the archive is made in, which has to be left out
-conf.save([home + '/documents', home + '/.var/app/com.diffingo.fwbackups/cache/tmp'],
-          {**conf.getOptions(), 'Engine': 'tar.gz', 'PkgListsToFile': 0, 'BackupHidden': 1, 'DestinationType': 'remote (ssh)',
-           'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user',
+conf = config.BackupSetConf(os.path.join(constants.SETLOC, name + '.conf'), create=True)
+conf.save(paths,
+          {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, 'BackupHidden': 1, 'DestinationType': 'remote (ssh)',
+           'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user', 'Excludes': home + '/server',
            'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': home + '/server'},
           {'Custom': False, 'Entry': '0 0 * * *'})
 print(conf.getCronLineText()[5])
 PYTHON
-)
-env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
+    )
+    env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"
+}
+# With the folder that the archive is made in, which has to be left out
+cache=$work/.var/app/$app/cache/tmp
+backUpToServer server tar.gz "$work/documents" "$cache"
 tar xzOf "$work/server/Backup-server-"*.tar.gz "${work#/}/documents/file" | grep -x content
 tar tzf "$work/server/Backup-server-"*.tar.gz > "$work/names"
 grep "/cache/tmp/" "$work/names"
@@ -102,6 +132,38 @@ if grep com.diffingo.fwbackups- "$work/names"; then
     echo 'The backup includes temporary files of fwbackups'
     exit 1
 fi
+
+echo '== A backup of the home folder during another backup to a server'
+# The server holds the upload of the first one until the others are done. Until then,
+# its archive is in the home folder.
+touch "$work/hold"
+backUpToServer first tar.gz "$work/documents" &
+first=$!
+tries=0
+until [ -e "$work/uploading" ]; do
+    tries=$((tries + 1))
+    [ "$tries" -le 60 ] || { echo 'The first backup did not reach the server'; exit 1; }
+    sleep 1
+done
+for engine in tar.gz rsync; do
+    backUpToServer "home-$engine" "$engine" "$work" || { echo "The $engine backup failed or is not complete"; exit 1; }
+done
+find "$cache" -name 'Incomplete-Backup-first-*' | grep . || { echo 'The archive of the first backup is not in the home folder'; exit 1; }
+# Only complete backups have names that start with Backup-
+tar tzf "$work/server/Backup-home-tar.gz-"*.tar.gz > "$work/names-tar.gz"
+(cd "$work/server/Backup-home-rsync-"* && find .) > "$work/names-rsync"
+for engine in tar.gz rsync; do
+    grep "${work#/}/documents/file$" "$work/names-$engine"
+    grep -q "/cache/tmp" "$work/names-$engine"
+    if grep 'Incomplete-Backup-first-' "$work/names-$engine"; then
+        echo "The $engine backup includes the archive of the other backup"
+        exit 1
+    fi
+done
+rm "$work/hold"
+wait "$first"
+first=
+tar xzOf "$work/server/Backup-first-"*.tar.gz "${work#/}/documents/file" | grep -x content
 
 echo '== The window'
 # On a display and a session bus of its own, so it is never one that is already open
