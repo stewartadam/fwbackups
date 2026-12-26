@@ -28,6 +28,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unittest
@@ -83,12 +84,12 @@ class InterruptedBackupTests(unittest.TestCase):
             pass
         process.wait()
 
-    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after='', excludes=''):
+    def saveSet(self, engine, name='docs', keep=1, incremental=0, paths=(SOURCE,), after='', excludes='', recursive=True):
         options = {'BackupHidden': 1, 'CommandAfter': after, 'CommandBefore': '',
                    'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
                    'Enabled': 1, 'Engine': engine, 'Excludes': excludes, 'FollowLinks': 0,
                    'Incremental': incremental, 'Nice': 0, 'OldToKeep': keep, 'PkgListsToFile': 0,
-                   'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
+                   'Recursive': int(recursive), 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
                    'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
         setConf = config.BackupSetConf(os.path.join(constants.SETLOC, '%s.conf' % name), create=True)
         setConf.save(list(paths), options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
@@ -344,6 +345,38 @@ class InterruptedBackupTests(unittest.TestCase):
             operation.removeLocal([GOOD], self.destination)
         self.assertIn('Error handling file `%s\'' % os.path.join(self.destination, GOOD), self.log())
         self.assertIn("PermissionError(1, 'Operation not permitted')", self.log())
+
+    def test_archive_source_lost_after_check(self):
+        other = tempfile.mkdtemp(dir=SCRATCH)
+        self.addBackup(GOOD)
+        scan = os.scandir
+
+        def denied(path):
+            if path == other:
+                raise PermissionError(path)
+            return scan(path)
+
+        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+            for recursive, missing in [(True, True), (False, True), (False, False)]:
+                with self.subTest(engine=engine, recursive=recursive, missing=missing):
+                    os.makedirs(other, exist_ok=True)
+                    self.saveSet(engine, keep=0, paths=[other, SOURCE], recursive=recursive)
+                    operation = self.operation()
+                    check = operation.checkPaths
+
+                    def checked(paths, check=check, missing=missing):
+                        self.assertTrue(check(paths))
+                        if missing:
+                            os.rmdir(other)
+                        return True
+
+                    with mock.patch.object(operation, 'checkPaths', checked), mock.patch('os.scandir', denied):
+                        self.assertFalse(operation.start())
+                    self.assertEqual(self.listing('Backup-'), [GOOD + '.tar'])
+                    self.assertTrue(os.path.basename(operation.dest).startswith('Partial-Backup-'))
+                    with tarfile.open(operation.dest) as archive:
+                        self.assertIn(os.path.join(SOURCE.lstrip('/'), 'file'), archive.getnames())
+                    os.remove(operation.dest)
 
     def test_sync_error_keeps_last_backup(self):
         self.saveSet('tar', keep=0)
