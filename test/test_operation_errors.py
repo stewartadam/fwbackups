@@ -28,6 +28,7 @@ from fwbackups import config, ui
 from fwbackups.operations import restore
 from fwbackups.ui.onetime import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
+from fwbackups.ui.sets import SetsPage
 
 
 def setUpModule():
@@ -43,6 +44,12 @@ class LoggedErrorTests(unittest.TestCase):
                 mock.patch.object(ui.widgets, 'doGtkEvents'):
             start(app)
         return '\n'.join(call.args[1] for call in app.logger.logmsg.call_args_list if call.args[0] == 'ERROR')
+
+    @staticmethod
+    def startSetBackup(app):
+        page = SetsPage(app)
+        page.backupProgress = mock.Mock()
+        page.startBackup()
 
     @staticmethod
     def startOneTimeBackup(app):
@@ -61,7 +68,7 @@ class LoggedErrorTests(unittest.TestCase):
         crashing = mock.MagicMock()
         crashing.start.side_effect = ValueError('broken')
         crashing.getProgress.return_value = [0, 0, 0, '']
-        for operation in ((ui.backup, 'SetBackupOperation', ui.fwbackupsApp.startSetBackup),
+        for operation in ((ui.backup, 'SetBackupOperation', self.startSetBackup),
                           (ui.backup, 'OneTimeBackupOperation', self.startOneTimeBackup),
                           (restore, 'RestoreOperation', self.startRestore)):
             for case, behaviour in (('cannot start', {'side_effect': ValueError('broken')}),

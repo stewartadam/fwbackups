@@ -31,6 +31,7 @@ from fwbackups.operations.backup import BackupStatus
 from fwbackups.operations.restore import RestoreStatus
 from fwbackups.ui.onetime import OneTimePage
 from fwbackups.ui.restore import RestoreWindow
+from fwbackups.ui.sets import SetsPage
 
 COMPLETE = '<span color="dark green">Operation complete</span>'
 ERROR = '<span color="Red">Error</span>'
@@ -72,11 +73,13 @@ class OperationTestCase:
         self.bar = getattr(self.page, self.BAR)
 
     def makePage(self):
-        """Returns the object with the methods for the operation"""
-        return self.app
+        """Returns the page or window with the methods for the operation"""
+        page = self.CLASS(self.app)
+        setattr(page, self.BAR, mock.MagicMock())
+        return page
 
     def call(self, method):
-        getattr(self.CLASS, method)(self.page)
+        getattr(self.page, method)()
 
     def runOperation(self, result=Result.SUCCESS, cancel=None, createError=None):
         """Runs the operation in the window and returns the stand-in for it. cancel is
@@ -172,10 +175,10 @@ class OperationTestCase:
 
 
 class SetBackupTests(OperationTestCase, unittest.TestCase):
-    CLASS = ui.fwbackupsApp
+    CLASS = SetsPage
     MODULE, OPERATION = ui.backup, 'SetBackupOperation'
-    START, CANCEL = 'startSetBackup', 'cancelSetBackup'
-    BAR = 'main2BackupProgress'
+    START, CANCEL = 'startBackup', 'cancelBackup'
+    BAR = 'backupProgress'
     PROGRESS = (BackupStatus.BACKING_UP, 2, 4, '/home/me/letter.txt\n')
     PROGRESS_TEXT = '[2/4] Backing up: letter.txt'
     STARTED, FINISHED = 'Backup started', 'Backup complete'
@@ -188,7 +191,7 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
 
     def test_nothing_selected(self):
         self.app.ui.main2Iconview.get_selected_items.return_value = []
-        ui.fwbackupsApp.startSetBackup(self.app)
+        self.page.startBackup()
         self.app.displayWarning.assert_called_once()
         self.app._toggleLocked.assert_not_called()
 
@@ -222,8 +225,7 @@ class OneTimeBackupTests(OperationTestCase, unittest.TestCase):
     CANCELLED_AFTER_FAILURE = True
 
     def makePage(self):
-        page = OneTimePage(self.app)
-        page.backupProgress = mock.MagicMock()
+        page = super().makePage()
         page.saveConfiguration = mock.Mock()
         return page
 
@@ -242,11 +244,6 @@ class RestoreTests(OperationTestCase, unittest.TestCase):
     STARTED, FINISHED = 'Restore started', 'Restore finished'
     FAILED, WAS_CANCELLED = 'Error during restore', 'Restore cancelled'
     CANCELLED_AFTER_FAILURE = True
-
-    def makePage(self):
-        page = RestoreWindow(self.app)
-        page.progress = mock.MagicMock()
-        return page
 
     def assertFinished(self):
         self.app.ui.restoreFinishButton.set_sensitive.assert_called_with(True)
