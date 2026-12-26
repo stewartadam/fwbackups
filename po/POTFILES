@@ -12,6 +12,7 @@ fwbackups/ui/gtk/restore.ui
 fwbackups/ui/__init__.py
 fwbackups/ui/loader.py
 fwbackups/ui/log_page.py
+fwbackups/ui/messages.py
 fwbackups/ui/one_time_page.py
 fwbackups/ui/operations.py
 fwbackups/ui/page.py

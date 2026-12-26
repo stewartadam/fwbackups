@@ -21,6 +21,7 @@ result, notifications, errors, and that it is usable again afterwards.
 Needs GTK 4 and libadwaita, but no display: the window's widgets and the operations
 themselves are stand-ins.
 """
+import functools
 import threading
 import unittest
 from unittest import mock
@@ -155,7 +156,11 @@ class OperationTestCase:
         self.assertFinished()
 
     def test_quit(self):
-        self.app.displayConfirm.return_value = ui.Gtk.ResponseType.YES
+        self.app.isQuitting = False
+        self.app.displayConfirm.side_effect = lambda *args, onYes, onNo: onYes()
+        self.app.messages.whenClosed.side_effect = lambda function: function()
+        for name in ('_cancelAndQuit', '_quit', '_closeWindow'):
+            setattr(self.app, name, functools.partial(getattr(ui.fwbackupsApp, name), self.app))
         # The real sshclient.shutdown() would stop later tests from connecting
         with mock.patch.object(ui.fwlogger, 'shutdown'), mock.patch.object(ui, 'sshclient'):
             operation = self.runOperation(result=Result.CANCELLED, cancel=lambda: ui.fwbackupsApp.main_close(self.app))

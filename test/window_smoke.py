@@ -29,7 +29,9 @@ def unexpectedDialog(self, parent, primaryText, secondaryText, *args, **kwargs):
     raise AssertionError('unexpected dialog: %s: %s' % (primaryText, secondaryText))
 
 
+realDialogs = {}
 for name in ('displayInfo', 'displayError', 'displayWarning', 'displayConfirm'):
+    realDialogs[name] = getattr(ui.fwbackupsApp, name)
     setattr(ui.fwbackupsApp, name, unexpectedDialog)
 
 
@@ -54,16 +56,25 @@ def expect(actual, expected):
 
 
 @contextlib.contextmanager
-def expectDialogs(*titles, answer=None):
-    """Fails unless these dialogs are shown, and no others. answer: to the questions"""
+def expectDialogs(*titles, answer=False, dontShowMe=False):
+    """Fails unless these dialogs are shown, and no others. answer: whether to answer the
+    questions with yes. dontShowMe: whether to choose not to see the dialog again"""
     shown = []
 
-    def show(self, parent, primaryText, secondaryText, *args, **kwargs):
+    def show(self, parent, primaryText, secondaryText, onClosed=None):
         shown.append(primaryText)
-        return answer
+        if onClosed is not None:
+            onClosed()
+
+    def ask(self, parent, primaryText, secondaryText, onYes, onNo=None, **kwargs):
+        shown.append(primaryText)
+        if answer:
+            onYes(*([dontShowMe] if 'dontShowMe' in kwargs else []))
+        elif onNo is not None:
+            onNo()
 
     with mock.patch.multiple(ui.fwbackupsApp, displayInfo=show, displayError=show, displayWarning=show,
-                             displayConfirm=show):
+                             displayConfirm=ask):
         yield
     expect(shown, list(titles))
 
@@ -128,7 +139,7 @@ def importSet(path):
 
 def removeSet(name):
     selectSet(name)
-    with expectDialogs("Delete backup set '%s'?" % name, answer=Gtk.ResponseType.YES):
+    with expectDialogs("Delete backup set '%s'?" % name, answer=True):
         activate('remove_set1')
 
 
@@ -156,7 +167,7 @@ def unchangedSets():
         selectSet('case')
         activate('edit_set1')
         expect(app.ui.backupset1NameEntry.get_text(), 'case')
-        with expectDialogs("Overwrite settings for set 'case'?", answer=Gtk.ResponseType.YES):
+        with expectDialogs("Overwrite settings for set 'case'?", answer=True):
             click('backupsetApplyButton')
         expect(app.ui.backupset.get_visible(), False)
         expect(read(setPath('case')), original)
@@ -208,7 +219,7 @@ def setWindow():
         click('backupsetApplyButton')
     app.ui.backupset1NameEntry.set_text('docs')
     before = read(setPath('docs'))
-    with expectDialogs("Overwrite settings for set 'docs'?", answer=Gtk.ResponseType.NO):
+    with expectDialogs("Overwrite settings for set 'docs'?", answer=False):
         click('backupsetApplyButton')
     expect(read(setPath('docs')), before)
     app.ui.backupset1NameEntry.set_text('far')
@@ -275,7 +286,7 @@ def manageSets():
             dialog.response(Gtk.ResponseType.OK)
         expect(dialog.get_visible(), False)
         activate('export_sets1')
-        with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=Gtk.ResponseType.YES):
+        with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=True):
             dialog.response(Gtk.ResponseType.OK)
     activate('export_sets1')
     dialog.response(Gtk.ResponseType.CANCEL)
@@ -284,7 +295,7 @@ def manageSets():
     expect(read(os.path.join(exported, 'docs.conf')), original)
 
     selectSet('old')
-    with expectDialogs("Delete backup set 'old'?", answer=Gtk.ResponseType.NO):
+    with expectDialogs("Delete backup set 'old'?", answer=False):
         click('main2RemoveSetButton')
     for name in ('old', 'docs1', 'docs_copy'):
         assert name in setNames()
@@ -508,12 +519,60 @@ def log():
     with open(saved) as fh:
         assert 'a new message' in fh.read()
 
-    for answer, cleared in ((Gtk.ResponseType.NO, False), (Gtk.ResponseType.YES, True)):
-        with mock.patch.object(ui.fwbackupsApp, 'displayConfirm', return_value=(answer, True)):
+    for answer, cleared in ((False, False), (True, True)):
+        with expectDialogs('Clear the old log entries?', answer=answer, dontShowMe=True):
             click('LogViewerClearButton')
         expect('a new message' not in logText(), cleared)
     click('LogViewerClearButton')  # "don't show me again" was chosen, so without asking
     assert 'Log cleared' in logText(), logText()
+
+
+def messages():
+    """The real dialogs: a message waits for the one before, and closing one is an answer"""
+    dialog, question, check = app.ui.info_dia, app.ui.confirm_dia, app.ui.infoDiaDontShowMeCheck
+    answers = []
+    realMethods = {name: realDialogs[name] for name in ('displayInfo', 'displayConfirm')}
+    with mock.patch.multiple(ui.fwbackupsApp, **realMethods):
+        app.displayInfo(app.ui.main, 'First <title>', 'Text', onClosed=lambda: answers.append('first'))
+        app.displayInfo(app.ui.main, 'Second', 'Text', onClosed=answers.append, dontShowMe=True)
+        app.displayConfirm(app.ui.main, 'Third', 'Text', onYes=lambda: answers.append('yes'),
+                           onNo=lambda: answers.append('no'))
+        expect(answers, [])
+        expect(app.ui.infoDiaLabel.get_text(), 'First <title>\n\nText')
+        expect((dialog.get_visible(), check.get_visible()), (True, False))
+        dialog.close()
+        expect(answers, ['first'])
+        expect(app.ui.infoDiaLabel.get_text(), 'Second\n\nText')
+        expect((dialog.get_visible(), check.get_visible(), question.get_visible()), (True, True, False))
+        check.set_active(True)
+        dialog.response(Gtk.ResponseType.CLOSE)
+        expect(answers, ['first', True])
+        expect((dialog.get_visible(), question.get_visible()), (False, True))
+        question.close()  # without an answer
+        expect(answers, ['first', True, 'no'])
+        expect(question.get_visible(), False)
+        app.displayConfirm(app.ui.main, 'Again', 'Text', onYes=lambda: answers.append('yes'))
+        question.response(Gtk.ResponseType.YES)
+        expect(answers[3:], ['yes'])
+
+        # Quitting waits for an error about the schedule, but not for older messages
+        app.displayInfo(app.ui.main, 'Old', 'Text', onClosed=lambda: answers.append('old'))
+        app.messages.closeAll()
+        expect(dialog.get_visible(), False)
+        app.displayInfo(app.ui.main, 'New', 'Text')
+        app.messages.whenClosed(lambda: answers.append('all closed'))
+        expect(answers[4:], [])
+        dialog.close()
+        expect(answers[4:], ['all closed'])
+
+        # Quitting asks once during an operation, and "no" leaves the window open
+        app.operationInProgress = True
+        for attempt in range(2):
+            app.ui.main.close()
+        expect(question.get_visible(), True)
+        question.response(Gtk.ResponseType.NO)
+        expect((question.get_visible(), app.ui.main.get_visible()), (False, True))
+        app.operationInProgress = False
 
 
 def overview():
@@ -523,7 +582,7 @@ def overview():
 
 def run():
     try:
-        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, overview):
+        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, messages, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)

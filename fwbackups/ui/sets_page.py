@@ -114,30 +114,32 @@ class SetsPage(Page):
         except IndexError:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to remove.'))
             return
-        response = self.app.displayConfirm(self.ui.main, _("Delete backup set '%s'?") % setName, _("This action will permanently delete the backup set configuration. This action will not delete any existing backups, or files and folders associated with the set."))
-        if response == Gtk.ResponseType.NO:
-            return
-        elif response == Gtk.ResponseType.YES:
-            try:
-                os.remove(setPath)
-            except OSError as error:
-                message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
-                self.app.displayError(self.ui.main, _("Could not remove backup set '%s'") % setName, message)
-                self.app.logger.logmsg('ERROR', message)
-                self.refresh()
-                return
-            try:
-                self.app.regenerateCrontab()
-            except Exception as error:
-                message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
-                self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'") % setName, message)
-                self.app.logger.logmsg('ERROR', message)
-                self.refresh()
-                return
-            message = _('Removing set `%s\'') % setName
-            self.app.statusbar.newmessage(message, 3)
-            self.app.logger.logmsg('DEBUG', message)
+        self.app.displayConfirm(self.ui.main, _("Delete backup set '%s'?") % setName,
+                                _("This action will permanently delete the backup set configuration. This action will not delete any existing backups, or files and folders associated with the set."),
+                                onYes=lambda: self._removeSet(setName, setPath))
+
+    def _removeSet(self, setName, setPath):
+        """Removes a set and its schedule"""
+        try:
+            os.remove(setPath)
+        except OSError as error:
+            message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
+            self.app.displayError(self.ui.main, _("Could not remove backup set '%s'") % setName, message)
+            self.app.logger.logmsg('ERROR', message)
             self.refresh()
+            return
+        try:
+            self.app.regenerateCrontab()
+        except Exception as error:
+            message = _('An error occured while removing set `%(a)s\':\n%(b)s') % {'a': setName, 'b': error}
+            self.app.displayError(self.ui.main, _("Could not remove the automated backup schedule for set '%s'") % setName, message)
+            self.app.logger.logmsg('ERROR', message)
+            self.refresh()
+            return
+        message = _('Removing set `%s\'') % setName
+        self.app.statusbar.newmessage(message, 3)
+        self.app.logger.logmsg('DEBUG', message)
+        self.refresh()
 
     def on_main2Iconview_selection_changed(self, widget):
         """Selection changed, update sensitive widgets!"""
@@ -281,24 +283,10 @@ class SetsPage(Page):
         self.app.regenerateCrontab()
         self.refresh()
 
-    def _exportSet(self, model, path, iter, dest):
-        """Exports a set. Arguments are standard for a liststore.foreach,
-          except dest...
-          dest: The destination to export to
-       """
-        if model.get_value(iter, 0):
-            setName = model.get_value(iter, 1)
-            setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-            destSetPath = os.path.join(dest, os.path.basename(setPath))
-            if os.path.exists(destSetPath):
-                response = self.app.displayConfirm(self.ui.export_dia, _("File Exists"),
-                                                   _("'%s.conf' already exists! Would you like to overwrite it?") % setName)
-                if response == Gtk.ResponseType.YES:
-                    os.remove(destSetPath)
-                else:
-                    return
-            filecopy.copy(setPath, destSetPath)
-            self.app.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': dest})
+    def _exportSet(self, setName, folder):
+        """Copies the set's configuration file to the folder"""
+        filecopy.copy(os.path.join(constants.SETLOC, "%s.conf" % setName), folder)
+        self.app.logger.logmsg('INFO', _('Exported set `%(a)s\' to `%(b)s\'') % {'a': setName, 'b': folder})
 
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""
@@ -318,9 +306,36 @@ class SetsPage(Page):
 
     def _exportSets(self, destinations):
         """Exports the selected sets to a folder"""
-        self.exportView.liststore.foreach(self._exportSet, destinations[0])
-        self.app.displayInfo(self.ui.export_dia, _('Sets exported'), _('The selected sets were exported successfully.'))
-        self.ui.export_dia.hide()
+        folder = destinations[0]
+        setNames = [row[1] for row in self.exportView.liststore if row[0]]
+        self._exportRemaining(setNames, folder)
+
+    def _exportRemaining(self, setNames, folder):
+        """Exports these sets, one at a time because a question can come in between"""
+        if not setNames:
+            self.app.displayInfo(self.ui.export_dia, _('Sets exported'), _('The selected sets were exported successfully.'),
+                                 onClosed=self.ui.export_dia.hide)
+            return
+        setName, *remaining = setNames
+        path = os.path.join(folder, "%s.conf" % setName)
+
+        def export():
+            self._exportSet(setName, folder)
+            exportOthers()
+
+        def overwrite():
+            os.remove(path)
+            export()
+
+        def exportOthers():
+            self._exportRemaining(remaining, folder)
+
+        if os.path.exists(path):
+            self.app.displayConfirm(self.ui.export_dia, _("File Exists"),
+                                    _("'%s.conf' already exists! Would you like to overwrite it?") % setName,
+                                    onYes=overwrite, onNo=exportOthers)
+        else:
+            export()
 
     # EDIT MENU
     def on_edit_set1_activate(self, widget, user_data):

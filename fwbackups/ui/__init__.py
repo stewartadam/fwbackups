@@ -44,6 +44,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw
 
 from .log_page import LogPage
+from .messages import Message, Messages
 from .one_time_page import OneTimePage
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
@@ -91,6 +92,7 @@ class fwbackupsApp(Adw.Application):
         GLib.set_prgname("fwbackups")
         self.verbose = False
         self.isSetUp = False
+        self.isQuitting = False
         # The ID of the running operation's notifications, set when it starts. One is
         # enough because the window runs one backup or restore at a time.
         self.notificationID = None
@@ -172,6 +174,7 @@ class fwbackupsApp(Adw.Application):
                     self.setConfigurationWindow]
         self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
                                   *handlers)
+        self.messages = Messages(self.ui)
 
         builder = Gtk.Builder()
         builder.add_from_file(os.path.join(constants.INSTALL_DIR, "ui/gtk", "menus.ui"))
@@ -266,26 +269,31 @@ class fwbackupsApp(Adw.Application):
         except config.ConfigError as error:
             self.displayInfo(None,
                              _("Could not setup the fwbackups configuration folder"),
-                             _("The following error occured: %s") % error)
-            sys.exit(1)
+                             _("The following error occured: %s") % error,
+                             onClosed=lambda: sys.exit(1))
+            return
 
         # Step 2: Setup the logger
         try:
             prefs = config.PrefsConf(create=True)
         except config.ValidationError as error:
             print(_("Validation error: %s") % error)
-            response = self.displayConfirm(None, _("Preferences could not be read"), _("The preferences file may be corrupted and could not be read by fwbackups. Would you like to initialize a new one from the default values? If not, fwbackups will exit."))
-            if response == Gtk.ResponseType.YES:
-                # check if file already exists
-                prefsBack = '%s.bak' % constants.PREFSLOC
-                if os.path.isfile(prefsBack):
-                    os.remove(prefsBack)
-                # save a backup copy
-                os.rename(constants.PREFSLOC, prefsBack)
-                # initialize a fresh config
-                prefs = config.PrefsConf(create=True)
-            else:
-                sys.exit(0)
+            self.displayConfirm(None, _("Preferences could not be read"),
+                                _("The preferences file may be corrupted and could not be read by fwbackups. Would you like to initialize a new one from the default values? If not, fwbackups will exit."),
+                                onYes=self._resetPreferences, onNo=lambda: sys.exit(0))
+            return
+        self._finishSetup(prefs)
+
+    def _resetPreferences(self):
+        """Sets the preferences file aside, and starts with the default preferences"""
+        prefsBack = '%s.bak' % constants.PREFSLOC
+        if os.path.isfile(prefsBack):
+            os.remove(prefsBack)
+        os.rename(constants.PREFSLOC, prefsBack)
+        self._finishSetup(config.PrefsConf(create=True))
+
+    def _finishSetup(self, prefs):
+        """The part of runSetup() that needs the preferences"""
         try:
             self.logger = fwlogger.getLogger()
             # default to info log level
@@ -301,8 +309,9 @@ class fwbackupsApp(Adw.Application):
         except Exception as error:
             self.displayInfo(None,
                              _("Could not setup the logger"),
-                             _("The following error occured: %s") % error)
-            sys.exit(1)
+                             _("The following error occured: %s") % error,
+                             onClosed=lambda: sys.exit(1))
+            return
         # Step 3: See what's available and what's not
         # render icons: about dialog
         appIcon = os.path.join(constants.INSTALL_DIR, 'fwbackups.png')
@@ -311,25 +320,37 @@ class fwbackupsApp(Adw.Application):
         self.statusbar = widgets.StatusBar(self.ui.statusbar1)
 
         self._setDefaults()
-        # Clean up, clean up, everybody do your share...
-        if os.path.exists(SYSTEM_CRONTAB) and fwbackups.CheckPermsRead(SYSTEM_CRONTAB):
-            with open(SYSTEM_CRONTAB, 'r') as fh:
-                crontab = fh.read()
-            if re.search('.*fwbackups.*', crontab):
-                if int(prefs.get('Preferences', 'DontShowMe_OldVerWarn')) == 0:
-                    dontShowMe = self.displayInfo(self.ui.main, _("Previous installation of fwbackups 1.42.x or older detected"), _("Because of certain major changes in fwbackups, your configuration must be imported manually. To do this, run fwbackups as the root user and select <i>File > Import</i> from the menu to import your old configuration.\nIf this action is not completed, the backups from version 1.42.x <b>will not run automatically</b>.\n<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."), dontShowMe=True)
-                    if dontShowMe:
-                        prefs.set('Preferences', 'DontShowMe_OldVerWarn', 1)
-                if constants.UID == 0:
-                    self._cleanSystemCrontab(crontab)
-
         # Welcome...
         self.operationInProgress = False
         self.logger.logmsg('INFO', _('fwbackups administrator started'))
         self.logger.logmsg('INFO', diagnostics.runtime_summary())
         self.ui.main.show()
         backup.removeLeftoverArchives(self.logger)
+        # These may show a message or ask something, on top of the window
+        self.logPage.checkSize()
+        self._checkOldVersion(prefs)
         self._checkCronAvailable(prefs)
+
+    def _checkOldVersion(self, prefs):
+        """Clean up, clean up, everybody do your share..."""
+        if not os.path.exists(SYSTEM_CRONTAB) or not fwbackups.CheckPermsRead(SYSTEM_CRONTAB):
+            return
+        with open(SYSTEM_CRONTAB, 'r') as fh:
+            crontab = fh.read()
+        if not re.search('.*fwbackups.*', crontab):
+            return
+        if int(prefs.get('Preferences', 'DontShowMe_OldVerWarn')) == 0:
+            self.displayInfo(self.ui.main, _("Previous installation of fwbackups 1.42.x or older detected"),
+                             _("Because of certain major changes in fwbackups, your configuration must be imported manually. To do this, run fwbackups as the root user and select <i>File > Import</i> from the menu to import your old configuration.\nIf this action is not completed, the backups from version 1.42.x <b>will not run automatically</b>.\n<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."),
+                             onClosed=lambda dontShowMe: self._dontShowAgain('DontShowMe_OldVerWarn', dontShowMe),
+                             dontShowMe=True)
+        if constants.UID == 0:
+            self._cleanSystemCrontab(crontab)
+
+    def _dontShowAgain(self, preference, chosen):
+        """Saves whether the user chose not to see a message again"""
+        if chosen:
+            config.PrefsConf().set('Preferences', preference, 1)
 
     def _checkCronAvailable(self, prefs):
         """Warn if cron is not installed, as scheduled backups will not run"""
@@ -338,59 +359,43 @@ class fwbackupsApp(Adw.Application):
         self.logger.logmsg('WARNING', _('cron was not found on this system; scheduled backups will not run'))
         if prefs.getboolean('Preferences', 'DontShowMe_CronMissing'):
             return
-        dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."), dontShowMe=True)
-        if dontShowMe:
-            prefs.set('Preferences', 'DontShowMe_CronMissing', 1)
+        self.displayWarning(self.ui.main, _("Scheduled backups will not run"),
+                            _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."),
+                            onClosed=lambda dontShowMe: self._dontShowAgain('DontShowMe_CronMissing', dontShowMe),
+                            dontShowMe=True)
 
-    def displayInfo(self, parent, primaryText, secondaryText, dontShowMe=False):
-        """Wrapper for displaying the confirm dialog"""
-        if dontShowMe:
-            dontShowMe = self.ui.infoDiaDontShowMeCheck
-        dialog = widgets.InfoDia(self.ui.info_dia, parent, self.ui.infoDiaLabel, primaryText, secondaryText, dontShowMe)
-        dialog.run()
-        if dontShowMe:
-            showMe = dontShowMe.get_active()
-            dialog.destroy()
-            return showMe
-        else:
-            dialog.destroy()
-            return
+    # These return at once. The functions they are given are called when the user has
+    # answered. If dontShowMe is set, the message has the choice "Don't show me this
+    # message again", and the function is called with whether it was chosen.
+
+    def displayInfo(self, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False):
+        """Shows an information message"""
+        self._displayMessage('info', parent, primaryText, secondaryText, onClosed, dontShowMe)
+
+    def displayWarning(self, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False):
+        """Shows a warning"""
+        self._displayMessage('warning', parent, primaryText, secondaryText, onClosed, dontShowMe)
 
     def displayError(self, parent, primaryText, secondaryText, details=None):
-        """Wrapper for displaying the error dialog. Optional details are shown
-        in a collapsed expander."""
-        dialog = widgets.ErrorDia(self.ui.error_dia, parent, self.ui.errorDiaLabel, primaryText, secondaryText,
-                                  details, self.ui.errorDiaDetailsExpander, self.ui.errorDiaDetailsTextView)
-        dialog.run()
-        dialog.destroy()
+        """Shows an error. Optional details are in a collapsed expander."""
+        self._displayMessage('error', parent, primaryText, secondaryText, details=details)
 
-    def displayWarning(self, parent, primaryText, secondaryText, dontShowMe=False):
-        """Wrapper for displaying the confirm dialog"""
-        if dontShowMe:
-            dontShowMe = self.ui.warningDiaDontShowMeCheck
-        dialog = widgets.WarningDia(self.ui.warning_dia, parent, self.ui.warningDiaLabel, primaryText, secondaryText, dontShowMe)
-        dialog.run()
-        if dontShowMe:
-            showMe = dontShowMe.get_active()
-            dialog.destroy()
-            return showMe
-        else:
-            dialog.destroy()
-            return
+    def _displayMessage(self, kind, parent, primaryText, secondaryText, onClosed=None, dontShowMe=False, details=None):
+        def onAnswer(response, dontShowMeChosen):
+            if onClosed is not None:
+                onClosed(*([dontShowMeChosen] if dontShowMe else []))
 
-    def displayConfirm(self, parent, primaryText, secondaryText, dontShowMe=False):
-        """Wrapper for displaying the confirm dialog"""
-        if dontShowMe:
-            dontShowMe = self.ui.confirmDiaDontShowMeCheck
-        dialog = widgets.ConfirmDia(self.ui.confirm_dia, parent, self.ui.confirmDiaLabel, primaryText, secondaryText, dontShowMe)
-        response = dialog.run()
-        if dontShowMe:
-            showMe = dontShowMe.get_active()
-            dialog.destroy()
-            return response, showMe
-        else:
-            dialog.destroy()
-            return response
+        self.messages.show(Message(kind, parent, primaryText, secondaryText, onAnswer, dontShowMe, details))
+
+    def displayConfirm(self, parent, primaryText, secondaryText, onYes, onNo=None, dontShowMe=False):
+        """Asks a question. Closing it without an answer means no."""
+        def onAnswer(response, dontShowMeChosen):
+            if response == Gtk.ResponseType.YES:
+                onYes(*([dontShowMeChosen] if dontShowMe else []))
+            elif onNo is not None:
+                onNo()
+
+        self.messages.show(Message('confirm', parent, primaryText, secondaryText, onAnswer, dontShowMe))
 
     ###
     ### WRAPPERS ###
@@ -548,17 +553,30 @@ class fwbackupsApp(Adw.Application):
                               failedCrontab)
 
     def main_close(self, widget=None, event=None):
-        """Wrapper for quitting"""
+        """Wrapper for quitting. Returns True so that GTK leaves the window open: it is
+        closed here, once there is nothing left to ask or show."""
+        if self.isQuitting:
+            return True
+        self.isQuitting = True
         if self.operationInProgress:
-            response = self.displayConfirm(self.ui.main,
-                                           _("fwbackups is working"),
-                                           _("An operation is currently in progress. Would you like to cancel it and quit anyways?"))
-            if response == Gtk.ResponseType.YES:
-                self.statusbar.newmessage(_('Please wait... Canceling operations'), 10)
-                if self.runner is not None and self.runner.operation is not None:
-                    self.runner.operation.cancelOperation()
-            else:
-                return
+            self.displayConfirm(self.ui.main,
+                                _("fwbackups is working"),
+                                _("An operation is currently in progress. Would you like to cancel it and quit anyways?"),
+                                onYes=self._cancelAndQuit, onNo=self._stayOpen)
+        else:
+            self._quit()
+        return True
+
+    def _stayOpen(self):
+        self.isQuitting = False
+
+    def _cancelAndQuit(self):
+        self.statusbar.newmessage(_('Please wait... Canceling operations'), 10)
+        if self.runner is not None and self.runner.operation is not None:
+            self.runner.operation.cancelOperation()
+        self._quit()
+
+    def _quit(self):
         sshclient.shutdown()
         import threading
         if len(threading.enumerate()) > 1:
@@ -568,8 +586,15 @@ class fwbackupsApp(Adw.Application):
             self.logger.logmsg('CRITICAL', _('Could not close thread %s!') % str(thread))
             self.logger.logmsg('CRITICAL', _('Please submit a bug report and include this message.'))
         # Save set configurations schedule
-        self.regenerateCrontab()
-        # Shutdown logging & quit the GTK mainloop
+        self.messages.closeAll()
+        try:
+            self.regenerateCrontab()
+        finally:
+            # That may have shown an error
+            self.messages.whenClosed(self._closeWindow)
+
+    def _closeWindow(self):
+        """Shutdown logging & quit the GTK mainloop"""
         self.logger.logmsg('INFO', _('fwbackups administrator closed'))
         fwlogger.shutdown()
         self.ui.main.destroy()
