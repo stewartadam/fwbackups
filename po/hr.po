@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: fwbackups\n"
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
-"POT-Creation-Date: 2026-12-26 07:50+0000\n"
+"POT-Creation-Date: 2026-12-26 10:10+0000\n"
 "PO-Revision-Date: 2026-12-26 08:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/fwbackups/"
@@ -201,7 +201,7 @@ msgid "An engine was not specified"
 msgstr "Mehanizam nije specificiran"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
-#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:88
+#: data/com.diffingo.fwbackups.metainfo.xml.in:6 fwbackups/ui/__init__.py:92
 #: fwbackups/ui/gtk/main.ui:21
 msgid "fwbackups"
 msgstr "fwbackups"
@@ -225,28 +225,48 @@ msgstr ""
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:12
 msgid ""
-"A feature-rich user backup program that allows you to backup your documents "
-"on a one-off or recurring scheduled basis."
+"fwbackups saves copies of your documents, either once or on a schedule, and "
+"restores them when you need them."
 msgstr ""
-"Korisnički program za sigurnosne kopije bogat značajkama koji vam omogućuje "
-"izradu sigurnosnih kopija dokumenata jednokratno ili prema rasporedu."
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:22
-msgid "Main window"
-msgstr "Glavni prozor"
+#: data/com.diffingo.fwbackups.metainfo.xml.in:14
+msgid ""
+"Save backups on your computer, on another drive or on a remote host over SSH"
+msgstr ""
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:26
+#: data/com.diffingo.fwbackups.metainfo.xml.in:15
+msgid ""
+"Choose between a direct copy of your files and an archive, with optional "
+"compression"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:16
+msgid "Copy only files that changed (incremental backup) with direct copy"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:17
+msgid "Configure multiple backups, each on their own schedule"
+msgstr ""
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:32
 #, fuzzy
-msgid "Backup settings"
+msgid "Backup sets"
 msgstr "Sigurnosna kopija"
 
-#: data/com.diffingo.fwbackups.metainfo.xml.in:30
+#: data/com.diffingo.fwbackups.metainfo.xml.in:36
+#, fuzzy
+#| msgid "Cleaning old backups"
+msgid "Files and folders to back up"
+msgstr "Čišćenje starih sigurnosnih kopija"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:40
+#, fuzzy
+msgid "Backup destination"
+msgstr "Sigurnosna kopija"
+
+#: data/com.diffingo.fwbackups.metainfo.xml.in:44
 msgid "Backup schedule configuration"
 msgstr "Konfiguracija rasporeda sigurnosnog kopiranja"
-
-#: data/com.diffingo.fwbackups.metainfo.xml.in:34
-msgid "Log viewer"
-msgstr "Preglednik zapisnika"
 
 #: fwbackups/cli.py:32 fwbackups/cli.py:43
 #, python-format
@@ -263,43 +283,42 @@ msgstr "Došlo je do greške tijekom pokretanja operacije sigurnosne kopije!"
 
 #. without this, the loop keeps a CPU core busy
 #. thread returned
-#: fwbackups/cli.py:92 fwbackups/ui/__init__.py:2267
-#: fwbackups/ui/__init__.py:2433 fwbackups/ui/__init__.py:2527
+#: fwbackups/cli.py:92 fwbackups/ui/operations.py:141
 #, python-format
 msgid "Thread returned with retval %s"
 msgstr "Niz se vratio s retval %s"
 
-#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1359
-#: fwbackups/ui/__init__.py:2272 fwbackups/ui/__init__.py:2438
+#: fwbackups/cli.py:94 fwbackups/operations/backup.py:1449
+#: fwbackups/ui/operations.py:217
 msgid "There was an error while performing the backup!"
 msgstr "Došlo je do greške tijekom izvođenja sigurnosne kopije!"
 
-#: fwbackups/config.py:72
+#: fwbackups/config.py:73
 #, python-format
 msgid "Could not create configuration folder `%s':"
 msgstr "Nije moguće izraditi konfiguracijsku mapu `%s':"
 
-#: fwbackups/config.py:78
+#: fwbackups/config.py:79
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
 msgstr "Nemate dozvolu za čitanje i pisanje u mapi `%s'."
 
-#: fwbackups/config.py:172
+#: fwbackups/config.py:173
 #, python-format
 msgid "Key %s of is not a dictionary of options"
 msgstr "Ključ %s nije rječnik opcija"
 
-#: fwbackups/config.py:448
+#: fwbackups/config.py:492
 #, python-format
 msgid "Set '%s' failed to pass section validation"
 msgstr "Set '%s' nije prošao provjeru odjeljka"
 
-#: fwbackups/config.py:451
+#: fwbackups/config.py:493
 #, python-format
 msgid "'%(a)s' is not a set configuration file."
 msgstr "'%(a)s' nije datoteka konfiguracije seta."
 
-#: fwbackups/config.py:455
+#: fwbackups/config.py:494
 #, python-format
 msgid ""
 "Configuration section 'General' in the set configuration '%s' failed to "
@@ -308,7 +327,7 @@ msgstr ""
 "Odjeljak konfiguracije 'General' u konfiguraciji seta '%s' nije prošao "
 "provjeru"
 
-#: fwbackups/config.py:458
+#: fwbackups/config.py:495
 #, python-format
 msgid ""
 "Configuration section 'Times' in the set configuration '%s' failed to "
@@ -316,12 +335,7 @@ msgid ""
 msgstr ""
 "Odjeljak konfiguracije 'Times' u konfiguraciji seta '%s' nije prošao provjeru"
 
-#: fwbackups/config.py:471
-#, python-format
-msgid "Unknown option key '%(a)s' present in set configuration '%(b)s'"
-msgstr "Nepoznat ključ opcije '%(a)s' prisutan u konfiguraciji seta '%(b)s'"
-
-#: fwbackups/config.py:476
+#: fwbackups/config.py:496
 #, python-format
 msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
@@ -330,16 +344,16 @@ msgstr ""
 "Odjeljak konfiguracije 'Options' u konfiguraciji seta '%(a)s' nije prošao "
 "provjeru: Nedostaju opcije '%(b)s'"
 
-#: fwbackups/config.py:602
+#: fwbackups/config.py:597
 msgid "One-time configuration failed to pass section validation"
 msgstr "Jednokratna konfiguracija nije prošla provjeru odjeljka"
 
-#: fwbackups/config.py:605
+#: fwbackups/config.py:598
 #, python-format
 msgid "'%(a)s' is not a one-time configuration file."
 msgstr "'%(a)s' nije datoteka jednokratne konfiguracije."
 
-#: fwbackups/config.py:609
+#: fwbackups/config.py:599
 msgid ""
 "Configuration section 'General' in the one-time configuration file failed to "
 "validate"
@@ -347,13 +361,7 @@ msgstr ""
 "Validacija odjeljka 'General' u konfiguracijskoj datoteci jednokratne "
 "sigurnosne kopije nije uspjela"
 
-#: fwbackups/config.py:621
-#, python-format
-msgid "Unknown option key '%s' present in one-time backup configuration file"
-msgstr ""
-"Nepoznat ključ opcije '%s' prisutan u datoteci jednokratne sigurnosne kopije"
-
-#: fwbackups/config.py:626
+#: fwbackups/config.py:600
 #, python-format
 msgid ""
 "Configuration section 'Options' in the one-time backup configuration file "
@@ -362,16 +370,16 @@ msgstr ""
 "Odjeljak konfiguracije 'Options' u konfiguracijskoj datoteci jednokratne "
 "sigurnosne kopije nije prošao provjeru valjanosti: Nedostaju opcije '%s'"
 
-#: fwbackups/config.py:721
+#: fwbackups/config.py:628
 msgid "Restore configuration failed to pass section validation"
 msgstr "Konfiguracija vraćanja nije prošla provjeru valjanosti odjeljka"
 
-#: fwbackups/config.py:724
+#: fwbackups/config.py:629
 #, python-format
 msgid "'%(a)s' is not a restore configuration file."
 msgstr "'%(a)s' nije datoteka konfiguracije obnove."
 
-#: fwbackups/config.py:728
+#: fwbackups/config.py:630
 msgid ""
 "Configuration section 'General' in the restore configuration file failed to "
 "validate"
@@ -379,12 +387,7 @@ msgstr ""
 "Odjeljak konfiguracije 'General' u datoteci konfiguracije obnove nije prošao "
 "provjeru"
 
-#: fwbackups/config.py:738
-#, python-format
-msgid "Unknown option key '%s' present in restore configuration file"
-msgstr "Nepoznat ključ opcije '%s' prisutan u datoteci konfiguracije obnove"
-
-#: fwbackups/config.py:743
+#: fwbackups/config.py:631
 #, python-format
 msgid ""
 "Configuration section 'Options' in the restore configuration file failed to "
@@ -393,28 +396,23 @@ msgstr ""
 "Odjeljak konfiguracije 'Options' u datoteci konfiguracije obnove nije prošao "
 "provjeru: Nedostaju opcije '%s'"
 
-#: fwbackups/config.py:826
+#: fwbackups/config.py:664
 msgid "Preferences failed to pass section validation"
 msgstr "Postavke nisu prošle provjeru valjanosti odjeljka"
 
-#: fwbackups/config.py:829
+#: fwbackups/config.py:665
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
 msgstr "'{path}' nije datoteka postavki fwbackups."
 
-#: fwbackups/config.py:833
+#: fwbackups/config.py:666
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
 msgstr ""
 "Odjeljak konfiguracije 'General' u datoteci postavki nije prošao provjeru "
 "valjanosti"
 
-#: fwbackups/config.py:844
-#, python-format
-msgid "Unknown option key '%s' present in preferences file"
-msgstr "Nepoznat ključ opcije '%s' prisutan u datoteci postavki"
-
-#: fwbackups/config.py:849
+#: fwbackups/config.py:667
 #, python-format
 msgid ""
 "Configuration section 'Options' in the preferences file failed to validate: "
@@ -423,7 +421,7 @@ msgstr ""
 "Odjeljak konfiguracije 'Options' u datoteci postavki nije prošao provjeru: "
 "Nedostaju opcije '%s'"
 
-#: fwbackups/config.py:956 fwbackups/ui/__init__.py:563
+#: fwbackups/config.py:758 fwbackups/ui/__init__.py:575
 msgid "The temporary crontab file could not be written."
 msgstr "Privremenu crontab datoteku nije bilo moguće zapisati."
 
@@ -451,8 +449,8 @@ msgid ""
 "%(os)s, kernel %(kernel)s, locale %(locale)s, filename encoding %(encoding)s"
 msgstr ""
 "Okruženje: fwbackups %(version)s (%(packaging)s), Python %(python)s, %(os)s, "
-"kernel %(kernel)s, lokalizacija %(locale)s, kodiranje naziva datoteke %"
-"(encoding)s"
+"kernel %(kernel)s, lokalizacija %(locale)s, kodiranje naziva datoteke "
+"%(encoding)s"
 
 #. LANG is typically not set when started from cron
 #: fwbackups/diagnostics.py:187
@@ -513,12 +511,12 @@ msgstr "%(type)s datotečni sustav, slobodan prostor nepoznat"
 msgid "%(type)s filesystem, %(free)s free of %(total)s"
 msgstr "%(type)s datotečni sustav, %(free)s slobodno od %(total)s"
 
-#: fwbackups/diagnostics.py:439
+#: fwbackups/diagnostics.py:434
 #, python-format
-msgid "SSH server version: %(banner)s; authenticated with: %(method)s"
-msgstr "Verzija SSH poslužitelja: %(banner)s; autentificirano s: %(method)s"
+msgid "SSH server version: %s"
+msgstr ""
 
-#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:491
+#: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:558
 #, python-format
 msgid "fwbackups could not get this information from %s:"
 msgstr ""
@@ -527,12 +525,12 @@ msgstr ""
 msgid "no disks were found"
 msgstr ""
 
-#: fwbackups/filecopy.py:176
+#: fwbackups/filecopy.py:177
 #, python-format
 msgid "`%s' isn't a file, folder or link! Skipping."
 msgstr "`%s' nije datoteka, mapa ili poveznica! Preskače se."
 
-#: fwbackups/fwlogger.py:73
+#: fwbackups/fwlogger.py:102
 #, python-format
 msgid "Could not set up the logger: %s"
 msgstr "Nije moguće postaviti zapisnik: %s"
@@ -546,30 +544,30 @@ msgstr ""
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
 
-#: fwbackups/operations/__init__.py:81
+#: fwbackups/operations/__init__.py:71
 msgid "Canceling the current operation!"
 msgstr "Otkazivanje trenutne operacije!"
 
-#: fwbackups/operations/__init__.py:85
+#: fwbackups/operations/__init__.py:75
 #, python-format
 msgid "Stopping process with ID %s"
 msgstr "Zaustavljanje procesa s ID-om %s"
 
-#: fwbackups/operations/__init__.py:88
+#: fwbackups/operations/__init__.py:78
 #, python-format
 msgid "Could not stop process %s: %s"
 msgstr "Nije moguće zaustaviti proces %s: %s"
 
-#: fwbackups/operations/__init__.py:96
+#: fwbackups/operations/__init__.py:86
 msgid "The operation has been cancelled."
 msgstr "Operacija je otkazana."
 
-#: fwbackups/operations/__init__.py:109
+#: fwbackups/operations/__init__.py:99
 #, python-format
 msgid "Error handling file `%s'"
 msgstr "Greška pri obradi datoteke `%s'"
 
-#: fwbackups/operations/__init__.py:110
+#: fwbackups/operations/__init__.py:100
 #, python-format
 msgid ""
 "Output:\n"
@@ -578,22 +576,22 @@ msgstr ""
 "Izlaz:\n"
 "%s"
 
-#: fwbackups/operations/__init__.py:126
+#: fwbackups/operations/__init__.py:116
 #, python-format
 msgid "Destination folder `%s' exists"
 msgstr "Odredišna mapa `%s' postoji"
 
-#: fwbackups/operations/__init__.py:131
+#: fwbackups/operations/__init__.py:121
 #, python-format
 msgid "Created destination folder `%s'"
 msgstr "Stvorena odredišna mapa `%s'"
 
-#: fwbackups/operations/__init__.py:133
+#: fwbackups/operations/__init__.py:123
 #, python-format
 msgid "The destination folder `%(a)s' could not be created: %(b)s"
 msgstr "Odredišna mapa `%(a)s' nije mogla biti kreirana: %(b)s"
 
-#: fwbackups/operations/__init__.py:137
+#: fwbackups/operations/__init__.py:127
 #, python-format
 msgid ""
 "You do not have read and write permissions on the destination `%s' - if you "
@@ -602,25 +600,35 @@ msgstr ""
 "Nemate dopuštenja za čitanje i pisanje na odredištu `%s' - ako ste izradili "
 "sigurnosnu kopiju sistemskih datoteka, ova operacija može ne uspjeti."
 
-#: fwbackups/operations/backup.py:127
+#: fwbackups/operations/backup.py:139
+#, fuzzy
+#| msgid ""
+#| "It is not a file or folder, or the folder for it could not be created on "
+#| "the server."
+msgid "It is not a folder, or it belongs to another user"
+msgstr ""
+"Nije datoteka ili mapa, ili mapu za nju nije bilo moguće izraditi na "
+"poslužitelju."
+
+#: fwbackups/operations/backup.py:158
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:152
+#: fwbackups/operations/backup.py:183
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
 
-#: fwbackups/operations/backup.py:155
+#: fwbackups/operations/backup.py:186
 #, python-format
 msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:240
+#: fwbackups/operations/backup.py:273
 #, python-format
 msgid ""
 "The temporary folder `%s' can't be used, because it is only visible inside "
@@ -628,35 +636,35 @@ msgid ""
 "home folder."
 msgstr ""
 
-#: fwbackups/operations/backup.py:242
+#: fwbackups/operations/backup.py:275
 #, python-format
 msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
 
-#: fwbackups/operations/backup.py:254
+#: fwbackups/operations/backup.py:287
 #, python-format
 msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:269
+#: fwbackups/operations/backup.py:302
 msgid "The backup was interrupted before it finished."
 msgstr "Sigurnosno kopiranje je prekinuto prije završetka."
 
-#: fwbackups/operations/backup.py:288 fwbackups/operations/backup.py:301
+#: fwbackups/operations/backup.py:321 fwbackups/operations/backup.py:334
 #, python-format
 msgid "`%s' exists and will be overwritten."
 msgstr "`%s' postoji i bit će prepisano."
 
-#: fwbackups/operations/backup.py:306
+#: fwbackups/operations/backup.py:339
 #, python-format
 msgid "No backup was created at `%s'."
 msgstr "Sigurnosna kopija nije izrađena na `%s'."
 
-#: fwbackups/operations/backup.py:310
+#: fwbackups/operations/backup.py:343
 #, python-format
 msgid "The backup finished with errors. It was saved as partial backup `%s'."
 msgstr ""
@@ -664,53 +672,53 @@ msgstr ""
 "sigurnosna kopija `%s'."
 
 #. not supported by every filesystem
-#: fwbackups/operations/backup.py:320
+#: fwbackups/operations/backup.py:353
 #, python-format
 msgid "Could not sync `%(a)s' to disk: %(b)s"
 msgstr "Nije moguće sinkronizirati `%(a)s' s diskom: %(b)s"
 
-#: fwbackups/operations/backup.py:331 fwbackups/operations/backup.py:338
+#: fwbackups/operations/backup.py:364 fwbackups/operations/backup.py:371
 #, python-format
 msgid "Removing incomplete backup `%s'"
 msgstr "Uklanjanje nedovršene sigurnosne kopije `%s'"
 
-#: fwbackups/operations/backup.py:344
+#: fwbackups/operations/backup.py:377
 #, python-format
 msgid "Could not remove the incomplete backup: %s"
 msgstr "Nepotpunu sigurnosnu kopiju nije moguće ukloniti: %s"
 
-#: fwbackups/operations/backup.py:363
+#: fwbackups/operations/backup.py:396
 #, python-format
 msgid "Could not collect environment diagnostics: %s"
 msgstr "Nije moguće prikupiti dijagnostiku okruženja: %s"
 
-#: fwbackups/operations/backup.py:373
+#: fwbackups/operations/backup.py:406
 #, python-format
 msgid "Set options: %s"
 msgstr "Opcije skupa: %s"
 
-#: fwbackups/operations/backup.py:375
+#: fwbackups/operations/backup.py:408
 #, python-format
 msgid "Could not summarize the set options: %s"
 msgstr "Nije moguće sažeti opcije skupa: %s"
 
-#: fwbackups/operations/backup.py:404
+#: fwbackups/operations/backup.py:456
 #, python-format
 msgid "Destination: local folder on %s"
 msgstr "Destinacija: lokalna mapa na %s"
 
 #. The whole archive is written here first, so it needs the room
-#: fwbackups/operations/backup.py:408
+#: fwbackups/operations/backup.py:460
 #, python-format
 msgid "Staging folder: local folder on %s"
 msgstr "Privremena mapa: lokalna mapa na %s"
 
-#: fwbackups/operations/backup.py:416
+#: fwbackups/operations/backup.py:468
 #, python-format
 msgid "Destination: remote folder (SSH) on %s"
 msgstr "Destinacija: udaljena mapa (SSH) na %s"
 
-#: fwbackups/operations/backup.py:418
+#: fwbackups/operations/backup.py:470
 msgid ""
 "Destination: remote folder (SSH); the server did not report its filesystem "
 "or free space"
@@ -718,39 +726,39 @@ msgstr ""
 "Destinacija: udaljena mapa (SSH); poslužitelj nije prijavio svoj datotečni "
 "sustav ili slobodni prostor"
 
-#: fwbackups/operations/backup.py:423
+#: fwbackups/operations/backup.py:475
 #, python-format
 msgid "Could not collect destination diagnostics: %s"
 msgstr "Nije moguće prikupiti dijagnostiku destinacije: %s"
 
-#: fwbackups/operations/backup.py:429
+#: fwbackups/operations/backup.py:481
 #, fuzzy, python-format
 msgid "Backup took %s"
 msgstr "Sigurnosna kopija"
 
-#: fwbackups/operations/backup.py:433
+#: fwbackups/operations/backup.py:485
 #, python-format
 msgid "archive size %s"
 msgstr "veličina arhive %s"
 
-#: fwbackups/operations/backup.py:436
+#: fwbackups/operations/backup.py:488
 #, python-format
 msgid "%s free at the destination"
 msgstr "%s slobodno na destinaciji"
 
-#: fwbackups/operations/backup.py:439
+#: fwbackups/operations/backup.py:491
 #, python-format
 msgid "Could not summarize the backup: %s"
 msgstr "Nije moguće sažeti sigurnosnu kopiju: %s"
 
-#: fwbackups/operations/backup.py:456
+#: fwbackups/operations/backup.py:508
 #, python-format
 msgid "Path `%s' is missing or cannot be read. The backup will be incomplete."
 msgstr ""
 "Staza `%s' nedostaje ili se ne može pročitati. Sigurnosna kopija će biti "
 "nepotpuna."
 
-#: fwbackups/operations/backup.py:459
+#: fwbackups/operations/backup.py:511
 #, python-format
 msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
@@ -758,39 +766,39 @@ msgid ""
 msgstr ""
 
 #. such as a full disk: the backup can do without
-#: fwbackups/operations/backup.py:479
+#: fwbackups/operations/backup.py:540
 #, python-format
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:494
+#: fwbackups/operations/backup.py:561
 msgid "No supported package manager was found."
 msgstr ""
 
-#: fwbackups/operations/backup.py:511
+#: fwbackups/operations/backup.py:577
 #, python-format
 msgid "It printed no packages (exit status %s)."
 msgstr ""
 
 #. Another package manager may be installed without being used for the system
-#: fwbackups/operations/backup.py:519
+#: fwbackups/operations/backup.py:583
 #, python-format
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:529
+#: fwbackups/operations/backup.py:592
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:531
+#: fwbackups/operations/backup.py:594
 #, python-format
 msgid "The backup does not have all disk information: %s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:575
+#: fwbackups/operations/backup.py:641
 msgid ""
 "Do not cross filesystem boundaries was enabled, but MacOS tar does not "
 "support this. Disable this option in your backup configuration and try again."
@@ -800,28 +808,28 @@ msgstr ""
 "i pokušajte ponovno."
 
 #. no reason to give up a finished backup
-#: fwbackups/operations/backup.py:601 fwbackups/operations/restore.py:267
+#: fwbackups/operations/backup.py:665 fwbackups/operations/restore.py:289
 #, python-format
 msgid "Could not remove temporary file `%(a)s': %(b)s"
 msgstr "Nije moguće ukloniti privremenu datoteku `%(a)s': %(b)s"
 
-#: fwbackups/operations/backup.py:611
+#: fwbackups/operations/backup.py:675
 #, python-format
 msgid "Attempting to connect to SFTP server %s..."
 msgstr "Pokušaj povezivanja s SFTP poslužiteljem %s..."
 
-#: fwbackups/operations/backup.py:624
+#: fwbackups/operations/backup.py:687
 #, python-brace-format
 msgid "Connecting to SFTP host {RemoteHost} succeeded."
 msgstr "Povezivanje s SFTP domaćinom {RemoteHost} uspjelo je."
 
-#: fwbackups/operations/backup.py:628
+#: fwbackups/operations/backup.py:691
 #, python-format
 msgid ""
 "Connecting succeeded, but the SFTP destination path \"%s\" is not a folder."
 msgstr "Povezivanje je uspjelo, ali SFTP odredišna staza \"%s\" nije mapa."
 
-#: fwbackups/operations/backup.py:630 fwbackups/operations/restore.py:172
+#: fwbackups/operations/backup.py:693 fwbackups/operations/restore.py:194
 msgid ""
 "A connection was established, but authentication failed. Please verify the "
 "username and password and try again."
@@ -829,7 +837,7 @@ msgstr ""
 "Veza je uspostavljena, ali autentifikacija nije uspjela. Provjerite "
 "korisničko ime i lozinku te pokušajte ponovno."
 
-#: fwbackups/operations/backup.py:634 fwbackups/operations/restore.py:177
+#: fwbackups/operations/backup.py:697 fwbackups/operations/restore.py:199
 msgid ""
 "A connection to the server has timed out. Please verify your settings and "
 "try again."
@@ -837,7 +845,7 @@ msgstr ""
 "Vrijeme za povezivanje s poslužiteljem je isteklo. Provjerite svoje postavke "
 "i pokušajte ponovno."
 
-#: fwbackups/operations/backup.py:637 fwbackups/operations/restore.py:181
+#: fwbackups/operations/backup.py:700 fwbackups/operations/restore.py:203
 #, fuzzy, python-format
 #| msgid "Error: %s. Please verify your settings and try again."
 msgid ""
@@ -846,8 +854,8 @@ msgid ""
 "Please verify your settings and try again."
 msgstr "Greška: %s. Molim provjerite svoje postavke i pokušajte ponovno."
 
-#: fwbackups/operations/backup.py:641 fwbackups/operations/restore.py:186
-#: fwbackups/ui/__init__.py:1521
+#: fwbackups/operations/backup.py:704 fwbackups/operations/restore.py:208
+#: fwbackups/ui/restore.py:135
 #, python-format
 msgid ""
 "A connection to the server could not be established because an error "
@@ -857,7 +865,7 @@ msgstr ""
 "Povezivanje s poslužiteljem nije uspjelo jer je došlo do pogreške: %s\n"
 "Provjerite svoje postavke i pokušajte ponovno."
 
-#: fwbackups/operations/backup.py:645
+#: fwbackups/operations/backup.py:708
 msgid ""
 "The backup destination was either not found or it cannot be written to due "
 "to insufficient permissions."
@@ -865,28 +873,28 @@ msgstr ""
 "Odredište sigurnosne kopije nije pronađeno ili se u njega ne može pisati "
 "zbog nedovoljnih dozvola."
 
-#: fwbackups/operations/backup.py:650
+#: fwbackups/operations/backup.py:713
 #, python-brace-format
 msgid "Connecting to SFTP server {RemoteHost} failed:"
 msgstr "Povezivanje s SFTP poslužiteljem {RemoteHost} nije uspjelo:"
 
-#: fwbackups/operations/backup.py:699 fwbackups/operations/backup.py:1108
+#: fwbackups/operations/backup.py:774 fwbackups/operations/backup.py:1197
 #, python-format
 msgid "Starting subprocess with PID %s"
 msgstr "Pokretanje podprocesa s PID-om %s"
 
-#: fwbackups/operations/backup.py:715
+#: fwbackups/operations/backup.py:790
 #, python-format
 msgid "Subprocess with PID %(a)s exited with status %(b)s"
 msgstr "Podproces s PID-om %(a)s završio je sa statusom %(b)s"
 
-#: fwbackups/operations/backup.py:719 fwbackups/operations/backup.py:1124
+#: fwbackups/operations/backup.py:794 fwbackups/operations/backup.py:1213
 #, python-format
 msgid "Process exited with status %(a)s. Errors: %(b)s"
 msgstr "Proces je završio sa statusom %(a)s. Pogreške: %(b)s"
 
 #. e.g. tar: "file changed as we read it", "socket ignored"
-#: fwbackups/operations/backup.py:723
+#: fwbackups/operations/backup.py:798
 #, python-format
 msgid ""
 "The backup command succeeded, but printed these messages:\n"
@@ -896,28 +904,34 @@ msgstr ""
 "poruke:\n"
 "%s"
 
-#: fwbackups/operations/backup.py:733
+#: fwbackups/operations/backup.py:808
 #, python-format
 msgid "%(status)s (%(count)i times)"
 msgstr "%(status)s (%(count)i puta)"
 
-#: fwbackups/operations/backup.py:736
+#: fwbackups/operations/backup.py:811
 #, python-format
 msgid "Exit status of %(tool)s: %(statuses)s"
 msgstr "Izlazni status za %(tool)s: %(statuses)s"
 
-#: fwbackups/operations/backup.py:761 fwbackups/operations/backup.py:772
-#: fwbackups/operations/backup.py:796
+#: fwbackups/operations/backup.py:828
+#, fuzzy, python-format
+#| msgid "The destination folder `%(a)s' could not be created: %(b)s"
+msgid "The temporary folder `%(folder)s' can't be used: %(error)s"
+msgstr "Odredišna mapa `%(a)s' nije mogla biti kreirana: %(b)s"
+
+#: fwbackups/operations/backup.py:842 fwbackups/operations/backup.py:853
+#: fwbackups/operations/backup.py:877
 #, python-format
 msgid "Backing up path %(a)i/%(b)i: %(c)s"
 msgstr "Izrada sigurnosne kopije staze %(a)i/%(b)i: %(c)s"
 
-#: fwbackups/operations/backup.py:762 fwbackups/operations/backup.py:773
+#: fwbackups/operations/backup.py:843 fwbackups/operations/backup.py:854
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s"
 msgstr "Pokretanje naredbe: nice -n %(a)i %(b)s %(c)s"
 
-#: fwbackups/operations/backup.py:771
+#: fwbackups/operations/backup.py:852
 #, python-format
 msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
@@ -926,7 +940,7 @@ msgstr ""
 "Korištenje %s: Sve staze moraju biti sigurnosno kopirane odjednom - "
 "obavijest o napretku bit će onemogućena."
 
-#: fwbackups/operations/backup.py:781
+#: fwbackups/operations/backup.py:862
 #, python-brace-format
 msgid ""
 "Connected to SFTP server {RemoteHost}; backing up paths directly to remote "
@@ -935,15 +949,7 @@ msgstr ""
 "Povezano s SFTP poslužiteljem {RemoteHost}; sigurnosna kopija staza izrađuje "
 "se izravno na udaljenom računalu."
 
-#: fwbackups/operations/backup.py:812
-msgid ""
-"It is not a file or folder, or the folder for it could not be created on the "
-"server."
-msgstr ""
-"Nije datoteka ili mapa, ili mapu za nju nije bilo moguće izraditi na "
-"poslužitelju."
-
-#: fwbackups/operations/backup.py:816
+#: fwbackups/operations/backup.py:884 fwbackups/operations/backup.py:905
 #, python-format
 msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
@@ -952,28 +958,36 @@ msgstr ""
 "Nije moguće prenijeti cijelu stazu `%(a)s' na poslužitelj:\n"
 "%(b)s"
 
+#: fwbackups/operations/backup.py:901
+msgid ""
+"It is not a file or folder, or the folder for it could not be created on the "
+"server."
+msgstr ""
+"Nije datoteka ili mapa, ili mapu za nju nije bilo moguće izraditi na "
+"poslužitelju."
+
 #. Not an error: some servers don't support it, and no data is missing
-#: fwbackups/operations/backup.py:829
+#: fwbackups/operations/backup.py:918
 #, python-format
 msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
 
-#: fwbackups/operations/backup.py:831
+#: fwbackups/operations/backup.py:920
 #, python-format
 msgid ""
 "Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received"
 msgstr ""
-"Učitano %(files)i datoteka na poslužitelj: poslano %(local)s, primljeno %"
-"(remote)s"
+"Učitano %(files)i datoteka na poslužitelj: poslano %(local)s, primljeno "
+"%(remote)s"
 
-#: fwbackups/operations/backup.py:849
+#: fwbackups/operations/backup.py:938
 #, python-format
 msgid "Running command: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 msgstr "Pokretanje naredbe: nice -n %(a)i %(b)s %(c)s '%(d)s'"
 
-#: fwbackups/operations/backup.py:863
+#: fwbackups/operations/backup.py:952
 #, python-brace-format
 msgid ""
 "Could not sent backup archive to remote server because temporary destination "
@@ -982,39 +996,39 @@ msgstr ""
 "Slanje arhive sigurnosne kopije na udaljeni poslužitelj nije uspjelo jer "
 "privremeno odredište '{dest}' nije pronađeno"
 
-#: fwbackups/operations/backup.py:866
+#: fwbackups/operations/backup.py:955
 msgid "Sending files to server via SFTP"
 msgstr "Slanje datoteka na poslužitelj putem SFTP-a"
 
-#: fwbackups/operations/backup.py:874
+#: fwbackups/operations/backup.py:963
 msgid "The destination folder on the server could not be used."
 msgstr "Odredišna mapa na poslužitelju nije mogla biti korištena."
 
-#: fwbackups/operations/backup.py:875
+#: fwbackups/operations/backup.py:964
 #, python-format
 msgid "Uploaded the archive to the server: %(local)s sent, %(remote)s received"
 msgstr ""
 "Arhiva je učitana na poslužitelj: poslano %(local)s, primljeno %(remote)s"
 
 #. the uploaded file is cut off
-#: fwbackups/operations/backup.py:884
+#: fwbackups/operations/backup.py:973
 #, python-format
 msgid "Could not upload the archive to the server: %s"
 msgstr "Učitavanje arhive na poslužitelj nije uspjelo: %s"
 
-#: fwbackups/operations/backup.py:897
+#: fwbackups/operations/backup.py:986
 msgid "This function is designed to be subclassed"
 msgstr "Ova funkcija je dizajnirana za podklasiranje"
 
-#: fwbackups/operations/backup.py:908
+#: fwbackups/operations/backup.py:997
 msgid "Starting one-time backup operation"
 msgstr "Pokretanje jednokratne sigurnosne kopije"
 
-#: fwbackups/operations/backup.py:963 fwbackups/operations/backup.py:1282
+#: fwbackups/operations/backup.py:1052 fwbackups/operations/backup.py:1372
 msgid "There are no paths to backup!"
 msgstr "Nema staza za sigurnosnu kopiju!"
 
-#: fwbackups/operations/backup.py:988
+#: fwbackups/operations/backup.py:1077
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
@@ -1022,21 +1036,21 @@ msgstr ""
 "Druga jednokratna sigurnosna kopija na ovo odredište pokrenuta je u istoj "
 "minuti. Pokušajte ponovno za minutu."
 
-#: fwbackups/operations/backup.py:1012
+#: fwbackups/operations/backup.py:1101
 msgid "Finished one-time backup"
 msgstr "Jednokratna sigurnosna kopija dovršena"
 
 #. Execute the command
-#: fwbackups/operations/backup.py:1105
+#: fwbackups/operations/backup.py:1194
 #, python-format
 msgid "Executing '%s' command"
 msgstr "Izvršavanje naredbe '%s'"
 
-#: fwbackups/operations/backup.py:1123
+#: fwbackups/operations/backup.py:1212
 msgid "Command returned with a non-zero exit status!"
 msgstr "Naredba je vratila status izlaza različit od nule!"
 
-#: fwbackups/operations/backup.py:1142
+#: fwbackups/operations/backup.py:1231
 #, python-format
 msgid ""
 "Could not check if another backup of this set is running, so incomplete "
@@ -1045,59 +1059,66 @@ msgstr ""
 "Nije moguće provjeriti je li druga sigurnosna kopija ovog skupa u tijeku, "
 "stoga nepotpune sigurnosne kopije neće biti uklonjene: %s"
 
-#: fwbackups/operations/backup.py:1165
+#: fwbackups/operations/backup.py:1254
 #, python-format
 msgid "Removing old backup `%s'"
 msgstr "Uklanjanje stare sigurnosne kopije `%s'"
 
-#: fwbackups/operations/backup.py:1177
+#: fwbackups/operations/backup.py:1266
 #, python-format
 msgid "Removing old backup `%(a)s' on %(b)s"
 msgstr "Uklanjanje stare sigurnosne kopije `%(a)s' na %(b)s"
 
-#: fwbackups/operations/backup.py:1235
+#: fwbackups/operations/backup.py:1325
 #, python-format
 msgid "Updating the previous backup `%s'"
 msgstr "Ažuriranje prethodne sigurnosne kopije `%s'"
 
-#: fwbackups/operations/backup.py:1239
+#: fwbackups/operations/backup.py:1329
 #, python-format
 msgid "Continuing the incomplete backup `%s'"
 msgstr "Nastavljanje nedovršene sigurnosne kopije `%s'"
 
 #. the backup itself is fine
-#: fwbackups/operations/backup.py:1254
+#: fwbackups/operations/backup.py:1344
 #, python-format
 msgid "Could not remove old backups: %s"
 msgstr "Nije moguće ukloniti stare sigurnosne kopije: %s"
 
-#: fwbackups/operations/backup.py:1256
+#: fwbackups/operations/backup.py:1346
 #, python-format
 msgid "Old backups: %(removed)i removed, %(kept)i kept"
 msgstr "Stare sigurnosne kopije: %(removed)i uklonjeno, %(kept)i zadržano"
 
-#: fwbackups/operations/backup.py:1269
+#: fwbackups/operations/backup.py:1359
 #, python-format
 msgid "Another backup of set `%s' is still running, so this one was skipped."
 msgstr ""
 "Druga sigurnosna kopija skupa `%s' još je u tijeku, stoga je ova preskočena."
 
-#: fwbackups/operations/backup.py:1336
+#: fwbackups/operations/backup.py:1426
 #, python-format
 msgid "Starting automatic backup operation of set `%s'"
 msgstr "Pokretanje automatske operacije sigurnosne kopije skupa `%s'"
 
-#: fwbackups/operations/backup.py:1373
+#: fwbackups/operations/backup.py:1463
 #, python-format
 msgid "Finished automatic backup operation of set '%s'"
 msgstr "Dovršena automatska operacija sigurnosne kopije skupa '%s'"
 
-#: fwbackups/operations/restore.py:92
+#: fwbackups/operations/restore.py:93
 msgid "Starting restore operation"
 msgstr "Pokretanje operacije vraćanja"
 
+#: fwbackups/operations/restore.py:109
+#, python-format
+msgid ""
+"Not restoring the folder `%s', because it is only for information. You can "
+"still open it in the backup."
+msgstr ""
+
 #. Not an error: some filesystems don't support it, and no data is missing
-#: fwbackups/operations/restore.py:126
+#: fwbackups/operations/restore.py:149
 #, python-format
 msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
@@ -1106,7 +1127,7 @@ msgstr ""
 "Nije moguće obnoviti dozvole ili datum za %(count)i datoteka ili mapa. Prva: "
 "%(error)s"
 
-#: fwbackups/operations/restore.py:149
+#: fwbackups/operations/restore.py:172
 #, python-format
 msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
@@ -1116,20 +1137,20 @@ msgstr ""
 "računalu. Odaberite drugu, primjerice mapu unutar svoje osobne mape."
 
 #. check if server settings are OK
-#: fwbackups/operations/restore.py:158
+#: fwbackups/operations/restore.py:181
 msgid "Attempting to connect to server"
 msgstr "Pokušaj povezivanja s poslužiteljem"
 
-#: fwbackups/operations/restore.py:201
+#: fwbackups/operations/restore.py:223
 #, python-format
 msgid "Restoring to: local folder on %s"
 msgstr "Vraćanje u: lokalna mapa na %s"
 
-#: fwbackups/operations/restore.py:204
+#: fwbackups/operations/restore.py:226
 msgid "Receiving files from server"
 msgstr "Primanje datoteka s poslužitelja"
 
-#: fwbackups/operations/restore.py:220
+#: fwbackups/operations/restore.py:242
 #, python-format
 msgid "Could not receive file from server: %s"
 msgstr "Nije moguće primiti datoteku s poslužitelja: %s"
@@ -1137,28 +1158,28 @@ msgstr "Nije moguće primiti datoteku s poslužitelja: %s"
 #. We are dealing with a remote folder - our job here is done
 #. Either that or an error was encountered above
 #. All done!
-#: fwbackups/operations/restore.py:225 fwbackups/operations/restore.py:279
+#: fwbackups/operations/restore.py:247 fwbackups/operations/restore.py:301
 msgid "Finished restore operation"
 msgstr "Dovršena operacija vraćanja"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:235
+#: fwbackups/operations/restore.py:257
 #, python-format
 msgid "Source `%s' is not a file or folder!"
 msgstr "Izvor `%s' nije datoteka ili mapa!"
 
 #. oops, something is up
-#: fwbackups/operations/restore.py:242
+#: fwbackups/operations/restore.py:264
 #, python-format
 msgid "Source `%s' is not an archive!"
 msgstr "Izvor `%s' nije arhiva!"
 
-#: fwbackups/operations/restore.py:246
+#: fwbackups/operations/restore.py:268
 #, python-format
 msgid "Source `%s' is not a folder"
 msgstr "Izvor `%s' nije mapa"
 
-#: fwbackups/operations/restore.py:259
+#: fwbackups/operations/restore.py:281
 #, fuzzy, python-format
 #| msgid "Preferences could not be read"
 msgid ""
@@ -1166,98 +1187,107 @@ msgid ""
 "%s"
 msgstr "Nemoguće čitati postavke"
 
-#: fwbackups/operations/restore.py:275
+#: fwbackups/operations/restore.py:297
 #, python-format
 msgid "Traceback: %s"
 msgstr "Praćenje pogreške: %s"
 
 #. Not a name that a folder can contain. A malicious server could use
 #. one like `../name' to write outside of the folder to restore to.
-#: fwbackups/sftp.py:226
+#: fwbackups/sftp.py:216
 #, python-format
 msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
-"Poslužitelj je poslao nesigurno ime datoteke `%(name)s' za mapu `%(folder)"
-"s'. Nije obnovljena."
+"Poslužitelj je poslao nesigurno ime datoteke `%(name)s' za mapu "
+"`%(folder)s'. Nije obnovljena."
 
-#: fwbackups/sftp.py:486
+#: fwbackups/sftp.py:476
 #, python-format
 msgid "`%s' is not a file, folder or link! Skipping."
 msgstr "`%s' nije datoteka, mapa ili poveznica! Preskače se."
 
-#. paramiko raises many kinds for a malformed file
-#: fwbackups/sshconfig.py:70
+#. by shutdown()
+#: fwbackups/sshclient.py:60 fwbackups/sshclient.py:127
+#, fuzzy
+#| msgid "fwbackups is working"
+msgid "fwbackups is closing"
+msgstr "fwbackups radi"
+
+#: fwbackups/sshclient.py:233
+#, python-format
+msgid "Only %(a)s of %(b)s bytes arrived on the server"
+msgstr ""
+
+#: fwbackups/sshclient.py:286
+msgid ""
+"The key of the server is not the one in your known_hosts file. Someone may "
+"be pretending to be the server, or it was installed again."
+msgstr ""
+
+#: fwbackups/sshconfig.py:52
+#, fuzzy, python-format
+#| msgid "Invalid set name"
+msgid "Invalid port: %s"
+msgstr "Nevažeći naziv seta"
+
+#: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
 msgstr ""
 "Zanemarena je SSH konfiguracija %(a)s, nije ju bilo moguće pročitati: %(b)s"
 
-#: fwbackups/sshconfig.py:102
-#, python-format
-msgid "Ignoring the invalid port `%(a)s' for %(b)s in the SSH configuration"
-msgstr "Zanemaren je nevažeći port `%(a)s' za %(b)s u SSH konfiguraciji"
-
-#: fwbackups/sshconfig.py:125
-#, python-format
-msgid ""
-"fwbackups does not support these options in the SSH configuration for %(a)s "
-"and connects without them: %(b)s"
-msgstr ""
-"fwbackups ne podržava ove opcije u SSH konfiguraciji za %(a)s te se povezuje "
-"bez njih: %(b)s"
-
-#: fwbackups/sshconfig.py:131
+#: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
 msgstr ""
 "Primijenjena je SSH konfiguracija za %(a)s: povezivanje na %(b)s, port %(c)s"
 
-#: fwbackups/ui/__init__.py:252
+#: fwbackups/ui/__init__.py:274
 #, python-format
 msgid "<b>Welcome</b>, %s"
 msgstr "<b>Dobrodošli</b>, %s"
 
-#. done in main3Refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
+#. done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
 #. Default Labels...
-#: fwbackups/ui/__init__.py:255 fwbackups/ui/__init__.py:1236
-#: fwbackups/ui/__init__.py:1340 fwbackups/ui/__init__.py:1700
+#: fwbackups/ui/__init__.py:277 fwbackups/ui/__init__.py:1141
+#: fwbackups/ui/onetime.py:135 fwbackups/ui/restore.py:314
 msgid "Idle"
 msgstr "Neaktivno"
 
 #. Default progressbars...
-#: fwbackups/ui/__init__.py:260 fwbackups/ui/__init__.py:1235
+#: fwbackups/ui/__init__.py:282 fwbackups/ui/__init__.py:1140
 msgid "Click 'Backup Set Now' to begin"
 msgstr "Kliknite 'Izradi sigurnosnu kopiju seta sada' da biste započeli"
 
-#: fwbackups/ui/__init__.py:261
+#: fwbackups/ui/__init__.py:283
 msgid "Click 'Start Backup' to begin"
 msgstr "Kliknite 'Pokreni sigurnosno kopiranje' da biste započeli"
 
-#: fwbackups/ui/__init__.py:262
+#: fwbackups/ui/__init__.py:284
 msgid "Click 'Start Restore' to begin"
 msgstr "Kliknite 'Pokreni vraćanje' da biste započeli"
 
-#: fwbackups/ui/__init__.py:286
+#: fwbackups/ui/__init__.py:307
 msgid "Could not setup the fwbackups configuration folder"
 msgstr "Nemoguće podešavanje fwbackups mape konfiguracije"
 
-#: fwbackups/ui/__init__.py:287 fwbackups/ui/__init__.py:325
+#: fwbackups/ui/__init__.py:308 fwbackups/ui/__init__.py:343
 #, python-format
 msgid "The following error occured: %s"
 msgstr "Došlo je do sljedeće greške: %s"
 
-#: fwbackups/ui/__init__.py:294
+#: fwbackups/ui/__init__.py:315
 #, python-format
 msgid "Validation error: %s"
 msgstr "Greška ovjere: %s"
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid "Preferences could not be read"
 msgstr "Nemoguće čitati postavke"
 
-#: fwbackups/ui/__init__.py:295
+#: fwbackups/ui/__init__.py:316
 msgid ""
 "The preferences file may be corrupted and could not be read by fwbackups. "
 "Would you like to initialize a new one from the default values? If not, "
@@ -1267,15 +1297,16 @@ msgstr ""
 "Želite li inicijalizirati novu s zadanim vrijednostima? Ako ne, fwbackups će "
 "se zatvoriti."
 
-#: fwbackups/ui/__init__.py:324
+#: fwbackups/ui/__init__.py:342
 msgid "Could not setup the logger"
 msgstr "Nije moguće postaviti zapisnik"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid "Previous installation of fwbackups 1.42.x or older detected"
-msgstr "Otkrivena je prethodna instalacija fwbackups 1.42.x ili starije verzije"
+msgstr ""
+"Otkrivena je prethodna instalacija fwbackups 1.42.x ili starije verzije"
 
-#: fwbackups/ui/__init__.py:344
+#: fwbackups/ui/__init__.py:362
 msgid ""
 "Because of certain major changes in fwbackups, your configuration must be "
 "imported manually. To do this, run fwbackups as the root user and select "
@@ -1293,21 +1324,21 @@ msgstr ""
 "<i>Savjet: Konfiguracija verzije 1.42.x bila je pohranjena u /etc/fwbackups</"
 "i>."
 
-#: fwbackups/ui/__init__.py:352
+#: fwbackups/ui/__init__.py:370
 msgid "fwbackups administrator started"
 msgstr "Administrator fwbackups-a je pokrenut"
 
-#: fwbackups/ui/__init__.py:362
+#: fwbackups/ui/__init__.py:380
 msgid "cron was not found on this system; scheduled backups will not run"
 msgstr ""
 "cron nije pronađen na ovom sustavu; planirane sigurnosne kopije neće se "
 "izvoditi"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid "Scheduled backups will not run"
 msgstr "Planirane sigurnosne kopije neće se izvoditi"
 
-#: fwbackups/ui/__init__.py:365
+#: fwbackups/ui/__init__.py:383
 msgid ""
 "A cron daemon was not found on your system. To use scheduled backups, "
 "install a cron service (such as cronie) from your package manager and enable "
@@ -1321,25 +1352,12 @@ msgstr ""
 "\n"
 "I dalje možete ručno pokretati sigurnosne kopije."
 
-#: fwbackups/ui/__init__.py:375
-msgid "Would you like to clean up the log file?"
-msgstr "Želite li očistiti datoteku zapisnika?"
-
-#: fwbackups/ui/__init__.py:375
-#, python-format
-msgid ""
-"The log file is becoming large (%s). Would you like to clear it? This will "
-"permanently remove all entries from the log."
-msgstr ""
-"Datoteka zapisnika postaje velika (%s). Želite li je očistiti? Time će se "
-"trajno ukloniti svi unosi iz zapisnika."
-
 #. else the window would not open
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid "A backup of /etc/crontab could not be created"
 msgstr "Sigurnosna kopija datoteke /etc/crontab nije mogla biti izrađena"
 
-#: fwbackups/ui/__init__.py:500
+#: fwbackups/ui/__init__.py:512
 msgid ""
 "You may wish to edit /etc/crontab manually and remove any fwbackups-related "
 "lines."
@@ -1347,17 +1365,17 @@ msgstr ""
 "Možda želite ručno urediti /etc/crontab i ukloniti sve retke povezane s "
 "fwbackups-om."
 
-#: fwbackups/ui/__init__.py:501
+#: fwbackups/ui/__init__.py:513
 msgid "Could not create a backup of /etc/crontab; refusing to clean up."
 msgstr ""
 "Sigurnosna kopija datoteke /etc/crontab nije mogla biti izrađena; čišćenje "
 "je odbijeno."
 
-#: fwbackups/ui/__init__.py:503
+#: fwbackups/ui/__init__.py:515
 msgid "Cleaning up /etc/crontab from previous installation of fwbackups"
 msgstr "Čišćenje datoteke /etc/crontab od prethodne instalacije fwbackups-a"
 
-#: fwbackups/ui/__init__.py:510
+#: fwbackups/ui/__init__.py:522
 #, python-format
 msgid ""
 "fwbackups was unable to clean up the system crontab: %s. You may wish to "
@@ -1366,23 +1384,23 @@ msgstr ""
 "fwbackups nije uspio očistiti sistemski crontab: %s. Možda želite ručno "
 "urediti /etc/crontab i ukloniti sve retke povezane s fwbackups-om."
 
-#: fwbackups/ui/__init__.py:511
+#: fwbackups/ui/__init__.py:523
 msgid "Cleanup of the system crontab failed"
 msgstr "Čišćenje sistemskog crontaba nije uspjelo"
 
-#: fwbackups/ui/__init__.py:516
+#: fwbackups/ui/__init__.py:528
 msgid "Regenerating crontab"
 msgstr "Ponovno generiranje crontaba"
 
-#: fwbackups/ui/__init__.py:517
+#: fwbackups/ui/__init__.py:529
 msgid "Please wait... Regenerating crontab"
 msgstr "Molimo pričekajte... Ponovno generiranje crontaba"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid "Failed to schedule backups"
 msgstr "Zakazivanje sigurnosnih kopija nije uspjelo"
 
-#: fwbackups/ui/__init__.py:524
+#: fwbackups/ui/__init__.py:536
 msgid ""
 "A cron service was not found on your system, and fwbackups will be unable to "
 "schedule backups as a result.\n"
@@ -1393,16 +1411,16 @@ msgstr ""
 "Instalirajte uslugu cron putem upravitelja paketima i pokušajte ponovno."
 
 #. Writing without knowing the current entries would discard them
-#: fwbackups/ui/__init__.py:528
+#: fwbackups/ui/__init__.py:540
 #, python-brace-format
 msgid "Unable to read the crontab: {error}"
 msgstr "Nije moguće pročitati crontab: {error}"
 
-#: fwbackups/ui/__init__.py:529
+#: fwbackups/ui/__init__.py:541
 msgid "Error reading the crontab"
 msgstr "Pogreška pri čitanju crontaba"
 
-#: fwbackups/ui/__init__.py:530
+#: fwbackups/ui/__init__.py:542
 msgid ""
 "The backup schedule was not updated, because the current crontab could not "
 "be read. Your existing crontab entries were not changed.\n"
@@ -1414,12 +1432,12 @@ msgstr ""
 
 #. Whatever is wrong with this set, still schedule the others. Only
 #. the kind of error is logged: its text can quote the settings.
-#: fwbackups/ui/__init__.py:541 fwbackups/ui/__init__.py:542
+#: fwbackups/ui/__init__.py:553 fwbackups/ui/__init__.py:554
 #, python-format
 msgid "Could not parse the configuration for set '%s'"
 msgstr "Nije moguće raščlaniti konfiguraciju za skup '%s'"
 
-#: fwbackups/ui/__init__.py:543
+#: fwbackups/ui/__init__.py:555
 #, python-format
 msgid ""
 "The set configuration file '%s' failed to validate, so it may not be "
@@ -1428,7 +1446,7 @@ msgstr ""
 "Datoteka konfiguracije seta '%s' nije prošla provjeru valjanosti, pa možda "
 "nije ispravno zakazana. Ostali setovi nisu pogođeni ovom greškom."
 
-#: fwbackups/ui/__init__.py:550
+#: fwbackups/ui/__init__.py:562
 #, python-format
 msgid ""
 "Internal error: generated entry for set '%s' was not parsable. Please submit "
@@ -1437,19 +1455,19 @@ msgstr ""
 "Interna greška: generirani unos za set '%s' nije moguće parsirati. Molimo "
 "prijavite grešku."
 
-#: fwbackups/ui/__init__.py:553
+#: fwbackups/ui/__init__.py:565
 #, python-format
 msgid "Could not schedule automated backups for set '%s'"
 msgstr "Nije moguće zakazati automatske sigurnosne kopije za set '%s'"
 
-#: fwbackups/ui/__init__.py:554
+#: fwbackups/ui/__init__.py:566
 msgid ""
 "fwbackups could not regenerate a crontab entry because an error occured:\n"
 msgstr ""
 "fwbackups nije mogao ponovno generirati unos u crontabu jer je došlo do "
 "greške:\n"
 
-#: fwbackups/ui/__init__.py:555
+#: fwbackups/ui/__init__.py:567
 #, python-format
 msgid ""
 "%(a)s\n"
@@ -1463,17 +1481,17 @@ msgstr ""
 "%(b)s"
 
 #. After all is done, log an message
-#: fwbackups/ui/__init__.py:558
+#: fwbackups/ui/__init__.py:570
 #, python-format
 msgid "Saving set `%s' to the crontab"
 msgstr "Spremanje seta `%s' u crontab"
 
-#: fwbackups/ui/__init__.py:568
+#: fwbackups/ui/__init__.py:580
 #, python-format
 msgid "Unable to write new crontab: %s"
 msgstr "Nije moguće zapisati novi crontab: %s"
 
-#: fwbackups/ui/__init__.py:572
+#: fwbackups/ui/__init__.py:584
 msgid ""
 "A backup of the crontab was restored; the latest changes to the backup "
 "schedule not have been saved."
@@ -1481,16 +1499,16 @@ msgstr ""
 "Sigurnosna kopija crontaba je vraćena; najnovije promjene rasporeda "
 "sigurnosnog kopiranja nisu spremljene."
 
-#: fwbackups/ui/__init__.py:574
+#: fwbackups/ui/__init__.py:586
 #, python-brace-format
 msgid "A backup of the crontab could not be restored: {error}"
 msgstr "Sigurnosna kopija crontaba nije mogla biti vraćena: {error}"
 
-#: fwbackups/ui/__init__.py:576
+#: fwbackups/ui/__init__.py:588
 msgid "Error saving backup schedule to crontab"
 msgstr "Pogreška pri spremanju rasporeda sigurnosnog kopiranja u crontab"
 
-#: fwbackups/ui/__init__.py:577
+#: fwbackups/ui/__init__.py:589
 msgid ""
 "Changes made to the backup schedule may not have been correctly saved. If "
 "you are using custom cron entry for a backup set, verify the values are "
@@ -1502,75 +1520,70 @@ msgstr ""
 "provjerite jesu li vrijednosti ispravne.\n"
 "\n"
 
-#: fwbackups/ui/__init__.py:584
+#: fwbackups/ui/__init__.py:596
 msgid "fwbackups is working"
 msgstr "fwbackups radi"
 
-#: fwbackups/ui/__init__.py:585
+#: fwbackups/ui/__init__.py:597
 msgid ""
 "An operation is currently in progress. Would you like to cancel it and quit "
 "anyways?"
 msgstr "Operacija je trenutno u tijeku. Želite li je otkazati i ipak izaći?"
 
-#: fwbackups/ui/__init__.py:587
+#: fwbackups/ui/__init__.py:599
 msgid "Please wait... Canceling operations"
 msgstr "Molimo pričekajte... Otkazivanje operacija"
 
-#: fwbackups/ui/__init__.py:600
+#: fwbackups/ui/__init__.py:607
 msgid "fwbackups detected more than one alive threads!"
 msgstr "fwbackups je otkrio više od jedne aktivne dretve!"
 
-#: fwbackups/ui/__init__.py:605
-#, python-format
-msgid "Closed dead Paramiko thread: %s"
-msgstr "Zatvorena mrtva Paramiko dretva: %s"
-
 #. FIXME: Figure out how to kill other thread types. For now, just log.
-#: fwbackups/ui/__init__.py:608
+#: fwbackups/ui/__init__.py:610
 #, python-format
 msgid "Could not close thread %s!"
 msgstr "Nije moguće zatvoriti dretvu %s!"
 
-#: fwbackups/ui/__init__.py:609
+#: fwbackups/ui/__init__.py:611
 msgid "Please submit a bug report and include this message."
 msgstr "Molimo prijavite grešku i priložite ovu poruku."
 
 #. Shutdown logging & quit the GTK mainloop
-#: fwbackups/ui/__init__.py:613
+#: fwbackups/ui/__init__.py:615
 msgid "fwbackups administrator closed"
 msgstr "Administrator fwbackupsa zatvoren"
 
-#: fwbackups/ui/__init__.py:624
+#: fwbackups/ui/__init__.py:625
 msgid "Creating thread"
 msgstr "Stvaranje dretve"
 
-#: fwbackups/ui/__init__.py:625
+#: fwbackups/ui/__init__.py:626
 msgid "testConnection(): Creating thread"
 msgstr "testConnection(): Stvaranje dretve"
 
-#: fwbackups/ui/__init__.py:628
+#: fwbackups/ui/__init__.py:629
 msgid "Attempting to connect"
 msgstr "Pokušaj povezivanja"
 
-#: fwbackups/ui/__init__.py:633
+#: fwbackups/ui/__init__.py:634
 #, python-format
 msgid "testConnection(): Thread returning with retval %s"
 msgstr "testConnection(): Dretva vraća retval %s"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 msgid "Success!"
 msgstr "Uspjeh!"
 
-#: fwbackups/ui/__init__.py:635
+#: fwbackups/ui/__init__.py:636
 #, python-format
 msgid "fwbackups was able to connect and authenticate on '%s'."
 msgstr "fwbackups se uspio povezati i autenticirati na '%s'."
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 msgid "Remote destination is not usable"
 msgstr "Udaljeno odredište nije upotrebljivo"
 
-#: fwbackups/ui/__init__.py:637
+#: fwbackups/ui/__init__.py:638
 #, python-format
 msgid ""
 "The folder '%(a)s' on '%(b)s' either does not exist or it is not a folder. "
@@ -1579,11 +1592,11 @@ msgstr ""
 "Mapa '%(a)s' na '%(b)s' ili ne postoji ili nije mapa. Provjerite postavke i "
 "pokušajte ponovno."
 
-#: fwbackups/ui/__init__.py:639 fwbackups/ui/__init__.py:1511
+#: fwbackups/ui/__init__.py:640 fwbackups/ui/restore.py:125
 msgid "Authentication failed"
 msgstr "Autentifikacija nije uspjela"
 
-#: fwbackups/ui/__init__.py:639
+#: fwbackups/ui/__init__.py:640
 #, python-format
 msgid ""
 "A connection to '%s' was established, but authentication failed. Please "
@@ -1592,151 +1605,145 @@ msgstr ""
 "Veza s '%s' je uspostavljena, ali autentifikacija nije uspjela. Provjerite "
 "korisničko ime i lozinku te pokušajte ponovno."
 
-#: fwbackups/ui/__init__.py:641
+#: fwbackups/ui/__init__.py:642
 #, python-format
 msgid "The server '%s' is not responding"
 msgstr "Poslužitelj '%s' ne odgovara"
 
-#: fwbackups/ui/__init__.py:641 fwbackups/ui/__init__.py:1515
+#: fwbackups/ui/__init__.py:642 fwbackups/ui/restore.py:129
 msgid "Please verify your settings and try again."
 msgstr "Molim provjerite svoje postavke i pokušajte ponovno."
 
-#: fwbackups/ui/__init__.py:643 fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:644 fwbackups/ui/__init__.py:646
 #, python-format
 msgid "A connection to '%s' could not be established"
 msgstr "Veza s '%s' nije mogla biti uspostavljena"
 
-#: fwbackups/ui/__init__.py:643
+#: fwbackups/ui/__init__.py:644
 #, python-format
 msgid "Error %(a)s: %(b)s"
 msgstr "Greška %(a)s: %(b)s"
 
-#: fwbackups/ui/__init__.py:645
+#: fwbackups/ui/__init__.py:646
 #, python-format
 msgid "Error: %s. Please verify your settings and try again."
 msgstr "Greška: %s. Molim provjerite svoje postavke i pokušajte ponovno."
 
-#: fwbackups/ui/__init__.py:647 fwbackups/ui/__init__.py:1211
-#: fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:648 fwbackups/ui/restore.py:137
 msgid "Unexpected error"
 msgstr "Neočekivana greška"
 
-#: fwbackups/ui/__init__.py:647
+#: fwbackups/ui/__init__.py:648
 #, fuzzy
 msgid "An unknown error occurred while testing for connectivity."
 msgstr "Došlo je do greške tijekom uvoza gtk/gobject."
 
-#: fwbackups/ui/__init__.py:660 fwbackups/ui/__init__.py:663
-#: fwbackups/ui/__init__.py:946 fwbackups/widgets.py:497
-#: fwbackups/widgets.py:500 fwbackups/widgets.py:618
+#: fwbackups/ui/__init__.py:661 fwbackups/ui/__init__.py:664
+#: fwbackups/ui/preferences.py:84 fwbackups/widgets.py:539
+#: fwbackups/widgets.py:542 fwbackups/widgets.py:660
 msgid "Choose file(s)"
 msgstr "Odaberite datoteku(e)"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552
 msgid "_Open"
 msgstr "_Otvori"
 
-#: fwbackups/ui/__init__.py:662 fwbackups/ui/__init__.py:744
-#: fwbackups/ui/__init__.py:948 fwbackups/ui/__init__.py:1018
-#: fwbackups/ui/__init__.py:1376 fwbackups/ui/__init__.py:1714
-#: fwbackups/ui/__init__.py:1728 fwbackups/ui/__init__.py:1742
-#: fwbackups/widgets.py:499 fwbackups/widgets.py:510 fwbackups/widgets.py:617
+#: fwbackups/ui/__init__.py:663 fwbackups/ui/__init__.py:745
+#: fwbackups/ui/__init__.py:934 fwbackups/ui/onetime.py:171
+#: fwbackups/ui/preferences.py:86 fwbackups/ui/restore.py:328
+#: fwbackups/ui/restore.py:342 fwbackups/ui/restore.py:356
+#: fwbackups/widgets.py:541 fwbackups/widgets.py:552 fwbackups/widgets.py:659
 msgid "_Cancel"
 msgstr "_Odustani"
 
-#: fwbackups/ui/__init__.py:664
+#: fwbackups/ui/__init__.py:665
 msgid "Configuration files (*.conf)"
 msgstr "Konfiguracijske datoteke (*.conf)"
 
-#: fwbackups/ui/__init__.py:725
+#: fwbackups/ui/__init__.py:726
 msgid "File Exists"
 msgstr "Datoteka postoji"
 
-#: fwbackups/ui/__init__.py:726
+#: fwbackups/ui/__init__.py:727
 #, python-format
 msgid "'%s.conf' already exists! Would you like to overwrite it?"
 msgstr "'%s.conf' već postoji! Želite li ga prepisati?"
 
-#: fwbackups/ui/__init__.py:732
+#: fwbackups/ui/__init__.py:733
 #, python-format
 msgid "Exported set `%(a)s' to `%(b)s'"
 msgstr "Izvezen skup `%(a)s' u `%(b)s'"
 
-#: fwbackups/ui/__init__.py:737 fwbackups/ui/gtk/export_dia.ui:10
+#: fwbackups/ui/__init__.py:738 fwbackups/ui/gtk/export_dia.ui:10
 msgid "Export Sets"
 msgstr "Izvezi skupove"
 
-#: fwbackups/ui/__init__.py:742 fwbackups/ui/__init__.py:745
-#: fwbackups/ui/__init__.py:949 fwbackups/ui/__init__.py:1016
-#: fwbackups/ui/__init__.py:1019 fwbackups/ui/__init__.py:1374
-#: fwbackups/ui/__init__.py:1377 fwbackups/widgets.py:508
-#: fwbackups/widgets.py:511
+#: fwbackups/ui/__init__.py:743 fwbackups/ui/__init__.py:746
+#: fwbackups/ui/__init__.py:932 fwbackups/ui/__init__.py:935
+#: fwbackups/ui/onetime.py:169 fwbackups/ui/onetime.py:172
+#: fwbackups/ui/preferences.py:87 fwbackups/widgets.py:550
+#: fwbackups/widgets.py:553
 msgid "Choose folder(s)"
 msgstr "Odaberite mapu(e)"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "Sets exported"
 msgstr "Skupovi sigurnosnih kopija izvezeni"
 
-#: fwbackups/ui/__init__.py:752
+#: fwbackups/ui/__init__.py:753
 msgid "The selected sets were exported successfully."
 msgstr "Odabrani skupovi sigurnosnih kopija uspješno su izvezeni."
 
-#: fwbackups/ui/__init__.py:779 fwbackups/ui/__init__.py:1162
-#: fwbackups/ui/__init__.py:1179 fwbackups/ui/__init__.py:1253
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:780 fwbackups/ui/__init__.py:1074
+#: fwbackups/ui/__init__.py:1091 fwbackups/ui/__init__.py:1158
+#: fwbackups/ui/__init__.py:1606
 msgid "No set has been selected"
 msgstr "Nijedan skup nije odabran"
 
-#: fwbackups/ui/__init__.py:779
+#: fwbackups/ui/__init__.py:780
 msgid "You must select a set to duplicate."
 msgstr "Morate odabrati skup za dupliciranje."
 
-#: fwbackups/ui/__init__.py:783
+#: fwbackups/ui/__init__.py:784
 msgid "_copy"
 msgstr "_kopija"
 
-#: fwbackups/ui/__init__.py:890
+#: fwbackups/ui/__init__.py:867
 msgid "A feature-rich user backup program"
 msgstr "Korisnički program za sigurnosne kopije bogat značajkama"
 
-#: fwbackups/ui/__init__.py:935
-#, python-format
-msgid "Resetting preference '%(a)s' to 0"
-msgstr "Resetiranje postavke '%(a)s' na 0"
-
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1299
-#: fwbackups/ui/__init__.py:1305 fwbackups/ui/__init__.py:1394
-#: fwbackups/ui/__init__.py:1566 fwbackups/ui/__init__.py:1631
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2135
-#: fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1523
+#: fwbackups/ui/__init__.py:1529 fwbackups/ui/onetime.py:94
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:245
+#: fwbackups/ui/restore.py:281
 msgid "Missing information"
 msgstr "Nedostaju podaci"
 
-#: fwbackups/ui/__init__.py:1036 fwbackups/ui/__init__.py:1305
-#: fwbackups/ui/__init__.py:1394 fwbackups/ui/__init__.py:1566
-#: fwbackups/ui/__init__.py:1667 fwbackups/ui/__init__.py:2141
+#: fwbackups/ui/__init__.py:952 fwbackups/ui/__init__.py:1529
+#: fwbackups/ui/onetime.py:100 fwbackups/ui/onetime.py:189
+#: fwbackups/ui/restore.py:180 fwbackups/ui/restore.py:281
 msgid "Please fill in the Host, Username and Folder fields."
 msgstr "Molimo ispunite polja Poslužitelj, Korisničko ime i Mapa."
 
-#: fwbackups/ui/__init__.py:1162
+#: fwbackups/ui/__init__.py:1074
 msgid "You must select a set to edit."
 msgstr "Morate odabrati skup za uređivanje."
 
-#: fwbackups/ui/__init__.py:1179
+#: fwbackups/ui/__init__.py:1091
 msgid "You must select a set to remove."
 msgstr "Morate odabrati skup za uklanjanje."
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 #, python-format
 msgid "Delete backup set '%s'?"
 msgstr "Izbrisati skup sigurnosnih kopija '%s'?"
 
-#: fwbackups/ui/__init__.py:1181
+#: fwbackups/ui/__init__.py:1093
 msgid ""
 "This action will permanently delete the backup set configuration. This "
 "action will not delete any existing backups, or files and folders associated "
@@ -1746,7 +1753,7 @@ msgstr ""
 "radnja neće izbrisati postojeće sigurnosne kopije, kao ni datoteke i mape "
 "povezane sa setom."
 
-#: fwbackups/ui/__init__.py:1188 fwbackups/ui/__init__.py:1196
+#: fwbackups/ui/__init__.py:1100 fwbackups/ui/__init__.py:1108
 #, python-format
 msgid ""
 "An error occured while removing set `%(a)s':\n"
@@ -1755,191 +1762,46 @@ msgstr ""
 "Došlo je do pogreške prilikom uklanjanja skupa `%(a)s':\n"
 "%(b)s"
 
-#: fwbackups/ui/__init__.py:1189
+#: fwbackups/ui/__init__.py:1101
 #, python-format
 msgid "Could not remove backup set '%s'"
 msgstr "Nije moguće ukloniti skup sigurnosnih kopija '%s'"
 
-#: fwbackups/ui/__init__.py:1197
+#: fwbackups/ui/__init__.py:1109
 #, python-format
 msgid "Could not remove the automated backup schedule for set '%s'"
 msgstr ""
 "Nije moguće ukloniti automatizirani raspored sigurnosnog kopiranja za skup "
 "'%s'"
 
-#: fwbackups/ui/__init__.py:1201
+#: fwbackups/ui/__init__.py:1113
 #, python-format
 msgid "Removing set `%s'"
 msgstr "Uklanjanje seta `%s'"
 
-#: fwbackups/ui/__init__.py:1211
-#, python-format
-msgid ""
-"An unexpected error occured while attempting to obtain the selected set:\n"
-"%s"
-msgstr ""
-"Došlo je do neočekivane pogreške prilikom pokušaja dohvaćanja odabranog "
-"seta:\n"
-"%s"
-
-#: fwbackups/ui/__init__.py:1253
+#: fwbackups/ui/__init__.py:1158
 msgid "You must select a set to restore."
 msgstr "Morate odabrati set za vraćanje."
 
-#: fwbackups/ui/__init__.py:1299 fwbackups/ui/__init__.py:2135
-msgid "Please fill in the Folder field."
-msgstr "Molimo popunite polje Mapa."
-
-#: fwbackups/ui/__init__.py:1418
-msgid "Log cleared"
-msgstr "Zapisnik očišćen"
-
-#: fwbackups/ui/__init__.py:1423
-msgid "Clear the old log entries?"
-msgstr "Obrisati stare zapise iz zapisnika?"
-
-#: fwbackups/ui/__init__.py:1424
-msgid "This action will permanently remove all log entries."
-msgstr "Ova radnja trajno će ukloniti sve zapise iz zapisnika."
-
-#: fwbackups/ui/__init__.py:1442
-#, python-format
-msgid "Log saved to file `%s'"
-msgstr "Zapisnik spremljen u datoteku `%s'"
-
-#: fwbackups/ui/__init__.py:1508
-msgid "Previous backups could not be found"
-msgstr "Prethodne sigurnosne kopije nisu pronađene"
-
-#: fwbackups/ui/__init__.py:1509
-#, python-format
-msgid "The destination folder for set '%s' was not found."
-msgstr "Odredišna mapa za set '%s' nije pronađena."
-
-#: fwbackups/ui/__init__.py:1512
-#, python-format
-msgid ""
-"fwbackups was unable to authenticate on the remote server. Please verify the "
-"username and password for set '%s' and try again."
-msgstr ""
-"fwbackups se nije mogao autenticirati na udaljenom poslužitelju. Provjerite "
-"korisničko ime i lozinku za set '%s' i pokušajte ponovno."
-
-#: fwbackups/ui/__init__.py:1514
-msgid "Remote server is not responding"
-msgstr "Udaljeni poslužitelj ne odgovara"
-
-#: fwbackups/ui/__init__.py:1517 fwbackups/ui/__init__.py:1520
-msgid "Connection failed"
-msgstr "Povezivanje nije uspjelo"
-
-#: fwbackups/ui/__init__.py:1518
-#, python-format
-msgid ""
-"A connection to the server could not be established:\n"
-"Error %(a)s: %(b)s\n"
-"Please verify your settings and try again."
-msgstr ""
-"Nije moguće uspostaviti vezu s poslužiteljem:\n"
-"Greška %(a)s: %(b)s\n"
-"Provjerite postavke i pokušajte ponovno."
-
-#: fwbackups/ui/__init__.py:1535
-#, python-format
-msgid ""
-"Error obtaining file listing in destination %(a)s:\n"
-"%(b)s"
-msgstr ""
-"Pogreška prilikom dobivanja popisa datoteka u odredištu %(a)s:\n"
-"%(b)s"
-
-#: fwbackups/ui/__init__.py:1536
-#, python-format
-msgid "Could not get a list of old backups for set '%s'"
-msgstr "Nije moguće dohvatiti popis starih sigurnosnih kopija za set '%s'"
-
-#: fwbackups/ui/__init__.py:1536
-msgid ""
-"If the destination is on removable media such as an external hard disk, "
-"please attach it and try again."
-msgstr ""
-"Ako se odredište nalazi na prijenosnom mediju poput vanjskog tvrdog diska, "
-"priključite ga i pokušajte ponovno."
-
-#. We can't start a restore if there are no set dates
-#: fwbackups/ui/__init__.py:1543 fwbackups/ui/__init__.py:1639
-#: fwbackups/ui/__init__.py:1640
-msgid "No backups found"
-msgstr "Nema pronađenih sigurnosnih kopija"
-
-#. finished with errors
-#: fwbackups/ui/__init__.py:1546
-#, python-format
-msgid "%(date)s - %(engine)s (partial)"
-msgstr "%(date)s - %(engine)s (djelomično)"
-
-#: fwbackups/ui/__init__.py:1631
-msgid "Please select a backup date."
-msgstr "Odaberite datum sigurnosne kopije."
-
-#: fwbackups/ui/__init__.py:1640
-#, python-format
-msgid ""
-"The backup set '%s' does not have any stored backups yet! Choose another "
-"set, or alternatively choose a different restore source."
-msgstr ""
-"Set sigurnosne kopije '%s' još nema pohranjenih sigurnosnih kopija! "
-"Odaberite drugi set ili alternativno odaberite drugi izvor za vraćanje."
-
-#: fwbackups/ui/__init__.py:1647 fwbackups/ui/__init__.py:1658
-msgid "Restore source"
-msgstr "Izvor za vraćanje"
-
-#: fwbackups/ui/__init__.py:1647
-msgid "Please enter the location of the local archive."
-msgstr "Unesite lokaciju lokalne arhive."
-
-#: fwbackups/ui/__init__.py:1650
-msgid "Wrong file type"
-msgstr "Pogrešna vrsta datoteke"
-
-#: fwbackups/ui/__init__.py:1651
-msgid ""
-"The file you selected is not a supported archive.\n"
-"Supported archives types are tar with no, gzip or bzip2 compression."
-msgstr ""
-"Odabrana datoteka nije podržana arhiva.\n"
-"Podržane vrste arhiva su tar bez kompresije, gzip ili bzip2 kompresija."
-
-#: fwbackups/ui/__init__.py:1658
-msgid "Please enter the location of the local folder."
-msgstr "Unesite lokaciju lokalne mape."
-
-#: fwbackups/ui/__init__.py:1712 fwbackups/ui/__init__.py:1715
-#: fwbackups/ui/__init__.py:1726 fwbackups/ui/__init__.py:1729
-#: fwbackups/ui/__init__.py:1740 fwbackups/ui/__init__.py:1743
-msgid "Select a Folder"
-msgstr "Odaberite mapu"
-
-#: fwbackups/ui/__init__.py:1757 fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1168 fwbackups/ui/__init__.py:1171
 msgid "Invalid set name"
 msgstr "Nevažeći naziv seta"
 
-#: fwbackups/ui/__init__.py:1757
+#: fwbackups/ui/__init__.py:1168
 msgid "Please enter a set name."
 msgstr "Molimo unesite naziv seta."
 
-#: fwbackups/ui/__init__.py:1760
+#: fwbackups/ui/__init__.py:1171
 msgid ""
 "'temporary_name' is a reserved name. Please choose another name for the set."
 msgstr "'temporary_name' je rezervirani naziv. Odaberite drugi naziv za set."
 
-#: fwbackups/ui/__init__.py:1764
+#: fwbackups/ui/__init__.py:1175
 #, python-format
 msgid "Overwrite settings for set '%s'?"
 msgstr "Prepisati postavke za set '%s'?"
 
-#: fwbackups/ui/__init__.py:1765
+#: fwbackups/ui/__init__.py:1176
 msgid ""
 "This will overwrite the stored settings with the current ones. Are you sure "
 "you want to continue?"
@@ -1947,41 +1809,45 @@ msgstr ""
 "Ovo će prepisati spremljene postavke trenutnima. Jeste li sigurni da želite "
 "nastaviti?"
 
-#: fwbackups/ui/__init__.py:1876
+#: fwbackups/ui/__init__.py:1287
 msgid "Error parsing configuration file"
 msgstr "Greška u obradi konfiguracijske datoteke"
 
-#: fwbackups/ui/__init__.py:1877
+#: fwbackups/ui/__init__.py:1288
 msgid "fwbackups will using the default times instead."
 msgstr "fwbackups će umjesto toga koristiti zadana vremena."
 
-#: fwbackups/ui/__init__.py:1890
+#: fwbackups/ui/__init__.py:1301
 #, python-format
 msgid "Unknown destination type `%s'"
 msgstr "Nepoznata vrsta destinacije `%s'"
 
-#: fwbackups/ui/__init__.py:2091 fwbackups/widgets.py:589
+#: fwbackups/ui/__init__.py:1487 fwbackups/widgets.py:631
 msgid "Parsing configuration files"
 msgstr "Obrada konfiguracijskih datoteka"
 
-#: fwbackups/ui/__init__.py:2106 fwbackups/widgets.py:595
+#: fwbackups/ui/__init__.py:1502 fwbackups/widgets.py:637
 #, python-format
 msgid "Refusing to parse file `%s': configuration files must end in `.conf'"
 msgstr ""
 "Odbijanje obrade datoteke `%s': konfiguracijske datoteke moraju završavati s "
 "`.conf'"
 
-#: fwbackups/ui/__init__.py:2158
+#: fwbackups/ui/__init__.py:1523 fwbackups/ui/onetime.py:94
+msgid "Please fill in the Folder field."
+msgstr "Molimo popunite polje Mapa."
+
+#: fwbackups/ui/__init__.py:1546
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
 msgstr "Nije moguće spremiti set '%(a)s': %(b)s"
 
-#: fwbackups/ui/__init__.py:2159
+#: fwbackups/ui/__init__.py:1547
 #, python-format
 msgid "Could not save set '%s'"
 msgstr "Nije moguće spremiti set '%s'"
 
-#: fwbackups/ui/__init__.py:2160
+#: fwbackups/ui/__init__.py:1548
 #, python-format
 msgid ""
 "Your changes were not saved and the previous settings were kept. The "
@@ -1992,26 +1858,26 @@ msgstr ""
 "sljedeća pogreška:\n"
 "%s"
 
-#: fwbackups/ui/__init__.py:2172
+#: fwbackups/ui/__init__.py:1560
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s"
 msgstr "Preimenovanje seta `%(a)s' u `%(b)s"
 
-#: fwbackups/ui/__init__.py:2174
+#: fwbackups/ui/__init__.py:1562
 #, python-format
 msgid "Renaming set `%(a)s' to `%(b)s failed: %(c)s"
 msgstr "Preimenovanje seta `%(a)s' u `%(b)s nije uspjelo: %(c)s"
 
-#: fwbackups/ui/__init__.py:2175
+#: fwbackups/ui/__init__.py:1563
 #, python-format
 msgid "Could not rename set '%(a)s' to '%(b)s'"
 msgstr "Nije moguće preimenovati set '%(a)s' u '%(b)s'"
 
-#: fwbackups/ui/__init__.py:2181
+#: fwbackups/ui/__init__.py:1569
 msgid "Error creating the automated backup schedules"
 msgstr "Pogreška pri izradi automatiziranih rasporeda sigurnosnog kopiranja"
 
-#: fwbackups/ui/__init__.py:2182
+#: fwbackups/ui/__init__.py:1570
 #, python-format
 msgid ""
 "The crontab could not be written because an error occured:\n"
@@ -2021,106 +1887,46 @@ msgstr ""
 "%s"
 
 #. creating a set
-#: fwbackups/ui/__init__.py:2184
+#: fwbackups/ui/__init__.py:1572
 #, python-format
 msgid "Creating set `%s'"
 msgstr "Izrada seta `%s'"
 
 #. editing a set
-#: fwbackups/ui/__init__.py:2188
+#: fwbackups/ui/__init__.py:1576
 #, python-format
 msgid "Saving changes to set `%s'"
 msgstr "Spremanje promjena u set `%s'"
 
-#: fwbackups/ui/__init__.py:2224 fwbackups/ui/__init__.py:2393
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up: %(c)s"
-msgstr "[%(a)i/%(b)i] Izrada sigurnosne kopije: %(c)s"
-
-#: fwbackups/ui/__init__.py:2227 fwbackups/ui/__init__.py:2396
-#, python-format
-msgid "[%(a)i/%(b)i] Backing up files... Please wait"
-msgstr "[%(a)i/%(b)i] Izrada sigurnosne kopije datoteka... Pričekajte"
-
-#: fwbackups/ui/__init__.py:2229 fwbackups/ui/__init__.py:2398
-msgid "Cleaning old backups"
-msgstr "Čišćenje starih sigurnosnih kopija"
-
-#: fwbackups/ui/__init__.py:2231 fwbackups/ui/__init__.py:2400
-msgid "Sending files to remote server"
-msgstr "Slanje datoteka na udaljeni poslužitelj"
-
-#: fwbackups/ui/__init__.py:2233 fwbackups/ui/__init__.py:2402
-msgid "Executing user command"
-msgstr "Izvršavanje korisničke naredbe"
-
-#: fwbackups/ui/__init__.py:2241
+#: fwbackups/ui/__init__.py:1606
 msgid "You must select to initiate a manual set backup."
 msgstr "Morate odabrati set kako biste pokrenuli ručnu sigurnosnu kopiju."
 
-#: fwbackups/ui/__init__.py:2247 fwbackups/ui/__init__.py:2411
-#: fwbackups/ui/__init__.py:2508
-msgid "Initializing"
-msgstr "Inicijalizacija"
-
-#: fwbackups/ui/__init__.py:2249 fwbackups/ui/__init__.py:2413
+#: fwbackups/ui/__init__.py:1618 fwbackups/ui/onetime.py:263
 #, fuzzy
 msgid "Backup started"
 msgstr "Sigurnosna kopija nije uspjela!"
 
-#: fwbackups/ui/__init__.py:2249
+#: fwbackups/ui/__init__.py:1619
 #, python-format
 msgid "Starting a set backup operation of '%(a)s'"
 msgstr "Pokretanje operacije sigurnosnog kopiranja skupa '%(a)s'"
 
-#: fwbackups/ui/__init__.py:2252 fwbackups/ui/__init__.py:2317
-#: fwbackups/ui/__init__.py:2420 fwbackups/ui/__init__.py:2487
-#: fwbackups/ui/__init__.py:2513 fwbackups/ui/__init__.py:2578
-msgid "Please wait..."
-msgstr "Molim pričekajte..."
-
-#: fwbackups/ui/__init__.py:2258 fwbackups/ui/__init__.py:2424
-#: fwbackups/ui/__init__.py:2518
-msgid "Working"
-msgstr "U tijeku"
-
-#. error
-#: fwbackups/ui/__init__.py:2276 fwbackups/ui/__init__.py:2300
-#: fwbackups/ui/__init__.py:2442 fwbackups/ui/__init__.py:2467
-#: fwbackups/ui/__init__.py:2533 fwbackups/ui/__init__.py:2559
-msgid "<span color=\"Red\">Error</span>"
-msgstr "<span color=\"Red\">Greška</span>"
-
-#: fwbackups/ui/__init__.py:2277 fwbackups/ui/__init__.py:2446
-#, python-format
-msgid "An error occurred while initializing the backup operation: %s"
-msgstr ""
-"Došlo je do greške prilikom pokretanja operacije sigurnosnog kopiranja: %s"
-
-#: fwbackups/ui/__init__.py:2281 fwbackups/ui/__init__.py:2447
-msgid "Error initializing backup"
-msgstr "Greška pri pokretanju sigurnosnog kopiranja"
-
-#: fwbackups/ui/__init__.py:2297 fwbackups/ui/__init__.py:2464
+#: fwbackups/ui/__init__.py:1621 fwbackups/ui/onetime.py:265
 #, fuzzy
 msgid "Backup complete"
 msgstr "Sigurnosna kopija nije uspjela!"
 
-#: fwbackups/ui/__init__.py:2297
+#: fwbackups/ui/__init__.py:1622
 #, python-format
 msgid "Finished the automatic backup operation of set `%(a)s'"
 msgstr "Dovršena je automatska operacija sigurnosnog kopiranja skupa `%(a)s'"
 
-#: fwbackups/ui/__init__.py:2298 fwbackups/ui/__init__.py:2465
-#: fwbackups/ui/__init__.py:2556
-msgid "<span color=\"dark green\">Operation complete</span>"
-msgstr "<span color=\"dark green\">Operacija dovršena</span>"
-
-#: fwbackups/ui/__init__.py:2302 fwbackups/ui/__init__.py:2469
+#: fwbackups/ui/__init__.py:1624 fwbackups/ui/onetime.py:267
 msgid "Error during backup"
 msgstr "Pogreška tijekom izrade sigurnosne kopije"
 
-#: fwbackups/ui/__init__.py:2302
+#: fwbackups/ui/__init__.py:1625
 #, python-format
 msgid ""
 "An error occured while performing the automatic backup operation of set "
@@ -2129,115 +1935,21 @@ msgstr ""
 "Došlo je do pogreške prilikom automatskog izvođenja sigurnosne kopije skupa "
 "`%(a)s'"
 
-#: fwbackups/ui/__init__.py:2305 fwbackups/ui/__init__.py:2474
+#: fwbackups/ui/__init__.py:1627 fwbackups/ui/onetime.py:269
 #, fuzzy
 msgid "Backup cancelled"
 msgstr "Sigurnosna kopija nije uspjela!"
 
-#: fwbackups/ui/__init__.py:2305
+#: fwbackups/ui/__init__.py:1628
 #, python-format
 msgid "The automatic backup operation of set `%(a)s' was cancelled"
 msgstr "Automatska operacija sigurnosnog kopiranja skupa `%(a)s' je otkazana"
 
-#: fwbackups/ui/__init__.py:2306 fwbackups/ui/__init__.py:2475
-#: fwbackups/ui/__init__.py:2567
-msgid "<span color=\"red\">Operation cancelled</span>"
-msgstr "<span color=\"red\">Operacija otkazana</span>"
-
-#: fwbackups/ui/__init__.py:2307 fwbackups/ui/__init__.py:2476
-#: fwbackups/ui/__init__.py:2568
-msgid "Operation cancelled"
-msgstr "Operacija otkazana"
-
-#: fwbackups/ui/__init__.py:2318 fwbackups/ui/__init__.py:2488
-#: fwbackups/ui/__init__.py:2579
-msgid "Cancelling..."
-msgstr "Otkazivanje..."
-
-#: fwbackups/ui/__init__.py:2413
-msgid "Starting a one-time backup operation"
-msgstr "Pokretanje jednokratne operacije sigurnosnog kopiranja"
-
-#: fwbackups/ui/__init__.py:2464
-msgid "Finished the one-time backup operation"
-msgstr "Jednokratna sigurnosna kopija je dovršena"
-
-#: fwbackups/ui/__init__.py:2469
-msgid "An error occured while performing the one-time backup operation"
-msgstr ""
-"Došlo je do greške prilikom izvođenja jednokratne operacije sigurnosnog "
-"kopiranja"
-
-#: fwbackups/ui/__init__.py:2474
-msgid "The one-time backup operation was cancelled"
-msgstr "Jednokratna operacija sigurnosnog kopiranja je otkazana"
-
-#. no "current file" yet
-#: fwbackups/ui/__init__.py:2500
-msgid "Receiving files from remote server"
-msgstr "Primanje datoteka s udaljenog poslužitelja"
-
-#. we have a 'current file'
-#: fwbackups/ui/__init__.py:2502
-#, python-format
-msgid "Restoring: %s"
-msgstr "Vraćanje: %s"
-
-#: fwbackups/ui/__init__.py:2510
-#, fuzzy
-msgid "Restore started"
-msgstr "Vraćanje nije uspjelo!"
-
-#: fwbackups/ui/__init__.py:2510
-msgid "Starting a restore operation"
-msgstr "Pokretanje operacije vraćanja"
-
-#: fwbackups/ui/__init__.py:2529
-#, fuzzy
-#| msgid "There was an error while performing the backup!"
-msgid "There was an error while performing the restore!"
-msgstr "Došlo je do greške tijekom izvođenja sigurnosne kopije!"
-
-#: fwbackups/ui/__init__.py:2536
-#, python-format
-msgid "An error occurred while initializing the restore operation: %s"
-msgstr "Došlo je do pogreške prilikom pokretanja operacije obnove: %s"
-
-#: fwbackups/ui/__init__.py:2537
-msgid "Error initializing restore operation"
-msgstr "Pogreška pri pokretanju operacije obnove"
-
-#: fwbackups/ui/__init__.py:2555
-#, fuzzy
-msgid "Restore finished"
-msgstr "Vraćanje nije uspjelo!"
-
-#: fwbackups/ui/__init__.py:2555
-msgid "Finished the restore operation"
-msgstr "Operacija obnove završena"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "Error during restore"
-msgstr "Pogreška tijekom obnove"
-
-#: fwbackups/ui/__init__.py:2561
-msgid "An error occured while performing the restore operation"
-msgstr "Došlo je do pogreške prilikom izvršavanja operacije obnove"
-
-#: fwbackups/ui/__init__.py:2566
-#, fuzzy
-msgid "Restore cancelled"
-msgstr "Vraćanje nije uspjelo!"
-
-#: fwbackups/ui/__init__.py:2566
-msgid "The restore operation was cancelled"
-msgstr "Operacija obnove je otkazana"
-
-#: fwbackups/ui/gtk/BugReport.ui:69
+#: fwbackups/ui/gtk/BugReport.ui:70
 msgid "<span size=\"larger\" weight=\"bold\">Sorry!</span>"
 msgstr "<span size=\"larger\" weight=\"bold\">Žao nam je!</span>"
 
-#: fwbackups/ui/gtk/BugReport.ui:81
+#: fwbackups/ui/gtk/BugReport.ui:82
 msgid ""
 "fwbackups has run into an unexpected error. You may continue using the "
 "program, however it is recommended you quit and open fwbackups again."
@@ -2245,7 +1957,7 @@ msgstr ""
 "fwbackups je naišao na neočekivanu pogrešku. Možete nastaviti koristiti "
 "program, no preporučuje se da ga zatvorite i ponovno pokrenete fwbackups."
 
-#: fwbackups/ui/gtk/BugReport.ui:117
+#: fwbackups/ui/gtk/BugReport.ui:118
 msgid "_Details"
 msgstr "_Pojedinosti"
 
@@ -2263,7 +1975,7 @@ msgstr "Vrsta odredišta:"
 
 #: fwbackups/ui/gtk/backupset.ui:267 fwbackups/ui/gtk/backupset.ui:328
 #: fwbackups/ui/gtk/main.ui:607 fwbackups/ui/gtk/main.ui:693
-#: fwbackups/ui/gtk/restore.ui:202
+#: fwbackups/ui/gtk/restore.ui:203
 msgid "Folder:"
 msgstr "Mapa:"
 
@@ -2272,27 +1984,27 @@ msgid "/folder"
 msgstr "/folder"
 
 #: fwbackups/ui/gtk/backupset.ui:304 fwbackups/ui/gtk/main.ui:756
-#: fwbackups/ui/gtk/restore.ui:253
+#: fwbackups/ui/gtk/restore.ui:254
 msgid "Password, or passphrase of your SSH key"
 msgstr "Lozinka ili zaporka za vaš SSH ključ"
 
 #: fwbackups/ui/gtk/backupset.ui:317 fwbackups/ui/gtk/main.ui:646
-#: fwbackups/ui/gtk/restore.ui:266
+#: fwbackups/ui/gtk/restore.ui:267
 msgid "Optional if set in ~/.ssh/config"
 msgstr "Nije obavezno ako je postavljeno u ~/.ssh/config"
 
 #: fwbackups/ui/gtk/backupset.ui:339 fwbackups/ui/gtk/main.ui:657
-#: fwbackups/ui/gtk/restore.ui:277
+#: fwbackups/ui/gtk/restore.ui:278
 msgid "Host:"
 msgstr "Poslužitelj:"
 
 #: fwbackups/ui/gtk/backupset.ui:351 fwbackups/ui/gtk/main.ui:669
-#: fwbackups/ui/gtk/restore.ui:289
+#: fwbackups/ui/gtk/restore.ui:290
 msgid "Username:"
 msgstr "Korisničko ime:"
 
 #: fwbackups/ui/gtk/backupset.ui:363 fwbackups/ui/gtk/main.ui:681
-#: fwbackups/ui/gtk/restore.ui:301
+#: fwbackups/ui/gtk/restore.ui:302
 msgid "Password:"
 msgstr "Lozinka:"
 
@@ -2301,12 +2013,12 @@ msgid "_Test Settings"
 msgstr "_Testiraj postavke"
 
 #: fwbackups/ui/gtk/backupset.ui:403 fwbackups/ui/gtk/main.ui:733
-#: fwbackups/ui/gtk/restore.ui:366
+#: fwbackups/ui/gtk/restore.ui:367
 msgid "Hide password"
 msgstr "Sakrij lozinku"
 
 #: fwbackups/ui/gtk/backupset.ui:451 fwbackups/ui/gtk/main.ui:792
-#: fwbackups/ui/gtk/restore.ui:402
+#: fwbackups/ui/gtk/restore.ui:403
 msgid "Port:"
 msgstr "Port:"
 
@@ -2590,7 +2302,7 @@ msgid "Overview"
 msgstr "Pregled"
 
 #: fwbackups/ui/gtk/main.ui:383 fwbackups/ui/gtk/main.ui:1138
-#: fwbackups/ui/gtk/restore.ui:583
+#: fwbackups/ui/gtk/restore.ui:584
 msgid "Status:"
 msgstr "Status:"
 
@@ -2623,7 +2335,7 @@ msgstr "Isključi iz sigurnosne kopije (odvojeno novim redom):"
 msgid "<b>Advanced Options</b>"
 msgstr "<b>Napredne opcije</b>"
 
-#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:594
+#: fwbackups/ui/gtk/main.ui:1189 fwbackups/ui/gtk/restore.ui:595
 msgid "%s"
 msgstr "%s"
 
@@ -2667,31 +2379,31 @@ msgstr "Kliknite za poništavanje poruka \"Ne prikazuj mi ponovno\""
 msgid "Preferences"
 msgstr "Postavke"
 
-#: fwbackups/ui/gtk/restore.ui:63
+#: fwbackups/ui/gtk/restore.ui:64
 msgid "Set:"
 msgstr "Skup:"
 
-#: fwbackups/ui/gtk/restore.ui:73
+#: fwbackups/ui/gtk/restore.ui:74
 msgid "Date:"
 msgstr "Datum:"
 
-#: fwbackups/ui/gtk/restore.ui:147
+#: fwbackups/ui/gtk/restore.ui:148
 msgid "Archive:"
 msgstr "Arhiva:"
 
-#: fwbackups/ui/gtk/restore.ui:242
+#: fwbackups/ui/gtk/restore.ui:243
 msgid "/"
 msgstr "/"
 
-#: fwbackups/ui/gtk/restore.ui:313
+#: fwbackups/ui/gtk/restore.ui:314
 msgid "Location:"
 msgstr "Lokacija:"
 
-#: fwbackups/ui/gtk/restore.ui:328
+#: fwbackups/ui/gtk/restore.ui:329
 msgid "Test Settings"
 msgstr "Testiraj postavke"
 
-#: fwbackups/ui/gtk/restore.ui:351
+#: fwbackups/ui/gtk/restore.ui:352
 msgid ""
 "Note: fwbackups will copy the remote backup to the disk first, then unpack "
 "it. Please ensure enough disk space is available."
@@ -2699,15 +2411,15 @@ msgstr ""
 "Napomena: fwbackups će prvo kopirati udaljenu sigurnosnu kopiju na disk, a "
 "zatim je raspakirati. Provjerite ima li dovoljno prostora na disku."
 
-#: fwbackups/ui/gtk/restore.ui:451
+#: fwbackups/ui/gtk/restore.ui:452
 msgid "Source type:"
 msgstr "Vrsta izvora:"
 
-#: fwbackups/ui/gtk/restore.ui:463
+#: fwbackups/ui/gtk/restore.ui:464
 msgid "Restore to:"
 msgstr "Vrati u:"
 
-#: fwbackups/ui/gtk/restore.ui:516
+#: fwbackups/ui/gtk/restore.ui:517
 msgid ""
 "Tip: entering '/' or selecting 'File System' will restore files to their "
 "original locations."
@@ -2715,69 +2427,367 @@ msgstr ""
 "Savjet: unosom '/' ili odabirom 'Datotečni sustav' datoteke će se vratiti na "
 "izvorne lokacije."
 
-#: fwbackups/ui/gtk/restore.ui:542
+#: fwbackups/ui/gtk/restore.ui:543
 msgid "Restore Progress:"
 msgstr "Napredak vraćanja:"
 
-#: fwbackups/ui/gtk/restore.ui:660
+#: fwbackups/ui/gtk/restore.ui:661
 msgid "_Finish"
 msgstr "_Završi"
 
-#: fwbackups/ui/gtk/restore.ui:673
+#: fwbackups/ui/gtk/restore.ui:674
 msgid "Restore Files"
 msgstr "Vrati datoteke"
 
-#: fwbackups/widgets.py:158
+#: fwbackups/ui/log.py:46
+msgid "Would you like to clean up the log file?"
+msgstr "Želite li očistiti datoteku zapisnika?"
+
+#: fwbackups/ui/log.py:46
+#, python-format
+msgid ""
+"The log file is becoming large (%s). Would you like to clear it? This will "
+"permanently remove all entries from the log."
+msgstr ""
+"Datoteka zapisnika postaje velika (%s). Želite li je očistiti? Time će se "
+"trajno ukloniti svi unosi iz zapisnika."
+
+#: fwbackups/ui/log.py:70
+msgid "Log cleared"
+msgstr "Zapisnik očišćen"
+
+#: fwbackups/ui/log.py:75
+msgid "Clear the old log entries?"
+msgstr "Obrisati stare zapise iz zapisnika?"
+
+#: fwbackups/ui/log.py:76
+msgid "This action will permanently remove all log entries."
+msgstr "Ova radnja trajno će ukloniti sve zapise iz zapisnika."
+
+#: fwbackups/ui/log.py:94
+#, python-format
+msgid "Log saved to file `%s'"
+msgstr "Zapisnik spremljen u datoteku `%s'"
+
+#: fwbackups/ui/onetime.py:263
+msgid "Starting a one-time backup operation"
+msgstr "Pokretanje jednokratne operacije sigurnosnog kopiranja"
+
+#: fwbackups/ui/onetime.py:266
+msgid "Finished the one-time backup operation"
+msgstr "Jednokratna sigurnosna kopija je dovršena"
+
+#: fwbackups/ui/onetime.py:268
+msgid "An error occured while performing the one-time backup operation"
+msgstr ""
+"Došlo je do greške prilikom izvođenja jednokratne operacije sigurnosnog "
+"kopiranja"
+
+#: fwbackups/ui/onetime.py:270
+msgid "The one-time backup operation was cancelled"
+msgstr "Jednokratna operacija sigurnosnog kopiranja je otkazana"
+
+#: fwbackups/ui/operations.py:121
+msgid "Initializing"
+msgstr "Inicijalizacija"
+
+#: fwbackups/ui/operations.py:126 fwbackups/ui/operations.py:177
+msgid "Please wait..."
+msgstr "Molim pričekajte..."
+
+#: fwbackups/ui/operations.py:132
+msgid "Working"
+msgstr "U tijeku"
+
+#: fwbackups/ui/operations.py:147 fwbackups/ui/operations.py:163
+msgid "<span color=\"Red\">Error</span>"
+msgstr "<span color=\"Red\">Greška</span>"
+
+#: fwbackups/ui/operations.py:161
+msgid "<span color=\"dark green\">Operation complete</span>"
+msgstr "<span color=\"dark green\">Operacija dovršena</span>"
+
+#: fwbackups/ui/operations.py:168
+msgid "<span color=\"red\">Operation cancelled</span>"
+msgstr "<span color=\"red\">Operacija otkazana</span>"
+
+#: fwbackups/ui/operations.py:169
+msgid "Operation cancelled"
+msgstr "Operacija otkazana"
+
+#: fwbackups/ui/operations.py:178
+msgid "Cancelling..."
+msgstr "Otkazivanje..."
+
+#: fwbackups/ui/operations.py:202
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up: %(c)s"
+msgstr "[%(a)i/%(b)i] Izrada sigurnosne kopije: %(c)s"
+
+#: fwbackups/ui/operations.py:205
+#, python-format
+msgid "[%(a)i/%(b)i] Backing up files... Please wait"
+msgstr "[%(a)i/%(b)i] Izrada sigurnosne kopije datoteka... Pričekajte"
+
+#: fwbackups/ui/operations.py:207
+msgid "Cleaning old backups"
+msgstr "Čišćenje starih sigurnosnih kopija"
+
+#: fwbackups/ui/operations.py:209
+msgid "Sending files to remote server"
+msgstr "Slanje datoteka na udaljeni poslužitelj"
+
+#: fwbackups/ui/operations.py:211
+msgid "Executing user command"
+msgstr "Izvršavanje korisničke naredbe"
+
+#: fwbackups/ui/operations.py:221
+#, python-format
+msgid "An error occurred while initializing the backup operation: %s"
+msgstr ""
+"Došlo je do greške prilikom pokretanja operacije sigurnosnog kopiranja: %s"
+
+#: fwbackups/ui/operations.py:223
+msgid "Error initializing backup"
+msgstr "Greška pri pokretanju sigurnosnog kopiranja"
+
+#. no "current file" yet
+#: fwbackups/ui/operations.py:235
+msgid "Receiving files from remote server"
+msgstr "Primanje datoteka s udaljenog poslužitelja"
+
+#. we have a 'current file'
+#: fwbackups/ui/operations.py:237
+#, python-format
+msgid "Restoring: %s"
+msgstr "Vraćanje: %s"
+
+#: fwbackups/ui/operations.py:244
+#, fuzzy
+#| msgid "There was an error while performing the backup!"
+msgid "There was an error while performing the restore!"
+msgstr "Došlo je do greške tijekom izvođenja sigurnosne kopije!"
+
+#: fwbackups/ui/operations.py:248
+#, python-format
+msgid "An error occurred while initializing the restore operation: %s"
+msgstr "Došlo je do pogreške prilikom pokretanja operacije obnove: %s"
+
+#: fwbackups/ui/operations.py:249
+msgid "Error initializing restore operation"
+msgstr "Pogreška pri pokretanju operacije obnove"
+
+#: fwbackups/ui/preferences.py:73
+#, python-format
+msgid "Resetting preference '%(a)s' to 0"
+msgstr "Resetiranje postavke '%(a)s' na 0"
+
+#: fwbackups/ui/restore.py:122
+msgid "Previous backups could not be found"
+msgstr "Prethodne sigurnosne kopije nisu pronađene"
+
+#: fwbackups/ui/restore.py:123
+#, python-format
+msgid "The destination folder for set '%s' was not found."
+msgstr "Odredišna mapa za set '%s' nije pronađena."
+
+#: fwbackups/ui/restore.py:126
+#, python-format
+msgid ""
+"fwbackups was unable to authenticate on the remote server. Please verify the "
+"username and password for set '%s' and try again."
+msgstr ""
+"fwbackups se nije mogao autenticirati na udaljenom poslužitelju. Provjerite "
+"korisničko ime i lozinku za set '%s' i pokušajte ponovno."
+
+#: fwbackups/ui/restore.py:128
+msgid "Remote server is not responding"
+msgstr "Udaljeni poslužitelj ne odgovara"
+
+#: fwbackups/ui/restore.py:131 fwbackups/ui/restore.py:134
+msgid "Connection failed"
+msgstr "Povezivanje nije uspjelo"
+
+#: fwbackups/ui/restore.py:132
+#, python-format
+msgid ""
+"A connection to the server could not be established:\n"
+"Error %(a)s: %(b)s\n"
+"Please verify your settings and try again."
+msgstr ""
+"Nije moguće uspostaviti vezu s poslužiteljem:\n"
+"Greška %(a)s: %(b)s\n"
+"Provjerite postavke i pokušajte ponovno."
+
+#: fwbackups/ui/restore.py:149
+#, python-format
+msgid ""
+"Error obtaining file listing in destination %(a)s:\n"
+"%(b)s"
+msgstr ""
+"Pogreška prilikom dobivanja popisa datoteka u odredištu %(a)s:\n"
+"%(b)s"
+
+#: fwbackups/ui/restore.py:150
+#, python-format
+msgid "Could not get a list of old backups for set '%s'"
+msgstr "Nije moguće dohvatiti popis starih sigurnosnih kopija za set '%s'"
+
+#: fwbackups/ui/restore.py:150
+msgid ""
+"If the destination is on removable media such as an external hard disk, "
+"please attach it and try again."
+msgstr ""
+"Ako se odredište nalazi na prijenosnom mediju poput vanjskog tvrdog diska, "
+"priključite ga i pokušajte ponovno."
+
+#. We can't start a restore if there are no set dates
+#: fwbackups/ui/restore.py:157 fwbackups/ui/restore.py:253
+#: fwbackups/ui/restore.py:254
+msgid "No backups found"
+msgstr "Nema pronađenih sigurnosnih kopija"
+
+#. finished with errors
+#: fwbackups/ui/restore.py:160
+#, python-format
+msgid "%(date)s - %(engine)s (partial)"
+msgstr "%(date)s - %(engine)s (djelomično)"
+
+#: fwbackups/ui/restore.py:245
+msgid "Please select a backup date."
+msgstr "Odaberite datum sigurnosne kopije."
+
+#: fwbackups/ui/restore.py:254
+#, python-format
+msgid ""
+"The backup set '%s' does not have any stored backups yet! Choose another "
+"set, or alternatively choose a different restore source."
+msgstr ""
+"Set sigurnosne kopije '%s' još nema pohranjenih sigurnosnih kopija! "
+"Odaberite drugi set ili alternativno odaberite drugi izvor za vraćanje."
+
+#: fwbackups/ui/restore.py:261 fwbackups/ui/restore.py:272
+msgid "Restore source"
+msgstr "Izvor za vraćanje"
+
+#: fwbackups/ui/restore.py:261
+msgid "Please enter the location of the local archive."
+msgstr "Unesite lokaciju lokalne arhive."
+
+#: fwbackups/ui/restore.py:264
+msgid "Wrong file type"
+msgstr "Pogrešna vrsta datoteke"
+
+#: fwbackups/ui/restore.py:265
+msgid ""
+"The file you selected is not a supported archive.\n"
+"Supported archives types are tar with no, gzip or bzip2 compression."
+msgstr ""
+"Odabrana datoteka nije podržana arhiva.\n"
+"Podržane vrste arhiva su tar bez kompresije, gzip ili bzip2 kompresija."
+
+#: fwbackups/ui/restore.py:272
+msgid "Please enter the location of the local folder."
+msgstr "Unesite lokaciju lokalne mape."
+
+#: fwbackups/ui/restore.py:326 fwbackups/ui/restore.py:329
+#: fwbackups/ui/restore.py:340 fwbackups/ui/restore.py:343
+#: fwbackups/ui/restore.py:354 fwbackups/ui/restore.py:357
+msgid "Select a Folder"
+msgstr "Odaberite mapu"
+
+#: fwbackups/ui/restore.py:372
+#, fuzzy
+msgid "Restore started"
+msgstr "Vraćanje nije uspjelo!"
+
+#: fwbackups/ui/restore.py:372
+msgid "Starting a restore operation"
+msgstr "Pokretanje operacije vraćanja"
+
+#: fwbackups/ui/restore.py:374
+#, fuzzy
+msgid "Restore finished"
+msgstr "Vraćanje nije uspjelo!"
+
+#: fwbackups/ui/restore.py:375
+msgid "Finished the restore operation"
+msgstr "Operacija obnove završena"
+
+#: fwbackups/ui/restore.py:376
+msgid "Error during restore"
+msgstr "Pogreška tijekom obnove"
+
+#: fwbackups/ui/restore.py:377
+msgid "An error occured while performing the restore operation"
+msgstr "Došlo je do pogreške prilikom izvršavanja operacije obnove"
+
+#: fwbackups/ui/restore.py:378
+#, fuzzy
+msgid "Restore cancelled"
+msgstr "Vraćanje nije uspjelo!"
+
+#: fwbackups/ui/restore.py:379
+msgid "The restore operation was cancelled"
+msgstr "Operacija obnove je otkazana"
+
+#: fwbackups/widgets.py:119
+#, fuzzy, python-format
+#| msgid "Could not set up the logger: %s"
+msgid "Could not watch the log file for changes: %s"
+msgstr "Nije moguće postaviti zapisnik: %s"
+
+#: fwbackups/widgets.py:190
 msgid "Previous log messages"
 msgstr "Prethodne log poruke"
 
-#: fwbackups/widgets.py:162
+#: fwbackups/widgets.py:195
 msgid "No previous log messages to display"
 msgstr "Nema prethodnih log poruka za prikaz"
 
-#: fwbackups/widgets.py:163
+#: fwbackups/widgets.py:196
 msgid "Current session's log messages"
 msgstr "Log poruke trenutne sesije"
 
-#: fwbackups/widgets.py:477
+#: fwbackups/widgets.py:519
 msgid "Access"
 msgstr "Pristup"
 
-#: fwbackups/widgets.py:483
+#: fwbackups/widgets.py:525
 msgid "Path"
 msgstr "Staza"
 
-#: fwbackups/widgets.py:535
+#: fwbackups/widgets.py:577
 msgid "Please select a path before choosing an action."
 msgstr "Odaberite stazu prije odabira radnje."
 
-#: fwbackups/widgets.py:568
+#: fwbackups/widgets.py:610
 msgid "Export"
 msgstr "Izvoz"
 
-#: fwbackups/widgets.py:574
+#: fwbackups/widgets.py:616
 msgid "Set"
 msgstr "Skup"
 
-#: fwbackups/widgets.py:609
+#: fwbackups/widgets.py:651
 msgid "Bug Report"
 msgstr "Prijava greške"
 
-#: fwbackups/widgets.py:615
+#: fwbackups/widgets.py:657
 msgid "Choose a destination"
 msgstr "Odaberite destinaciju"
 
-#: fwbackups/widgets.py:617
+#: fwbackups/widgets.py:659
 msgid "_Save"
 msgstr "_Spremi"
 
 #. show the first value that way too
 #. A spin button has no placeholder of its own, only the text field in it
-#: fwbackups/widgets.py:639
+#: fwbackups/widgets.py:681
 msgid "Auto"
 msgstr "Automatski"
 
-#: fwbackups/widgets.py:640
+#: fwbackups/widgets.py:682
 msgid ""
 "Leave empty to use the port for this host from ~/.ssh/config, or 22 if there "
 "is none"
