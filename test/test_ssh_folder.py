@@ -40,7 +40,7 @@ import ssh_server
 import fwbackups
 from fwbackups import config, fwlogger, sftp
 from fwbackups import const as constants
-from fwbackups.operations import Result, backup
+from fwbackups.operations import Result, backup, destination
 from fwbackups.operations.backup import BackupStatus
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
@@ -126,6 +126,43 @@ class SSHFolderTests(unittest.TestCase):
         """Runs rsync, on the host if this is in the Flatpak"""
         status, _stdout, stderr = fwbackups.execute(['rsync', *args])
         self.assertEqual(status, 0, stderr)
+
+    def test_connects_once(self):
+        for engine in ('rsync', 'tar'):
+            with self.subTest(engine=engine):
+                old = os.path.join(self.remote, 'Backup-docs-2001-01-01_00-00')
+                os.makedirs(old)
+                with mock.patch.object(sftp, 'connect', wraps=sftp.connect) as connect:
+                    self.backup(Engine=engine)
+                self.assertFalse(os.path.exists(old))
+                connect.assert_called_once()
+
+    def test_when_to_connect_again(self):
+        place = destination.RemoteDestination({
+            'RemoteHost': '127.0.0.1', 'RemoteUsername': 'user', 'RemotePassword': 'secret',
+            'RemotePort': server.port}, self.remote)
+        self.addCleanup(place.close)
+
+        def connected():
+            with place.connect() as folder:
+                folder.listNames()
+                return folder
+
+        first = connected()
+        self.assertIs(connected(), first)
+        first.client.close()  # as if the server did
+        second = connected()
+        self.assertIsNot(second, first)
+        with mock.patch.object(destination, 'MAX_IDLE', -1):
+            third = connected()
+        self.assertIsNot(third, second)
+        self.assertTrue(second.client.isClosed)
+        with self.assertRaises(OSError), place.connect() as folder:
+            folder.sftpClient.listdir('/missing')
+        self.assertTrue(third.client.isClosed)
+        fourth = connected()
+        place.close()
+        self.assertTrue(fourth.client.isClosed)
 
     def test_everything_is_uploaded_by_default(self):
         self.assertEqual(self.uploaded(self.backup()), tree(self.source))

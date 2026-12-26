@@ -17,6 +17,7 @@
 """
 The restore window
 """
+import contextlib
 import os
 
 from gi.repository import Gtk
@@ -98,7 +99,7 @@ class RestoreWindow(Page):
         options, as they are in its configuration file, keeps its backups"""
         if options['DestinationType'] == 'remote (ssh)':
             options = {**options, 'RemotePassword': config.decodePassword(options['RemotePassword'])}
-        with fromOptions(options).connect() as folder:
+        with contextlib.closing(fromOptions(options)) as destination, destination.connect() as folder:
             return folder.listNames()
 
     def _populateDates(self, setName):

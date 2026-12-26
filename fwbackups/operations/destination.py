@@ -20,8 +20,13 @@ same functions, so an operation doesn't have to know which one it is.
 """
 import contextlib
 import os
+import time
 
-from fwbackups import sftp
+from fwbackups import sftp, sshclient
+
+# A connection that wasn't used for this many seconds isn't used again: servers and
+# routers can drop it without telling us, and then the next step would wait for long
+MAX_IDLE = 30
 
 
 def fromOptions(options, removePath=None):
@@ -49,6 +54,9 @@ class LocalDestination:
         """The functions below need this: with destination.connect() as folder"""
         yield self
 
+    def close(self):
+        """There is nothing to close"""
+
     def listNames(self):
         return os.listdir(self.folder)
 
@@ -75,20 +83,38 @@ class RemoteDestination:
         """options are those to connect, such as RemoteHost"""
         self.options = options
         self.folder = folder
+        self._connected = None  # the RemoteFolder of the open connection
+        self._lastUsed = 0
 
     def path(self, name):
         return os.path.join(self.folder, name)
 
     @contextlib.contextmanager
     def connect(self, timeout=120):
-        """Connects to the server: with destination.connect() as folder"""
-        client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'],
-                                          self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
+        """Connects to the server: with destination.connect() as folder. The
+        connection stays open for the next time, until close() is called. After an
+        error it is closed, because it may be the cause."""
+        if self._connected and (self._connected.client.isClosed or time.monotonic() - self._lastUsed > MAX_IDLE):
+            self.close()
+        if not self._connected:
+            client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'],
+                                              self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
+            self._connected = RemoteFolder(self, client, sftpClient)
         try:
-            yield RemoteFolder(self, client, sftpClient)
-        finally:
-            sftpClient.close()
-            client.close()
+            yield self._connected
+        except BaseException:
+            self.close()
+            raise
+        self._lastUsed = time.monotonic()
+
+    def close(self):
+        """Closes the connection, if there is one"""
+        folder, self._connected = self._connected, None
+        if folder:
+            for connection in (folder.sftpClient, folder.client):
+                # Nothing is lost if this fails: every step has checked its own work
+                with contextlib.suppress(OSError, sshclient.SSHError):
+                    connection.close()
 
 
 class RemoteFolder:

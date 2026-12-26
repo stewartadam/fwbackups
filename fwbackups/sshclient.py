@@ -153,6 +153,11 @@ class Client:
     def serverVersion(self):
         return self._connection.get_extra_info('server_version')
 
+    @property
+    def isClosed(self):
+        """Whether the connection was closed or lost"""
+        return self._connection.is_closed()
+
     def run(self, command, timeout):
         """Runs a command on the server and returns its output, as bytes"""
         return _run(self._connection.run(command, stdin=asyncssh.DEVNULL, encoding=None, timeout=timeout)).stdout
