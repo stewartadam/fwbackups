@@ -43,7 +43,7 @@ import fwbackups
 from fwbackups import config, cron, ui
 from fwbackups import const as constants
 from fwbackups.operations import backup, restore
-from fwbackups.ui.setwindow import SetWindow
+from fwbackups.ui.set_configuration import SetConfigurationWindow
 
 TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
 PASSWORD = 'pässwörd-密码-%'
@@ -480,7 +480,7 @@ class WindowTest(ConfigTestCase):
     def applyRename(self, saveConfiguration):
         """Renames the set `docs' to `papers' in the set window"""
         self.makeSet('docs')
-        self.window = SetWindow(self.app)
+        self.window = SetConfigurationWindow(self.app)
         self.window.action = 'editingSet;docs'
         self.app.ui.backupset1NameEntry.get_text.return_value = 'papers'
         self.app.ui.backupset2DestinationTypeCombobox.get_active.return_value = 0

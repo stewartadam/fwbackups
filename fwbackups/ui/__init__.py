@@ -49,7 +49,7 @@ from .onetime import OneTimePage
 from .operations import BackupRunner, Notification
 from .preferences import PreferencesWindow
 from .restore import RestoreWindow
-from .setwindow import SetWindow
+from .set_configuration import SetConfigurationWindow
 
 # fwbackups 1.42.x scheduled its backups here
 SYSTEM_CRONTAB = '/etc/crontab'
@@ -166,10 +166,10 @@ class fwbackupsApp(Adw.Application):
         self.oneTimePage = OneTimePage(self)
         self.preferencesWindow = PreferencesWindow(self)
         self.restoreWindow = RestoreWindow(self)
-        self.setWindow = SetWindow(self)
+        self.setConfigurationWindow = SetConfigurationWindow(self)
         self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
                                   self, self.logPage, self.oneTimePage, self.preferencesWindow, self.restoreWindow,
-                                  self.setWindow)
+                                  self.setConfigurationWindow)
 
         builder = Gtk.Builder()
         builder.add_from_file(os.path.join(constants.INSTALL_DIR, "ui/gtk", "menus.ui"))
@@ -276,7 +276,7 @@ class fwbackupsApp(Adw.Application):
         # done in oneTimePage.refresh() #self.ui.main3DestinationTypeCombobox.set_active(0)
         # Default Labels...
         self.setStatus(_('Idle'))
-        self.setWindow.setup()
+        self.setConfigurationWindow.setup()
         self.main2IconviewSetup()
         self.oneTimePage.setup()
         self.restoreWindow.setup()
@@ -891,7 +891,7 @@ class fwbackupsApp(Adw.Application):
 
     def on_main2NewSetButton_clicked(self, widget):
         """New Set button in main"""
-        self.setWindow.newSet()
+        self.setConfigurationWindow.newSet()
 
     def on_main2EditSetButton_clicked(self, widget):
         """Edit Set button in main"""
@@ -903,7 +903,7 @@ class fwbackupsApp(Adw.Application):
         except IndexError:
             self.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to edit.'))
             return
-        self.setWindow.editSet(setName)
+        self.setConfigurationWindow.editSet(setName)
 
     def on_main2RemoveSetButton_clicked(self, widget):
         """Removes a set."""

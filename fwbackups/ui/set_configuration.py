@@ -30,7 +30,7 @@ from fwbackups.i18n import _
 from .page import Page
 
 
-class SetWindow(Page):
+class SetConfigurationWindow(Page):
     """Adds and edits backup sets"""
 
     def setup(self):
