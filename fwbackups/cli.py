@@ -56,15 +56,32 @@ def setupLogger(verbose=False, printToo=True):
     return logger
 
 
-class ArgumentParser(argparse.ArgumentParser):
-    """Parses the arguments of a command-line tool. The tool prints its own
-    help, and wrong usage is reported the way exitWithUsageError() does it."""
+class _HelpFormatter(argparse.RawDescriptionHelpFormatter):
+    """Keeps the line breaks of the text around the options, and translates
+    the word in front of the usage line"""
 
-    def __init__(self):
-        super().__init__(add_help=False)
-        self.add_argument('-h', '--help', action='store_true')
-        self.add_argument('-v', '--verbose', action='store_true')
-        self.add_argument('rest', nargs='*')
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, _('Usage: ') if prefix is None else prefix)
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """Parses the arguments of a command-line tool and prints its help. Wrong
+    usage is reported the way exitWithUsageError() does it."""
+
+    def __init__(self, prog, usage, description, epilog):
+        """prog is the name of the command. usage is its line in the help,
+        description the text above the options and epilog the text below."""
+        super().__init__(prog=prog, usage=usage, description=description, epilog=epilog, add_help=False,
+                         formatter_class=_HelpFormatter)
+        self.options = self.add_argument_group(_('Options'))
+        self.add_option('-h', '--help', action='store_true', help=_('Print this message and exit'))
+        self.add_option('-v', '--verbose', action='store_true', help=_('Increase verbosity (print debug messages)'))
+        # The usage line and the description say what these are
+        self.add_argument('rest', nargs='*', help=argparse.SUPPRESS)
+
+    def add_option(self, *names, **settings):
+        """Adds an option, as add_argument() does, to the options in the help"""
+        return self.options.add_argument(*names, **settings)
 
     def error(self, message):
         exitWithUsageError(message)
@@ -72,7 +89,8 @@ class ArgumentParser(argparse.ArgumentParser):
     def parse(self, arguments=None):
         """Returns the parsed arguments, with the ones that are not options in
         `rest'. Options may come before, between and after those. Everything
-        after a `--' is not an option, whatever it looks like."""
+        after a `--' is not an option, whatever it looks like. Prints the help
+        and exits if it was asked for."""
         arguments = sys.argv[1:] if arguments is None else list(arguments)
         after = []
         if '--' in arguments:
@@ -81,6 +99,9 @@ class ArgumentParser(argparse.ArgumentParser):
             arguments, after = arguments[:position], arguments[position + 1:]
         parsed = self.parse_intermixed_args(arguments)
         parsed.rest += after
+        if parsed.help:
+            self.print_help()
+            sys.exit(1)
         return parsed
 
 
@@ -134,32 +155,19 @@ class BackupRunner:
         return constants.EXIT_STATUS_FAILED
 
 
-def _runUsage():
-    print(_("""Usage: fwbackups-run [OPTIONS] Set_Name(s)
-Options:
-  -v, --verbose  :  Increase verbosity (print debug messages)
-  -h, --help  :  Print this message and exit
-  -l, --silent  :  Print messages to log file only
-  -f, --force :  Run the backup even if the set is disabled.
-
-Set_Name(s) is space-seperated list of set names to run backups of."""))
-    print()
-    print(_("""Exit status:
-  0  :  Everything was backed up
-  1  :  A backup failed or was cancelled, or a set was not found
-  3  :  A backup finished with errors and was saved as a partial backup"""))
-
-
 def run(arguments=None):
     """fwbackups-run: backs up the named sets, one after the other"""
     fwbackups.useSharedTempFolder()
-    parser = ArgumentParser()
-    parser.add_argument('-l', '--silent', action='store_true')
-    parser.add_argument('-f', '--force', action='store_true')
+    parser = ArgumentParser(
+        'fwbackups-run', _('%(prog)s [OPTIONS] Set_Name(s)'),
+        _('Set_Name(s) is a space-separated list of the names of the sets to back up.'),
+        _("""Exit status:
+  0  :  Everything was backed up
+  1  :  A backup failed or was cancelled, or a set was not found
+  3  :  A backup finished with errors and was saved as a partial backup"""))
+    parser.add_option('-l', '--silent', action='store_true', help=_('Print messages to log file only'))
+    parser.add_option('-f', '--force', action='store_true', help=_('Run the backup even if the set is disabled'))
     arguments = parser.parse(arguments)
-    if arguments.help:
-        _runUsage()
-        sys.exit(1)
     verbose = arguments.verbose
     printToo = not arguments.silent
     forceRun = arguments.force
@@ -194,44 +202,6 @@ def run(arguments=None):
         sys.exit(constants.EXIT_STATUS_PARTIAL)
 
 
-def _runOnceUsage():
-    print(_("""Usage: fwbackups-runonce --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination
-Options:
-  -v, --verbose  :  Increase verbosity (print debug messages)
-  -h, --help  :  Print this message and exit
-  -r, --recursive  :  Perform a recursive backup
-  -i, --hidden  :  Include hidden files in the backup
-  -p, --packages2file  :  Print installed package list to a text file
-  -d, --diskinfo2file  :  Save the disk layout to files
-  -s, --sparse  :  Handle sparse files efficiently
-  -e, --engine=ENGINE  :  Use specified backup engine.
-              Valid engines are tar, tar.gz, tar.bz2 and rsync.
-  -x, --exclude='PATTERN'  :  Skip files matching PATTERN.
-  -n, --nice=NICE  :  Indicate the niceness of the backup process (-20 to 19)
-  --destination-type=TYPE  :  Destination type (`local' or `remote (ssh)')
-  --remote-host=HOSTNAME  :  Connect to remote host `HOSTNAME'
-  --remote-username=USERNAME  :  Connect as specified username
-  --remote-password=PASSWORD  :  Connect using password `PASSWORD'
-  --remote-port=PORT  :  Connect on specified port (default: from ~/.ssh/config, or 22)
-
-Path(s) is space-seperated list of paths to include in the backup.
-Destination is the directory where the OneTime backup should be placed within.
-
-Defaults to tar engine and local destination unless specified otherwise.
-Supplying --remote* will have no effect unless thedestination type is
-`remote (ssh)'."""))
-    print()
-    print(_("""Other users of this computer can see a password given with --remote-password
-while the backup runs. To keep it private, use one of these instead:
-  --remote-password-file=FILE  :  Connect using the password on the first line of FILE
-  FWBACKUPS_REMOTE_PASSWORD  :  Environment variable with the password"""))
-    print()
-    print(_("""Exit status:
-  0  :  Everything was backed up
-  1  :  The backup failed or was cancelled
-  3  :  A backup finished with errors and was saved as a partial backup"""))
-
-
 def runOnce(arguments=None):
     """fwbackups-runonce: backs up paths to a destination with the given options"""
     fwbackups.useSharedTempFolder()
@@ -250,25 +220,41 @@ def runOnce(arguments=None):
     options["RemoteUsername"] = ''
     options["RemotePassword"] = ''
     options["RemotePort"] = ''
-    parser = ArgumentParser()
-    parser.add_argument('-r', '--recursive', action='store_true')
-    parser.add_argument('-i', '--hidden', action='store_true')
-    parser.add_argument('-p', '--packages2file', action='store_true')
-    parser.add_argument('-d', '--diskinfo2file', action='store_true')
-    parser.add_argument('-s', '--sparse', action='store_true')
-    parser.add_argument('-e', '--engine')
-    parser.add_argument('-x', '--exclude', action='append', default=[])
-    parser.add_argument('-n', '--nice')
-    parser.add_argument('--destination-type')
-    parser.add_argument('--remote-host')
-    parser.add_argument('--remote-username')
-    parser.add_argument('--remote-password')
-    parser.add_argument('--remote-password-file')
-    parser.add_argument('--remote-port')
+    parser = ArgumentParser(
+        'fwbackups-runonce', _('%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) Destination'),
+        _("""Path(s) is a space-separated list of the paths to back up.
+Destination is the folder in which the one-time backup is placed.
+
+The --remote options have no effect unless the destination type is
+`remote (ssh)'."""),
+        _("""Other users of this computer can see a password given with --remote-password
+while the backup runs. To keep it private, use --remote-password-file, or put
+the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n' + _("""Exit status:
+  0  :  Everything was backed up
+  1  :  The backup failed or was cancelled
+  3  :  A backup finished with errors and was saved as a partial backup"""))
+    parser.add_option('-r', '--recursive', action='store_true', help=_('Perform a recursive backup'))
+    parser.add_option('-i', '--hidden', action='store_true', help=_('Include hidden files in the backup'))
+    parser.add_option('-p', '--packages2file', action='store_true',
+                      help=_('Print installed package list to a text file'))
+    parser.add_option('-d', '--diskinfo2file', action='store_true', help=_('Save the disk layout to files'))
+    parser.add_option('-s', '--sparse', action='store_true', help=_('Handle sparse files efficiently'))
+    parser.add_option('-e', '--engine', metavar='ENGINE',
+                      help=_('Use the specified backup engine: tar, tar.gz, tar.bz2 or rsync'))
+    parser.add_option('-x', '--exclude', action='append', default=[], metavar='PATTERN',
+                      help=_('Skip files matching PATTERN. Can be given several times'))
+    parser.add_option('-n', '--nice', metavar='NICE',
+                      help=_('Indicate the niceness of the backup process (-20 to 19)'))
+    parser.add_option('--destination-type', metavar='TYPE',
+                      help=_("Destination type (`local' or `remote (ssh)')"))
+    parser.add_option('--remote-host', metavar='HOSTNAME', help=_("Connect to remote host `HOSTNAME'"))
+    parser.add_option('--remote-username', metavar='USERNAME', help=_('Connect as specified username'))
+    parser.add_option('--remote-password', metavar='PASSWORD', help=_("Connect using password `PASSWORD'"))
+    parser.add_option('--remote-password-file', metavar='FILE',
+                      help=_('Connect using the password on the first line of FILE'))
+    parser.add_option('--remote-port', metavar='PORT',
+                      help=_('Connect on specified port (default: from ~/.ssh/config, or 22)'))
     arguments = parser.parse(arguments)
-    if arguments.help:
-        _runOnceUsage()
-        sys.exit(1)
     verbose = arguments.verbose
     paths = arguments.rest
     excludes = arguments.exclude
