@@ -87,9 +87,8 @@ class SSHFolderTests(unittest.TestCase):
             write(os.path.join(self.source, name))
         os.symlink('sub', os.path.join(self.source, 'link'))
 
-    def backup(self, paths=None, expected=True, **changes):
-        """Backs up to the server and returns the folder there which stands
-        for the root folder of this computer"""
+    def prepare(self, paths=None, **changes):
+        """Returns the operation for a backup to the server"""
         options = {
             'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
             'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'rsync',
@@ -104,7 +103,12 @@ class SSHFolderTests(unittest.TestCase):
             os.remove(path)
         config.BackupSetConf(path, create=True).save(
             paths or [self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
-        operation = backup.SetBackupOperation(path)
+        return backup.SetBackupOperation(path)
+
+    def backup(self, paths=None, expected=True, **changes):
+        """Backs up to the server and returns the folder there which stands
+        for the root folder of this computer"""
+        operation = self.prepare(paths, **changes)
         messages = []
         logmsg = operation.logger.logmsg
         operation.logger.logmsg = lambda level, message: (messages.append((level, message)), logmsg(level, message))
@@ -444,6 +448,49 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertEqual(len(os.listdir(self.remote)), 1)
                 shutil.rmtree(self.remote)
                 os.mkdir(self.remote)
+
+    def test_old_backups_are_removed(self):
+        """A full backup replaces the oldest ones, first the partial ones"""
+        full = ['Backup-docs-2020-01-0%i_10-00' % day for day in (1, 2, 3)]
+        partial = 'Partial-Backup-docs-2020-01-04_10-00'
+        others = ['Backup-other-2020-01-01_10-00', 'notes']
+        for engine in ['rsync', 'tar']:
+            with self.subTest(engine=engine):
+                for name in [*full, partial, 'Incomplete-Backup-docs-2020-01-05_10-00', *others]:
+                    write(os.path.join(self.remote, name, 'file'))
+                new = self.backup(Engine=engine, OldToKeep=2)
+                self.assertCountEqual(os.listdir(self.remote), [os.path.basename(new), *full[1:], *others])
+                shutil.rmtree(self.remote)
+                os.mkdir(self.remote)
+
+    def test_errors_make_a_partial_backup(self):
+        """It has a name of its own, and full backups stay"""
+        full = ['Backup-docs-2020-01-0%i_10-00' % day for day in (1, 2)]
+        for engine in ['rsync', 'tar']:
+            with self.subTest(engine=engine):
+                for name in full:
+                    os.mkdir(os.path.join(self.remote, name))
+                new = self.backup([self.source, os.path.join(self.work, 'missing')], expected=False, Engine=engine, OldToKeep=1)
+                self.assertTrue(os.path.basename(new).startswith('Partial-Backup-docs-'), new)
+                self.assertCountEqual(os.listdir(self.remote), [os.path.basename(new), *full])
+                shutil.rmtree(self.remote)
+                os.mkdir(self.remote)
+
+    def test_cancelled_upload_is_removed(self):
+        upload = sftp._upload
+        for engine in ['rsync', 'tar']:
+            with self.subTest(engine=engine):
+                operation = self.prepare(Engine=engine)
+                incomplete = []
+
+                def cancelDuring(*args, operation=operation, incomplete=incomplete):
+                    incomplete.extend(os.listdir(self.remote))
+                    operation.cancelOperation()
+                    return upload(*args)
+                with mock.patch.object(sftp, '_upload', cancelDuring):
+                    self.assertIs(operation.start(), Result.CANCELLED)
+                self.assertTrue(incomplete[0].startswith('Incomplete-Backup-docs-'), incomplete)
+                self.assertEqual(os.listdir(self.remote), [])
 
     def test_hidden_files_are_left_out(self):
         self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [

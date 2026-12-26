@@ -329,11 +329,11 @@ class InterruptedBackupTests(unittest.TestCase):
         os.symlink(outside, os.path.join(self.destination, 'link'))
         operation = self.operation()
         with mock.patch.object(operation, 'onError') as onError:
-            operation.removeLocal([OLDER + '.tar', GOOD, 'link'], self.destination)
+            operation.removeBackups([OLDER + '.tar', GOOD, 'link'])
             onError.assert_not_called()
             self.assertEqual(self.listing(), [])
             self.assertEqual(os.listdir(outside), ['file'])
-            operation.removeLocal(['missing'], self.destination)
+            operation.removeBackups(['missing'])
             onError.assert_called_once()
 
     def test_backup_that_cannot_be_removed_is_logged(self):
@@ -341,7 +341,7 @@ class InterruptedBackupTests(unittest.TestCase):
         self.addBackup(GOOD, 'rsync')
         operation = self.operation()
         with mock.patch('os.rmdir', side_effect=PermissionError(1, 'Operation not permitted')):
-            operation.removeLocal([GOOD], self.destination)
+            operation.removeBackups([GOOD])
         self.assertIn('Error handling file `%s\'' % os.path.join(self.destination, GOOD), self.log())
         self.assertIn("PermissionError(1, 'Operation not permitted')", self.log())
 

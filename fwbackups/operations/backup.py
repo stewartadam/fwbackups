@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from enum import Enum
 
 import fwbackups
@@ -43,6 +44,7 @@ from fwbackups import (
 )
 from fwbackups.i18n import _
 from fwbackups.operations import Result
+from fwbackups.operations.destination import LocalDestination, RemoteDestination
 
 from .. import const as constants
 
@@ -228,9 +230,12 @@ class BackupOperation(operations.Common):
             self.lockFile.close()
             self.lockFile = None
 
-    def connectRemote(self, timeout=120):
-        """Connects to the set's remote host. Returns (client, sftpClient)"""
-        return sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
+    @property
+    def destination(self):
+        """Where the backup is kept in the end"""
+        if self.options['DestinationType'] == 'remote (ssh)':
+            return RemoteDestination(self.options)
+        return LocalDestination(self.options['Destination'], self.removePath)
 
     def createPrivateLocal(self):
         """Creates an empty file or folder for the backup on this computer that
@@ -303,37 +308,23 @@ class BackupOperation(operations.Common):
             return Result.FAILED
         # It is complete from here on: don't delete it if the renaming fails
         self.incompleteExists = False
-        finalName = os.path.basename(self.dest)
         if not retval:
-            self.dest = os.path.join(os.path.dirname(self.dest), PARTIAL_PREFIX + finalName)
+            folder, name = os.path.split(self.dest)
+            self.dest = os.path.join(folder, PARTIAL_PREFIX + name)
         result = Result.SUCCESS if retval else Result.PARTIAL
         if self.workDest == self.dest:  # updated in place
             return result
-        if self.options['DestinationType'] == 'remote (ssh)':
-            dest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.dest))
-            workDest = self.incompletePath(os.path.join(self.options['RemoteFolder'], finalName))
-            client, sftpClient = self.connectRemote()
-            try:
-                found = sftp.exists(sftpClient, workDest)
-                if found:
-                    if sftp.exists(sftpClient, dest):
-                        self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % dest)
-                        sftp.remove(sftpClient, dest)
-                    sftpClient.rename(workDest, dest)
-            finally:
-                sftpClient.close()
-                client.close()
-        else:
-            dest = self.dest
-            found = os.path.exists(self.workDest)
+        destination = self.destination
+        name, workName = os.path.basename(self.dest), os.path.basename(self.workDest)
+        dest = destination.path(name)
+        with destination.connect() as folder:
+            found = folder.exists(workName)
             if found:
-                if os.path.isfile(self.workDest):
+                if not destination.remote and os.path.isfile(self.workDest):
                     self.syncFile(self.workDest)
-                if os.path.exists(dest):
+                if folder.exists(name):
                     self.logger.logmsg('WARNING', _('`%s\' exists and will be overwritten.') % dest)
-                    if os.path.isdir(dest):
-                        self.removePath(dest)
-                os.replace(self.workDest, dest)
+                folder.replace(workName, name)
         if not found:
             self.logger.logmsg('ERROR', _('No backup was created at `%s\'.') % dest)
             return Result.FAILED
@@ -361,16 +352,13 @@ class BackupOperation(operations.Common):
             if os.path.exists(self.workDest):
                 self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % self.workDest)
                 self.removePath(self.workDest)
-            if self.options['DestinationType'] == 'remote (ssh)':
-                remoteBackup = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
-                client, sftpClient = self.connectRemote(timeout=30)
-                try:
-                    if sftp.exists(sftpClient, remoteBackup):
-                        self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % remoteBackup)
-                        sftp.remove(sftpClient, remoteBackup)
-                finally:
-                    sftpClient.close()
-                    client.close()
+            destination = self.destination
+            if destination.remote:
+                name = os.path.basename(self.workDest)
+                with destination.connect(timeout=30) as folder:
+                    if folder.exists(name):
+                        self.logger.logmsg('DEBUG', _('Removing incomplete backup `%s\'') % destination.path(name))
+                        folder.remove(name)
         except Exception as error:
             self.logger.logmsg('WARNING', _('Could not remove the incomplete backup: %s') % error)
 
@@ -382,7 +370,7 @@ class BackupOperation(operations.Common):
         """Logs the environment this backup runs in. See fwbackups.diagnostics:
         none of this can fail the backup, and none of it includes paths."""
         try:
-            remote = self.options['DestinationType'] == 'remote (ssh)'
+            remote = self.destination.remote
             self.logger.logmsg('INFO', diagnostics.runtime_summary())
             self.logger.logmsg('INFO', diagnostics.run_context(trigger))
             # The rsync engine uploads over SFTP itself when the destination is remote
@@ -408,7 +396,7 @@ class BackupOperation(operations.Common):
     def usesStagingFolder(self):
         """Returns True if the backup is first written to a local temporary
         folder and then uploaded (archives sent to a remote host)"""
-        return self.options['DestinationType'] == 'remote (ssh)' and self.options['Engine'].startswith('tar')
+        return self.destination.remote and self.options['Engine'].startswith('tar')
 
     def getStagingFolder(self):
         """Returns the local temporary folder where archives are built before
@@ -450,25 +438,21 @@ class BackupOperation(operations.Common):
         """Logs the filesystem type and free space of where the backup will be
         written to. Never fails the backup."""
         try:
-            if self.options['DestinationType'] != 'remote (ssh)':
+            if not self.destination.remote:
                 self.logger.logmsg('INFO', _('Destination: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
                 return
             if self.usesStagingFolder():
                 # The whole archive is written here first, so it needs the room
                 self.logger.logmsg('INFO', _('Staging folder: local folder on %s') % diagnostics.describe_filesystem(self.getStagingFolder(), self.environment))
-            client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'], timeout=30)
-            try:
-                session = diagnostics.describe_ssh_session(client)
+            with self.destination.connect(timeout=30) as folder:
+                session = diagnostics.describe_ssh_session(folder.client)
                 if session:
                     self.logger.logmsg('DEBUG', session)
-                description = diagnostics.describe_remote_filesystem(client, self.options['RemoteFolder'])
+                description = diagnostics.describe_remote_filesystem(folder.client, folder.folder)
                 if description:
                     self.logger.logmsg('INFO', _('Destination: remote folder (SSH) on %s') % description)
                 else:
                     self.logger.logmsg('INFO', _('Destination: remote folder (SSH); the server did not report its filesystem or free space'))
-            finally:
-                sftpClient.close()
-                client.close()
         except Exception as error:
             self.logger.logmsg('DEBUG', _('Could not collect destination diagnostics: %s') % error)
 
@@ -477,7 +461,7 @@ class BackupOperation(operations.Common):
         large it is and how much space is left. Never fails the backup."""
         try:
             parts = [_('Backup took %s') % diagnostics.format_duration(time.time() - startTime)]
-            if self.options['DestinationType'] != 'remote (ssh)':
+            if not self.destination.remote:
                 # Only archives: sizing a folder means walking all of it
                 if self.options['Engine'].startswith('tar') and os.path.isfile(self.dest):
                     parts.append(_('archive size %s') % diagnostics.format_size(os.path.getsize(self.dest)))
@@ -498,7 +482,7 @@ class BackupOperation(operations.Common):
         else:
             readable = [os.access(path, os.R_OK) for path in paths]
         # Some backups also need fwbackups itself to look inside of the folders
-        looksInside = not self.options['Recursive'] if self.options['Engine'] != 'rsync' else self.options['DestinationType'] == 'remote (ssh)'
+        looksInside = not self.options['Recursive'] if self.options['Engine'] != 'rsync' else self.destination.remote
         allReadable = True
         for path, isReadable in zip(paths, readable):
             if not isReadable:
@@ -608,7 +592,7 @@ class BackupOperation(operations.Common):
         """Returns the command for the engine and options of this backup, as a
         list of arguments. The paths to back up still have to be added."""
         self.options = self.getOptions(self.config)
-        if self.options['DestinationType'] == 'remote (ssh)':
+        if self.destination.remote:
             self.workDest = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME, os.path.basename(self.incompletePath(self.dest)))
         if self.options['Engine'] == 'rsync':
             # Always with -r: without it, rsync skips folders altogether. If
@@ -675,7 +659,7 @@ class BackupOperation(operations.Common):
 
     def checkRemoteServer(self):
         """Checks if a connection to the remote server can be established"""
-        if self.options['DestinationType'] != 'remote (ssh)':
+        if not self.destination.remote:
             # back-compat, but this should be refactored
             return True
 
@@ -715,7 +699,6 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _('The backup destination was either not ' +
                                             'found or it cannot be written to due to insufficient permissions.'))
             # push actual error to logs
-            import traceback
             tracebackText = ''.join(traceback.format_exception(thread.exception))
             self.logger.logmsg('DEBUG', _('Connecting to SFTP server {RemoteHost} failed:').format(RemoteHost=self.options['RemoteHost']) + "\n" + tracebackText)
 
@@ -825,6 +808,93 @@ class BackupOperation(operations.Common):
         tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
         self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
 
+    def uploadPaths(self, paths):
+        """Copies the paths to a folder on the server, like rsync does to a local one.
+        Returns False if some files are missing there."""
+        wasAnError = False
+        with self.destination.connect() as folder:
+            sftpClient = folder.sftpClient
+            self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
+            uploaded = {}
+            remoteDest = folder.path(os.path.basename(self.workDest))
+            excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
+            attributes = sftp.AttributeCopier(sftpClient)
+            self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
+            for path in paths:
+                if self.toCancel:
+                    # Check if we need to cancel in between paths
+                    # If so, break and close the SFTP session
+                    # Immediately after, self.ifCancel() is run.
+                    break
+                self._current += 1
+                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                if path == self.listsPath:
+                    try:
+                        sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
+                                 attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]))
+                    except OSError as error:
+                        wasAnError = True
+                        self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                    continue
+                place = self.hostFiles.find(path)
+                if place is None:  # already reported by checkPaths()
+                    if not self.hostFiles.hasSharedFolders(path):
+                        continue
+                    place = path  # such as /, where some folders can be accessed
+                localRoot = '' if place == path else hostfiles.HOST_FOLDER
+                try:
+                    if os.path.islink(place):
+                        self.hostFiles.checkRead(place, self.options['FollowLinks'])
+                    sent = sftp.put(sftpClient, place, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
+                                    symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
+                                    hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
+                                    singleFilesystem=self.options['SingleFilesystem'],
+                                    localRoot=localRoot, checkPath=self.checkUpload)
+                    if not sent and os.path.exists(place):
+                        raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
+                except OSError as error:
+                    # Carry on with the other paths, but the backup is incomplete
+                    wasAnError = True
+                    self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
+                if os.path.exists(place):
+                    attributes.addParents(path, remoteDest, localRoot)
+            if not self.toCancel:
+                attributes.finish()
+                if '/' in paths:
+                    # Then remoteDest just got the permissions of /
+                    self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
+                # Raises an error if files are missing because the connection
+                # was lost: then the backup was cut off, not finished with errors
+                sftpClient.stat(folder.folder)
+            if attributes.errors:
+                # Not an error: some servers don't support it, and no data is missing
+                self.logger.logmsg('WARNING', _('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
+                    'count': len(attributes.errors), 'error': attributes.errors[0]})
+            self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
+                'files': uploaded.get('files', 0),
+                'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
+                'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
+        return not wasAnError
+
+    def uploadArchive(self):
+        """Moves the archive to the server. Returns False if that failed."""
+        with self.destination.connect() as folder:
+            try:
+                uploaded = {}
+                self.createPrivateRemote(sftp.createPrivateFile, folder.sftpClient, folder.path(os.path.basename(self.workDest)))
+                if not sftp.put(folder.sftpClient, self.workDest, folder.folder, stats=uploaded):
+                    raise OSError(_('The destination folder on the server could not be used.'))
+                self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
+                    'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
+                    'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
+                os.remove(self.workDest)
+            except BaseException as error:
+                self.interrupted = True  # the uploaded file is cut off
+                self.logger.logmsg('ERROR', _('Could not upload the archive to the server: %s') % error)
+                self.logger.logmsg('DEBUG', ''.join(traceback.format_exception(error)))
+                return False
+        return True
+
     def backupPaths(self, paths, command):
         """Does the actual copying dirty work"""
         # this is in common
@@ -843,7 +913,7 @@ class BackupOperation(operations.Common):
                 self.logger.logmsg('ERROR', _("The temporary folder `%(folder)s' can't be used: %(error)s") % {'folder': self.getStagingFolder(), 'error': error})
                 return False
         # An rsync backup to a server doesn't write anything on this computer
-        created = (self.options['Engine'] != 'rsync' or self.options['DestinationType'] != 'remote (ssh)') and \
+        created = (self.options['Engine'] != 'rsync' or not self.destination.remote) and \
             self.createPrivateLocal()
         if not self.hostFindsBackup():
             if created:
@@ -870,71 +940,9 @@ class BackupOperation(operations.Common):
 
         elif self.options['Engine'] == 'rsync':
             # in this case, self.{folderdest,dest} both need to be created
-            if self.options['DestinationType'] == 'remote (ssh)':
-                client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
-                self.logger.logmsg('DEBUG', _('Connected to SFTP server {RemoteHost}; backing up paths directly to remote host.').format(RemoteHost=self.options['RemoteHost']))
-                uploaded = {}
-                remoteDest = os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest))
-                excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
-                attributes = sftp.AttributeCopier(sftpClient)
-                self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
-                if not wasAnError:
-                    for path in paths:
-                        if self.toCancel:
-                            # Check if we need to cancel in between paths
-                            # If so, break and close the SFTP session
-                            # Immediately after, self.ifCancel() is run.
-                            break
-                        self._current += 1
-                        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
-                        if path == self.listsPath:
-                            try:
-                                sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
-                                         attributes=attributes, localRoot=os.path.normpath(path.split('/./')[0]))
-                            except OSError as error:
-                                wasAnError = True
-                                self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
-                            continue
-                        place = self.hostFiles.find(path)
-                        if place is None:  # already reported by checkPaths()
-                            if not self.hostFiles.hasSharedFolders(path):
-                                continue
-                            place = path  # such as /, where some folders can be accessed
-                        localRoot = '' if place == path else hostfiles.HOST_FOLDER
-                        try:
-                            if os.path.islink(place):
-                                self.hostFiles.checkRead(place, self.options['FollowLinks'])
-                            sent = sftp.put(sftpClient, place, os.path.normpath(remoteDest + os.sep + os.path.dirname(path)),
-                                            symlinks=not self.options['FollowLinks'], excludes=excludes, stats=uploaded,
-                                            hidden=self.options['BackupHidden'], recursive=self.options['Recursive'], attributes=attributes,
-                                            singleFilesystem=self.options['SingleFilesystem'],
-                                            localRoot=localRoot, checkPath=self.checkUpload)
-                            if not sent and os.path.exists(place):
-                                raise OSError(_('It is not a file or folder, or the folder for it could not be created on the server.'))
-                        except OSError as error:
-                            # Carry on with the other paths, but the backup is incomplete
-                            wasAnError = True
-                            self.logger.logmsg('ERROR', _("Could not upload all of path `%(a)s' to the server:\n%(b)s") % {'a': path, 'b': error})
-                        if os.path.exists(place):
-                            attributes.addParents(path, remoteDest, localRoot)
-                if not self.toCancel:
-                    attributes.finish()
-                    if '/' in paths:
-                        # Then remoteDest just got the permissions of /
-                        self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
-                    # Raises an error if files are missing because the connection
-                    # was lost: then the backup was cut off, not finished with errors
-                    sftpClient.stat(self.options['RemoteFolder'])
-                if attributes.errors:
-                    # Not an error: some servers don't support it, and no data is missing
-                    self.logger.logmsg('WARNING', _('Could not keep the permissions or date of %(count)i files or folders on the server. The first one: %(error)s') % {
-                        'count': len(attributes.errors), 'error': attributes.errors[0]})
-                self.logger.logmsg('INFO', _('Uploaded %(files)i files to the server: %(local)s sent, %(remote)s received') % {
-                    'files': uploaded.get('files', 0),
-                    'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
-                    'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
-                sftpClient.close()
-                client.close()
+            if self.destination.remote:
+                if not self.uploadPaths(paths):
+                    wasAnError = True
             else:  # destination is local
                 for path in paths:
                     self.ifCancel()
@@ -957,34 +965,15 @@ class BackupOperation(operations.Common):
             self.removeIfEmpty()
         # A test is included to ensure sure the archive actually exists, as if
         # wasAnError = True the archive might not even exist.
-        if self.options['Engine'].startswith('tar') and self.options['DestinationType'] == 'remote (ssh)':
+        if self.options['Engine'].startswith('tar') and self.destination.remote:
             if not os.path.exists(self.workDest):
                 self.logger.logmsg('WARNING' if wasAnError else 'ERROR', _("Could not sent backup archive to remote server because temporary destination '{dest}' was not found").format(dest=self.workDest))
                 wasAnError = True
             else:
                 self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))
                 self._status = BackupStatus.SENDING_TO_REMOTE
-                client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'], self.options['RemotePassword'], self.options['RemotePort'])
-                try:
-                    uploaded = {}
-                    self.createPrivateRemote(sftp.createPrivateFile, sftpClient,
-                                             os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
-                    if not sftp.put(sftpClient, self.workDest, self.options['RemoteFolder'], stats=uploaded):
-                        raise OSError(_('The destination folder on the server could not be used.'))
-                    self.logger.logmsg('INFO', _('Uploaded the archive to the server: %(local)s sent, %(remote)s received') % {
-                        'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
-                        'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
-                    os.remove(self.workDest)
-                except BaseException as error:
-                    import sys
-                    import traceback
+                if not self.uploadArchive():
                     wasAnError = True
-                    self.interrupted = True  # the uploaded file is cut off
-                    self.logger.logmsg('ERROR', _('Could not upload the archive to the server: %s') % error)
-                    (etype, value, tb) = sys.exc_info()
-                    self.logger.logmsg('DEBUG', ''.join(traceback.format_exception(etype, value, tb)))
-                sftpClient.close()
-                client.close()
 
         # finally, we do this
         self._current = self._total
@@ -1021,14 +1010,10 @@ class OneTimeBackupOperation(BackupOperation):
         time in it, so most likely by a backup that is still running."""
         if os.path.exists(self.workDest):
             return True
-        if self.options['DestinationType'] != 'remote (ssh)':
+        if not self.destination.remote:
             return False
-        client, sftpClient = self.connectRemote()
-        try:
-            return sftp.exists(sftpClient, os.path.join(self.options['RemoteFolder'], os.path.basename(self.workDest)))
-        finally:
-            sftpClient.close()
-            client.close()
+        with self.destination.connect() as folder:
+            return folder.exists(os.path.basename(self.workDest))
 
     def acquireLock(self):
         """Tells removeLeftoverArchives() that a one-time backup is running,
@@ -1060,7 +1045,7 @@ class OneTimeBackupOperation(BackupOperation):
         pathsReadable = self.checkPaths(paths)
 
         # check if server settings are OK
-        if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
+        if self.destination.remote and not self.checkRemoteServer():
             return Result.FAILED
 
         if self.options['PkgListsToFile']:
@@ -1071,7 +1056,7 @@ class OneTimeBackupOperation(BackupOperation):
             pkgListfiles += self.createDiskInfo()
 
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                self.options['DestinationType'] != 'remote (ssh)' and \
+                not self.destination.remote and \
                 not self.prepareDestinationFolder(self.options['Destination']):
             return Result.FAILED
         self.ifCancel()
@@ -1095,7 +1080,7 @@ class OneTimeBackupOperation(BackupOperation):
             raise
         result = self.finishBackup(retval)
 
-        if self.options['DestinationType'] == 'local':
+        if not self.destination.remote:
             try:
                 octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
                 os.chmod(self.dest, octal_permissions)
@@ -1163,7 +1148,7 @@ class SetBackupOperation(BackupOperation):
             else:
                 tokens['successful'] = 0
         # Adjust destination folder for remote backups
-        if self.options['DestinationType'] == 'remote (ssh)':
+        if self.destination.remote:
             tokens['destination'] = self.options['RemoteFolder']
             # What is empty comes from the SSH configuration
             host = self.options['RemoteHost']
@@ -1226,40 +1211,21 @@ class SetBackupOperation(BackupOperation):
     def updatesInPlace(self):
         """Returns True if each backup updates the previous one"""
         return self.options['Engine'] == 'rsync' and self.options['Incremental'] and \
-            self.options['DestinationType'] != 'remote (ssh)'
+            not self.destination.remote
 
     def listDestination(self):
         """Returns the names of all files and folders at the destination"""
-        if self.options['DestinationType'] != 'remote (ssh)':
-            return os.listdir(self.options['Destination'])
-        client, sftpClient = self.connectRemote()
-        try:
-            return sftpClient.listdir(self.options['RemoteFolder'])
-        finally:
-            sftpClient.close()
-            client.close()
+        with self.destination.connect() as folder:
+            return folder.listNames()
 
-    def removeLocal(self, names, folder):
-        """Removes the named backups from a local folder"""
-        for name in names:
-            path = os.path.join(folder, name)
-            self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % path)
-            self.removePath(path)
-
-    def removeBackups(self, names):
-        """Removes the named backups from the destination"""
-        if self.options['DestinationType'] != 'remote (ssh)':
-            self.removeLocal(names, self.options['Destination'])
-        elif names:
-            client, sftpClient = self.connectRemote()
-            try:
-                for name in names:
-                    remoteBackup = os.path.join(self.options['RemoteFolder'], name)
-                    self.logger.logmsg('DEBUG', _('Removing old backup `%(a)s\' on %(b)s') % {'a': remoteBackup, 'b': self.options['RemoteHost']})
-                    sftp.remove(sftpClient, remoteBackup)
-            finally:
-                sftpClient.close()
-                client.close()
+    def removeBackups(self, names, destination=None):
+        """Removes the named backups from the destination, or from another one"""
+        if not names:
+            return
+        with (destination or self.destination).connect() as folder:
+            for name in names:
+                self.logger.logmsg('DEBUG', _('Removing old backup `%s\'') % folder.path(name))
+                folder.remove(name)
 
     def findLeftovers(self, listing):
         """Returns the names in listing that interrupted backups of this set
@@ -1286,17 +1252,17 @@ class SetBackupOperation(BackupOperation):
     def prepareDestination(self):
         """Makes room for the new backup. Partial backups that have to go in any
         case are removed now; full ones have to wait, see finishBackup()"""
-        if self.options['DestinationType'] == 'remote (ssh)':
+        if self.destination.remote:
             staging = os.path.join(self.getStagingFolder(), OWN_TEMP_NAME)
             if os.path.exists(staging) and isOwnFolder(staging):
-                self.removeLocal(self.findLeftovers(os.listdir(staging)), staging)
+                self.removeBackups(self.findLeftovers(os.listdir(staging)), LocalDestination(staging, self.removePath))
         listing = self.listDestination()
         self.removeBackups(self.findLeftovers(listing))
         # A backup from this same minute isn't an old one: it gets replaced
         self.oldBackups = [backup for backup in listBackups(listing, self.config.getSetName())
                            if backup[0] != os.path.basename(self.dest)]
         self.removeSurplus(includingFull=False)
-        if self.options['DestinationType'] != 'remote (ssh)' and os.path.exists(self.workDest):
+        if not self.destination.remote and os.path.exists(self.workDest):
             # From another run in this same minute; tar would append to it
             self.removePath(self.workDest)
 
@@ -1368,12 +1334,12 @@ class SetBackupOperation(BackupOperation):
         self.ifCancel()
 
         # check if server settings are OK
-        if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
+        if self.destination.remote and not self.checkRemoteServer():
             return Result.FAILED
 
         self._status = BackupStatus.CLEANING_OLD
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
-                self.options['DestinationType'] != 'remote (ssh)' and \
+                not self.destination.remote and \
                 not self.prepareDestinationFolder(self.options['Destination']):
             return Result.FAILED
         self.ifCancel()
@@ -1405,7 +1371,7 @@ class SetBackupOperation(BackupOperation):
         self.deleteListFiles(pkgListfiles)
         result = self.finishBackup(retval)
 
-        if self.options['DestinationType'] == 'local':
+        if not self.destination.remote:
             try:
                 octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
                 os.chmod(self.dest, octal_permissions)
@@ -1433,7 +1399,6 @@ class SetBackupOperation(BackupOperation):
             raise
         except BaseException:
             result = Result.FAILED
-            import traceback
             (etype, value, tb) = sys.exc_info()
             self.traceback = ''.join(traceback.format_exception(etype, value, tb))
             self.logger.logmsg('WARNING', _('There was an error while performing the backup!'))
