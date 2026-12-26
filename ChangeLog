@@ -14,9 +14,9 @@
       lists (#258)
     - A set with an invalid numeric schedule no longer prevents valid
       schedules from being saved (#260)
-    - A set named OneTime no longer removes or updates one-time backups.
-      Its new filenames include seconds. Older backups with ambiguous
-      names remain available for restore and are no longer pruned (#262)
+    - OneTime is reserved for one-time backups, regardless of case.
+      Existing sets with this name keep running as before. Choose another
+      name the next time you save the set (#262)
 
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
