@@ -214,21 +214,23 @@ class LocalTests(RoundTripTestCase):
                 self.assertEqual(os.listdir(self.destination), [self.work.split(os.sep)[1]])
         self.assertEqual(self.errors, [])
 
-    def test_lists_are_only_restored_to_other_folders(self):
+    def assertListsAreOnlyRestoredToOtherFolders(self, engine):
         lists = os.path.join(self.destination, backup.LISTS_FOLDER)
+        path = self.backup(engine, DiskInfoToFile=1)
         realpath = os.path.realpath
-        for engine in ['rsync', 'tar.gz']:
-            path = self.backup(engine, DiskInfoToFile=1)
-            with self.subTest(engine=engine):
-                # A stand-in for /, which the tests must not write to
-                with mock.patch.object(os.path, 'realpath', lambda path, **options: '/' if path == self.destination else realpath(path, **options)):
-                    self.assertTrue(self.restoreSet(path), self.errors)
-                self.assertFalse(os.path.exists(lists))
-                self.assertTrue(os.path.exists(self.destination + self.source))
-                self.assertTrue(self.restoreSet(path), self.errors)
-                self.assertIn('Disk Information (lsblk).txt', os.listdir(lists))
-                shutil.rmtree(lists)
-            shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+        # A stand-in for /, which the tests must not write to
+        with mock.patch.object(os.path, 'realpath', lambda path, **options: '/' if path == self.destination else realpath(path, **options)):
+            self.assertTrue(self.restoreSet(path), self.errors)
+        self.assertFalse(os.path.exists(lists))
+        self.assertTrue(os.path.exists(self.destination + self.source))
+        self.assertTrue(self.restoreSet(path), self.errors)
+        self.assertIn('Disk Information (lsblk).txt', os.listdir(lists))
+
+    def test_lists_in_a_folder(self):
+        self.assertListsAreOnlyRestoredToOtherFolders('rsync')
+
+    def test_lists_in_an_archive(self):
+        self.assertListsAreOnlyRestoredToOtherFolders('tar.gz')
 
     def test_rsync(self):
         self.assertRoundTrip('rsync')
