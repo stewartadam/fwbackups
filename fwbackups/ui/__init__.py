@@ -88,6 +88,8 @@ class fwbackupsApp(Adw.Application):
         GLib.set_application_name(_("fwbackups"))
         GLib.set_prgname("fwbackups")
         self.verbose = False
+        # The ID of the running operation's notifications, set when it starts. One is
+        # enough because the window runs one backup or restore at a time.
         self.notificationID = None
         self.setup_cli()
 
