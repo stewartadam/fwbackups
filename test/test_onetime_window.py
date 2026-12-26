@@ -25,7 +25,7 @@ import unittest
 from unittest import mock
 
 from fwbackups import config, ui
-from fwbackups.operations import Result
+from fwbackups.operations import Progress, Result
 from fwbackups.operations.backup import BackupStatus
 from fwbackups.ui.one_time_page import OneTimePage
 
@@ -36,6 +36,8 @@ def setUpModule():
 
 class EndlessBackup:
     """Stands in for OneTimeBackupOperation: runs until it is cancelled."""
+
+    progress = Progress(BackupStatus.INITIALIZING)
 
     def __init__(self, path, logger):
         self.cancelled = threading.Event()
@@ -48,8 +50,6 @@ class EndlessBackup:
     def cancelOperation(self):
         self.cancelled.set()
 
-    def getProgress(self):
-        return BackupStatus.INITIALIZING, 0, 0, ''
 
 
 class CancelTests(unittest.TestCase):
@@ -60,7 +60,6 @@ class CancelTests(unittest.TestCase):
         page.saveConfiguration = mock.Mock()
 
         with mock.patch.object(ui.backup, 'OneTimeBackupOperation', EndlessBackup), \
-                mock.patch.object(ui.GLib, 'timeout_add'), \
                 mock.patch.object(ui.widgets, 'doGtkEvents', side_effect=page.cancelBackup):
             page.startBackup()
 

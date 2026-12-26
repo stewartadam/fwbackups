@@ -767,6 +767,11 @@ class BackupOperation(operations.Common):
         tool = 'rsync' if self.options['Engine'] == 'rsync' else 'tar'
         self.logger.logmsg('INFO', _('Exit status of %(tool)s: %(statuses)s') % {'tool': tool, 'statuses': summary})
 
+    def startPath(self, number, total, path):
+        """Says which path is backed up now"""
+        self.setProgress(BackupStatus.BACKING_UP, current=number, total=total)
+        self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': number, 'b': total, 'c': path})
+
     def uploadPaths(self, paths):
         """Copies the paths to a folder on the server, like rsync does to a local one.
         Returns False if some files are missing there."""
@@ -779,14 +784,13 @@ class BackupOperation(operations.Common):
             excludes = self.ownTempPatterns() + parseExcludes(self.options['Excludes'])
             attributes = sftp.AttributeCopier(sftpClient)
             self.createPrivateRemote(sftp.createPrivateFolder, sftpClient, remoteDest)
-            for path in paths:
+            for number, path in enumerate(paths, 1):
                 if self.toCancel:
                     # Check if we need to cancel in between paths
                     # If so, break and close the SFTP session
                     # Immediately after, self.ifCancel() is run.
                     break
-                self._current += 1
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+                self.startPath(number, len(paths), path)
                 if path == self.listsPath:
                     try:
                         sftp.put(sftpClient, os.path.normpath(path), remoteDest, excludes=excludes, stats=uploaded,
@@ -856,12 +860,8 @@ class BackupOperation(operations.Common):
 
     def backupPaths(self, paths, command):
         """Does the actual copying dirty work"""
-        # this is in common
-        self._current = 0
         if len(paths) == 0:
             return True
-        self._total = len(paths)
-        self._status = BackupStatus.BACKING_UP
         self.incompleteExists = self.workDest != self.dest
         wasAnError = False
         self.commandStatuses = []
@@ -879,21 +879,18 @@ class BackupOperation(operations.Common):
                 self.removeIfEmpty()
             return False
         if self.options['Engine'] == 'tar':
-            for path in paths:
+            for number, path in enumerate(paths, 1):
                 self.ifCancel()
-                self._current += 1
+                self.startPath(number, len(paths), path)
                 arguments, stdin = self.tarArguments([path])
-                self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
                 if not self.runBackupCommand(command + arguments, path, stdin):
                     wasAnError = True
 
         elif self.options['Engine'] in ('tar.gz', 'tar.bz2'):
-            self._total = 1
-            self._current = 1
             path = ' '.join(paths)
             arguments, stdin = self.tarArguments(paths)
             self.logger.logmsg('INFO', _('Using %s: Must backup all paths at once - Progress notification will be disabled.') % self.options['Engine'])
-            self.logger.logmsg('DEBUG', _('Backing up path %(a)i/%(b)i: %(c)s') % {'a': self._current, 'b': self._total, 'c': path})
+            self.startPath(1, 1, path)
             if not self.runBackupCommand(command + arguments, path, stdin):
                 wasAnError = True
 
@@ -903,9 +900,9 @@ class BackupOperation(operations.Common):
                 if not self.uploadPaths(paths):
                     wasAnError = True
             else:  # destination is local
-                for path in paths:
+                for number, path in enumerate(paths, 1):
                     self.ifCancel()
-                    self._current += 1
+                    self.startPath(number, len(paths), path)
                     pathCommand = list(command)
                     if not self.options['Recursive']:
                         # With -R, rsync leaves out what is before a `/./' in the path
@@ -930,12 +927,10 @@ class BackupOperation(operations.Common):
                 wasAnError = True
             else:
                 self.logger.logmsg('DEBUG', _('Sending files to server via SFTP'))
-                self._status = BackupStatus.SENDING_TO_REMOTE
+                self.setProgress(BackupStatus.SENDING_TO_REMOTE)
                 if not self.uploadArchive():
                     wasAnError = True
 
-        # finally, we do this
-        self._current = self._total
         self.ifCancel()
         return (not wasAnError)
 
@@ -970,7 +965,7 @@ class BackupOperation(operations.Common):
         self.logDestinationDiagnostics()
         self.ifCancel()
 
-        self._status = BackupStatus.INITIALIZING
+        self.setProgress(BackupStatus.INITIALIZING)
         pkgListfiles = []
         try:
             if self.options['PkgListsToFile']:
@@ -1204,7 +1199,7 @@ class SetBackupOperation(BackupOperation):
 
     def prepare(self):
         """Removes what is left of interrupted backups, and old backups that have to go"""
-        self._status = BackupStatus.CLEANING_OLD
+        self.setProgress(BackupStatus.CLEANING_OLD)
         self.oldBackups = []
         self.removedCount = 0
         if self.updatesInPlace():
@@ -1292,7 +1287,7 @@ class SetBackupOperation(BackupOperation):
         self.logDiagnostics(self.trigger)
 
         if self.options["CommandBefore"]:
-            self._status = BackupStatus.EXECING_USER_COMMAND
+            self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options["CommandBefore"], self.date)
             self.execute_user_command(1, tokenized_command)
@@ -1314,7 +1309,7 @@ class SetBackupOperation(BackupOperation):
             self.discardIncomplete()
 
         if self.options["CommandAfter"]:
-            self._status = BackupStatus.EXECING_USER_COMMAND
+            self.setProgress(BackupStatus.EXECING_USER_COMMAND)
             # Find tokens and substitute them
             tokenized_command = self.tokens_replace(self.options["CommandAfter"], self.date, bool(result))
             self.execute_user_command(2, tokenized_command)

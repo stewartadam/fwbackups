@@ -22,6 +22,7 @@ __all__ = ['backup', 'restore']
 import os
 import shutil
 import traceback
+from dataclasses import dataclass, replace
 from enum import Enum
 
 import fwbackups
@@ -40,6 +41,16 @@ class Result(Enum):
         return self is Result.SUCCESS
 
 
+@dataclass(frozen=True)
+class Progress:
+    """What an operation is doing. status is a BackupStatus or RestoreStatus, or None
+    before it starts. While there are paths to back up, current is the number of the
+    one it is at, out of total."""
+    status: Enum = None
+    current: int = 0
+    total: int = 0
+
+
 class Common:
     """Base class for all operations"""
     # Options that getOptions() converts, besides those of the SSH connection
@@ -55,11 +66,9 @@ class Common:
             self.logger = fwlogger.getLogger()
         else:
             self.logger = logger
-        # Totals: Nothing so far
-        self._status = 0
-        self._current = 0
-        self._total = 0
-        self._currentName = ''
+        self.progress = Progress()
+        # Called with the Progress whenever it changes, in the thread of the operation
+        self.onProgress = None
         # No pids to kill, we're not cancelling
         self.pids = []
         self.toCancel = False
@@ -113,11 +122,11 @@ class Common:
                 fh.close()
             raise OperationCancelled
 
-    def getProgress(self):
-        """Get the progress of the operation. Returns the path number that is
-        currently being backed up, the total number of paths and the current file
-        name being processed as a list."""
-        return [self._status, self._current, self._total, self._currentName]
+    def setProgress(self, status, **changes):
+        """Changes the progress, and tells onProgress about it"""
+        self.progress = replace(self.progress, status=status, **changes)
+        if self.onProgress is not None:
+            self.onProgress(self.progress)
 
     def onError(self, func, path, error):
         """Handles errors when performing file operations. May be subclassed."""
