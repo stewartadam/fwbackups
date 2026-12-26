@@ -27,7 +27,7 @@ from fwbackups import config, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
 
-from .page import Page
+from .page import Page, limitNiceScale
 
 
 class SetWindow(Page):
@@ -40,6 +40,12 @@ class SetWindow(Page):
         self.testSettingsProgress = widgets.ProgressBar(self.ui.backupset2TestSettingsProgress)
         self.port = widgets.PortSpin(self.ui.backupset2PortSpin)
         self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
+        limitNiceScale(self.ui.backupset5NiceScale)
+        self.ui.backupsetControlNotebook.set_current_page(0)
+        self.ui.backupset2DestinationTypeNotebook.set_show_tabs(False)
+        self.ui.backupset4IncrementalCheck.set_active(False)
+        self.ui.backupset2DestinationTypeCombobox.set_active(0)
+        self.ui.backupset2HidePasswordCheck.set_active(True)
 
     def newSet(self):
         """Shows the window for a new set"""

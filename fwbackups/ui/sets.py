@@ -36,6 +36,7 @@ class SetsPage(Page):
     def setup(self):
         """Prepares the widgets"""
         self.backupProgress = widgets.ProgressBar(self.ui.main2BackupProgress)
+        self.backupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
         self.exportView = widgets.ExportView(self.ui.ExportTreeview, self.app.statusbar, self.ui)
         self.ui.main2Iconview.set_model(Gtk.ListStore(str, GdkPixbuf.Pixbuf))
         # Setup Iconview
