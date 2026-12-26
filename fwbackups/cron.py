@@ -23,7 +23,8 @@ import re
 import subprocess
 import tempfile
 
-from fwbackups import execute
+from fwbackups import capabilities, execute
+from fwbackups.capabilities import Capability
 
 from . import const as constants
 
@@ -98,15 +99,10 @@ class crontabLine(rawCrontabLine):
 def is_available():
     """Returns False if the 'crontab' command is not installed, in which case
     backups cannot be scheduled. Under Flatpak, this checks the host system."""
-    # Checking via a shell started by execute() looks in the same place as the
-    # other functions here: on the host when running under Flatpak. The result is
-    # printed because flatpak-spawn's own failures also exit with a non-zero
-    # status, and those do not tell us whether cron is missing.
     try:
-        _retval, stdout, _stderr = execute(['sh', '-c', 'command -v crontab >/dev/null || echo missing'], stdoutfd=subprocess.PIPE)
-    except OSError:
-        return True
-    return stdout.read().strip() != 'missing'
+        return Capability.CRON in capabilities.detect()
+    except capabilities.DetectionError:
+        return True  # that doesn't tell us whether cron is missing
 
 
 def read():

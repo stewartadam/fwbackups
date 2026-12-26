@@ -27,7 +27,6 @@ import re
 import shlex
 import shutil
 import stat
-import subprocess
 import sys
 import tempfile
 import time
@@ -37,6 +36,7 @@ from enum import Enum
 import fwbackups
 from fwbackups import (
     OperationCancelled,
+    capabilities,
     config,
     diagnostics,
     diskinfo,
@@ -45,6 +45,7 @@ from fwbackups import (
     sftp,
     sshconfig,
 )
+from fwbackups.capabilities import Capability
 from fwbackups.config import ARCHIVE_EXTENSIONS, Engine
 from fwbackups.i18n import _
 from fwbackups.operations import Result
@@ -569,9 +570,9 @@ class BackupOperation(operations.Common):
 
     def writePkgLists(self, pkgListFiles):
         """Writes at least one file, and adds the paths to pkgListFiles"""
-        tools = [('rpm', 'rpm', 'rpm -qa'),
-                 ('pacman', 'Pacman', 'pacman -Qq'),
-                 ('dpkg', 'dpkg', 'dpkg -l')]
+        tools = [(Capability.RPM, 'rpm', 'rpm -qa'),
+                 (Capability.PACMAN, 'Pacman', 'pacman -Qq'),
+                 (Capability.DPKG, 'dpkg', 'dpkg -l')]
         problems = []
         listed = False
 
@@ -586,11 +587,13 @@ class BackupOperation(operations.Common):
             problems.append('%s: %s' % (tool, reason.splitlines()[0]))
 
         notFound = _('No supported package manager was found.')
+        try:
+            available = capabilities.detect(self.environment)
+        except capabilities.DetectionError as error:  # such as why the host can't be reached
+            available = set()
+            notFound = str(error)
         for tool, name, command in tools:
-            # Not shutil.which(): inside Flatpak, the package manager is on the host
-            status, errors = self.runListCommand('command -v %s' % tool, subprocess.DEVNULL)
-            if status != 0:
-                notFound = errors or notFound  # such as why the host can't be reached
+            if tool not in available:
                 continue
             path, fh = create('%s - Package list.txt' % name)
             with fh:
