@@ -466,7 +466,7 @@ class SetConfigurationWindow(Page):
         try:
             setConf = config.BackupSetConf(newPath, True)
             self.saveConfiguration(setConf)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - shown to the user
             # Don't leave a set behind that has only default settings
             if isNewFile and os.path.exists(newPath):
                 os.remove(newPath)
@@ -489,7 +489,7 @@ class SetConfigurationWindow(Page):
         # Update the schedule
         try:
             self.app.regenerateCrontab()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - shown to the user
             self.app.displayInfo(self.ui.main,
                                  _("Error creating the automated backup schedules"),
                                  _('The crontab could not be written because an error occured:\n%s') % error)

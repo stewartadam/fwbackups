@@ -624,7 +624,7 @@ def run():
         print('finished', flush=True)
         config.PrefsConf().update(showNotifications=True)
         quitDuringBackup()
-    except BaseException:
+    except BaseException:  # noqa: BLE001 - printed, and the window must close
         traceback.print_exc()
         app.quit()
     return GLib.SOURCE_REMOVE

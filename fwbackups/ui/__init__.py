@@ -318,7 +318,7 @@ class fwbackupsApp(Adw.Application):
                 level = logging.DEBUG
             self.logger.setLevel(level)
             self.logPage.setup()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - shown to the user
             self.displayInfo(None,
                              _("Could not setup the logger"),
                              _("The following error occured: %s") % error,
@@ -482,7 +482,7 @@ class fwbackupsApp(Adw.Application):
         backupPath = SYSTEM_CRONTAB + '.fwbk'
         try:
             filecopy.copy(SYSTEM_CRONTAB, backupPath)
-        except Exception as error:  # else the window would not open
+        except Exception as error:  # noqa: BLE001 - else the window would not open
             self.displayInfo(self.ui.main, _("A backup of /etc/crontab could not be created"), _("You may wish to edit /etc/crontab manually and remove any fwbackups-related lines."))
             self.logger.error(_("Could not create a backup of /etc/crontab; refusing to clean up.") + ' (%s)' % error)
             return
@@ -490,7 +490,7 @@ class fwbackupsApp(Adw.Application):
         try:
             with open(SYSTEM_CRONTAB, 'w') as fh:
                 fh.write(re.sub('.*fwbackups.*', '', crontab))
-        except Exception as error:  # whatever it is, don't leave the file cut off
+        except Exception as error:  # noqa: BLE001 - don't leave the file cut off
             filecopy.copy(backupPath, SYSTEM_CRONTAB)
             os.remove(backupPath)
             message = _("fwbackups was unable to clean up the system crontab: %s. You may wish to edit /etc/crontab manually and remove any fwbackups-related lines.") % error

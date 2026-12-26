@@ -121,7 +121,7 @@ class _Tasks:
                 while step and self._isDone(step):
                     step.function(*step.args)
                     step = step.parent
-            except BaseException as error:
+            except BaseException as error:  # noqa: BLE001 - raised in finish(), also when cancelled
                 with self._changed:
                     self._error = self._error or error
                     self._waiting.clear()
@@ -150,7 +150,7 @@ def _raiseOnce(function):
             if not raised:
                 try:
                     function()
-                except BaseException as error:
+                except BaseException as error:  # noqa: BLE001 - raised below, also when cancelled
                     raised.append(error)
             if raised:
                 raise raised[0]

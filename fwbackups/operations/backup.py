@@ -381,7 +381,7 @@ class BackupOperation(operations.Common):
                     if folder.exists(name):
                         self.logger.debug(_('Removing incomplete backup `%s\'') % destination.path(name))
                         folder.remove(name)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - the backup has already failed
             self.logger.warning(_('Could not remove the incomplete backup: %s') % error)
 
     def logDiagnostics(self, trigger):
@@ -396,7 +396,7 @@ class BackupOperation(operations.Common):
             tools = diagnostics.tool_versions(engine, self.environment, remote=remote)
             if tools:
                 self.logger.info(tools)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - diagnostics must not fail the backup
             self.logger.debug(_('Could not collect environment diagnostics: %s') % error)
         try:
             options = self.options
@@ -409,7 +409,7 @@ class BackupOperation(operations.Common):
                 summary.append('commandBefore=%s' % bool(options.commandBefore))
                 summary.append('commandAfter=%s' % bool(options.commandAfter))
             self.logger.debug(_('Set options: %s') % ', '.join(summary))
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - diagnostics must not fail the backup
             self.logger.debug(_('Could not summarize the set options: %s') % error)
 
     def usesStagingFolder(self):
@@ -472,7 +472,7 @@ class BackupOperation(operations.Common):
                     self.logger.info(_('Destination: remote folder (SSH) on %s') % description)
                 else:
                     self.logger.info(_('Destination: remote folder (SSH); the server did not report its filesystem or free space'))
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - diagnostics must not fail the backup
             self.logger.debug(_('Could not collect destination diagnostics: %s') % error)
 
     def logSummary(self, startTime):
@@ -488,7 +488,7 @@ class BackupOperation(operations.Common):
                 if free:
                     parts.append(_('%s free at the destination') % free)
             self.logger.info('; '.join(parts))
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - diagnostics must not fail the backup
             self.logger.debug(_('Could not summarize the backup: %s') % error)
 
     def checkPaths(self, paths):
@@ -871,7 +871,7 @@ class BackupOperation(operations.Common):
                     'local': diagnostics.format_size(uploaded.get('localBytes', 0)),
                     'remote': diagnostics.format_size(uploaded.get('remoteBytes', 0))})
                 os.remove(self.workDest)
-            except BaseException as error:
+            except Exception as error:  # noqa: BLE001 - whatever it is, the upload failed
                 self.interrupted = True  # the uploaded file is cut off
                 self.destination.close()  # it may be why this failed
                 self.logger.error(_('Could not upload the archive to the server: %s') % error)
@@ -1007,7 +1007,7 @@ class BackupOperation(operations.Common):
             try:
                 octal_permissions = 0o700 if os.path.isdir(self.dest) else 0o600
                 os.chmod(self.dest, octal_permissions)
-            except BaseException:
+            except OSError:
                 pass  # might be ntfs
         return result
 
@@ -1262,7 +1262,7 @@ class SetBackupOperation(BackupOperation):
                 else:  # the updated folder replaces them all
                     self.removeOld([backup[0] for backup in self.oldBackups])
                     self.removeBackups(self.findLeftovers(self.listDestination()))
-            except Exception as error:  # the backup itself is fine
+            except Exception as error:  # noqa: BLE001 - the backup itself is fine
                 self.logger.warning(_('Could not remove old backups: %s') % error)
         if not self.interrupted:
             self.logger.info(_('Old backups: %(removed)i removed, %(kept)i kept') % {'removed': self.removedCount, 'kept': len(self.oldBackups)})
@@ -1304,7 +1304,7 @@ class SetBackupOperation(BackupOperation):
             # the only time we skip the after command
             self.discardIncomplete()
             raise
-        except BaseException:
+        except Exception:  # noqa: BLE001 - logged in full, and the command after the backup still runs
             result = Result.FAILED
             (etype, value, tb) = sys.exc_info()
             self.traceback = ''.join(traceback.format_exception(etype, value, tb))

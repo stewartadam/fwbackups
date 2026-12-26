@@ -135,7 +135,7 @@ class BackupRunner:
         and returns the exit status for its result"""
         try:
             self.operation = operationClass(*args, logger=self.logger, **kwargs)
-        except Exception:
+        except Exception:  # noqa: BLE001 - logged in full, then the next set runs
             # Print this even if the messages are only for the log file
             printToo = fwlogger.setPrintToo(True)
             self.logger.warning(_("An error occurred while initializing the backup operation!"))

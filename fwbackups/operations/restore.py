@@ -254,7 +254,7 @@ class RestoreOperation(operations.Common):
                     # This is used later to terminate the restore operation early
                     remoteSourceIsFolder = remote.isFolder()
                 source.close()  # restoring an archive can take long
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - whatever it is, the restore failed
                 self.logger.error(_('Could not receive file from server: %s') % error)
                 wasErrors = True
             if wasErrors or remoteSourceIsFolder:
@@ -304,7 +304,7 @@ class RestoreOperation(operations.Common):
                 except OSError as error:
                     self.logger.warning(_('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options.source, 'b': error})
             raise
-        except BaseException:
+        except Exception:  # noqa: BLE001 - logged in full
             self.logger.error('Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
             import sys
             import traceback
