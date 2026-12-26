@@ -1830,7 +1830,7 @@ class fwbackupsApp(Adw.Application):
         self._backupsetDefaults()
         self.backupset1PathView.refresh(setConf)
         cron_is_custom = setConf.get('Times', 'Custom')
-        cron_entry = setConf.get('Times', 'Entry').split(' ')
+        cron_entry = setConf.get('Times', 'Entry').split()
         if cron_is_custom.strip() == 'False':  # easy config used
             self.ui.backupset3EasyConfigExpander.set_expanded(True)
             self.ui.backupset3ManualConfigExpander.set_expanded(False)
