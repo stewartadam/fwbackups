@@ -544,8 +544,8 @@ class BackupOperation(operations.Common):
         unless it exists. Returns its path."""
         if self.listsPath is None:
             path = os.path.join(tempfile.mkdtemp(prefix='lists-', dir=createOwnTempFolder(tempfile.gettempdir())), os.curdir, LISTS_FOLDER)
+            self.listsPath = path  # also remove the parent if mkdir fails
             os.mkdir(path, 0o700)
-            self.listsPath = path
         return self.listsPath
 
     def createPkgLists(self):
@@ -670,12 +670,24 @@ class BackupOperation(operations.Common):
     def addListFilesToBackup(self, pkgListfiles, command, engine, paths):
         """Adds the pkglist and diskinfo to the backup"""
         self.ifCancel()
-        if pkgListfiles:
+        if pkgListfiles and os.listdir(self.listsPath):
             paths.append(self.listsPath)
 
+    def backupWithLists(self, paths, command):
+        """Keep temporary inventories only for the duration of the copy."""
+        pkgListfiles = []
+        try:
+            if self.options['PkgListsToFile']:
+                pkgListfiles += self.createPkgLists()
+            if self.options['DiskInfoToFile']:
+                pkgListfiles += self.createDiskInfo()
+            self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
+            return self.backupPaths(paths, command)
+        finally:
+            self.deleteListFiles(pkgListfiles)
+
     def deleteListFiles(self, pkgListfiles):
-        """Delete the list files in the tempdir"""
-        self.ifCancel()
+        """Delete the list files even when the backup was cancelled."""
         for file in pkgListfiles:
             try:
                 os.remove(file)
@@ -1084,13 +1096,6 @@ class OneTimeBackupOperation(BackupOperation):
         if self.options['DestinationType'] == 'remote (ssh)' and not self.checkRemoteServer():
             return False
 
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
-
         if not (self.options['Engine'] == 'rsync' and self.options['Incremental']) and \
                 self.options['DestinationType'] != 'remote (ssh)' and \
                 not self.prepareDestinationFolder(self.options['Destination']):
@@ -1103,13 +1108,10 @@ class OneTimeBackupOperation(BackupOperation):
         if self.incompleteInUse():
             self.logger.logmsg('ERROR', _('Another one-time backup to this destination was started in the same minute. Please try again in a minute.'))
             return False
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
 
         # Now that the paths & commands are set up...
         try:
-            retval = self.backupPaths(paths, command) and pathsReadable
-
-            self.deleteListFiles(pkgListfiles)
+            retval = self.backupWithLists(paths, command) and pathsReadable
             self.ifCancel()
         except BaseException:  # including SystemExit, when cancelled
             self.discardIncomplete()
@@ -1426,18 +1428,10 @@ class SetBackupOperation(BackupOperation):
         self.ifCancel()
 
         self._status = BackupStatus.INITIALIZING
-        if self.options['PkgListsToFile']:
-            pkgListfiles = self.createPkgLists()
-        else:
-            pkgListfiles = []
-        if self.options['DiskInfoToFile']:
-            pkgListfiles += self.createDiskInfo()
         self.ifCancel()
         command = self.parseCommand()
-        self.addListFilesToBackup(pkgListfiles, command, self.options['Engine'], paths)
-        # Now that the paths & commands are set up...
-        retval = self.backupPaths(paths, command) and pathsReadable
-        self.deleteListFiles(pkgListfiles)
+        retval = self.backupWithLists(paths, command) and pathsReadable
+        self.ifCancel()
         retval = self.finishBackup(retval)
 
         if self.options['DestinationType'] == 'local':

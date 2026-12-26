@@ -486,16 +486,45 @@ class InterruptedBackupTests(unittest.TestCase):
             self.assertTrue(operation.start())
         self.assertEqual(len(self.listing('Backup-')), 1)
 
-    def test_one_time_same_minute(self):
-        """A second one-time backup doesn't write to the first one's file"""
+    def oneTime(self, lists=False):
         options = {'BackupHidden': 1, 'Destination': self.destination, 'DestinationType': 'local',
                    'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
-                   'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
+                   'Nice': 0, 'PkgListsToFile': int(lists), 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
                    'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
         config.OneTimeConf(constants.ONETIMELOC, True).save([SOURCE], options)
-        operation = backup.OneTimeBackupOperation(constants.ONETIMELOC)
+        return backup.OneTimeBackupOperation(constants.ONETIMELOC)
+
+    def test_one_time_inventory_cleanup(self):
+        operation = self.oneTime(lists=True)
+
+        def fail():
+            folder = operation.createListsFolder()
+            open(os.path.join(folder, 'unfinished'), 'w').close()
+            raise RuntimeError('inventory failed')
+
+        with mock.patch.object(operation, 'createPkgLists', fail), self.assertRaisesRegex(RuntimeError, 'inventory failed'):
+            operation.start()
+        self.assertFalse(os.path.exists(operation.listsPath.split('/./')[0]))
+
+    def test_one_time_cancel_during_inventory(self):
+        operation = self.oneTime(lists=True)
+
+        def cancel():
+            operation.createListsFolder()
+            operation.cancelOperation()
+            operation.ifCancel()
+
+        with mock.patch.object(operation, 'createPkgLists', cancel), self.assertRaises(SystemExit):
+            operation.start()
+        self.assertFalse(os.path.exists(operation.listsPath.split('/./')[0]))
+
+    def test_one_time_same_minute(self):
+        """A second one-time backup doesn't write to the first one's file"""
+        operation = self.oneTime(lists=True)
         open(operation.workDest, 'w').close()
-        self.assertFalse(operation.start())
+        with mock.patch.object(operation, 'createPkgLists') as create:
+            self.assertFalse(operation.start())
+        create.assert_not_called()
         self.assertEqual(self.listing(), [os.path.basename(operation.workDest)])
         os.remove(operation.workDest)
         self.assertTrue(operation.start())
