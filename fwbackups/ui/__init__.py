@@ -46,6 +46,7 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 gi.require_version('Adw', '1')
 from gi.repository import Adw
 
+from .log import LogPage
 from .operations import BackupRunner, Notification, Outcome, RestoreRunner
 
 # fwbackups 1.42.x scheduled its backups here
@@ -159,7 +160,8 @@ class fwbackupsApp(Adw.Application):
             "restore.ui",
             "warning_dia.ui",
         ]
-        self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files], self)
+        self.logPage = LogPage(self)
+        self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files], self, self.logPage)
 
         builder = Gtk.Builder()
         builder.add_from_file(os.path.join(constants.INSTALL_DIR, "ui/gtk", "menus.ui"))
@@ -328,10 +330,7 @@ class fwbackupsApp(Adw.Application):
                 # two -v used: use debug log level instead
                 level = fwlogger.L_DEBUG
             self.logger.setLevel(level)
-            self.logger.connect(self.updateLogViewer)
-            # Log size...
-            self._checkLogSize()
-            self.logconsole = widgets.TextViewConsole(self.ui.LogViewerTextview)
+            self.logPage.setup()
         except Exception as error:
             self.displayInfo(None,
                              _("Could not setup the logger"),
@@ -378,18 +377,6 @@ class fwbackupsApp(Adw.Application):
         dontShowMe = self.displayWarning(self.ui.main, _("Scheduled backups will not run"), _("A cron daemon was not found on your system. To use scheduled backups, install a cron service (such as cronie) from your package manager and enable it at boot.\n\nYou can still run backups manually."), dontShowMe=True)
         if dontShowMe:
             prefs.set('Preferences', 'DontShowMe_CronMissing', 1)
-
-    def _checkLogSize(self):
-        """Check the log size, clear if needed"""
-        statsize = int(os.stat(constants.LOGLOC)[6])
-        if statsize >= 1048577:
-            # 1048576B is 1MB.
-            size = '%s KB' % (statsize / 1024)
-            response = self.displayConfirm(None, _("Would you like to clean up the log file?"), _("The log file is becoming large (%s). Would you like to clear it? This will permanently remove all entries from the log.") % size)
-            if response == Gtk.ResponseType.YES:
-                logfh = open(constants.LOGLOC, 'w')
-                logfh.write('')
-                logfh.close()
 
     def displayInfo(self, parent, primaryText, secondaryText, dontShowMe=False):
         """Wrapper for displaying the confirm dialog"""
@@ -1395,52 +1382,6 @@ class fwbackupsApp(Adw.Application):
             self.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
             return False
         self.testConnection(self.ui.main, self.main3TestSettingsProgress, host, username, password, port, folder)
-
-    # TAB 4: LOGGER
-
-    def updateLogViewer(self, severity, message):
-        """Show a message that was just written to the log file"""
-        # idle_add because this is called from logger, in ANOTHER THREAD.
-        GLib.idle_add(self.logconsole.loadNewMessages)
-
-    def on_LogViewerRefreshButton_clicked(self, widget):
-        """Refresh log viewer"""
-        self.logconsole.clear()
-        self.logconsole.goBottom()
-
-    def on_LogViewerClearButton_clicked(self, widget):
-        """Clear the log"""
-        def clearlog():
-            """Does the actual log clearing"""
-            overwrite = open(constants.LOGLOC, 'w')
-            overwrite.write('')
-            overwrite.close()
-            self.logconsole.clear()
-            self.logger.logmsg('INFO', _('Log cleared'))
-
-        prefs = config.PrefsConf()
-        if int(prefs.get('Preferences', 'DontShowMe_ClearLog')) == 1:
-            return clearlog()
-        response, dontShowMe = self.displayConfirm(self.ui.main, _("Clear the old log entries?"),
-                                                   _("This action will permanently remove all log entries."),
-                                                   dontShowMe=True)
-        if response == Gtk.ResponseType.YES:
-            if dontShowMe:
-                prefs.set('Preferences', 'DontShowMe_ClearLog', 1)
-            else:
-                prefs.set('Preferences', 'DontShowMe_ClearLog', 0)
-            clearlog()
-
-    def on_LogViewerSaveToFileButton_clicked(self, widget):
-        """Save log to file"""
-        saveFilename = widgets.saveFilename(self.ui.main)
-        if saveFilename:
-            saveto = open(saveFilename, 'w')
-            readfrom = open(constants.LOGLOC, 'r')
-            saveto.write(readfrom.read())
-            readfrom.close()
-            saveto.close()
-            self.logger.logmsg('DEBUG', _("Log saved to file `%s'") % saveFilename)
 
     ### RESTORE WINDOW ###
 

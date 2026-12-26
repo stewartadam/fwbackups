@@ -78,14 +78,14 @@ class WindowTests(unittest.TestCase):
         result = subprocess.run(['xvfb-run', '-a', sys.executable, os.path.join(HERE, 'window_smoke.py'),
                                  self.path('source'), self.path('destination'), self.path('restored')],
                                 check=False, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
-        self.assertIn('\nfinished\n', result.stdout)
+        self.assertIn('\nfinished\n', result.stdout, result.stdout)
         # A handler that is missing or fails is only printed: GTK ignores the exception
         self.assertNotIn('Traceback', result.stdout)
         self.assertNotIn('missing handler', result.stdout)
         self.assertEqual(result.returncode, 0, result.stdout)
 
         letter = self.path('source', 'letter.txt')
-        for pattern in ('Backup-docs-*.tar', 'Backup-OneTime-*.tar'):
+        for pattern in ('Backup-docs-*.tar', 'Backup-OneTime-*.tar.bz2'):
             archives = glob.glob(self.path('destination', pattern))
             self.assertEqual(len(archives), 1, archives)
             with tarfile.open(archives[0]) as archive:

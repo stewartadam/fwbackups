@@ -32,15 +32,22 @@ class UILoader:
     Helper class to automatically load UI objects by name and wire signals.
     """
 
-    def __init__(self, filenames, signals_from=None):
-        if signals_from is not None:
-            handlers = {}
+    def __init__(self, filenames, *signals_from):
+        """
+        filenames: The .ui files
+        signals_from: The objects with the signal handlers that the files name
+        """
+        handlers = {}
+        for instance in signals_from:
             # get the bound class methods for the instance passed given the methods on the type definition
             # avoids a RuntimeError introspecting properties of Gtk.* parent classes
-            methods = [(ref_name, getattr(signals_from, ref_name)) for ref_name, ref in type(signals_from).__dict__.items() if isinstance(ref, (FunctionType, classmethod, staticmethod))]
-            handlers.update(methods)
+            for name, ref in type(instance).__dict__.items():
+                if isinstance(ref, (FunctionType, classmethod, staticmethod)) and not name.startswith('__'):
+                    if name in handlers and name.startswith('on_'):
+                        raise ValueError('more than one object has the signal handler %s' % name)
+                    handlers[name] = getattr(instance, name)
 
-        self._builder = Gtk.Builder() if handlers is None else Gtk.Builder(handlers)
+        self._builder = Gtk.Builder(handlers) if handlers else Gtk.Builder()
         self._builder.set_translation_domain(DOMAIN)
         for filename in filenames:
             self._builder.add_from_file(filename)
