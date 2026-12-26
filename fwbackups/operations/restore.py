@@ -44,31 +44,59 @@ class RestoreStatus(Enum):
     RECEIVING_FROM_REMOTE = 2
 
 
-def extractionFilter(member, path):
-    """Decides how to extract a member of a backup archive to the folder path.
-    Raises a tarfile.FilterError if it would end up outside of that folder.
+class ExtractionFilter:
+    """Decides how to extract the members of a backup archive to the folder path.
 
     A backup must come back the way it was, so this allows links to anywhere and
     keeps the permissions and owner. Python's own "data" filter, the default
     since Python 3.14, stops at links to absolute paths and changes permissions."""
-    member = member.replace(name=os.path.normpath(member.name.lstrip('/' + os.sep)), deep=False)
-    if (member.issym() or member.islnk()) and member.name in (os.curdir, os.pardir):
-        # Would replace the folder itself
-        raise tarfile.OutsideDestinationError(member, path)
-    if member.issym():
-        # This replaces a link from an earlier restore and doesn't follow it, so
-        # only the folder that the link is in matters
-        folder = tarfile.TarInfo(os.path.dirname(member.name) or os.curdir)
+
+    def __init__(self, path):
+        self.path = path
+        # Looking up where a folder really is takes longer than extracting a small
+        # file, and most files are in the same folder as the one before
+        self._isInside = functools.lru_cache(maxsize=1024)(self._checkFolder)
+
+    def _checkFolder(self, name):
+        """Returns True if the folder name is inside of path, or path itself"""
+        try:
+            self._filterFolder(name)
+        except tarfile.FilterError:
+            return False
+        return True
+
+    def _filterFolder(self, name):
+        """Raises a tarfile.FilterError if the folder name is outside of path"""
+        folder = tarfile.TarInfo(name or os.curdir)
         folder.type = tarfile.DIRTYPE
-        tarfile.tar_filter(folder, path)
-    elif member.islnk():
-        # Writing to a hard link changes the file it links to, so that file has
-        # to be in the folder too. Only the "data" filter checks this.
-        member = member.replace(linkname=os.path.normpath(member.linkname), deep=False)
-        tarfile.data_filter(member, path)
-    else:
-        tarfile.tar_filter(member, path)
-    return member
+        tarfile.tar_filter(folder, self.path)
+
+    def __call__(self, member):
+        """Returns the member to extract. Raises a tarfile.FilterError if it would
+        end up outside of path."""
+        name = os.path.normpath(member.name.lstrip('/' + os.sep))
+        if name != member.name:
+            member = member.replace(name=name, deep=False)
+        if member.issym() or member.islnk():
+            # It may replace a link that is part of the path of a known folder
+            self._isInside.cache_clear()
+            if name in (os.curdir, os.pardir):
+                # Would replace the folder itself
+                raise tarfile.OutsideDestinationError(member, self.path)
+        if member.issym():
+            # This replaces a link from an earlier restore and doesn't follow it, so
+            # only the folder that the link is in matters
+            self._filterFolder(os.path.dirname(name))
+        elif member.islnk():
+            # Writing to a hard link changes the file it links to, so that file has
+            # to be in the folder too. Only the "data" filter checks this.
+            member = member.replace(linkname=os.path.normpath(member.linkname), deep=False)
+            tarfile.data_filter(member, self.path)
+        elif (name == os.pardir or os.path.islink(os.path.join(self.path, name))
+              or not self._isInside(os.path.dirname(name))):
+            # The folder it is in doesn't tell where it ends up, or is outside
+            tarfile.tar_filter(member, self.path)
+        return member
 
 
 class ArchiveFile(tarfile.TarFile):
@@ -125,11 +153,12 @@ class RestoreOperation(operations.Common):
         errors = []
         listsFolder = os.path.join(self.options.destination, LISTS_FOLDER)
         skipped = []
+        extractionFilter = ExtractionFilter(self.options.destination)
 
         def cancelOrFilter(member, path):
             """Called for each member, before it is extracted"""
             self.ifCancel()
-            member = extractionFilter(member, path)
+            member = extractionFilter(member)
             target = os.path.join(path, member.name)
             if member.name.split('/')[0] == LISTS_FOLDER and self.isListsFolder(listsFolder):
                 if not skipped:

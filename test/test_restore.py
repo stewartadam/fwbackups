@@ -368,6 +368,32 @@ class ArchiveTests(RestoreTestCase):
                 self.assertFalse(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive))
                 self.assertEqual(read(outside), 'old')
 
+    def testReplacedFolderLinksAreCheckedAgain(self):
+        # The folder of the first file is fine, until the archive replaces the
+        # link from an earlier restore with one that leads elsewhere
+        outside = os.path.join(self.folder, 'outside')
+        write(outside, 'old')
+        os.mkdir(self.restored('folder'))
+        os.symlink('folder', self.restored('link'))
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            self.addMember(fh, 'link/file', b'new')
+            self.addMember(fh, 'link', type=tarfile.SYMTYPE, linkname=self.folder)
+            self.addMember(fh, 'link/outside', b'new')
+        self.assertFalse(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive))
+        self.assertEqual(read(self.restored('folder', 'file')), 'new')
+        self.assertEqual(os.readlink(self.restored('link')), self.folder)
+        self.assertEqual(read(outside), 'old')
+
+    def testFoldersAreLookedUpOnce(self):
+        # Doing it for each file took longer than extracting small files
+        with tarfile.open(self.archive, 'w:gz') as fh:
+            self.addMember(fh, 'folder', type=tarfile.DIRTYPE, mode=0o755)
+            for number in range(20):
+                self.addMember(fh, 'folder/%i' % number, b'new')
+        with mock.patch.object(tarfile, 'tar_filter', wraps=tarfile.tar_filter) as tarFilter:
+            self.assertTrue(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive), self.errors)
+        self.assertEqual(tarFilter.call_count, 2)  # the destination, and the folder in it
+
 
 class CancelTests(RestoreTestCase):
     def cancelAt(self, sourceType, source, call):
