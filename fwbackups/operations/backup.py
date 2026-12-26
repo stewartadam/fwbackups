@@ -45,7 +45,7 @@ from fwbackups import (
 )
 from fwbackups.i18n import _
 from fwbackups.operations import Result
-from fwbackups.operations.destination import LocalDestination, RemoteDestination
+from fwbackups.operations.destination import LocalDestination, fromOptions
 
 from .. import const as constants
 
@@ -241,9 +241,7 @@ class BackupOperation(operations.Common):
     @property
     def destination(self):
         """Where the backup is kept in the end"""
-        if self.options['DestinationType'] == 'remote (ssh)':
-            return RemoteDestination(self.options)
-        return LocalDestination(self.options['Destination'], self.removePath)
+        return fromOptions(self.options, self.removePath)
 
     def createPrivateLocal(self):
         """Creates an empty file or folder for the backup on this computer that
@@ -661,7 +659,7 @@ class BackupOperation(operations.Common):
 
     def checkRemoteServer(self):
         """Checks if the server can be reached and has the destination folder"""
-        isFolder = self.testServer(self.options['RemoteFolder'])
+        isFolder = self.testServer(self.destination)
         if isFolder is False:
             self.logger.error(_('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options['RemoteFolder'])
         return bool(isFolder)

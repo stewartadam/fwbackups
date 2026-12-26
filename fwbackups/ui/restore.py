@@ -25,6 +25,7 @@ from fwbackups import config, sftp, sshconfig, widgets
 from fwbackups import const as constants
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup, restore
+from fwbackups.operations.destination import fromOptions
 
 from .background import runInBackground
 from .operations import Notification, RestoreRunner
@@ -91,20 +92,14 @@ class RestoreWindow(Page):
         self.ui.restore1SetNameCombobox.set_active_iter(iter)
         self._populateDates(setName)
 
-    def getRemoteBackupDates(self, setConfig):
-        """Retrieves a list of backups for backup set 'setName'"""
-        host = setConfig.get('Options', 'RemoteHost')
-        username = setConfig.get('Options', 'RemoteUsername')
-        password = config.decodePassword(setConfig.get('Options', 'RemotePassword'))
-        port = setConfig.get('Options', 'RemotePort')
-        destination = setConfig.get('Options', 'RemoteFolder')
-        client, sftpClient = sftp.connect(host, username, password, port)
-        try:
-            listing = sftpClient.listdir(destination)
-            return listing
-        finally:
-            sftpClient.close()
-            client.close()
+    @staticmethod
+    def listDestination(options):
+        """Returns the names of all files and folders where the set with these
+        options, as they are in its configuration file, keeps its backups"""
+        if options['DestinationType'] == 'remote (ssh)':
+            options = {**options, 'RemotePassword': config.decodePassword(options['RemotePassword'])}
+        with fromOptions(options).connect() as folder:
+            return folder.listNames()
 
     def _populateDates(self, setName):
         """Populates restore1SetDateCombobox with the appropriate backup date entries"""
@@ -114,20 +109,19 @@ class RestoreWindow(Page):
         self._lockSource(False)
         self.ui.restore1SetDateCombobox.remove_all()
         setPath = os.path.join(constants.SETLOC, "%s.conf" % setName)
-        setConfig = config.BackupSetConf(setPath)
-        if setConfig.get('Options', 'DestinationType') == 'remote (ssh)':
+        options = config.BackupSetConf(setPath).getOptions()
+        if options['DestinationType'] == 'remote (ssh)':
             self.awaitedSet = setName
             self._lockSource(True)
             self.ui.restore1SetDateCombobox.append_text("Connecting to server, please wait...")
             self.ui.restore1SetDateCombobox.set_active(0)
-            runInBackground(self.getRemoteBackupDates, setConfig,
-                            onEnd=lambda thread: self._onRemoteBackupDates(setName, setConfig, thread))
+            runInBackground(self.listDestination, options,
+                            onEnd=lambda thread: self._onRemoteBackupDates(setName, options['RemoteHost'], thread))
             return
         try:
-            destination = setConfig.get('Options', 'Destination')
-            listing = os.listdir(destination)
+            listing = self.listDestination(options)
         except OSError as error:
-            self.app.logger.warning(_("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': destination, 'b': error})
+            self.app.logger.warning(_("Error obtaining file listing in destination %(a)s:\n%(b)s") % {'a': options['Destination'], 'b': error})
             self.app.displayError(self.ui.restore, _("Could not get a list of old backups for set '%s'") % setName, _("If the destination is on removable media such as an external hard disk, please attach it and try again."))
             return
         self._showDates(setName, listing)
@@ -137,8 +131,8 @@ class RestoreWindow(Page):
         for widget in (self.ui.restore1SourceTypeCombobox, self.ui.restore1SetDateCombobox, self.ui.restoreStartButton):
             widget.set_sensitive(not locked)
 
-    def _onRemoteBackupDates(self, setName, setConfig, thread):
-        """Called when getRemoteBackupDates() has ended"""
+    def _onRemoteBackupDates(self, setName, host, thread):
+        """Called when the server has sent the backups of the set, or an error"""
         if setName != self.awaitedSet:  # another set was chosen in the meantime
             return
         self.awaitedSet = None
@@ -150,7 +144,7 @@ class RestoreWindow(Page):
             self.app.displayInfo(self.ui.restore, _("Previous backups could not be found"),
                                  _("The destination folder for set '%s' was not found.") % setName)
         else:
-            self.app.displayInfo(self.ui.restore, *sftp.describeError(thread.exception, setConfig.get('Options', 'RemoteHost')))
+            self.app.displayInfo(self.ui.restore, *sftp.describeError(thread.exception, host))
 
     def _showDates(self, setName, listing):
         """Fills restore1SetDateCombobox with the backups of the set in a folder's listing"""

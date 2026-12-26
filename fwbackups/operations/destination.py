@@ -15,7 +15,7 @@
 # along with fwbackups; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 """
-Where a backup is kept: a folder on this computer or on an SSH server. Both have the
+Where backups are kept: a folder on this computer or on an SSH server. Both have the
 same functions, so an operation doesn't have to know which one it is.
 """
 import contextlib
@@ -24,11 +24,19 @@ import os
 from fwbackups import sftp
 
 
+def fromOptions(options, removePath=None):
+    """Returns the destination in the options of a set or a one-time backup.
+    removePath is only needed to delete something, see LocalDestination."""
+    if options['DestinationType'] == 'remote (ssh)':
+        return RemoteDestination(options, options['RemoteFolder'])
+    return LocalDestination(options['Destination'], removePath)
+
+
 class LocalDestination:
     """A folder with backups on this computer"""
     remote = False
 
-    def __init__(self, folder, removePath):
+    def __init__(self, folder, removePath=None):
         """removePath is called to delete a file or folder"""
         self.folder = folder
         self._removePath = removePath
@@ -59,12 +67,14 @@ class LocalDestination:
 
 
 class RemoteDestination:
-    """A folder with backups on an SSH server"""
+    """A folder with backups on an SSH server. A restore also uses it for the path
+    of a single backup, which can be a file."""
     remote = True
 
-    def __init__(self, options):
+    def __init__(self, options, folder):
+        """options are those to connect, such as RemoteHost"""
         self.options = options
-        self.folder = options['RemoteFolder']
+        self.folder = folder
 
     def path(self, name):
         return os.path.join(self.folder, name)
@@ -90,6 +100,10 @@ class RemoteFolder:
         self.folder = destination.folder
         self.client = client
         self.sftpClient = sftpClient
+
+    def isFolder(self):
+        """Returns whether the folder is there, and not a file or a link"""
+        return sftp.isFolder(self.sftpClient, self.folder)
 
     def listNames(self):
         return self.sftpClient.listdir(self.folder)
