@@ -23,6 +23,9 @@
                 <property name="child">
                   <object class="GtkTreeView" id="ExportTreeview">
                     <property name="focusable">1</property>
+                    <accessibility>
+                      <property name="label" translatable="yes">Backup sets to export</property>
+                    </accessibility>
                   </object>
                 </property>
                 <property name="focusable">1</property>
