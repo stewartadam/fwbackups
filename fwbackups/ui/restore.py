@@ -22,7 +22,7 @@ import os
 
 from gi.repository import Gtk
 
-from fwbackups import config, sets, sftp, sshconfig, widgets
+from fwbackups import config, sets, sftp, widgets
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, SourceType
 from fwbackups.i18n import _
@@ -47,8 +47,7 @@ class RestoreWindow(Page):
 
     def setup(self):
         """Prepares the widgets"""
-        self.testSettingsProgress = widgets.ProgressBar(self.ui.restore1TestSettingsProgress)
-        self.port = widgets.PortSpin(self.ui.restore1PortSpin)
+        self.ui.restore1Server.app = self.app
         self.progress = widgets.ProgressBar(self.ui.restore2RestorationProgress)
         self.progress.progressbar.set_text(_('Click \'Start Restore\' to begin'))
         self.ui.restoreControlNotebook.set_current_page(0)
@@ -64,11 +63,7 @@ class RestoreWindow(Page):
         self.ui.restore1ArchiveEntry.set_text('')
         self.ui.restore1FolderEntry.set_text('')
         self.ui.restore1DestinationEntry.set_text(str(constants.USERHOME))
-        self.ui.restore1HostEntry.set_text('')
-        self.ui.restore1UsernameEntry.set_text('')
-        self.ui.restore1PasswordEntry.set_text('')
-        self.port.set(None)
-        self.ui.restore1PathEntry.set_text('')
+        self.ui.restore1Server.showOptions(config.BackupOptions())
         self.ui.restore.show()
         self.ui.restore1SetNameCombobox.set_active(0)
         self.ui.restore1SetDateCombobox.set_active(0)
@@ -79,7 +74,7 @@ class RestoreWindow(Page):
         active = min(widget.get_active(), SOURCE_TYPES.index(SourceType.REMOTE_ARCHIVE))
         self.ui.restore1SourceTypeNotebook.set_current_page(active)
         tables = [self.ui.restore1SourceTypeTable0, self.ui.restore1SourceTypeTable1,
-                  self.ui.restore1SourceTypeTable2, self.ui.restore1SourceTypeTable3]
+                  self.ui.restore1SourceTypeTable2, self.ui.restore1Server]
         for table in tables:
             table.set_sensitive(False)
         tables[active].set_sensitive(True)
@@ -171,18 +166,6 @@ class RestoreWindow(Page):
             return
         self._populateDates(activeText)
 
-    def on_restore1TestSettingsButton_clicked(self, widget):
-        """Test the remote settings"""
-        host = self.ui.restore1HostEntry.get_text()
-        username = self.ui.restore1UsernameEntry.get_text()
-        password = self.ui.restore1PasswordEntry.get_text()
-        port = self.port.get()
-        path = self.ui.restore1PathEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and path):
-            self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-            return False
-        self.app.testConnection(self.ui.restore, self.testSettingsProgress, host, username, password, port, path)
-
     def makeSettings(self, setOptions=None):
         """Returns the config.RestoreSettings for what is filled in. setOptions are
         the config.SetOptions of the set, when restoring a backup of one."""
@@ -207,18 +190,15 @@ class RestoreWindow(Page):
         if sourceType == SourceType.LOCAL_FOLDER:
             return config.RestoreSettings(sourceType=sourceType, source=self.ui.restore1FolderEntry.get_text(), destination=destination)
         # Remote archive or remote folder
-        remoteSource = self.ui.restore1PathEntry.get_text()
+        remoteSource = self.ui.restore1Server.getFolder()
         return config.RestoreSettings(
             sourceType=sourceType,
             # remoteSource is transferred to destination before restoring begins
             # source is ignored for remote folders, as transfering the folder to local finishes the backup
             source=os.path.join(destination, os.path.basename(remoteSource)),
             destination=destination,
-            remoteHost=self.ui.restore1HostEntry.get_text(),
-            remoteUsername=self.ui.restore1UsernameEntry.get_text(),
-            remotePassword=self.ui.restore1PasswordEntry.get_text(),
-            remotePort=self.port.get(),
-            remoteSource=remoteSource)
+            remoteSource=remoteSource,
+            **self.ui.restore1Server.getLogin())
 
     def on_restoreStartButton_clicked(self, widget):
         sourceType = SOURCE_TYPES[self.ui.restore1SourceTypeCombobox.get_active()]
@@ -250,13 +230,8 @@ class RestoreWindow(Page):
             if not self.ui.restore1FolderEntry.get_text():
                 self.app.displayInfo(self.ui.main, _('Restore source'), _('Please enter the location of the local folder.'))
                 return False
-        else:  # remote archive or remote folder
-            host = self.ui.restore1HostEntry.get_text()
-            username = self.ui.restore1UsernameEntry.get_text()
-            path = self.ui.restore1PathEntry.get_text()
-            if not (host and (username or sshconfig.configuredUsername(host)) and path):
-                self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-                return False
+        elif not self.ui.restore1Server.checkComplete():  # remote archive or remote folder
+            return False
 
         settings = self.makeSettings(setOptions)
         # finally...
@@ -288,10 +263,6 @@ class RestoreWindow(Page):
         self.ui.restoreFinishButton.hide()
         self.ui.restore.hide()
         self.app.setStatus(_('Idle'))
-
-    def on_restore1HidePasswordCheck_toggled(self, widget):
-        """Should we display plaintext passwords instead of circles?"""
-        self.ui.restore1PasswordEntry.set_visibility(not widget.get_active())
 
     def on_restore1DestinationEntry_changed(self, widget):
         icon_name = widgets.get_access_icon_for_path(widget.get_text())

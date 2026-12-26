@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface domain="fwbackups">
+  <requires lib="gtk" version="4.0"/>
+  <template class="FwbackupsServerForm" parent="GtkGrid">
+    <property name="column-spacing">12</property>
+    <property name="row-spacing">6</property>
+    <child>
+      <object class="GtkLabel">
+        <property name="hexpand">1</property>
+        <property name="label" translatable="yes">Host:</property>
+        <property name="xalign">0</property>
+        <layout>
+          <property name="column">0</property>
+          <property name="row">0</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="spacing">6</property>
+        <child>
+          <object class="GtkEntry" id="hostEntry">
+            <property name="hexpand">1</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">Port:</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkSpinButton" id="portSpin">
+            <property name="adjustment">
+              <object class="GtkAdjustment">
+                <property name="page-increment">10</property>
+                <property name="step-increment">1</property>
+                <property name="upper">65535</property>
+              </object>
+            </property>
+            <property name="climb-rate">1</property>
+            <property name="numeric">1</property>
+          </object>
+        </child>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">0</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel">
+        <property name="hexpand">1</property>
+        <property name="label" translatable="yes">Username:</property>
+        <property name="xalign">0</property>
+        <layout>
+          <property name="column">0</property>
+          <property name="row">1</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkEntry" id="usernameEntry">
+        <property name="placeholder-text" translatable="yes">Optional if set in ~/.ssh/config</property>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">1</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel">
+        <property name="hexpand">1</property>
+        <property name="label" translatable="yes">Password:</property>
+        <property name="xalign">0</property>
+        <layout>
+          <property name="column">0</property>
+          <property name="row">2</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkEntry" id="passwordEntry">
+        <property name="placeholder-text" translatable="yes">Password, or passphrase of your SSH key</property>
+        <property name="visibility">0</property>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">2</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="hidePasswordCheck">
+        <property name="active">1</property>
+        <property name="hexpand">1</property>
+        <property name="label" translatable="yes">Hide password</property>
+        <property name="use-underline">1</property>
+        <signal name="toggled" handler="onHidePasswordToggled"/>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">3</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="folderLabel">
+        <property name="hexpand">1</property>
+        <property name="label" translatable="yes">Folder:</property>
+        <property name="xalign">0</property>
+        <layout>
+          <property name="column">0</property>
+          <property name="row">4</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkEntry" id="folderEntry">
+        <layout>
+          <property name="column">1</property>
+          <property name="row">4</property>
+        </layout>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="spacing">6</property>
+        <child>
+          <object class="GtkButton" id="testButton">
+            <property name="label" translatable="yes">_Test Settings</property>
+            <property name="use-underline">1</property>
+            <signal name="clicked" handler="onTestClicked"/>
+          </object>
+        </child>
+        <child>
+          <object class="GtkProgressBar" id="testProgress">
+            <property name="valign">center</property>
+          </object>
+        </child>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">5</property>
+        </layout>
+      </object>
+    </child>
+  </template>
+</interface>

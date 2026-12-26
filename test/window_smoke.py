@@ -8,6 +8,7 @@ Usage: window_smoke.py SOURCE_FOLDER DESTINATION_FOLDER RESTORE_FOLDER
 import contextlib
 import dataclasses
 import logging
+import operator
 import os
 import socket
 import sys
@@ -39,8 +40,13 @@ for name in ('displayInfo', 'displayError', 'displayWarning', 'displayConfirm'):
     setattr(ui.fwbackupsApp, name, unexpectedDialog)
 
 
+def widget(name):
+    """Returns the widget with this name, such as main3Destination.browseButton"""
+    return operator.attrgetter(name)(app.ui)
+
+
 def click(name):
-    button = getattr(app.ui, name)
+    button = widget(name)
     assert button.is_sensitive(), name + ' is not sensitive'
     button.emit('clicked')
 
@@ -100,7 +106,7 @@ def makeSet():
     activate('new_set1')
     app.ui.backupset1NameEntry.set_text('docs')
     app.ui.backupset1PathsTreeview.get_model().append(['', source])
-    app.ui.backupset2LocalFolderEntry.set_text(destination)
+    app.ui.backupset2Destination.localFolderEntry.set_text(destination)
     click('backupsetApplyButton')
     expect(app.ui.backupset.get_visible(), False)
     expect(app.ui.TotalSetsLabel.get_text(), '1')
@@ -203,29 +209,29 @@ def setWindow():
     expect(app.lookup_action('import_sets1').get_enabled(), False)
 
     with choosePath('/chosen'):
-        click('backupset2FolderBrowseButton')
-    expect(app.ui.backupset2LocalFolderEntry.get_text(), '/chosen')
+        click('backupset2Destination.browseButton')
+    expect(app.ui.backupset2Destination.localFolderEntry.get_text(), '/chosen')
     app.ui.backupset4EngineRadio2.set_active(True)
     app.ui.backupset4IncrementalCheck.set_active(True)
     expect(app.ui.backupset4OldToKeepSpin.is_sensitive(), False)
-    app.ui.backupset2DestinationTypeCombobox.set_active(1)
-    expect(app.ui.backupset2DestinationTypeNotebook.get_current_page(), 1)
+    app.ui.backupset2Destination.typeCombobox.set_active(1)
+    expect(app.ui.backupset2Destination.notebook.get_current_page(), 1)
     expect(app.ui.backupset4IncrementalCheck.get_active(), False)
     expect(app.ui.backupset4IncrementalCheck.is_sensitive(), False)
     with expectDialogs('Missing information', 'Missing information'):
-        click('backupset2TestSettingsButton')
+        click('backupset2Destination.server.testButton')
         click('backupsetApplyButton')
-    app.ui.backupset2HostEntry.set_text('server')
-    app.ui.backupset2UsernameEntry.set_text('me')
-    app.ui.backupset2PasswordEntry.set_text('secret')
-    app.ui.backupset2RemoteFolderEntry.set_text('/backups')
-    app.ui.backupset2PortSpin.set_text('2222')
+    app.ui.backupset2Destination.server.hostEntry.set_text('server')
+    app.ui.backupset2Destination.server.usernameEntry.set_text('me')
+    app.ui.backupset2Destination.server.passwordEntry.set_text('secret')
+    app.ui.backupset2Destination.server.folderEntry.set_text('/backups')
+    app.ui.backupset2Destination.server.portSpin.set_text('2222')
     with mock.patch.object(sftp, 'testConnection', return_value=True) as test, expectDialogs('Success!'):
-        click('backupset2TestSettingsButton')
+        click('backupset2Destination.server.testButton')
         waitForThread()
     expect(tuple(str(argument) for argument in test.call_args.args), ('server', 'me', 'secret', '2222', '/backups'))
-    app.ui.backupset2HidePasswordCheck.set_active(False)
-    expect(app.ui.backupset2PasswordEntry.get_visibility(), True)
+    app.ui.backupset2Destination.server.hidePasswordCheck.set_active(False)
+    expect(app.ui.backupset2Destination.server.passwordEntry.get_visibility(), True)
 
     app.ui.MonthOnlyBox.set_active(4)
     app.ui.DaysWeekFromBox1.set_active(1)
@@ -331,17 +337,17 @@ def manageSets():
 
 def browseButtons():
     """Chooses a folder or file with each button for that"""
-    for button, entry in (('backupset2FolderBrowseButton', 'backupset2LocalFolderEntry'),
-                          ('main3FolderBrowseButton', 'main3LocalFolderEntry'),
+    for button, entry in (('backupset2Destination.browseButton', 'backupset2Destination.localFolderEntry'),
+                          ('main3Destination.browseButton', 'main3Destination.localFolderEntry'),
                           ('preferencesCustomizeTempDirBrowseButton', 'preferencesCustomizeTempDirEntry'),
                           ('restore1ArchiveBrowseButton', 'restore1ArchiveEntry'),
                           ('restore1BrowseButton', 'restore1DestinationEntry'),
                           ('restore1FolderBrowseButton', 'restore1FolderEntry')):
-        previous = getattr(app.ui, entry).get_text()
+        previous = widget(entry).get_text()
         with choosePath('/chosen'):
-            getattr(app.ui, button).emit('clicked')
-        expect(getattr(app.ui, entry).get_text(), '/chosen')
-        getattr(app.ui, entry).set_text(previous)
+            widget(button).emit('clicked')
+        expect(widget(entry).get_text(), '/chosen')
+        widget(entry).set_text(previous)
     for page, tree in (('backupset1', 'backupset1PathsTreeview'), ('main3', 'main3Treeview')):
         rows = getattr(app.ui, tree).get_model()
         rows.clear()
@@ -356,14 +362,14 @@ def backUpOnce():
     activate('one_time_backup1')
     app.ui.main3Treeview.get_model().append(['', source])
     click('main3NextButton')
-    app.ui.main3DestinationTypeCombobox.set_active(1)
-    app.ui.main3HostEntry.set_text('server')
-    app.ui.main3UsernameEntry.set_text('me')
-    app.ui.main3PasswordEntry.set_text('secret')
-    app.ui.main3PortSpin.set_text('2222')
-    app.ui.main3RemoteFolderEntry.set_text('/backups')
-    app.ui.main3DestinationTypeCombobox.set_active(0)
-    app.ui.main3LocalFolderEntry.set_text(destination)
+    app.ui.main3Destination.typeCombobox.set_active(1)
+    app.ui.main3Destination.server.hostEntry.set_text('server')
+    app.ui.main3Destination.server.usernameEntry.set_text('me')
+    app.ui.main3Destination.server.passwordEntry.set_text('secret')
+    app.ui.main3Destination.server.portSpin.set_text('2222')
+    app.ui.main3Destination.server.folderEntry.set_text('/backups')
+    app.ui.main3Destination.typeCombobox.set_active(0)
+    app.ui.main3Destination.localFolderEntry.set_text(destination)
     click('main3NextButton')
     expect(app.ui.main3NextButton.get_visible(), False)
     click('main3BackButton')
@@ -394,7 +400,7 @@ def backUpOnce():
     expect(app.ui.main3ControlNotebook.get_current_page(), 0)
     expect(len(app.ui.main3Treeview.get_model()), 0)
     expect(app.ui.main3CompressCheck.get_active(), False)
-    expect(app.ui.main3DestinationTypeCombobox.get_active(), 0)
+    expect(app.ui.main3Destination.typeCombobox.get_active(), 0)
 
 
 def restoreSet():
@@ -424,7 +430,7 @@ def savedRestore():
 
 def restoreSources():
     server = {'remoteHost': 'server', 'remotePort': 2222, 'remoteUsername': 'me', 'remotePassword': 'secret'}
-    entries = {'Host': 'server', 'Username': 'me', 'Password': 'secret'}
+    entries = {'host': 'server', 'username': 'me', 'password': 'secret'}
 
     for sourceType, entry, value, name in ((1, 'restore1ArchiveEntry', '/backups/a.tar.gz', config.SourceType.LOCAL_ARCHIVE),
                                            (2, 'restore1FolderEntry', '/backups/folder', config.SourceType.LOCAL_FOLDER)):
@@ -446,11 +452,11 @@ def restoreSources():
         app.ui.restore1DestinationEntry.set_text(restored)
         with expectDialogs('Missing information', 'Missing information'):
             click('restoreStartButton')
-            click('restore1TestSettingsButton')
+            click('restore1Server.testButton')
         for field, value in entries.items():
-            getattr(app.ui, 'restore1%sEntry' % field).set_text(value)
-        app.ui.restore1PortSpin.set_text('2222')
-        app.ui.restore1PathEntry.set_text('/backups/a.tar')
+            getattr(app.ui.restore1Server, field + 'Entry').set_text(value)
+        app.ui.restore1Server.portSpin.set_text('2222')
+        app.ui.restore1Server.folderEntry.set_text('/backups/a.tar')
         expect(savedRestore(), config.RestoreSettings(
             sourceType=name, source=os.path.join(restored, 'a.tar'), destination=restored, remoteSource='/backups/a.tar', **server))
 

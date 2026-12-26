@@ -19,16 +19,14 @@ The one-time backup page of the main window
 """
 from enum import IntEnum
 
-from gi.repository import Gtk
-
-from fwbackups import config, sshconfig, widgets
+from fwbackups import config, widgets
 from fwbackups import const as constants
 from fwbackups.config import DestinationType, Engine
 from fwbackups.i18n import _
 from fwbackups.operations import Result, backup
 
 from .operations import BackupRunner, Notification
-from .page import COMPRESSED_ENGINES, DESTINATION_TYPES, Page, limitNiceScale
+from .page import COMPRESSED_ENGINES, Page, limitNiceScale
 
 
 class Step(IntEnum):
@@ -44,25 +42,21 @@ class OneTimePage(Page):
 
     def setup(self):
         """Prepares the widgets"""
-        self.testSettingsProgress = widgets.ProgressBar(self.ui.main3TestSettingsProgress)
-        self.port = widgets.PortSpin(self.ui.main3PortSpin)
+        self.ui.main3Destination.setup(self.app)
         self.backupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
         self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)
         limitNiceScale(self.ui.main3NiceScale)
         self.ui.main3ControlNotebook.set_current_page(Step.PATHS)
         self.ui.main3ControlNotebook.set_show_tabs(False)
-        self.ui.main3DestinationTypeNotebook.set_current_page(0)
-        self.ui.main3DestinationTypeNotebook.set_show_tabs(False)
-        self.ui.main3HidePasswordCheck.set_active(True)
         # Keep things clean...
         self.refresh()
 
     def refresh(self):
-        """Clear paths"""
+        """Prepares the page for another backup. The server stays filled in, except the port."""
         self.ui.main3Treeview.get_model().clear()
-        self.ui.main3LocalFolderEntry.set_text(str(constants.USERHOME))
-        self.ui.main3DestinationTypeCombobox.set_active(0)
+        defaults = {'destinationType': DestinationType.LOCAL, 'destination': str(constants.USERHOME), 'remotePort': None}
+        self.ui.main3Destination.showOptions(config.BackupOptions(**self.ui.main3Destination.getOptions() | defaults))
         self.ui.main3EngineRadio1.set_active(True)
         self.ui.main3CompressCheck.set_active(False)
 
@@ -81,10 +75,6 @@ class OneTimePage(Page):
     def on_main3RemoveButton_clicked(self, widget):
         """Remove path in One-time backup"""
         self.pathView.removePath()
-
-    def on_main3HidePasswordCheck_toggled(self, widget):
-        """Should we display plaintext passwords instead of circles?"""
-        self.ui.main3PasswordEntry.set_visibility(not widget.get_active())
 
     def on_main3EngineRadio1_toggled(self, widget):
         if self.ui.main3EngineRadio1.get_active():
@@ -106,16 +96,8 @@ class OneTimePage(Page):
         """Next button on One Time backup"""
         currentPage = self.ui.main3ControlNotebook.get_current_page()
         if currentPage == Step.DESTINATION:  # the options are the last step to fill in
-            if DESTINATION_TYPES[self.ui.main3DestinationTypeCombobox.get_active()] == DestinationType.LOCAL:
-                if not self.ui.main3LocalFolderEntry.get_text():
-                    self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Folder field.'))
-                    return
-            else:
-                host = self.ui.main3HostEntry.get_text()
-                if not host or not (self.ui.main3UsernameEntry.get_text() or sshconfig.configuredUsername(host))\
-                        or not self.ui.main3RemoteFolderEntry.get_text():
-                    self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-                    return
+            if not self.ui.main3Destination.checkComplete():
+                return
             self.ui.main3NextButton.hide()
             self.ui.main3StartBackupButton.show()
         self.ui.main3ControlNotebook.set_current_page(currentPage + 1)
@@ -144,10 +126,8 @@ class OneTimePage(Page):
         self.ui.main3StartBackupButton.hide()
         self.ui.main3BackButton.show()
         self.ui.main3NextButton.show()
-        self.ui.main3HidePasswordCheck.set_active(True)
         self.ui.main3PkgListsToFileCheck.set_active(False)
         self.ui.main3DiskInfoToFileCheck.set_active(False)
-        self.port.set(None)
         self.app._toggleLocked(False)
         self.app.setStatus(_('Idle'))
 
@@ -166,38 +146,6 @@ class OneTimePage(Page):
         """Cancel one-time backup on Main"""
         self.cancelBackup()
 
-    def on_main3DestinationTypeCombobox_changed(self, widget):
-        """Destination type changed"""
-        active = widget.get_active()
-        self.ui.main3DestinationTypeNotebook.set_current_page(active)
-        tables = [self.ui.main3DestinationTypeTable0, self.ui.main3DestinationTypeTable1]
-        for table in tables:
-            table.set_sensitive(False)
-        tables[active].set_sensitive(True)
-
-    def on_main3LocalFolderEntry_changed(self, widget):
-        """Called when the one-time destination's entry changes.
-            Checks the permissions when the onetime destination changed."""
-        icon_name = widgets.get_access_icon_for_path(widget.get_text())
-        self.ui.main3FolderPermissionImage.set_from_icon_name(icon_name)
-
-    def on_main3FolderBrowseButton_clicked(self, widget):
-        """Open the file browser to choose a folder"""
-        widgets.choosePaths(self.ui.main, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER,
-                            lambda paths: self.ui.main3LocalFolderEntry.set_text(paths[0]))
-
-    def on_main3TestSettingsButton_clicked(self, widget):
-        """Test the remote settings"""
-        host = self.ui.main3HostEntry.get_text()
-        username = self.ui.main3UsernameEntry.get_text()
-        password = self.ui.main3PasswordEntry.get_text()
-        port = self.port.get()
-        folder = self.ui.main3RemoteFolderEntry.get_text()
-        if not (host and (username or sshconfig.configuredUsername(host)) and folder):
-            self.app.displayInfo(self.ui.main, _('Missing information'), _('Please fill in the Host, Username and Folder fields.'))
-            return False
-        self.app.testConnection(self.ui.main, self.testSettingsProgress, host, username, password, port, folder)
-
     def makeSettings(self):
         """Returns the config.OneTimeSettings for what is filled in"""
         # Generate a list of paths
@@ -208,8 +156,6 @@ class OneTimePage(Page):
             path = self.pathView.liststore.get_value(treeiter, 1)
             paths.append(path)
             treeiter = self.pathView.liststore.iter_next(treeiter)
-        # Destination
-        dtype = DESTINATION_TYPES[self.ui.main3DestinationTypeCombobox.get_active()]
         if self.ui.main3EngineRadio2.get_active():
             engine = Engine.RSYNC
         elif self.ui.main3CompressCheck.get_active():
@@ -223,13 +169,7 @@ class OneTimePage(Page):
         if constants.UID != 0 and nice < 0:
             nice = 0
         options = config.BackupOptions(
-            destinationType=dtype,
-            remoteHost=self.ui.main3HostEntry.get_text(),
-            remoteUsername=self.ui.main3UsernameEntry.get_text(),
-            remotePassword=self.ui.main3PasswordEntry.get_text(),
-            remotePort=self.port.get(),
-            remoteFolder=self.ui.main3RemoteFolderEntry.get_text(),
-            destination=self.ui.main3LocalFolderEntry.get_text(),
+            **self.ui.main3Destination.getOptions(),
             recursive=self.ui.main3RecursiveCheck.get_active(),
             pkgListsToFile=self.ui.main3PkgListsToFileCheck.get_active(),
             diskInfoToFile=self.ui.main3DiskInfoToFileCheck.get_active(),
