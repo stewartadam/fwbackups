@@ -561,6 +561,17 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertTrue(incomplete[0].startswith('Incomplete-Backup-docs-'), incomplete)
                 self.assertEqual(os.listdir(self.remote), [])
 
+    def test_what_is_not_a_file_is_logged(self):
+        pipe = os.path.join(self.source, 'sub', 'pipe')
+        os.mkfifo(pipe)
+        os.symlink('missing', os.path.join(self.source, 'broken'))
+        self.assertNotIn('sub/pipe', self.uploaded(self.backup()))
+        self.assertIn(('INFO', 'Left out 1 sockets, pipes, devices or broken links. The first one: %s' % pipe), self.messages)
+        self.assertIn(('DEBUG', "Left out `%s', because it is not a file or folder" % pipe), self.messages)
+        # The pipe is found twice, because `link' is followed to `sub'
+        self.backup(FollowLinks=1)
+        self.assertTrue([text for level, text in self.messages if text.startswith('Left out 3 ')], self.messages)
+
     def test_hidden_files_are_left_out(self):
         self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [
             'a.png', 'c.txt', 'link', 'sub', 'sub/a.png', 'sub/d.txt', 'sub/deep', 'sub/deep/e.txt'])

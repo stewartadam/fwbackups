@@ -151,6 +151,17 @@ class Common:
         except OSError as error:
             self.onError(os.remove, path, error)
 
+    def logSkipped(self, paths):
+        """Logs which paths were left out because they aren't files or folders"""
+        # Names that aren't valid UTF-8 can't be written to the log as they are
+        names = [os.fsencode(path).decode('utf-8', 'replace') for path in paths]
+        for name in names:
+            self.logger.debug(_("Left out `%s', because it is not a file or folder") % name)
+        if names:
+            # Not a warning: they have no data, and most home folders have some
+            self.logger.info(_('Left out %(count)i sockets, pipes, devices or broken links. The first one: %(path)s') % {
+                'count': len(names), 'path': names[0]})
+
     def testServer(self, destination):
         """Connects to a RemoteDestination. Returns whether its folder is one. If
         there is no connection, logs an error and returns None."""

@@ -230,6 +230,14 @@ class FolderTests(RestoreTestCase):
         self.assertTrue(self.restore('local folder', self.source))
         self.assertEqual(self.paths, [None, self.restored('folder'), self.restored('folder', 'file')])
 
+    def testLogsWhatIsLeftOut(self):
+        os.mkfifo(os.path.join(self.source, 'pipe'))
+        write(os.path.join(self.source, 'file'))
+        with mock.patch.object(fwlogger.getLogger(), 'info') as info:
+            self.assertTrue(self.restore('local folder', self.source))
+        self.assertEqual(os.listdir(self.destination), ['file'])
+        info.assert_any_call('Left out 1 sockets, pipes, devices or broken links. The first one: %s/pipe' % self.source)
+
     def testReportsWhatCannotBeRestored(self):
         # Folders are in the way of these, which also fails when run as root
         os.mkdir(os.path.join(self.source, 'folder'))
