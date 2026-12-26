@@ -125,7 +125,7 @@ def isOwnFolder(path):
     such as in /var/tmp, to read or replace what is written to it. Raises an
     OSError if it doesn't exist."""
     info = os.lstat(path)
-    return stat.S_ISDIR(info.st_mode) and info.st_uid in (constants.UID, 0)
+    return stat.S_ISDIR(info.st_mode) and info.st_uid in (os.getuid(), 0)
 
 
 def createOwnTempFolder(folder):
