@@ -15,6 +15,7 @@ fwbackups/ui/log.py
 fwbackups/ui/onetime.py
 fwbackups/ui/operations.py
 fwbackups/ui/page.py
+fwbackups/ui/preferences.py
 fwbackups/config.py
 fwbackups/cron.py
 fwbackups/__init__.py

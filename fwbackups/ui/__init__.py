@@ -49,6 +49,7 @@ from gi.repository import Adw
 from .log import LogPage
 from .onetime import OneTimePage
 from .operations import BackupRunner, Notification, Outcome, RestoreRunner
+from .preferences import PreferencesWindow
 
 # fwbackups 1.42.x scheduled its backups here
 SYSTEM_CRONTAB = '/etc/crontab'
@@ -163,8 +164,9 @@ class fwbackupsApp(Adw.Application):
         ]
         self.logPage = LogPage(self)
         self.oneTimePage = OneTimePage(self)
+        self.preferencesWindow = PreferencesWindow(self)
         self.ui = loader.UILoader([os.path.join(constants.INSTALL_DIR, "ui/gtk", file) for file in ui_files],
-                                  self, self.logPage, self.oneTimePage)
+                                  self, self.logPage, self.oneTimePage, self.preferencesWindow)
 
         builder = Gtk.Builder()
         builder.add_from_file(os.path.join(constants.INSTALL_DIR, "ui/gtk", "menus.ui"))
@@ -863,19 +865,7 @@ class fwbackupsApp(Adw.Application):
 
     def on_preferences1_activate(self, widget, event=None):
         """Shows preferences"""
-        prefs = config.PrefsConf()
-        self.ui.preferences.show()
-        self.ui.preferencesShowNotificationsCheck.set_active(prefs.getboolean('Preferences', 'ShowNotifications'))
-        self.ui.preferencesAlwaysShowDebugCheck.set_active(prefs.getboolean('Preferences', 'AlwaysShowDebug'))
-        tempDir = prefs.get('Preferences', 'TempDir')
-        if (tempDir):
-            self.ui.preferencesCustomizeTempDirCheck.set_active(True)
-            self.ui.preferencesCustomizeTempDirEntry.set_text(tempDir)
-        else:
-            self.ui.preferencesCustomizeTempDirCheck.set_active(False)
-            self.ui.preferencesCustomizeTempDirEntry.set_text('')
-            self.ui.preferencesCustomizeTempDirEntry.set_sensitive(False)
-            self.ui.preferencesCustomizeTempDirBrowseButton.set_sensitive(False)
+        self.preferencesWindow.show()
 
     # HELP MENU
     def on_about1_activate(self, widget, user_data):
@@ -898,67 +888,6 @@ class fwbackupsApp(Adw.Application):
     def on_help1_activate(self, widget, user_data):
         """Help > Help"""
         self.help()
-
-    ###
-    ### PREFERENCES ###
-    ###
-
-    def on_preferencesShowNotificationsCheck_toggled(self, widget):
-        """Show notifications check"""
-        prefs = config.PrefsConf()
-        # Notifications
-        if self.ui.preferencesShowNotificationsCheck.get_active():
-            prefs.set('Preferences', 'ShowNotifications', 1)
-        else:
-            prefs.set('Preferences', 'ShowNotifications', 0)
-
-    def on_preferencesAlwaysShowDebugCheck_toggled(self, widget):
-        """Set always debug"""
-        prefs = config.PrefsConf()
-        # Notifications
-        if self.ui.preferencesAlwaysShowDebugCheck.get_active():
-            prefs.set('Preferences', 'AlwaysShowDebug', 1)
-            self.logger.setLevel(fwlogger.L_DEBUG)
-        else:
-            prefs.set('Preferences', 'AlwaysShowDebug', 0)
-            self.logger.setLevel(fwlogger.L_INFO)
-
-    def on_preferencesResetDontShowMeButton_clicked(self, widget, event=None):
-        """Resets all "Don't show me again" messages"""
-        prefs = config.PrefsConf()
-        for option in list(prefs.getPreferences().keys()):
-            if option.lower().startswith('dontshowme_'):
-                prefs.set('Preferences', option, 0)
-                self.logger.logmsg('DEBUG', _('Resetting preference \'%(a)s\' to 0') % {'a': option})
-
-    def on_preferencesCustomizeTempDirCheck_toggled(self, widget):
-        active = self.ui.preferencesCustomizeTempDirCheck.get_active()
-        self.ui.preferencesCustomizeTempDirEntry.set_sensitive(active)
-        self.ui.preferencesCustomizeTempDirBrowseButton.set_sensitive(active)
-        if not active:
-            self.ui.preferencesCustomizeTempDirEntry.set_text('')
-
-    def on_preferencesCustomizeTempDirBrowseButton_clicked(self, widget):
-        """Open the file browser"""
-        widget = Gtk.FileChooserNative.new(_('Choose file(s)'), self.ui.main,
-                                           Gtk.FileChooserAction.SELECT_FOLDER,
-                                           _("_Open"), _("_Cancel"))
-        fileDialog = widgets.PathDia(widget, _('Choose folder(s)'), self.ui.main,
-                                     Gtk.FileChooserAction.SELECT_FOLDER,
-                                     multiple=False)
-        response = fileDialog.run()
-        if response == Gtk.ResponseType.ACCEPT:
-            tempDir = fileDialog.get_filenames()[0]
-            self.ui.preferencesCustomizeTempDirEntry.set_text(tempDir)
-        fileDialog.destroy()
-
-    def on_preferencesCloseButton_clicked(self, widget):
-        """Close the preferences window"""
-        prefs = config.PrefsConf()
-
-        tempDir = self.ui.preferencesCustomizeTempDirEntry.get_text()
-        prefs.set('Preferences', 'TempDir', tempDir)
-        self.ui.preferences.hide()
 
     ###
     ### BACKUPSET WINDOW ###
