@@ -6,6 +6,7 @@ throwaway home folder and an X server.
 Usage: window_smoke.py SOURCE_FOLDER DESTINATION_FOLDER RESTORE_FOLDER
 """
 import contextlib
+import dataclasses
 import logging
 import os
 import socket
@@ -164,21 +165,21 @@ def removeSet(name):
 def unchangedSets():
     """Opens and saves sets with all kinds of settings, which must not change them"""
     options = config.BackupSetConf(setPath('docs')).getOptions()
-    remote = {'DestinationType': 'remote (ssh)', 'RemoteHost': 'server', 'RemotePort': '2222', 'RemoteUsername': 'me',
-              'RemotePassword': config.encodePassword('s\u00e9cret%'), 'RemoteFolder': '/backups'}
-    advanced = {'Nice': '5', 'CommandBefore': 'echo "1%"; true', 'CommandAfter': 'date', 'Excludes': '*.bak\n#*#'}
-    flipped = {name: '1' if options[name] == '0' else '0' for name in (
-        'Enabled', 'Recursive', 'PkgListsToFile', 'DiskInfoToFile', 'BackupHidden', 'SingleFilesystem', 'Sparse',
-        'FollowLinks')}
+    remote = {'destinationType': 'remote (ssh)', 'remoteHost': 'server', 'remotePort': 2222, 'remoteUsername': 'me',
+              'remotePassword': 's\u00e9cret%', 'remoteFolder': '/backups'}
+    advanced = {'nice': 5, 'commandBefore': 'echo "1%"; true', 'commandAfter': 'date', 'excludes': ['*.bak', '', '#*#']}
+    # Except incremental, which needs the engine rsync
+    flipped = {field.name: not getattr(options, field.name) for field in dataclasses.fields(options)
+               if field.type is bool and field.name != 'incremental'}
     for entry, custom, changes in (
-            ('30 5 * 3 2', False, {'Engine': 'tar', 'OldToKeep': '3.0'}),
-            ('* * * * *', False, {'Engine': 'tar.gz', **flipped}),
-            ('0 23 * 2-5 1-3', False, {'Engine': 'rsync', 'Incremental': '1', 'OldToKeep': '0.0'}),
-            ('0 0 * 1-2,11-12 0-1,5-7', False, {'Engine': 'rsync', 'OldToKeep': '2.0', **remote}),
-            ('*/5 1,2 3 4 5', True, {'Engine': 'tar.bz2', **advanced})):
+            ('30 5 * 3 2', False, {'engine': 'tar', 'oldToKeep': 3}),
+            ('* * * * *', False, {'engine': 'tar.gz', **flipped}),
+            ('0 23 * 2-5 1-3', False, {'engine': 'rsync', 'incremental': True, 'oldToKeep': 0}),
+            ('0 0 * 1-2,11-12 0-1,5-7', False, {'engine': 'rsync', 'oldToKeep': 2, **remote}),
+            ('*/5 1,2 3 4 5', True, {'engine': 'tar.bz2', **advanced})):
         path = os.path.join(restored, 'case.conf')
-        config.BackupSetConf(path, True).save([source, '/other'], {**options, **changes},
-                                              {'Custom': custom, 'Entry': entry})
+        config.BackupSetConf(path, True).save([source, '/other'], dataclasses.replace(options, **changes),
+                                              config.SetTimes(custom=custom, entry=entry))
         original = read(path)
         importSet(path)
         expect(read(setPath('case')), original)
@@ -245,8 +246,8 @@ def setWindow():
     click('backupsetApplyButton')
     expect(setNames(), ['docs', 'far'])
     far = config.BackupSetConf(setPath('far'))
-    expect(far.get('Times', 'Entry'), '* 7 * 5 1-5')
-    expect(far.getOptions()['Engine'], 'tar.gz')
+    expect(far.getTimes().entry, '* 7 * 5 1-5')
+    expect(far.getOptions().engine, 'tar.gz')
 
     # The manual schedule replaces the easy one
     selectSet('far')
@@ -293,7 +294,7 @@ def manageSets():
     importSet(old)
     conf = config.BackupSetConf(setPath('old'))
     expect(conf.getPaths(), ['/etc', '/home'])
-    expect((conf.get('Options', 'OldToKeep'), conf.get('Options', 'PkgListsToFile')), ('4', '0'))
+    expect((conf.getOptions().oldToKeep, conf.getOptions().pkgListsToFile), (4, False))
 
     exported = os.path.join(restored, 'exported')
     os.mkdir(exported)
@@ -379,14 +380,12 @@ def backUpOnce():
 
     expect(os.path.exists(constants.ONETIMELOC), False)
     settings = operation.call_args.args[0]
-    expect(settings.getPaths(), [source])
-    options = settings.getOptions()
+    expect(settings.paths, [source])
     expected = {
-        'DestinationType': 'local', 'Destination': destination, 'RemoteHost': 'server', 'RemoteUsername': 'me',
-        'RemotePort': '2222', 'RemoteFolder': '/backups', 'Engine': 'tar.bz2', 'Sparse': '1',
-        'PkgListsToFile': '0', 'Incremental': '0', 'Nice': '3', 'Excludes': '*.bak\n#*#'}
-    expect({name: str(options[name]) for name in expected}, expected)
-    expect(config.decodePassword(options['RemotePassword']), 'secret')
+        'destinationType': 'local', 'destination': destination, 'remoteHost': 'server', 'remoteUsername': 'me',
+        'remotePort': 2222, 'remotePassword': 'secret', 'remoteFolder': '/backups', 'engine': 'tar.bz2', 'sparse': True,
+        'pkgListsToFile': False, 'incremental': False, 'nice': 3, 'excludes': ['*.bak', '#*#']}
+    expect({name: getattr(settings.options, name) for name in expected}, expected)
 
     click('main3FinishButton')
     expect(status(), 'Idle')
@@ -417,19 +416,16 @@ def savedRestore():
         waitForThread()
     expect(status(), 'Operation complete')
     click('restoreFinishButton')
-    options = operation.call_args.args[0].getOptions()
     expect(os.path.exists(constants.RESTORELOC), False)
-    options['RemotePassword'] = config.decodePassword(options['RemotePassword'])
-    return {name: str(value) for name, value in options.items()}
+    return operation.call_args.args[0]
 
 
 def restoreSources():
-    noServer = {'RemoteHost': '', 'RemotePort': '', 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''}
-    server = {'RemoteHost': 'server', 'RemotePort': '2222', 'RemoteUsername': 'me', 'RemotePassword': 'secret'}
+    server = {'remoteHost': 'server', 'remotePort': 2222, 'remoteUsername': 'me', 'remotePassword': 'secret'}
     entries = {'Host': 'server', 'Username': 'me', 'Password': 'secret'}
 
-    for sourceType, entry, value, name in ((1, 'restore1ArchiveEntry', '/backups/a.tar.gz', 'local archive'),
-                                           (2, 'restore1FolderEntry', '/backups/folder', 'local folder')):
+    for sourceType, entry, value, name in ((1, 'restore1ArchiveEntry', '/backups/a.tar.gz', config.SourceType.LOCAL_ARCHIVE),
+                                           (2, 'restore1FolderEntry', '/backups/folder', config.SourceType.LOCAL_FOLDER)):
         activate('restore1')
         app.ui.restore1SourceTypeCombobox.set_active(sourceType)
         app.ui.restore1DestinationEntry.set_text(restored)
@@ -440,9 +436,9 @@ def restoreSources():
             with expectDialogs('Wrong file type'):
                 click('restoreStartButton')
         getattr(app.ui, entry).set_text(value)
-        expect(savedRestore(), {'SourceType': name, 'Source': value, 'Destination': restored, **noServer})
+        expect(savedRestore(), config.RestoreSettings(sourceType=name, source=value, destination=restored))
 
-    for sourceType, name in ((3, 'remote archive (SSH)'), (4, 'remote folder (SSH)')):
+    for sourceType, name in ((3, config.SourceType.REMOTE_ARCHIVE), (4, config.SourceType.REMOTE_FOLDER)):
         activate('restore1')
         app.ui.restore1SourceTypeCombobox.set_active(sourceType)
         app.ui.restore1DestinationEntry.set_text(restored)
@@ -453,16 +449,14 @@ def restoreSources():
             getattr(app.ui, 'restore1%sEntry' % field).set_text(value)
         app.ui.restore1PortSpin.set_text('2222')
         app.ui.restore1PathEntry.set_text('/backups/a.tar')
-        expect(savedRestore(), {'SourceType': name, 'Source': os.path.join(restored, 'a.tar'), 'Destination': restored,
-                                'RemoteSource': '/backups/a.tar', **server})
+        expect(savedRestore(), config.RestoreSettings(
+            sourceType=name, source=os.path.join(restored, 'a.tar'), destination=restored, remoteSource='/backups/a.tar', **server))
 
     # A set on a server
     local = config.BackupSetConf(os.path.join(constants.SETLOC, 'docs.conf'))
-    options = local.getOptions()
-    options.update({'DestinationType': 'remote (ssh)', 'RemoteFolder': '/backups', **server,
-                    'RemotePassword': config.encodePassword('secret')})
+    options = dataclasses.replace(local.getOptions(), destinationType='remote (ssh)', remoteFolder='/backups', **server)
     path = os.path.join(constants.SETLOC, 'far.conf')
-    config.BackupSetConf(path, True).save([source], options, {'Entry': '0 0 * * *', 'Custom': False})
+    config.BackupSetConf(path, True).save([source], options, config.SetTimes())
     app.ui.restore1SetNameCombobox.append_text('far')
     activate('restore1')
     names = ['Backup-far-2026-01-02_03-04.tar', 'Backup-far-2026-02-03_04-05.tar.gz', 'unrelated']
@@ -475,8 +469,8 @@ def restoreSources():
     expect(tuple(str(argument) for argument in connect.call_args.args), ('server', 'me', 'secret', '2222'))
     app.ui.restore1SetDateCombobox.set_active(1)  # the newest is first
     app.ui.restore1DestinationEntry.set_text(restored)
-    expect(savedRestore(), {'SourceType': 'set', 'Source': os.path.join(restored, names[0]), 'Destination': restored,
-                            'RemoteSource': '/backups/' + names[0], **server})
+    expect(savedRestore(), config.RestoreSettings(
+        sourceType=config.SourceType.SET, source=os.path.join(restored, names[0]), destination=restored, remoteSource='/backups/' + names[0], **server))
 
     for error, title in ((FileNotFoundError('missing'), 'Previous backups could not be found'),
                          (socket.gaierror('no such host'), "A connection to 'server' could not be established"),
@@ -499,21 +493,20 @@ def preferences():
     expect(app.logger.getEffectiveLevel(), logging.DEBUG)
     app.ui.preferencesCustomizeTempDirCheck.set_active(True)
     app.ui.preferencesCustomizeTempDirEntry.set_text(restored)
-    config.PrefsConf().set('Preferences', 'DontShowMe_ClearLog', 1)
+    config.PrefsConf().update(dontShowMe_ClearLog=True)
     click('preferencesResetDontShowMeButton')
     click('preferencesCloseButton')
     expect(app.ui.preferences.get_visible(), False)
 
-    prefs = config.PrefsConf().getPreferences()
-    expected = {'ShowNotifications': '0', 'AlwaysShowDebug': '1', 'TempDir': restored, 'DontShowMe_ClearLog': '0'}
-    expect({name: str(prefs[name]) for name in expected}, expected)
+    prefs = config.PrefsConf().getOptions()
+    expect(prefs, config.Preferences(showNotifications=False, alwaysShowDebug=True, tempDir=restored))
 
     # Opening and closing the window again changes nothing
     activate('preferences1')
     expect(app.ui.preferencesShowNotificationsCheck.get_active(), False)
     expect(app.ui.preferencesCustomizeTempDirEntry.get_text(), restored)
     click('preferencesCloseButton')
-    expect(config.PrefsConf().getPreferences(), prefs)
+    expect(config.PrefsConf().getOptions(), prefs)
 
     activate('preferences1')
     app.ui.preferencesAlwaysShowDebugCheck.set_active(False)
@@ -521,7 +514,7 @@ def preferences():
     app.ui.preferencesCustomizeTempDirCheck.set_active(False)
     expect(app.ui.preferencesCustomizeTempDirEntry.is_sensitive(), False)
     click('preferencesCloseButton')
-    expect(config.PrefsConf().get('Preferences', 'TempDir'), '')
+    expect(config.PrefsConf().getOptions().tempDir, '')
 
 
 def logText():
@@ -627,7 +620,7 @@ def run():
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)
-        config.PrefsConf().set('Preferences', 'ShowNotifications', 1)
+        config.PrefsConf().update(showNotifications=True)
         quitDuringBackup()
     except BaseException:
         traceback.print_exc()

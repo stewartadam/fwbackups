@@ -188,19 +188,13 @@ class BackupLogTests(unittest.TestCase):
         self.messages.append((record.levelname, record.getMessage()))
 
     def run_backup(self, paths, engine='tar.gz', keep=99, name='diagnostics'):
-        options = {
-            'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
-            'Destination': self.destination, 'DestinationType': 'local',
-            'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': engine, 'Excludes': 'one\ntwo',
-            'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': keep,
-            'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
-            'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '',
-            'Sparse': 0, 'SingleFilesystem': 0,
-        }
+        options = config.SetOptions(
+            destination=self.destination, engine=engine, excludes=['one', 'two'], oldToKeep=keep,
+            pkgListsToFile=False, singleFilesystem=False)
         set_path = os.path.join(self.work, '%s.conf' % name)
         if os.path.exists(set_path):
             os.remove(set_path)
-        config.BackupSetConf(set_path, create=True).save(paths, options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        config.BackupSetConf(set_path, create=True).save(paths, options, config.SetTimes(entry='0 0 * 1 0'))
         del self.messages[:]
         return backup.SetBackupOperation(set_path, logger=self.logger, trigger='manual').start()
 
@@ -219,8 +213,8 @@ class BackupLogTests(unittest.TestCase):
         self.assertIn('Old backups: 0 removed, 0 kept', info)
         self.assertIn('Backup took', info)
         self.assertIn('archive size', info)
-        self.assertIn('Set options: Engine=tar.gz, DestinationType=local', debug)
-        self.assertIn('Paths=1, Excludes=2', debug)
+        self.assertIn('Set options: engine=tar.gz, destinationType=local', debug)
+        self.assertIn('paths=1, excludes=2', debug)
         self.assertEqual(self.lines('ERROR'), [])
         # Privacy: none of the new lines may carry a path
         for line in self.lines('INFO') + [i for i in self.lines('DEBUG') if 'Set options' in i]:

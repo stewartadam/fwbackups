@@ -19,7 +19,7 @@ Tests that backups and restores in the Flatpak notice folders that the Flatpak
 doesn't share with the host. A folder stands in for such a mount here;
 test_flatpak.py uses the real ones.
 """
-import base64
+import dataclasses
 import os
 import shutil
 import tarfile
@@ -95,11 +95,11 @@ class HostFilesTests(unittest.TestCase):
         if os.path.exists(path):
             os.remove(path)
         conf = config.BackupSetConf(path, create=True)
-        conf.save(list(paths), {**conf.getOptions(), 'Engine': 'rsync', 'PkgListsToFile': 0, 'DiskInfoToFile': 0,
-                          'DestinationType': 'remote (ssh)', 'RemoteHost': '127.0.0.1', 'RemoteUsername': 'user',
-                          'RemotePort': test_ssh_folder.server.port,
-                          'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': remote, **changes},
-                  {'Custom': False, 'Entry': '0 0 * * *'})
+        conf.save(list(paths), dataclasses.replace(conf.getOptions(), engine='rsync', pkgListsToFile=False, diskInfoToFile=False,
+                          destinationType='remote (ssh)', remoteHost='127.0.0.1', remoteUsername='user',
+                          remotePort=test_ssh_folder.server.port,
+                          remotePassword='secret', remoteFolder=remote, **changes),
+                  config.SetTimes())
         operation = backup.SetBackupOperation(path)
         self.shown = []
         operation.onProgress = lambda progress: self.shown.append(progress.path)
@@ -108,8 +108,9 @@ class HostFilesTests(unittest.TestCase):
         return errors, os.path.join(remote, os.path.basename(operation.dest))
 
     def restore(self, source, destination):
-        settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), 'Source': source, 'Destination': destination,
-                                           'SourceType': 'local archive' if os.path.isfile(source) else 'local folder'})
+        settings = config.RestoreSettings(
+            source=source, destination=destination, sourceType=config.SourceType.LOCAL_ARCHIVE if os.path.isfile(source) else
+            config.SourceType.LOCAL_FOLDER)
         return self.run_(restore.RestoreOperation(settings))
 
     def run_(self, operation):
@@ -123,7 +124,7 @@ class HostFilesTests(unittest.TestCase):
     def test_hidden_folder_makes_the_backup_partial(self):
         for follow in [0, 1]:
             with self.subTest(followLinks=follow):
-                errors, folder = self.backUp(self.home, FollowLinks=follow)
+                errors, folder = self.backUp(self.home, followLinks=follow)
                 self.assertIn(self.hidden, errors)
                 self.assertEqual(tree(folder + self.home), ['docs', 'docs/a'])
 
@@ -142,10 +143,10 @@ class HostFilesTests(unittest.TestCase):
     def test_installed_apps_are_left_out(self):
         apps = self.hideApps()
         os.symlink(self.home, os.path.join(self.work, 'link'))
-        for home, changes in [(self.home, {}), (self.home, {'FollowLinks': 1}), (self.work + '/link', {'FollowLinks': 1})]:
+        for home, changes in [(self.home, {}), (self.home, {'followLinks': True}), (self.work + '/link', {'followLinks': True})]:
             with self.subTest(home=home, **changes), mock.patch.dict(os.environ, HOME=home):
                 # The other hidden folder is still an error if it isn't excluded
-                errors, folder = self.backUp(self.home, Excludes=self.hidden, **changes)
+                errors, folder = self.backUp(self.home, excludes=[self.hidden], **changes)
                 self.assertEqual(errors, '')
                 self.assertEqual(tree(folder + self.home), ['.local', '.local/share', 'docs', 'docs/a'])
                 self.assertEqual(len([message for message in self.messages if apps in message]), 1, self.messages)
@@ -162,7 +163,7 @@ class HostFilesTests(unittest.TestCase):
         self.assertIn(apps, self.backUp(apps)[0])
         link = os.path.join(self.work, 'link')
         os.symlink(apps, link)
-        self.assertIn(link, self.backUp(link, FollowLinks=1)[0])
+        self.assertIn(link, self.backUp(link, followLinks=True)[0])
 
     def test_hidden_folder_of_the_set(self):
         # What can be accessed inside of it is still backed up
@@ -171,8 +172,8 @@ class HostFilesTests(unittest.TestCase):
         self.assertEqual(tree(folder + self.shared), ['b'])
 
     def test_hidden_folder_that_is_not_backed_up_does_not_matter(self):
-        self.assertEqual(self.backUp(self.home, Excludes=self.hidden)[0], '')
-        self.assertEqual(self.backUp(self.home, Recursive=0)[0], '')
+        self.assertEqual(self.backUp(self.home, excludes=[self.hidden])[0], '')
+        self.assertEqual(self.backUp(self.home, recursive=False)[0], '')
         self.assertEqual(self.backUp(os.path.join(self.home, 'docs'), self.shared)[0], '')
 
     def test_folder_that_the_host_lacks_does_not_matter(self):
@@ -189,26 +190,26 @@ class HostFilesTests(unittest.TestCase):
         self.assertEqual({path for path in self.shown if path},
                          {self.etc, *(self.etc + '/' + name for name in ('fstab', 'sub', 'sub/real'))})
         # The patterns are for the paths on the host
-        folder = self.backUp(self.etc, Excludes=self.etc + '/sub')[1]
+        folder = self.backUp(self.etc, excludes=[self.etc + '/sub'])[1]
         self.assertEqual(tree(folder + self.etc), ['fstab'])
 
     def test_followed_link_to_a_hidden_folder(self):
         os.symlink(self.etc + '/fstab', os.path.join(self.home, 'docs', 'link'))
         docs = os.path.join(self.home, 'docs')
-        self.assertIn('docs/link', self.backUp(docs, FollowLinks=1)[0])
+        self.assertIn('docs/link', self.backUp(docs, followLinks=True)[0])
         self.assertEqual(self.backUp(docs)[0], '')
 
     def test_archive_without_subfolders(self):
         # fwbackups lists the files, tar only gets their names
         operation = backup.BackupOperation()
-        operation.options = {'Recursive': False, 'FollowLinks': False}
+        operation.options = config.SetOptions(recursive=False, followLinks=False, engine='rsync')
         self.assertEqual(operation.pathsToArchive([self.etc]), [self.etc, self.etc + '/fstab'])
-        operation.options.update(Engine='tar')
+        operation.options = dataclasses.replace(operation.options, engine='tar')
         operation.logger = mock.Mock()
         self.assertFalse(operation.checkPaths([self.hidden]))
         self.assertTrue(operation.checkPaths([self.etc]))
         # With subfolders, only tar on the host looks inside
-        operation.options.update(Recursive=True)
+        operation.options = dataclasses.replace(operation.options, recursive=True)
         self.assertTrue(operation.checkPaths([self.hidden]))
 
     def test_restore_to_a_hidden_folder_fails(self):

@@ -23,7 +23,7 @@ Needs rsync, to compare exclusions with a local backup. The SSH server runs
 inside the test, on a free local port. Everything is written to a temporary
 folder.
 """
-import base64
+import dataclasses
 import itertools
 import os
 import shutil
@@ -91,20 +91,15 @@ class SSHFolderTests(unittest.TestCase):
 
     def prepare(self, paths=None, **changes):
         """Returns the operation for a backup to the server"""
-        options = {
-            'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '', 'Destination': '',
-            'DestinationType': 'remote (ssh)', 'DiskInfoToFile': 0, 'Enabled': 1, 'Engine': 'rsync',
-            'Excludes': '', 'FollowLinks': 0, 'Incremental': 0, 'Nice': 0, 'OldToKeep': 0,
-            'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
-            'RemotePassword': base64.b64encode(b'secret').decode('ascii'),
-            'RemotePort': server.port, 'RemoteUsername': 'user', 'Sparse': 0,
-            'SingleFilesystem': 0}
-        options.update(changes)
+        options = config.SetOptions(
+            destination='', destinationType='remote (ssh)', engine='rsync', oldToKeep=0, pkgListsToFile=False,
+            remoteFolder=self.remote, remoteHost='127.0.0.1', remotePassword='secret', remotePort=server.port,
+            remoteUsername='user', singleFilesystem=False)
         path = os.path.join(constants.SETLOC, 'docs.conf')
         if os.path.exists(path):
             os.remove(path)
         config.BackupSetConf(path, create=True).save(
-            paths or [self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+            paths or [self.source], dataclasses.replace(options, **changes), config.SetTimes(entry='0 0 * 1 0'))
         return backup.SetBackupOperation(path)
 
     def backup(self, paths=None, expected=True, **changes):
@@ -133,14 +128,13 @@ class SSHFolderTests(unittest.TestCase):
                 old = os.path.join(self.remote, 'Backup-docs-2001-01-01_00-00')
                 os.makedirs(old)
                 with mock.patch.object(sftp, 'connect', wraps=sftp.connect) as connect:
-                    self.backup(Engine=engine)
+                    self.backup(engine=engine)
                 self.assertFalse(os.path.exists(old))
                 connect.assert_called_once()
 
     def test_when_to_connect_again(self):
-        place = destination.RemoteDestination({
-            'RemoteHost': '127.0.0.1', 'RemoteUsername': 'user', 'RemotePassword': 'secret',
-            'RemotePort': server.port}, self.remote)
+        place = destination.RemoteDestination(config.BackupOptions(
+            remoteHost='127.0.0.1', remoteUsername='user', remotePassword='secret', remotePort=server.port), self.remote)
         self.addCleanup(place.close)
 
         def connected():
@@ -171,7 +165,7 @@ class SSHFolderTests(unittest.TestCase):
         lists = backup.LISTS_FOLDER
         for recursive in [1, 0]:
             with self.subTest(recursive=recursive):
-                folder = self.backup(PkgListsToFile=1, DiskInfoToFile=1, BackupHidden=0, Recursive=recursive)
+                folder = self.backup(pkgListsToFile=True, diskInfoToFile=True, backupHidden=False, recursive=recursive)
                 self.assertCountEqual(os.listdir(folder), [lists, self.source.split(os.sep)[1]])
                 self.assertIn('Disk Information (lsblk).txt', os.listdir(os.path.join(folder, lists)))
                 self.assertTrue([name for name in os.listdir(os.path.join(folder, lists)) if name.endswith('Package list.txt')])
@@ -184,7 +178,7 @@ class SSHFolderTests(unittest.TestCase):
                 mock.patch.object(backup.fwbackups, 'execute', return_value=(1, None, None)) as execute, \
                 mock.patch.object(backup.hostfiles, 'readableOnHost', return_value=[True]), \
                 mock.patch.object(backup.BackupOperation, 'runBackupCommand') as run:
-            self.backup(Engine='tar.gz', expected=False)
+            self.backup(engine='tar.gz', expected=False)
         run.assert_not_called()
         staged = execute.call_args.args[0][-1]
         self.assertIn(('ERROR', "The temporary folder `%s' can't be used, because it is only visible inside the Flatpak. "
@@ -196,7 +190,7 @@ class SSHFolderTests(unittest.TestCase):
         """Returns where archives are built if Python's own choice is /tmp"""
         operation = backup.BackupOperation()
         with mock.patch.dict(os.environ, environment), mock.patch.object(tempfile, 'tempdir', '/tmp'), \
-                mock.patch.object(config, 'readPreferences', return_value=({'TempDir': tempDir}, None)):
+                mock.patch.object(config, 'readPreferences', return_value=(config.Preferences(tempDir=tempDir), None)):
             for name in {'TMPDIR', 'TEMP', 'TMP'} - set(environment):
                 os.environ.pop(name, None)
             return operation.getStagingFolder()
@@ -237,7 +231,7 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
                     mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
                     mock.patch.object(sftp, '_upload', recordingUpload):
-                archive = self.backup(Engine=engine)
+                archive = self.backup(engine=engine)
                 self.assertEqual(staged.pop(), (own, 0o600))
                 self.assertEqual(os.listdir(own), [])
                 self.assertEqual(stat.S_IMODE(os.stat(own).st_mode), 0o700)
@@ -274,7 +268,7 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
                     mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
                     self.smallFolder('/tmp'):
-                archive = self.backup(Engine=engine)
+                archive = self.backup(engine=engine)
                 self.assertTrue(os.path.basename(archive).startswith('Backup-docs-'), archive)
                 with tarfile.open(archive) as fh:
                     self.assertEqual(fh.extractfile(path.lstrip('/')).read(), content)
@@ -285,7 +279,7 @@ class SSHFolderTests(unittest.TestCase):
         os.mkdir(staging)
         for engine in ['tar', 'tar.gz', 'tar.bz2']:
             with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging), self.smallFolder(staging):
-                archive = self.backup(Engine=engine, expected=False)
+                archive = self.backup(engine=engine, expected=False)
                 self.assertIn('File too large', ''.join(message for level, message in self.messages if level == 'ERROR'))
                 # Saved, but never as a complete backup
                 self.assertTrue(os.path.basename(archive).startswith('Partial-Backup-docs-'), archive)
@@ -309,7 +303,7 @@ class SSHFolderTests(unittest.TestCase):
         for engine, mode in [('rsync', 0o700), ('tar', 0o600)]:
             with self.subTest(engine=engine), mock.patch.object(sftp, '_upload', recordingUpload):
                 seen.clear()
-                folder = self.backup(Engine=engine)
+                folder = self.backup(engine=engine)
                 self.assertEqual(set(seen), {mode})
                 self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), mode)
                 self.assertEqual([message for level, message in self.messages if level in ('WARNING', 'ERROR')], [])
@@ -320,17 +314,16 @@ class SSHFolderTests(unittest.TestCase):
         uploading, finish = threading.Event(), threading.Event()
         path = os.path.join(self.work, 'other-file')
         write(path)
-        options = {'Engine': 'tar.gz', 'DestinationType': 'remote (ssh)', 'RemoteFolder': self.remote, 'RemoteHost': '127.0.0.1',
-                   'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemotePort': server.port,
-                   'RemoteUsername': 'user', 'PkgListsToFile': 0, 'DiskInfoToFile': 1, 'SingleFilesystem': 0}
+        options = {'engine': 'tar.gz', 'destinationType': 'remote (ssh)', 'remoteFolder': self.remote, 'remoteHost': '127.0.0.1',
+                   'remotePassword': 'secret', 'remotePort': server.port, 'remoteUsername': 'user', 'pkgListsToFile': False, 'diskInfoToFile': True, 'singleFilesystem': False}
         if kind == 'one-time':
-            settings = config.OneTimeSettings([path], {**config._BACKUP_OPTIONS, **options})
+            settings = config.OneTimeSettings([path], config.BackupOptions(**options))
             operation = backup.OneTimeBackupOperation(settings)
         else:
             setPath = os.path.join(constants.SETLOC, 'other.conf')
             conf = config.BackupSetConf(setPath, create=True)
             self.addCleanup(os.remove, setPath)
-            conf.save([path], {**conf.getOptions(), **options}, {'Custom': False, 'Entry': '0 0 * * *'})
+            conf.save([path], dataclasses.replace(conf.getOptions(), **options), config.SetTimes())
             operation = backup.SetBackupOperation(setPath)
         createPrivateRemote = operation.createPrivateRemote
 
@@ -368,10 +361,10 @@ class SSHFolderTests(unittest.TestCase):
                 finish = self.startOther(kind, staging)
                 try:
                     for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2']:
-                        for place in [{}, {'DestinationType': 'local', 'Destination': local}]:
+                        for place in [{}, {'destinationType': 'local', 'destination': local}]:
                             source = os.path.join(link, 'docs') if place else self.source
                             with self.subTest(other=kind, engine=engine, **place):
-                                result = self.backup(paths=[source], Engine=engine, DiskInfoToFile=1, **place)
+                                result = self.backup(paths=[source], engine=engine, diskInfoToFile=True, **place)
                                 if place:
                                     result = os.path.join(local, os.path.basename(result))
                                 if engine != 'rsync':
@@ -390,10 +383,10 @@ class SSHFolderTests(unittest.TestCase):
         staging = os.path.join(self.source, 'a\\b')
         write(os.path.join(staging, backup.OWN_TEMP_NAME, 'file'))
         with mock.patch.object(tempfile, 'tempdir', staging):
-            for place in [{}, {'DestinationType': 'local', 'Destination': os.path.join(self.work, 'local')}]:
+            for place in [{}, {'destinationType': 'local', 'destination': os.path.join(self.work, 'local')}]:
                 result = self.backup(**place)
                 if place:
-                    result = os.path.join(place['Destination'], os.path.basename(result))
+                    result = os.path.join(place['destination'], os.path.basename(result))
                 self.assertEqual(os.listdir(result + staging), [])
 
     def test_temporary_folder_of_another_user_is_refused(self):
@@ -402,11 +395,11 @@ class SSHFolderTests(unittest.TestCase):
         os.mkdir(staging)
         os.symlink(self.source, own)
         with mock.patch.object(tempfile, 'tempdir', staging):
-            self.backup(Engine='tar', expected=False)
+            self.backup(engine='tar', expected=False)
             os.remove(own)
             os.mkdir(own)
             with mock.patch.object(backup, 'isOwnFolder', return_value=False):
-                self.backup(Engine='tar', expected=False)
+                self.backup(engine='tar', expected=False)
         self.assertIn("The temporary folder `%s' can't be used" % staging, ''.join(message for level, message in self.messages if level == 'ERROR'))
         self.assertEqual(os.listdir(own), [])
         self.assertEqual(os.listdir(self.remote), [])
@@ -417,7 +410,7 @@ class SSHFolderTests(unittest.TestCase):
         local = os.path.join(self.work, 'local')
         os.mkdir(local)
         write(os.path.join(self.source, name))
-        options = {'DestinationType': 'local', 'Destination': local, 'Incremental': 1}
+        options = {'destinationType': 'local', 'destination': local, 'incremental': True}
         folder = os.path.join(local, os.path.basename(self.backup(**options)))
         self.assertIn(name, self.uploaded(folder))
         with mock.patch.object(tempfile, 'tempdir', os.path.join(self.source, 'tmp')):
@@ -430,7 +423,7 @@ class SSHFolderTests(unittest.TestCase):
         os.mkdir(staging)
         for engine in ['tar', 'tar.gz', 'tar.bz2']:
             with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging):
-                archive = self.backup(Engine=engine)
+                archive = self.backup(engine=engine)
                 with tarfile.open(archive) as fh:
                     names = [name for name in fh.getnames() if 'tmp [1]*' in name]
                 self.assertEqual(names, [os.path.join(self.source, 'tmp [1]*').lstrip('/')])
@@ -438,13 +431,13 @@ class SSHFolderTests(unittest.TestCase):
     @needsHostFolder('/')
     def test_backup_of_the_root_folder_is_private(self):
         # Only / itself. The backup folder stands for it, but isn't as public.
-        folder = self.backup(paths=['/'], Excludes='/?*')
+        folder = self.backup(paths=['/'], excludes=['/?*'])
         self.assertEqual(stat.S_IMODE(os.stat(folder).st_mode), 0o700)
 
     def test_archive_on_a_server_without_permissions_is_only_a_warning(self):
         self.addCleanup(setattr, ssh_server.FileServer, 'refused', ())
         ssh_server.FileServer.refused = ('permissions',)
-        archive = self.backup(Engine='tar')
+        archive = self.backup(engine='tar')
         self.assertGreater(os.path.getsize(archive), 0)
         warnings = [message for level, message in self.messages if level == 'WARNING']
         self.assertEqual(len(warnings), 1)
@@ -476,14 +469,14 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 with open(known, 'w') as fh:
                     fh.write(server.knownHost(asyncssh.generate_private_key('ssh-ed25519')) + '\n')
-                self.backup(expected=False, Engine=engine)
+                self.backup(expected=False, engine=engine)
                 self.assertEqual(os.listdir(self.remote), [])
                 errors = [message for level, message in self.messages if level == 'ERROR']
                 self.assertTrue(any('known_hosts' in message for message in errors), errors)
                 # The right key
                 with open(known, 'w') as fh:
                     fh.write(server.knownHost() + '\n')
-                self.backup(Engine=engine)
+                self.backup(engine=engine)
                 self.assertEqual(len(os.listdir(self.remote)), 1)
                 shutil.rmtree(self.remote)
                 os.mkdir(self.remote)
@@ -497,7 +490,7 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 for name in [*full, partial, 'Incomplete-Backup-docs-2020-01-05_10-00', *others]:
                     write(os.path.join(self.remote, name, 'file'))
-                new = self.backup(Engine=engine, OldToKeep=2)
+                new = self.backup(engine=engine, oldToKeep=2)
                 self.assertCountEqual(os.listdir(self.remote), [os.path.basename(new), *full[1:], *others])
                 shutil.rmtree(self.remote)
                 os.mkdir(self.remote)
@@ -509,7 +502,7 @@ class SSHFolderTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 for name in full:
                     os.mkdir(os.path.join(self.remote, name))
-                new = self.backup([self.source, os.path.join(self.work, 'missing')], expected=False, Engine=engine, OldToKeep=1)
+                new = self.backup([self.source, os.path.join(self.work, 'missing')], expected=False, engine=engine, oldToKeep=1)
                 self.assertTrue(os.path.basename(new).startswith('Partial-Backup-docs-'), new)
                 self.assertCountEqual(os.listdir(self.remote), [os.path.basename(new), *full])
                 shutil.rmtree(self.remote)
@@ -519,16 +512,16 @@ class SSHFolderTests(unittest.TestCase):
         paths = [self.source, os.path.join(self.source, 'c.txt')]
         first, second = (BackupStatus.BACKING_UP, 1, 2), (BackupStatus.BACKING_UP, 2, 2)
         for changes, steps in [
-                ({'Engine': 'rsync'}, [first, second]),
-                ({'Engine': 'tar'}, [first, second, (BackupStatus.SENDING_TO_REMOTE, 2, 2)]),
-                ({'Engine': 'tar.gz'}, [(BackupStatus.BACKING_UP, 1, 1), (BackupStatus.SENDING_TO_REMOTE, 1, 1)]),
-                ({'Engine': 'rsync', 'DestinationType': 'local', 'Destination': self.remote, 'CommandBefore': 'true'}, [first, second])]:
+                ({'engine': 'rsync'}, [first, second]),
+                ({'engine': 'tar'}, [first, second, (BackupStatus.SENDING_TO_REMOTE, 2, 2)]),
+                ({'engine': 'tar.gz'}, [(BackupStatus.BACKING_UP, 1, 1), (BackupStatus.SENDING_TO_REMOTE, 1, 1)]),
+                ({'engine': 'rsync', 'destinationType': 'local', 'destination': self.remote, 'commandBefore': 'true'}, [first, second])]:
             with self.subTest(changes=changes):
                 operation = self.prepare(paths, **changes)
                 events = []
                 operation.onProgress = lambda progress, events=events: events.append(progress)
                 self.assertTrue(operation.start())
-                before = [(BackupStatus.EXECING_USER_COMMAND, 0, 0)] if 'CommandBefore' in changes else []
+                before = [(BackupStatus.EXECING_USER_COMMAND, 0, 0)] if 'commandBefore' in changes else []
                 changed = [(progress.status, progress.current, progress.total) for progress in events]
                 changed = [step for step, _group in itertools.groupby(changed)]  # not each file
                 self.assertEqual(changed, [*before, (BackupStatus.CLEANING_OLD, 0, 0), (BackupStatus.INITIALIZING, 0, 0), *steps])
@@ -536,7 +529,7 @@ class SSHFolderTests(unittest.TestCase):
     def test_current_file_is_reported(self):
         """Also if the path is a file, but not for the package lists"""
         paths = [self.source, os.path.join(self.source, 'c.txt')]
-        operation = self.prepare(paths, PkgListsToFile=1, Excludes='*.png')
+        operation = self.prepare(paths, pkgListsToFile=True, excludes=['*.png'])
         events = []
         operation.onProgress = events.append
         self.assertTrue(operation.start())
@@ -549,7 +542,7 @@ class SSHFolderTests(unittest.TestCase):
         upload = sftp._upload
         for engine in ['rsync', 'tar']:
             with self.subTest(engine=engine):
-                operation = self.prepare(Engine=engine)
+                operation = self.prepare(engine=engine)
                 incomplete = []
 
                 def cancelDuring(*args, operation=operation, incomplete=incomplete):
@@ -569,24 +562,23 @@ class SSHFolderTests(unittest.TestCase):
         self.assertIn(('INFO', 'Left out 1 sockets, pipes, devices or broken links. The first one: %s' % pipe), self.messages)
         self.assertIn(('DEBUG', "Left out `%s', because it is not a file or folder" % pipe), self.messages)
         # The pipe is found twice, because `link' is followed to `sub'
-        self.backup(FollowLinks=1)
+        self.backup(followLinks=True)
         self.assertTrue([text for level, text in self.messages if text.startswith('Left out 3 ')], self.messages)
 
     def test_hidden_files_are_left_out(self):
-        self.assertEqual(self.uploaded(self.backup(BackupHidden=0)), [
+        self.assertEqual(self.uploaded(self.backup(backupHidden=False)), [
             'a.png', 'c.txt', 'link', 'sub', 'sub/a.png', 'sub/d.txt', 'sub/deep', 'sub/deep/e.txt'])
 
     def test_hidden_path_of_the_set_is_kept(self):
-        folder = self.backup(paths=[os.path.join(self.source, '.config')], BackupHidden=0)
+        folder = self.backup(paths=[os.path.join(self.source, '.config')], backupHidden=False)
         self.assertEqual(self.uploaded(folder), ['.config', '.config/app'])
 
     def test_subfolders_are_left_out(self):
-        self.assertEqual(self.uploaded(self.backup(Recursive=0)), ['.hidden', 'a.png', 'c.txt', 'link'])
+        self.assertEqual(self.uploaded(self.backup(recursive=False)), ['.hidden', 'a.png', 'c.txt', 'link'])
 
     def test_exclusions_of_the_set(self):
         # The wildcard in the folder part used to raise a TypeError
-        folder = self.backup(Excludes='\n%s/*/deep\n  \n*.png\n' % os.path.dirname(self.source) +
-                             '%s/*/d.txt\n' % self.source)
+        folder = self.backup(excludes=['', '%s/*/deep' % os.path.dirname(self.source), '  ', '*.png', '%s/*/d.txt' % self.source, ''])
         self.assertEqual(self.uploaded(folder), [
             '.config', '.config/app', '.hidden', 'c.txt', 'link', 'sub', 'sub/.f', 'sub/deep', 'sub/deep/e.txt'])
 
@@ -627,7 +619,7 @@ class SSHFolderTests(unittest.TestCase):
         contents = ['other/folder', 'other/folder/file']
         for option in [0, 1]:
             with self.subTest(option=option):
-                folder = self.backup(FollowLinks=1, SingleFilesystem=option)
+                folder = self.backup(followLinks=True, singleFilesystem=option)
                 local = os.path.join(self.work, 'local-%i' % option)
                 os.mkdir(local)
                 self.rsync('-rptRL', *(['-x'] if option else []), self.source, local)
@@ -636,7 +628,7 @@ class SSHFolderTests(unittest.TestCase):
                 self.assertTrue(os.path.isdir(folder + self.source + '/other'))
                 self.assertTrue(os.path.isfile(folder + self.source + '/otherfile'))
         # A path of the set may itself be on another filesystem
-        folder = self.backup(paths=[other], SingleFilesystem=1)
+        folder = self.backup(paths=[other], singleFilesystem=True)
         self.assertEqual(tree(folder + other), ['folder', 'folder/file'])
 
     def test_permissions_and_dates_are_kept(self):

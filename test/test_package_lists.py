@@ -20,6 +20,7 @@ managers and flatpak-spawn; test_flatpak.py does the same in a real Flatpak.
 
 Needs tar.
 """
+import dataclasses
 import glob
 import os
 import shutil
@@ -142,8 +143,8 @@ class PackageListTests(unittest.TestCase):
         setPath = os.path.join(constants.SETLOC, 'lists.conf')
         conf = config.BackupSetConf(setPath, create=True)
         self.addCleanup(os.remove, setPath)
-        conf.save([source], {**conf.getOptions(), 'Destination': destination, 'Engine': 'tar', 'PkgListsToFile': 1},
-                  {'Custom': False, 'Entry': '0 0 * * *'})
+        conf.save([source], dataclasses.replace(conf.getOptions(), destination=destination, engine='tar', pkgListsToFile=True),
+                  config.SetTimes())
         with mock.patch.dict(os.environ, PATH=self.host + os.pathsep + os.environ['PATH']):
             operation = backup.SetBackupOperation(setPath)
             self.assertTrue(operation.start())
@@ -170,9 +171,9 @@ class PackageListTests(unittest.TestCase):
                 with self.subTest(engine=engine, incremental=incremental, recursive=recursive):
                     destination = tempfile.mkdtemp(dir=self.scratch)
                     conf = config.BackupSetConf(setPath, create=True)
-                    conf.save([source], {**conf.getOptions(), 'Destination': destination, 'Engine': engine, 'Recursive': recursive,
-                                         'Incremental': incremental, 'BackupHidden': 0, 'PkgListsToFile': 1, 'DiskInfoToFile': 1},
-                              {'Custom': False, 'Entry': '0 0 * * *'})
+                    conf.save([source], dataclasses.replace(conf.getOptions(), destination=destination, engine=engine, recursive=recursive,
+                                         incremental=incremental, backupHidden=False, pkgListsToFile=True, diskInfoToFile=True),
+                              config.SetTimes())
                     for _attempt in range(1 + incremental):
                         with mock.patch.dict(os.environ, PATH=self.host + os.pathsep + os.environ['PATH']), \
                                 mock.patch.object(tempfile, 'tempdir', temporary):

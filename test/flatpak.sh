@@ -37,9 +37,9 @@ assert constants.IS_FLATPAK
 config._setupConf()
 conf = config.BackupSetConf(os.path.join(constants.SETLOC, "my 'docs'.conf"), create=True)
 home = os.environ['HOME']
-conf.save([home + '/documents'], {**conf.getOptions(), 'Destination': home + '/backups', 'PkgListsToFile': 0, 'DiskInfoToFile': 1},
-          {'Custom': False, 'Entry': '0 0 * * *'})
-print(scheduling._cron_line(conf.getSetName(), conf.get('Times', 'Entry')).command)
+conf.save([home + '/documents'], config.SetOptions(destination=home + '/backups', pkgListsToFile=False, diskInfoToFile=True),
+          config.SetTimes())
+print(scheduling._cron_line(conf.getSetName(), conf.getTimes().entry).command)
 PYTHON
 )
 echo "$command"
@@ -96,7 +96,6 @@ mkdir "$work/server"
 # Usage: backUpToServer name engine path...
 backUpToServer() {
     command=$(sandboxPython - "$@" <<'PYTHON'
-import base64
 import os
 import sys
 
@@ -109,11 +108,11 @@ with open(home + '/port') as fh:
     port = int(fh.read())
 conf = config.BackupSetConf(os.path.join(constants.SETLOC, name + '.conf'), create=True)
 conf.save(paths,
-          {**conf.getOptions(), 'Engine': engine, 'PkgListsToFile': 0, 'BackupHidden': 1, 'DestinationType': 'remote (ssh)',
-           'RemoteHost': '127.0.0.1', 'RemotePort': port, 'RemoteUsername': 'user', 'Excludes': home + '/server',
-           'RemotePassword': base64.b64encode(b'secret').decode('ascii'), 'RemoteFolder': home + '/server'},
-          {'Custom': False, 'Entry': '0 0 * * *'})
-print(scheduling._cron_line(conf.getSetName(), conf.get('Times', 'Entry')).command)
+          config.SetOptions(engine=engine, pkgListsToFile=False, destinationType='remote (ssh)', remoteHost='127.0.0.1',
+                            remotePort=port, remoteUsername='user', remotePassword='secret', remoteFolder=home + '/server',
+                            excludes=[home + '/server']),
+          config.SetTimes())
+print(scheduling._cron_line(conf.getSetName(), conf.getTimes().entry).command)
 PYTHON
     )
     env -i HOME="$work" PATH=/usr/bin:/bin FLATPAK_USER_DIR="${FLATPAK_USER_DIR:-$HOME/.local/share/flatpak}" sh -c "$command"

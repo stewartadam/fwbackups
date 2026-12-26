@@ -20,6 +20,7 @@ Tests that a backup without subfolders has the files directly in each folder.
 Needs tar and rsync, but no network and no SSH server. Everything is written to
 a temporary folder.
 """
+import dataclasses
 import os
 import shutil
 import tarfile
@@ -61,14 +62,11 @@ class SubfolderTests(unittest.TestCase):
 
     def backUpAgain(self, engine, paths=None, **options):
         """Like backUp(), but keeps the earlier backups"""
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
-                   'Destination': self.destination, 'DestinationType': 'local', 'DiskInfoToFile': 0,
-                   'Enabled': 1, 'Engine': engine, 'Excludes': '', 'FollowLinks': 0,
-                   'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
-                   'Recursive': 0, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
-                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0, **options}
+        options = dataclasses.replace(config.SetOptions(
+            destination=self.destination, engine=engine, oldToKeep=0, pkgListsToFile=False, recursive=False,
+            singleFilesystem=False), **options)
         path = os.path.join(constants.SETLOC, 'docs.conf')
-        config.BackupSetConf(path, create=True).save(paths or [self.source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        config.BackupSetConf(path, create=True).save(paths or [self.source], options, config.SetTimes(entry='0 0 * 1 0'))
         self.assertTrue(backup.SetBackupOperation(path).start())
         [name] = os.listdir(self.destination)
         self.assertTrue(name.startswith('Backup-docs-'), name)
@@ -90,12 +88,12 @@ class SubfolderTests(unittest.TestCase):
     def test_files_directly_in_folder(self):
         create(self.source, 'a.txt', '.hidden', 'sub/b.txt', 'sub/deep/c.txt', '.config/d')
         self.check({'a.txt', '.hidden'})
-        self.check({'a.txt'}, BackupHidden=0)
-        self.check({'.hidden'}, Excludes='*.txt')
+        self.check({'a.txt'}, backupHidden=False)
+        self.check({'.hidden'}, excludes=['*.txt'])
 
     def test_with_subfolders(self):
         create(self.source, 'a.txt', 'sub/b.txt')
-        self.check({'a.txt', 'sub', 'sub/b.txt'}, Recursive=1)
+        self.check({'a.txt', 'sub', 'sub/b.txt'}, recursive=True)
 
     def test_several_paths(self):
         """Files and folders inside another chosen folder can be chosen too"""
@@ -133,7 +131,7 @@ class SubfolderTests(unittest.TestCase):
         os.symlink('a.txt', os.path.join(self.source, 'file link'))
         os.symlink('sub', os.path.join(self.source, 'folder link'))
         self.check({'a.txt', 'file link', 'folder link'})
-        self.check({'a.txt', 'file link'}, FollowLinks=1)
+        self.check({'a.txt', 'file link'}, followLinks=True)
 
     def test_many_files(self):
         """More files than fit on a command line"""
@@ -144,7 +142,7 @@ class SubfolderTests(unittest.TestCase):
     def test_incremental(self):
         """Files that were deleted disappear from an incremental backup"""
         create(self.source, 'a.txt', 'b.txt', 'sub/c.txt')
-        self.assertEqual(self.backUp('rsync', Incremental=1), {'a.txt', 'b.txt'})
+        self.assertEqual(self.backUp('rsync', incremental=True), {'a.txt', 'b.txt'})
         os.remove(os.path.join(self.source, 'b.txt'))
         create(self.source, 'new.txt')
-        self.assertEqual(self.backUpAgain('rsync', Incremental=1), {'a.txt', 'new.txt'})
+        self.assertEqual(self.backUpAgain('rsync', incremental=True), {'a.txt', 'new.txt'})

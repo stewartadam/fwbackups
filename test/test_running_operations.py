@@ -193,8 +193,8 @@ class OperationTestCase:
         self.assertFinished()
 
     def test_no_notifications(self):
-        config.PrefsConf().set('Preferences', 'ShowNotifications', 0)
-        self.addCleanup(config.PrefsConf().set, 'Preferences', 'ShowNotifications', 1)
+        config.PrefsConf().update(showNotifications=False)
+        self.addCleanup(lambda: config.PrefsConf().update(showNotifications=True))
         self.runOperation()
         self.assertEqual(self.notifications(), [])
 

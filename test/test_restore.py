@@ -84,9 +84,7 @@ class RestoreTestCase(unittest.TestCase):
 
     def restore(self, sourceType, source):
         """Runs a restore and returns whether it says that it succeeded"""
-        settings = config.RestoreSettings({
-            'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
-            'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
+        settings = config.RestoreSettings(sourceType=sourceType, source=source, destination=self.destination)
         operation = restore.RestoreOperation(settings)
         operation.onProgress = lambda progress: self.paths.append(progress.path)
         return operation.start()
@@ -103,7 +101,7 @@ class FolderTests(RestoreTestCase):
         # Whatever has the name of a link is replaced, but not what that links to
         write(self.restored('to-file'), 'old')
         os.symlink('../elsewhere', self.restored('broken'))
-        for sourceType in ['set', 'local folder']:
+        for sourceType in [config.SourceType.SET, config.SourceType.LOCAL_FOLDER]:
             with self.subTest(sourceType):
                 self.assertTrue(self.restore(sourceType, self.source), self.errors)
                 self.assertEqual({name: os.readlink(self.restored(name)) for name in links}, links)
@@ -119,7 +117,7 @@ class FolderTests(RestoreTestCase):
         for name in ['file', 'broken', 'folder/victim', 'folder/new']:
             write(os.path.join(self.source, name))
         links = {'file': outside + '/victim', 'broken': outside + '/missing', 'folder': outside}
-        for sourceType in ['set', 'local folder']:
+        for sourceType in [config.SourceType.SET, config.SourceType.LOCAL_FOLDER]:
             with self.subTest(sourceType):
                 shutil.rmtree(self.destination)
                 os.mkdir(self.destination)
@@ -146,7 +144,7 @@ class FolderTests(RestoreTestCase):
         os.mkdir(os.path.join(self.source, 'photos'))
         for name in ['photo', 'added']:
             write(os.path.join(self.source, 'photos', name))
-        self.assertTrue(self.restore('local folder', self.source), self.errors)
+        self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source), self.errors)
         self.assertFalse(os.path.islink(self.restored('photos')))
         self.assertEqual({name: read(self.restored('photos', name)) for name in os.listdir(self.restored('photos'))},
                          {'photo': 'new', 'added': 'new'})
@@ -170,7 +168,7 @@ class FolderTests(RestoreTestCase):
         os.chmod(self.source, 0o700)
         os.chmod(self.destination, 0o755)
         # The second restore finds read-only files and folders in its place
-        for sourceType in ['set', 'local folder']:
+        for sourceType in [config.SourceType.SET, config.SourceType.LOCAL_FOLDER]:
             with self.subTest(sourceType):
                 self.assertTrue(self.restore(sourceType, self.source), self.errors)
                 self.assertRestored(modes)
@@ -190,7 +188,7 @@ class FolderTests(RestoreTestCase):
             copy(fsrc, fdst)
 
         with mock.patch.object(filecopy, 'copyfileobj', recordAccess):
-            self.assertTrue(self.restore('local folder', self.source), self.errors)
+            self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source), self.errors)
             self.assertEqual(access, {'open/private/file': {0o600}, 'open/private/secret': {0o600},
                                       'open/private': {0o700}, 'open': {0o700}})
             self.assertRestored(modes)
@@ -198,7 +196,7 @@ class FolderTests(RestoreTestCase):
             access.clear()
             os.chmod(self.restored('open/private'), 0o755)
             os.chmod(self.restored('open/private/secret'), 0o644)
-            self.assertTrue(self.restore('local folder', self.source), self.errors)
+            self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source), self.errors)
             self.assertEqual(access, {'open/private/file': {0o644}, 'open/private/secret': {0o600},
                                       'open/private': {0o700}, 'open': {0o755}})
             self.assertRestored(modes)
@@ -213,28 +211,28 @@ class FolderTests(RestoreTestCase):
             copystat(src, dst)
 
         with mock.patch.object(filecopy, 'copystat', refuseFolders):
-            self.assertTrue(self.restore('local folder', self.source), self.errors)
+            self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source), self.errors)
         self.assertEqual(len(self.warnings), 1, self.warnings)
         self.assertIn('Could not restore the permissions or date of 2 files or folders', self.warnings[0])
 
     def testPermissionsAreRestoredIfDatesCannotBeSet(self):
         modes = self.makePrivateFolders()
         with mock.patch('os.utime', side_effect=PermissionError(1, 'Operation not permitted')):
-            self.assertFalse(self.restore('local folder', self.source))
+            self.assertFalse(self.restore(config.SourceType.LOCAL_FOLDER, self.source))
         for name, mode in modes.items():
             self.assertEqual((name, oct(stat.S_IMODE(os.stat(self.restored(name)).st_mode))), (name, oct(mode)))
 
     def testReportsTheCurrentFile(self):
         os.mkdir(os.path.join(self.source, 'folder'))
         write(os.path.join(self.source, 'folder', 'file'))
-        self.assertTrue(self.restore('local folder', self.source))
+        self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source))
         self.assertEqual(self.paths, [None, self.restored('folder'), self.restored('folder', 'file')])
 
     def testLogsWhatIsLeftOut(self):
         os.mkfifo(os.path.join(self.source, 'pipe'))
         write(os.path.join(self.source, 'file'))
         with mock.patch.object(fwlogger.getLogger(), 'info') as info:
-            self.assertTrue(self.restore('local folder', self.source))
+            self.assertTrue(self.restore(config.SourceType.LOCAL_FOLDER, self.source))
         self.assertEqual(os.listdir(self.destination), ['file'])
         info.assert_any_call('Left out 1 sockets, pipes, devices or broken links. The first one: %s/pipe' % self.source)
 
@@ -247,7 +245,7 @@ class FolderTests(RestoreTestCase):
         os.makedirs(self.restored('folder', blocked, blocked))
         for name in [blocked, 'a', 'z']:
             write(os.path.join(self.source, 'folder', name))
-        self.assertFalse(self.restore('local folder', self.source))
+        self.assertFalse(self.restore(config.SourceType.LOCAL_FOLDER, self.source))
         self.assertEqual(len(self.errors), 1, self.errors)
         self.assertIn(self.restored('link'), self.errors[0])
         self.assertIn(self.restored('folder', 'blocked-\ufffd'), self.errors[0])
@@ -285,7 +283,7 @@ class ArchiveTests(RestoreTestCase):
         with tarfile.open(self.archive, 'w:gz') as fh:
             self.addMember(fh, 'folder', type=tarfile.DIRTYPE, mode=0o755)
             self.addMember(fh, 'folder/file', b'new')
-        self.assertTrue(self.restore('local archive', self.archive))
+        self.assertTrue(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive))
         # Python may come back to the folders at the end, to set their dates
         self.assertEqual(self.paths[:3], [None, self.restored('folder'), self.restored('folder', 'file')])
 
@@ -297,7 +295,7 @@ class ArchiveTests(RestoreTestCase):
             self.addMember(fh, 'file', b'new', mode=0o2664)
             self.addMember(fh, 'hard', type=tarfile.LNKTYPE, linkname='file', mode=0o2664)
         # The second restore finds the links from the first in its place
-        for sourceType in ['set', 'local archive']:
+        for sourceType in [config.SourceType.SET, config.SourceType.LOCAL_ARCHIVE]:
             with self.subTest(sourceType):
                 self.assertTrue(self.restore(sourceType, self.archive), self.errors)
                 self.assertEqual({name: os.readlink(self.restored(name)) for name in links}, links)
@@ -322,7 +320,7 @@ class ArchiveTests(RestoreTestCase):
                 fh.add(os.path.join(self.source, name), name, recursive=False)
         for attempt in ['first', 'second']:
             with self.subTest(attempt):
-                self.assertTrue(self.restore('local archive', self.archive), self.errors)
+                self.assertTrue(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive), self.errors)
                 self.assertRestored(modes)
                 for name in ['open/secret', 'locked/file', 'last']:
                     self.assertEqual(read(self.restored(name)), 'new')
@@ -338,7 +336,7 @@ class ArchiveTests(RestoreTestCase):
         with tarfile.open(self.archive, 'w:gz') as fh:
             for name in ['hard', 'link']:
                 self.addMember(fh, name, b'new', mode=0o644)
-        self.assertTrue(self.restore('local archive', self.archive), self.errors)
+        self.assertTrue(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive), self.errors)
         self.assertEqual([read(self.restored(name)) for name in ['hard', 'link']], ['new', 'new'])
         self.assertEqual([read(outside), read(self.restored('other'))], ['old', 'old'])
 
@@ -348,7 +346,7 @@ class ArchiveTests(RestoreTestCase):
             self.addMember(fh, 'file', b'new', mode=0o644)
             self.addMember(fh, 'hard', type=tarfile.LNKTYPE, linkname='file', mode=0o644)
         with mock.patch('os.link', side_effect=PermissionError(1, 'Operation not permitted')):
-            self.assertTrue(self.restore('local archive', self.archive), self.errors)
+            self.assertTrue(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive), self.errors)
         self.assertEqual([read(self.restored(name)) for name in ['file', 'hard']], ['new', 'new'])
 
     def testNothingIsWrittenOutsideTheDestination(self):
@@ -367,7 +365,7 @@ class ArchiveTests(RestoreTestCase):
                 with tarfile.open(self.archive, 'w:gz') as fh:
                     for member in attributes:
                         self.addMember(fh, **member)
-                self.assertFalse(self.restore('local archive', self.archive))
+                self.assertFalse(self.restore(config.SourceType.LOCAL_ARCHIVE, self.archive))
                 self.assertEqual(read(outside), 'old')
 
 
@@ -375,9 +373,7 @@ class CancelTests(RestoreTestCase):
     def cancelAt(self, sourceType, source, call):
         """Runs a restore that is cancelled when it checks for that the given
         number of times. Returns the names that were restored"""
-        settings = config.RestoreSettings({
-            'SourceType': sourceType, 'Source': source, 'Destination': self.destination,
-            'RemoteHost': '', 'RemotePort': 22, 'RemoteUsername': '', 'RemotePassword': '', 'RemoteSource': ''})
+        settings = config.RestoreSettings(sourceType=sourceType, source=source, destination=self.destination)
         operation = restore.RestoreOperation(settings)
         ifCancel = operation.ifCancel
         calls = []
@@ -402,7 +398,7 @@ class CancelTests(RestoreTestCase):
         with tarfile.open(archive, 'w:gz') as fh:
             for name in names:
                 fh.add(os.path.join(self.source, name), name)
-        for sourceType, source in [('local folder', self.source), ('set', self.source), ('local archive', archive), ('set', archive)]:
+        for sourceType, source in [(config.SourceType.LOCAL_FOLDER, self.source), (config.SourceType.SET, self.source), (config.SourceType.LOCAL_ARCHIVE, archive), (config.SourceType.SET, archive)]:
             for call, count in [(1, 0), (2, 0), (4, 2)]:  # the first one is before any file
                 with self.subTest(sourceType=sourceType, source=source, call=call):
                     shutil.rmtree(self.destination)

@@ -23,6 +23,7 @@ import os
 import time
 
 from fwbackups import sftp, sshclient
+from fwbackups.config import DestinationType
 
 # A connection that wasn't used for this many seconds isn't used again: servers and
 # routers can drop it without telling us, and then the next step would wait for long
@@ -32,9 +33,9 @@ MAX_IDLE = 30
 def fromOptions(options, removePath=None):
     """Returns the destination in the options of a set or a one-time backup.
     removePath is only needed to delete something, see LocalDestination."""
-    if options['DestinationType'] == 'remote (ssh)':
-        return RemoteDestination(options, options['RemoteFolder'])
-    return LocalDestination(options['Destination'], removePath)
+    if options.destinationType == DestinationType.REMOTE:
+        return RemoteDestination(options, options.remoteFolder)
+    return LocalDestination(options.destination, removePath)
 
 
 class LocalDestination:
@@ -80,7 +81,7 @@ class RemoteDestination:
     remote = True
 
     def __init__(self, options, folder):
-        """options are those to connect, such as RemoteHost"""
+        """options has the settings to connect, such as remoteHost"""
         self.options = options
         self.folder = folder
         self._connected = None  # the RemoteFolder of the open connection
@@ -97,8 +98,8 @@ class RemoteDestination:
         if self._connected and (self._connected.client.isClosed or time.monotonic() - self._lastUsed > MAX_IDLE):
             self.close()
         if not self._connected:
-            client, sftpClient = sftp.connect(self.options['RemoteHost'], self.options['RemoteUsername'],
-                                              self.options['RemotePassword'], self.options['RemotePort'], timeout=timeout)
+            client, sftpClient = sftp.connect(self.options.remoteHost, self.options.remoteUsername,
+                                              self.options.remotePassword, self.options.remotePort, timeout=timeout)
             self._connected = RemoteFolder(self, client, sftpClient)
         try:
             yield self._connected

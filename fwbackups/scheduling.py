@@ -188,7 +188,7 @@ def apply(sets, isOurs=cron.is_fwbackups_entry):
     errors = {}
     for setName, setConf in sets.items():
         try:
-            lines.append(_cron_line(setName, setConf.get('Times', 'Entry')))
+            lines.append(_cron_line(setName, setConf.getTimes().entry))
         except ScheduleError as error:
             errors[setName] = error
     try:

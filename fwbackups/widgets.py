@@ -483,12 +483,12 @@ class PortSpin:
         return False
 
     def get(self):
-        """Returns the port as an integer, or an empty string if there is none"""
+        """Returns the port as an integer, or None if there is none"""
         self.spin.update()  # what was typed only becomes the value later
-        return self.spin.get_value_as_int() or ''
+        return self.spin.get_value_as_int() or None
 
     def set(self, port):
-        """Shows port, which may be text from a configuration file or empty"""
+        """Shows port, or an empty field if it is None"""
         self.spin.set_text(str(port or 0))
         self.spin.update()
 

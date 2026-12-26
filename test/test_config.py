@@ -22,8 +22,10 @@ Needs no network and no SSH server. Everything is written to a temporary
 folder, and the crontab is never touched.
 """
 import base64
+import dataclasses
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -46,7 +48,7 @@ from fwbackups import const as constants
 from fwbackups.operations import backup, restore
 from fwbackups.ui.set_configuration import SetConfigurationWindow
 
-TIMES = {'Custom': False, 'Entry': '0 0 * * *'}
+TIMES = config.SetTimes()
 PASSWORD = 'pässwörd-密码-%'
 
 
@@ -76,15 +78,15 @@ class ConfigTestCase(unittest.TestCase):
     def makeSet(self, name='docs', paths=('/original',), **options):
         """Saves a set with default options, except for those given"""
         conf = config.BackupSetConf(setPath(name), True)
-        conf.save(list(paths), dict(conf.getOptions(), **options), TIMES)
+        conf.save(list(paths), dataclasses.replace(conf.getOptions(), **options), TIMES)
         return conf
 
     def makeOperations(self, **options):
         """Saves a set, a one-time backup and a restore with the options, and
         returns the operation for each"""
         self.makeSet(**options)
-        onetime = config.OneTimeSettings(['/original'], {**config._BACKUP_OPTIONS, 'SingleFilesystem': 0, **options})
-        settings = config.RestoreSettings({**dict.fromkeys(config.RestoreSettings.OPTIONS, ''), **options})
+        onetime = config.OneTimeSettings(['/original'], config.BackupOptions(**options))
+        settings = config.RestoreSettings(sourceType=config.SourceType.LOCAL_FOLDER, source='/source', destination='/restored', **options)
         return [backup.SetBackupOperation(setPath('docs'), logger=mock.Mock()),
                 backup.OneTimeBackupOperation(onetime, logger=mock.Mock()),
                 restore.RestoreOperation(settings, logger=mock.Mock())]
@@ -97,39 +99,39 @@ class SpecialCharactersTest(ConfigTestCase):
     def test_values_survive_save_and_reload(self):
         paths = ['/data/100%', '/data/%(Engine)s', '/data/%%', '/data/it\'s "ünï" 文']
         command = 'tar cf "/tmp/$(date +%F)-%%-ü.tar" \'/x\''
-        self.makeSet(paths=paths, CommandBefore=command, CommandAfter='date +%F', Excludes='*%\n%20*')
+        self.makeSet(paths=paths, commandBefore=command, commandAfter='date +%F', excludes=['*%', '%20*'])
         conf = config.BackupSetConf(setPath('docs'))
         self.assertEqual(conf.getPaths(), sorted(paths))
         options = conf.getOptions()
-        self.assertEqual(options['CommandBefore'], command)
-        self.assertEqual(options['CommandAfter'], 'date +%F')
-        self.assertEqual(options['Excludes'], '*%\n%20*')
+        self.assertEqual(options.commandBefore, command)
+        self.assertEqual(options.commandAfter, 'date +%F')
+        self.assertEqual(options.excludes, ['*%', '%20*'])
         # Saving what was loaded must not change it further
         conf.save(conf.getPaths(), options, TIMES)
         self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), options)
 
     def test_existing_files_load_with_the_same_values(self):
-        self.makeSet(CommandBefore='BEFORE', CommandAfter='AFTER')
+        self.makeSet(commandBefore='BEFORE', commandAfter='AFTER')
         # `%%' was the only way to save a `%' until now. A single one is found in
         # files that were written by 1.43.7 and older, or edited by hand.
         write(setPath('docs'), read(setPath('docs')).replace('BEFORE', 'date +%%F').replace('AFTER', 'date +%F'))
         options = config.BackupSetConf(setPath('docs')).getOptions()
-        self.assertEqual(options['CommandBefore'], 'date +%F')
-        self.assertEqual(options['CommandAfter'], 'date +%F')
+        self.assertEqual(options.commandBefore, 'date +%F')
+        self.assertEqual(options.commandAfter, 'date +%F')
 
     def test_exclusions_that_look_like_comments(self):
-        excludes = '#first\n#*#\n;*\n#\n*.bak\n\n# spaces = [x]: y\n;last'
-        conf = self.makeSet(Excludes=excludes)
+        excludes = ['#first', '#*#', ';*', '#', '*.bak', '', '# spaces = [x]: y', ';last']
+        conf = self.makeSet(excludes=excludes)
         options = config.BackupSetConf(setPath('docs')).getOptions()
         self.assertEqual(options, conf.getOptions())
-        self.assertEqual(options['Excludes'], excludes)
+        self.assertEqual(options.excludes, excludes)
         # Also when there is nothing on the first line
-        self.makeSet(Excludes='\n#*#')
-        self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Excludes'), '\n#*#')
+        self.makeSet(excludes=['', '#*#'])
+        self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions().excludes, ['', '#*#'])
 
     def test_existing_file_with_comments(self):
         # fwbackups writes no comments, but they can be added by hand
-        self.makeSet(Excludes='*.bak\n#*#\n*.tmp', CommandBefore='BEFORE')
+        self.makeSet(excludes=['*.bak', '#*#', '*.tmp'], commandBefore='BEFORE')
         expected = config.BackupSetConf(setPath('docs')).getOptions()
         text = read(setPath('docs'))
         # This is how the exclusions have always been stored
@@ -141,9 +143,9 @@ class SpecialCharactersTest(ConfigTestCase):
         self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions(), expected)
 
     def test_password(self):
-        for operation in self.makeOperations(RemotePassword=config.encodePassword(PASSWORD)):
+        for operation in self.makeOperations(remotePassword=PASSWORD):
             with self.subTest(type(operation).__name__):
-                self.assertEqual(operation.options['RemotePassword'], PASSWORD)
+                self.assertEqual(operation.options.remotePassword, PASSWORD)
         # The format of ASCII passwords has not changed
         self.assertEqual(config.encodePassword('secret'), base64.b64encode(b'secret').decode())
 
@@ -158,33 +160,89 @@ class SpecialCharactersTest(ConfigTestCase):
             with self.subTest(attempt):
                 conf = config.BackupSetConf(setPath('old'))
                 self.assertEqual(conf.getPaths(), ['/100%'])
-                self.assertEqual(conf.get('Options', 'CommandAfter'), 'date +%F')
-                self.assertEqual(config.decodePassword(conf.get('Options', 'RemotePassword')), PASSWORD)
+                self.assertEqual(conf.getOptions().commandAfter, 'date +%F')
+                self.assertEqual(conf.getOptions().remotePassword, PASSWORD)
 
 
-class OperationOptionsTest(ConfigTestCase):
-    def test_port(self):
-        for saved, expected in [('', ''), (22, 22), ('2222', 2222)]:
-            for operation in self.makeOperations(RemotePort=saved):
-                with self.subTest(type(operation).__name__, saved=saved):
-                    self.assertEqual(operation.options['RemotePort'], expected)
+class TypesTest(ConfigTestCase):
+    TEXT: ClassVar = {
+        'Sparse': ('1', True), 'Recursive': ('0', False), 'FollowLinks': ('True', True), 'BackupHidden': ('False', False),
+        # The window saved the number of old backups as a decimal number
+        'OldToKeep': ('3.0', 3), 'Nice': ('-5', -5), 'RemotePort': ('2222', 2222), 'Excludes': ('*.bak\n\t#*#', ['*.bak', '#*#']),
+        'RemotePassword': (config.encodePassword(PASSWORD), PASSWORD), 'Engine': ('tar.gz', config.Engine.TAR_GZ),
+        'DestinationType': ('remote (ssh)', config.DestinationType.REMOTE)}
 
-    def test_types_of_backup_options(self):
-        # The window saves the number of old backups as a decimal number
-        changes = {'Sparse': 1, 'Recursive': 0, 'Incremental': 'True', 'Nice': -5, 'OldToKeep': 3.0, 'Enabled': 0}
-        expected = {'Sparse': True, 'Recursive': False, 'Incremental': True, 'Nice': -5}
-        backupSet, onetime, _restore = self.makeOperations(**changes)
-        for operation, more in [(backupSet, {'OldToKeep': 3, 'Enabled': False}), (onetime, {})]:
-            for option, value in {**expected, **more}.items():
-                with self.subTest(type(operation).__name__, option=option):
-                    self.assertEqual(operation.options[option], value)
-                    self.assertIs(type(operation.options[option]), type(value))
-        forced = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock(), forceRun=True)
-        self.assertIs(forced.options['Enabled'], True)
+    def test_values_of_a_file(self):
+        self.makeSet()
+        text = read(setPath('docs'))
+        for name, (value, _expected) in self.TEXT.items():
+            text = re.sub(f'(?m)^{name} = .*$', lambda _match, line=f'{name} = {value}': line, text)
+        write(setPath('docs'), text)
+        options = config.BackupSetConf(setPath('docs')).getOptions()
+        for name, (_value, expected) in self.TEXT.items():
+            with self.subTest(name):
+                value = getattr(options, name[0].lower() + name[1:])
+                self.assertEqual((value, type(value)), (expected, type(expected)))
+
+    def test_every_setting_survives_a_file(self):
+        """Also checks that each type of field can be stored"""
+        samples = {str: 'text', bool: None, int: 7, int | None: 22, list[str]: ['a', '', '#b'], config.Password: PASSWORD,
+                   config.Engine: config.Engine.RSYNC, config.DestinationType: config.DestinationType.REMOTE}
+        for kind in (config.SetOptions, config.SetTimes, config.Preferences):
+            settings = kind()
+            self.assertEqual(kind.fromFile(settings.toFile()), settings)
+            changed = dataclasses.replace(settings, **{
+                field.name: not getattr(settings, field.name) if field.type is bool else samples[field.type]
+                for field in dataclasses.fields(kind)})
+            self.assertEqual(kind.fromFile(changed.toFile()), changed)
+
+    def test_no_port(self):
+        self.assertIsNone(self.makeSet().getOptions().remotePort)
+
+    def test_damaged_value(self):
+        self.makeSet()
+        write(setPath('docs'), read(setPath('docs')).replace('Nice = 0', 'Nice = low'))
+        with self.assertRaises(config.ValidationError) as caught:
+            config.BackupSetConf(setPath('docs')).getOptions()
+        self.assertIn("`Nice'", str(caught.exception))
+
+    def test_unknown_choice(self):
+        self.makeSet()
+        good = read(setPath('docs'))
+        for option, line in [('Engine', 'Engine = tar'), ('DestinationType', 'DestinationType = local')]:
+            with self.subTest(option):
+                write(setPath('docs'), good.replace(line, option + ' = other'))
+                with self.assertRaises(config.ValidationError) as caught:
+                    config.BackupSetConf(setPath('docs')).getOptions()
+                self.assertIn("`%s'" % option, str(caught.exception))
+        with self.assertRaises(ValueError):
+            config.SetOptions(engine='zip')
+
+    def test_text_that_older_versions_understand(self):
+        self.makeSet(sparse=True, recursive=False)
+        self.assertIn('\nSparse = 1\n', read(setPath('docs')))
+        self.assertIn('\nRecursive = 0\n', read(setPath('docs')))
+        self.assertIn('\nCustom = False\n', read(setPath('docs')))
+        config.PrefsConf(create=True).update(alwaysShowDebug=True)
+        self.assertIn('\nAlwaysShowDebug = 1\n', read(constants.PREFSLOC))
+        self.assertEqual(config.PrefsConf().getOptions(), config.Preferences(alwaysShowDebug=True))
+
+    def test_unknown_names(self):
+        """A typing mistake is an error, instead of a setting that has no effect"""
+        with self.assertRaises(TypeError):
+            config.SetOptions(sparce=True)
+        with self.assertRaises(TypeError):
+            config.PrefsConf(create=True).update(alwaysShowDebugs=True)
+
+    def test_forced_run(self):
+        self.makeSet(enabled=False)
+        for forced in (False, True):
+            operation = backup.SetBackupOperation(setPath('docs'), logger=mock.Mock(), forceRun=forced)
+            self.assertIs(operation.options.enabled, forced)
 
 
 class NewFilesTest(ConfigTestCase):
-    BACKUP_OPTIONS = f"""DestinationType = local
+    SET_OPTIONS = f"""DestinationType = local
 Destination = {constants.USERHOME}
 Recursive = 1
 PkgListsToFile = 1
@@ -201,6 +259,11 @@ RemotePort =
 RemoteUsername = 
 RemotePassword = 
 RemoteFolder = 
+SingleFilesystem = 1
+Enabled = 1
+CommandBefore = 
+CommandAfter = 
+OldToKeep = 1
 """
 
     def assertFile(self, path, kind, text):
@@ -209,8 +272,7 @@ RemoteFolder =
     def test_set(self):
         config.BackupSetConf(setPath('docs'), True)
         self.assertFile(setPath('docs'), 'Set', '[Paths]\n\n[Times]\nCustom = False\nEntry = 0 0 * * *\n\n'
-                        '[Options]\nEnabled = 1\nCommandBefore = \nCommandAfter = \nOldToKeep = 1\n' +
-                        self.BACKUP_OPTIONS + 'SingleFilesystem = 1\nSchemaVersion = 7\n')
+                        '[Options]\n' + self.SET_OPTIONS + 'SchemaVersion = 7\n')
 
     def test_preferences(self):
         config.PrefsConf(create=True)
@@ -219,34 +281,14 @@ RemoteFolder =
 
 
 class SettingsInMemoryTest(ConfigTestCase):
-    def makeSettings(self, **changes):
-        """Returns (settings, options) for a one-time backup and for a restore"""
-        onetime, restored = ({**dict.fromkeys(kind.OPTIONS, ''), **changes}
-                             for kind in (config.OneTimeSettings, config.RestoreSettings))
-        return [(config.OneTimeSettings(['/b', '/a'], onetime), onetime), (config.RestoreSettings(restored), restored)]
-
-    def test_options(self):
-        for settings, options in self.makeSettings(Destination='/100%', RemotePort='2222', RemoteFolder='/#1'):
-            self.assertEqual(settings.getOptions(), options)
-            # Operations convert the options that they get
-            settings.getOptions()['RemotePort'] = 22
-            self.assertEqual(settings.getOptions(), options)
-
     def test_spaces_around_values(self):
-        for settings, options in self.makeSettings(RemoteHost=' server\n', Destination='/my files ', Excludes=' #a \n\n*.b \n'):
-            self.assertEqual(settings.getOptions(), {**options, 'RemoteHost': 'server', 'Destination': '/my files',
-                                                     'Excludes': '#a\n\n*.b'})
-
-    def test_paths(self):
-        self.assertEqual(config.OneTimeSettings(['/b', '/a'], dict.fromkeys(config.OneTimeSettings.OPTIONS, '')).getPaths(), ['/a', '/b'])
-
-    def test_missing_options(self):
-        (_settings, onetime), (_settings, restored) = self.makeSettings()
-        for make, options in ((lambda options: config.OneTimeSettings(['/a'], options), onetime), (config.RestoreSettings, restored)):
-            del options['Destination'], options['RemotePort']
-            with self.assertRaises(config.ValidationError) as caught:
-                make(options)
-            self.assertEqual(str(caught.exception), 'These settings are missing: Destination, RemotePort')
+        """As when a set is saved and read again. Passwords and paths keep them."""
+        spaces = {'remoteHost': ' server\n', 'destination': '/my files ', 'remotePassword': ' secret '}
+        stripped = {'remoteHost': 'server', 'destination': '/my files', 'remotePassword': ' secret '}
+        for make in (config.BackupOptions, lambda **values: config.RestoreSettings(sourceType=config.SourceType.SET, source='', **values)):
+            self.assertEqual(make(**spaces), make(**stripped))
+        self.assertEqual(config.BackupOptions(excludes=[' #a ', '', '*.b ']).excludes, ['#a', '', '*.b'])
+        self.assertEqual(config.OneTimeSettings(['/a '], config.BackupOptions()).paths, ['/a '])
 
     def test_files_of_older_versions_are_deleted(self):
         for path in (constants.ONETIMELOC, constants.RESTORELOC):
@@ -267,9 +309,8 @@ class OldFilesTest(ConfigTestCase):
                 shutil.copy(os.path.join(folder, name), path)
                 for attempt in ('upgrade', 'reload'):
                     settings = conf()
-                    self.assertEqual(settings.get('General', 'Version'), fwbackups.__version__, attempt)
                     actual = config.ConfigFile(path).generateDict()
-                    del actual['General']['Version']
+                    self.assertEqual(actual['General'].pop('Version'), fwbackups.__version__, attempt)
                     number = actual[settings.OPTIONS_SECTION].pop('SchemaVersion')
                     self.assertEqual(number, str(len(settings.UPGRADES)), attempt)
                     self.assertEqual(actual, sections, attempt)
@@ -312,26 +353,26 @@ class SchemaVersionTest(ConfigTestCase):
         for number, expected in ((7, ['8', '9']), (8, ['9']), (9, []), (12, [])):
             for version in (fwbackups.__version__, '1.43.1', '2.0.0-beta.1'):
                 with self.subTest(number=number, version=version):
-                    self.makeSet(Nice=5)
+                    self.makeSet(nice=5)
                     self.setNumber(number)
                     write(setPath('docs'), read(setPath('docs')).replace(fwbackups.__version__, version))
                     steps.clear()
                     with mock.patch.object(config.BackupSetConf, 'UPGRADES', upgrades):
                         conf = config.BackupSetConf(setPath('docs'))
                     self.assertEqual(steps, expected)
-                    self.assertEqual(conf.get('Options', 'SchemaVersion'), str(max(number, 9)))
-                    self.assertEqual(conf.get('Options', 'Nice'), '5')
+                    self.assertEqual(config.ConfigFile(setPath('docs')).get('Options', 'SchemaVersion'), str(max(number, 9)))
+                    self.assertEqual(conf.getOptions().nice, 5)
 
     def test_files_without_a_number(self):
         """1.44.0 and older leave out the number when they save a set"""
         for number in ('', 'x', '-1'):
             with self.subTest(number=number):
-                self.makeSet(RemotePassword=config.encodePassword(PASSWORD))
+                self.makeSet(remotePassword=PASSWORD)
                 expected = config.BackupSetConf(setPath('docs')).getOptions()
                 self.setNumber(number)
                 conf = config.BackupSetConf(setPath('docs'))
                 self.assertEqual(conf.getOptions(), expected)
-                self.assertEqual(conf.get('Options', 'SchemaVersion'), '7')
+                self.assertEqual(config.ConfigFile(setPath('docs')).get('Options', 'SchemaVersion'), '7')
 
     def test_current_file_is_not_written(self):
         self.makeSet()
@@ -342,13 +383,9 @@ class SchemaVersionTest(ConfigTestCase):
 
     def test_additions_by_later_versions(self):
         """They can add to the file without locking this version out"""
-        self.makeSet(Nice=5)
+        self.makeSet(nice=5)
         write(setPath('docs'), read(setPath('docs')).replace('Type = Set\n', 'Type = Set\nLater = 1\n') + '[Later]\nOption = 1\n')
-        self.assertEqual(config.BackupSetConf(setPath('docs')).get('Options', 'Nice'), '5')
-
-    def test_not_among_the_options(self):
-        self.assertNotIn('SchemaVersion', self.makeSet().getOptions())
-        self.assertNotIn('SchemaVersion', config.PrefsConf(create=True).getPreferences())
+        self.assertEqual(config.BackupSetConf(setPath('docs')).getOptions().nice, 5)
 
 
 class WrongTypeTest(ConfigTestCase):
@@ -401,7 +438,7 @@ class DamagedPreferencesTest(ConfigTestCase):
                 ui.fwbackupsApp._resetPreferences(app)
                 app._finishSetup.assert_called_once()
                 self.assertEqual(read(f'{constants.PREFSLOC}{name}'), name)
-                self.assertEqual(config.PrefsConf().get('Preferences', 'ShowNotifications'), '1')
+                self.assertEqual(config.PrefsConf().getOptions().showNotifications, True)
 
 
 class FailedSaveTest(ConfigTestCase):
@@ -409,10 +446,10 @@ class FailedSaveTest(ConfigTestCase):
         """Checks that a save fails without any effect on the file or conf"""
         before = read(setPath('docs'))
         with self.assertRaises(exception):
-            conf.save(list(paths), dict(conf.getOptions(), Nice=5, **changes), TIMES)
+            conf.save(list(paths), dataclasses.replace(conf.getOptions(), nice=5, **changes), TIMES)
         self.assertEqual(read(setPath('docs')), before)
         self.assertEqual(conf.getPaths(), ['/original'])
-        self.assertEqual(conf.get('Options', 'Nice'), '0')
+        self.assertEqual(conf.getOptions().nice, 0)
         self.assertNoLeftovers()
 
     @unittest.skipUnless(os.path.exists('/dev/full'), 'needs /dev/full')
@@ -436,14 +473,6 @@ class FailedSaveTest(ConfigTestCase):
     def test_file_name_that_is_not_utf8(self):
         self.assertSaveFails(self.makeSet(), paths=[os.fsdecode(b'/caf\xe9')], exception=UnicodeEncodeError)
 
-    def test_missing_option(self):
-        conf = self.makeSet()
-        before = read(setPath('docs'))
-        with self.assertRaises(config.ValidationError):
-            conf.save(['/new'], {'Nice': 5}, TIMES)
-        self.assertEqual(read(setPath('docs')), before)
-        self.assertEqual(conf.getPaths(), ['/original'])
-
     def test_failed_upgrade_keeps_the_old_file(self):
         # The upgrade itself works, but the missing option makes the result invalid
         text = read(os.path.join(HERE, 'configs', '1.43.3rc2.conf')).replace('Engine = tar\n', '')
@@ -463,15 +492,6 @@ class FailedSaveTest(ConfigTestCase):
         self.assertTrue(os.path.islink(setPath('docs')))
         self.assertIn('/new', read(target))
         self.assertEqual(stat.S_IMODE(os.stat(target).st_mode), 0o640)
-
-    def test_merge_defaults(self):
-        # Used to import sets from before 1.43.0
-        conf = config.BackupSetConf(setPath('docs'), True)
-        conf.save(['/new'], {'OldToKeep': 7}, {}, mergeDefaults=True)
-        conf = config.BackupSetConf(setPath('docs'))
-        self.assertEqual(conf.getPaths(), ['/new'])
-        self.assertEqual(conf.get('Options', 'OldToKeep'), '7')
-        self.assertEqual(conf.get('Options', 'Engine'), 'tar')
 
 
 class WindowTest(ConfigTestCase):

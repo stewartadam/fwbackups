@@ -31,6 +31,7 @@ from fwbackups import (
     operations,
     sftp,
 )
+from fwbackups.config import SourceType
 from fwbackups.i18n import _
 from fwbackups.operations import Result
 from fwbackups.operations.backup import LISTS_FOLDER
@@ -99,9 +100,8 @@ class RestoreOperation(operations.Common):
         will be created."""
         operations.Common.__init__(self, logger)
         self.logger.info(_('Starting restore operation'))
-        self.options = self.getOptions(settings)
+        self.options = settings
         self.hostFiles = hostfiles.HostFiles()
-        self.options['Engine'] = 'null'  # workaround so prepareDestinationFolder doesn't complain
 
     def isListsFolder(self, path):
         """Returns True if the backup is restored to / and path is the folder there
@@ -123,7 +123,7 @@ class RestoreOperation(operations.Common):
         """Restores the local archive Source to Destination. Raises a
         CopyTreeError if files were left out."""
         errors = []
-        listsFolder = os.path.join(self.options['Destination'], LISTS_FOLDER)
+        listsFolder = os.path.join(self.options.destination, LISTS_FOLDER)
         skipped = []
 
         def cancelOrFilter(member, path):
@@ -145,8 +145,8 @@ class RestoreOperation(operations.Common):
                 return None
             self.setProgress(RestoreStatus.RESTORING, path=target)
             return member
-        with ArchiveFile.open(self.options['Source'], 'r') as archive:
-            archive.extractall(self.options['Destination'], filter=cancelOrFilter)
+        with ArchiveFile.open(self.options.source, 'r') as archive:
+            archive.extractall(self.options.destination, filter=cancelOrFilter)
         if errors:
             raise filecopy.CopyTreeError(errors)
 
@@ -163,7 +163,7 @@ class RestoreOperation(operations.Common):
         attributeErrors = []
         skipped = []
         try:
-            filecopy.copytree(self.options['Source'], self.options['Destination'], symlinks=True, attributeErrors=attributeErrors,
+            filecopy.copytree(self.options.source, self.options.destination, symlinks=True, attributeErrors=attributeErrors,
                               checkCancel=self.ifCancel, checkPath=self.checkPath, skipped=skipped)
         finally:
             self.logAttributeErrors(attributeErrors)
@@ -173,7 +173,7 @@ class RestoreOperation(operations.Common):
         """Returns False if nothing that is restored to Destination would reach
         this computer, because the Flatpak has a folder of its own there. Logs an
         error in that case."""
-        destination = self.options['Destination']
+        destination = self.options.destination
         try:
             if self.hostFiles.state(destination, followLinks=True) or self.hostFiles.hasSharedFolders(destination):
                 return True
@@ -186,7 +186,7 @@ class RestoreOperation(operations.Common):
     @functools.cached_property
     def remoteSource(self):
         """The backup on the server, if it is on one"""
-        return RemoteDestination(self.options, self.options['RemoteSource'])
+        return RemoteDestination(self.options, self.options.remoteSource)
 
     def disconnect(self):
         self.remoteSource.close()
@@ -201,17 +201,14 @@ class RestoreOperation(operations.Common):
         if source.folder and self.testServer(source) is None:
             return Result.FAILED
         self.ifCancel()
-        # source types:     'set' 'local archive' 'local folder'
-        #                   'remote archive (SSH)', 'remote folder (SSH)'
-
         # We don't want to raise a hard error, that's already in the log.
         # So we settle for returning a failure.
         if not self.hostHasDestination():
             return Result.FAILED
         # don't need source type logic, /destination/ is always a folder
-        if not self.prepareDestinationFolder(self.options['Destination']):
+        if not self.prepareDestinationFolder(self.options.destination):
             return Result.FAILED
-        self.logger.info(_('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options['Destination'], self.environment))
+        self.logger.info(_('Restoring to: local folder on %s') % diagnostics.describe_filesystem(self.options.destination, self.environment))
         # Receive files from remote server
         if source.folder:
             self.logger.info(_('Receiving files from server'))
@@ -221,7 +218,7 @@ class RestoreOperation(operations.Common):
                 with source.connect() as remote:
                     attributeErrors = []
                     skipped = []
-                    sftp.receive(remote.sftpClient, remote.folder, self.options['Destination'], attributeErrors,
+                    sftp.receive(remote.sftpClient, remote.folder, self.options.destination, attributeErrors,
                                  checkCancel=self.ifCancel, checkPath=self.checkPath, skipped=skipped)
                     self.logAttributeErrors(attributeErrors)
                     self.logSkipped(skipped)
@@ -238,32 +235,32 @@ class RestoreOperation(operations.Common):
                 return Result.FAILED if wasErrors else Result.SUCCESS
         self.setProgress(RestoreStatus.RESTORING)
         try:
-            if self.options['SourceType'] == 'set':  # we don't know the type
-                if os.path.isfile(self.options['Source']):
+            if self.options.sourceType == SourceType.SET:  # we don't know the type
+                if os.path.isfile(self.options.source):
                     self.restoreArchive()
-                elif os.path.isdir(self.options['Source']):  # we are dealing with rsync
+                elif os.path.isdir(self.options.source):  # we are dealing with rsync
                     self.restoreFolder()
                 else:  # oops, something is up
-                    self.logger.error(_('Source `%s\' is not a file or folder!') % self.options['Source'])
+                    self.logger.error(_('Source `%s\' is not a file or folder!') % self.options.source)
                     return Result.FAILED
 
-            elif self.options['SourceType'] == 'local archive' or self.options['SourceType'] == 'remote archive (SSH)':
-                if os.path.isfile(self.options['Source']):
+            elif self.options.sourceType in (SourceType.LOCAL_ARCHIVE, SourceType.REMOTE_ARCHIVE):
+                if os.path.isfile(self.options.source):
                     self.restoreArchive()
                 else:  # oops, something is up
-                    self.logger.error(_('Source `%s\' is not an archive!') % self.options['Source'])
+                    self.logger.error(_('Source `%s\' is not an archive!') % self.options.source)
                     return Result.FAILED
             else:  # folders
-                if not os.path.isdir(self.options['Source']):
-                    self.logger.error(_('Source `%s\' is not a folder') % self.options['Source'])
+                if not os.path.isdir(self.options.source):
+                    self.logger.error(_('Source `%s\' is not a folder') % self.options.source)
                     return Result.FAILED
-                if not self.prepareDestinationFolder(self.options['Destination']):
+                if not self.prepareDestinationFolder(self.options.destination):
                     return Result.FAILED
                 self.restoreFolder()
 
             # Clean up transfered files from remote server
-            if self.options['SourceType'] == 'remote archive (SSH)' or (self.options['SourceType'] == 'set' and self.options['RemoteSource']):
-                os.remove(self.options['Source'])
+            if self.options.sourceType == SourceType.REMOTE_ARCHIVE or (self.options.sourceType == SourceType.SET and self.options.remoteSource):
+                os.remove(self.options.source)
 
         except filecopy.CopyTreeError as error:
             # Names that aren't valid UTF-8 can't be written to the log as they are
@@ -271,12 +268,12 @@ class RestoreOperation(operations.Common):
             self.logger.error(_('Some files or folders could not be restored:\n%s') % reasons)
             wasErrors = True
         except OperationCancelled:
-            if self.options['RemoteSource']:
+            if self.options.remoteSource:
                 # The archive that was downloaded
                 try:
-                    os.remove(self.options['Source'])
+                    os.remove(self.options.source)
                 except OSError as error:
-                    self.logger.warning(_('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options['Source'], 'b': error})
+                    self.logger.warning(_('Could not remove temporary file `%(a)s\': %(b)s') % {'a': self.options.source, 'b': error})
             raise
         except BaseException:
             self.logger.error('Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')

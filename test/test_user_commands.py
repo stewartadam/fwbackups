@@ -20,6 +20,7 @@ in, and that passwords never reach the log.
 
 Needs tar. The SSH server runs inside the test, on a free local port.
 """
+import dataclasses
 import os
 import shutil
 import socket
@@ -71,8 +72,8 @@ class SetTestCase(unittest.TestCase):
         if os.path.exists(path):
             os.remove(path)
         conf = config.BackupSetConf(path, create=True)
-        conf.save(paths or [self.source], {**conf.getOptions(), 'Destination': self.destination, 'PkgListsToFile': 0, **options},
-                  {'Custom': False, 'Entry': '0 0 * * *'})
+        conf.save(paths or [self.source], dataclasses.replace(conf.getOptions(), destination=self.destination, pkgListsToFile=False, **options),
+                  config.SetTimes())
         return backup.SetBackupOperation(path)
 
     def read(self):
@@ -85,11 +86,11 @@ class SetTestCase(unittest.TestCase):
 
 class CommandTests(SetTestCase):
     def after(self, text='[successful]'):
-        return {'CommandAfter': 'echo "%s" >> "%s"' % (text, self.output)}
+        return {'commandAfter': 'echo "%s" >> "%s"' % (text, self.output)}
 
     def test_order(self):
         # The command before the backup can still change what is backed up
-        operation = self.prepare(CommandBefore='echo before > "%s"; touch "%s/new"' % (self.output, self.source),
+        operation = self.prepare(commandBefore='echo before > "%s"; touch "%s/new"' % (self.output, self.source),
                                  **self.after('after $(tar tf "[destination]/[backup]" | grep -c new)'))
         self.assertTrue(operation.start(), self.messages)
         self.assertEqual(self.read(), 'before\nafter 1\n')
@@ -121,7 +122,7 @@ class CommandTests(SetTestCase):
         self.assertIsNone(self.read())
 
     def test_failing_commands_are_reported(self):
-        operation = self.prepare(CommandBefore='echo no drive >&2; exit 3')
+        operation = self.prepare(commandBefore='echo no drive >&2; exit 3')
         self.assertTrue(operation.start(), self.messages)
         errors = ''.join(message for severity, message in self.messages if severity == 'ERROR')
         self.assertIn('status 3', errors)
@@ -137,8 +138,8 @@ class TokenTests(SetTestCase):
             'my docs', operation.date, 'Backup-my docs-%s.tar' % operation.date, self.destination]))
 
     def test_remote(self):
-        operation = self.prepare(DestinationType='remote (ssh)', RemoteFolder='/srv/backups', RemoteHost='example.com',
-                                 RemotePort=2222, RemoteUsername='me', RemotePassword=config.encodePassword(PASSWORD))
+        operation = self.prepare(destinationType='remote (ssh)', remoteFolder='/srv/backups', remoteHost='example.com',
+                                 remotePort=2222, remoteUsername='me', remotePassword=PASSWORD)
         self.assertEqual(operation.tokens_replace(self.ALL, operation.date), '|'.join([
             'my docs', operation.date, 'Backup-my docs-%s.tar' % operation.date, '/srv/backups',
             'example.com', 'me', '2222', PASSWORD]))
@@ -162,8 +163,8 @@ class TokenTests(SetTestCase):
 
 class PrivacyTests(SetTestCase):
     def login(self, password=PASSWORD, port=None):
-        return {'RemoteHost': '127.0.0.1', 'RemotePort': port or server.port,
-                'RemoteUsername': 'user', 'RemotePassword': config.encodePassword(password)}
+        return {'remoteHost': '127.0.0.1', 'remotePort': port or server.port,
+                'remoteUsername': 'user', 'remotePassword': password}
 
     def assertNotLogged(self, password):
         with open(constants.LOGLOC, encoding='utf-8') as fh:
@@ -178,8 +179,8 @@ class PrivacyTests(SetTestCase):
         command = 'echo "[remote_password]" > "%s"; exit 1' % self.output
         for engine in ['rsync', 'tar']:
             with self.subTest(engine=engine):
-                operation = self.prepare(Engine=engine, DestinationType='remote (ssh)', RemoteFolder=self.destination,
-                                         CommandAfter=command, **self.login())
+                operation = self.prepare(engine=engine, destinationType='remote (ssh)', remoteFolder=self.destination,
+                                         commandAfter=command, **self.login())
                 self.assertTrue(operation.start(), self.messages)
                 self.assertEqual(self.read(), PASSWORD + '\n')
                 self.assertNotLogged(PASSWORD)
@@ -190,17 +191,17 @@ class PrivacyTests(SetTestCase):
         for name, options, password in [
                 ('wrong password', self.login('Wr0ng-Pa55word'), 'Wr0ng-Pa55word'),
                 ('no server', self.login(port=port), PASSWORD),
-                ('missing folder', {**self.login(), 'RemoteFolder': '/missing'}, PASSWORD)]:
+                ('missing folder', {**self.login(), 'remoteFolder': '/missing'}, PASSWORD)]:
             with self.subTest(name):
                 self.messages.clear()
-                operation = self.prepare(**{'DestinationType': 'remote (ssh)', 'RemoteFolder': self.destination, **options})
+                operation = self.prepare(**{'destinationType': 'remote (ssh)', 'remoteFolder': self.destination, **options})
                 self.assertFalse(operation.start())
                 self.assertIn('ERROR', [severity for severity, message in self.messages])
                 self.assertNotLogged(password)
 
     def test_unexpected_error(self):
         # This one is logged with a traceback
-        operation = self.prepare(DestinationType='remote (ssh)', RemoteFolder=self.destination, Engine='rsync', **self.login())
+        operation = self.prepare(destinationType='remote (ssh)', remoteFolder=self.destination, engine='rsync', **self.login())
         with mock.patch.object(sftp, 'put', side_effect=TypeError('unexpected')):
             self.assertFalse(operation.start())
         self.assertIn('Traceback', ''.join(message for severity, message in self.messages))
@@ -212,9 +213,9 @@ class PrivacyTests(SetTestCase):
                 ('missing source', self.login(), PASSWORD)]:
             with self.subTest(name):
                 self.messages.clear()
-                settings = config.RestoreSettings({
-                    'SourceType': 'remote folder (SSH)', 'Source': '', 'Destination': self.work + '/restored',
-                    'RemoteSource': self.work + '/missing', **options})
+                settings = dataclasses.replace(config.RestoreSettings(
+                    sourceType=config.SourceType.REMOTE_FOLDER, source='', destination=self.work + '/restored',
+                    remoteSource=self.work + '/missing'), **options)
                 self.assertFalse(restore.RestoreOperation(settings).start())
                 self.assertIn('ERROR', [severity for severity, message in self.messages])
                 self.assertNotLogged(password)

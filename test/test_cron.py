@@ -162,7 +162,7 @@ class ApplyTests(CrontabTestCase):
         return scheduling.apply(self.sets(entries))
 
     def sets(self, entries):
-        return {name: mock.Mock(**{'get.return_value': entry}) for name, entry in entries.items()}
+        return {name: mock.Mock(**{'getTimes.return_value': config.SetTimes(entry=entry)}) for name, entry in entries.items()}
 
     def test_replaces_only_fwbackups_entries(self):
         own = b'MAILTO=me\n\n# caf\xe9 \xff\n@daily  own\t"job" % input\n*/5 * * * * fwbackups-run mine\n'
@@ -220,7 +220,7 @@ class RegenerateTests(CrontabTestCase):
         self.addCleanup(os.remove, path)
         for entry in ['0 2 * * *', '30 4 1 * 1,5']:
             conf = config.BackupSetConf(str(path), create=True)
-            conf.save(['/docs'], conf.getOptions(), {'Custom': True, 'Entry': entry})
+            conf.save(['/docs'], conf.getOptions(), config.SetTimes(custom=True, entry=entry))
             self.install(own + FWBACKUPS_ENTRY)
             # Saving again replaces the entry, and doesn't add one
             for attempt in ['first', 'second']:

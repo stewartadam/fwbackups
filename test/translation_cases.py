@@ -113,10 +113,7 @@ class FixedNamesTestCase(unittest.TestCase):
         self.assertCountEqual(found, names)
 
     def test_names_of_new_files(self):
-        options = {'BackupHidden': 1, 'Destination': SCRATCH, 'DestinationType': 'local',
-                   'DiskInfoToFile': 0, 'Engine': 'tar', 'Excludes': '', 'FollowLinks': 0, 'Incremental': 0,
-                   'Nice': 0, 'PkgListsToFile': 0, 'Recursive': 1, 'RemoteFolder': '', 'RemoteHost': '',
-                   'RemotePassword': '', 'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        options = config.BackupOptions(destination=SCRATCH, pkgListsToFile=False)
         operation = backup.OneTimeBackupOperation(config.OneTimeSettings([SCRATCH], options))
         self.assertRegex(os.path.basename(operation.dest), r'^Backup-OneTime-\d{4}-')
         with mock.patch('fwbackups.diskinfo.save', return_value=([], [], True)):

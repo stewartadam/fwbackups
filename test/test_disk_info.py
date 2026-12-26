@@ -170,14 +170,11 @@ class BackupTests(DiskInfoTestCase):
         destination = os.path.join(self.scratch, 'destination')
         os.mkdir(source)
         os.mkdir(destination)
-        options = {'BackupHidden': 1, 'CommandAfter': '', 'CommandBefore': '',
-                   'Destination': destination, 'DestinationType': 'local', 'DiskInfoToFile': 1,
-                   'Enabled': 1, 'Engine': engine, 'Excludes': '', 'FollowLinks': 0,
-                   'Incremental': 0, 'Nice': 0, 'OldToKeep': 0, 'PkgListsToFile': 0,
-                   'Recursive': 0, 'RemoteFolder': '', 'RemoteHost': '', 'RemotePassword': '',
-                   'RemotePort': 22, 'RemoteUsername': '', 'Sparse': 0, 'SingleFilesystem': 0}
+        options = config.SetOptions(
+            destination=destination, diskInfoToFile=True, engine=engine, oldToKeep=0, pkgListsToFile=False,
+            recursive=False, singleFilesystem=False)
         setPath = os.path.join(constants.SETLOC, 'diskinfo.conf')
-        config.BackupSetConf(setPath, create=True).save([source], options, {'Custom': 'False', 'Entry': '0 0 * 1 0'})
+        config.BackupSetConf(setPath, create=True).save([source], options, config.SetTimes(entry='0 0 * 1 0'))
         self.addCleanup(os.remove, setPath)
         with mock.patch.dict(os.environ, {'PATH': self.path}):
             operation = backup.SetBackupOperation(setPath)

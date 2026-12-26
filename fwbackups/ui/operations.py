@@ -106,8 +106,7 @@ class OperationRunner:
         onFinished when it has ended or could not be started."""
         app = self.app
         self.onFinished = onFinished
-        prefs = config.PrefsConf()
-        self.notify = prefs.getboolean('Preferences', 'ShowNotifications')
+        self.notify = config.PrefsConf().getOptions().showNotifications
         app.operationInProgress = True
         app.setStatus(_('Initializing'))
         if self.notify:

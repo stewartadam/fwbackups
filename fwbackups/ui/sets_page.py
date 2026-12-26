@@ -268,13 +268,13 @@ class SetsPage(Page):
                     paths.append(oldSetConf.get("paths", path))
                 if oldSetConf.get("prefs", "autotar"):
                     paths.append("/etc")
-                options = {}
-                options["PkgListsToFile"] = int(oldSetConf.get('prefs', 'autorpm'))
-                options["OldToKeep"] = int(oldSetConf.get('prefs', 'tokeep'))
-                if constants.UID == 0:  # this can only be done if the user is root
-                    options["DiskInfoToFile"] = int(oldSetConf.get('prefs', 'autodiskinfo'))
+                options = config.SetOptions(
+                    pkgListsToFile=oldSetConf.getboolean('prefs', 'autorpm'),
+                    oldToKeep=int(oldSetConf.get('prefs', 'tokeep')),
+                    # this can only be done if the user is root
+                    diskInfoToFile=constants.UID == 0 and oldSetConf.getboolean('prefs', 'autodiskinfo'))
                 # Save the options to the new/imported backup set configuration
-                setConf.save(paths, options, {}, mergeDefaults=True)
+                setConf.save(paths, options, config.SetTimes())
             else:
                 # The new, post-1.43 config type. The below is in case .conf is in the
                 # set name, as well as the filename

@@ -17,6 +17,7 @@
 """
 The preferences window
 """
+import dataclasses
 import logging
 
 from gi.repository import Gtk
@@ -32,12 +33,12 @@ class PreferencesWindow(Page):
 
     def show(self):
         """Shows the window with the current preferences"""
-        prefs = config.PrefsConf()
+        preferences = config.PrefsConf().getOptions()
         self.ui.preferences.show()
-        self.ui.preferencesShowNotificationsCheck.set_active(prefs.getboolean('Preferences', 'ShowNotifications'))
-        self.ui.preferencesAlwaysShowDebugCheck.set_active(prefs.getboolean('Preferences', 'AlwaysShowDebug'))
-        tempDir = prefs.get('Preferences', 'TempDir')
-        if (tempDir):
+        self.ui.preferencesShowNotificationsCheck.set_active(preferences.showNotifications)
+        self.ui.preferencesAlwaysShowDebugCheck.set_active(preferences.alwaysShowDebug)
+        tempDir = preferences.tempDir
+        if tempDir:
             self.ui.preferencesCustomizeTempDirCheck.set_active(True)
             self.ui.preferencesCustomizeTempDirEntry.set_text(tempDir)
         else:
@@ -48,31 +49,20 @@ class PreferencesWindow(Page):
 
     def on_preferencesShowNotificationsCheck_toggled(self, widget):
         """Show notifications check"""
-        prefs = config.PrefsConf()
-        # Notifications
-        if self.ui.preferencesShowNotificationsCheck.get_active():
-            prefs.set('Preferences', 'ShowNotifications', 1)
-        else:
-            prefs.set('Preferences', 'ShowNotifications', 0)
+        config.PrefsConf().update(showNotifications=self.ui.preferencesShowNotificationsCheck.get_active())
 
     def on_preferencesAlwaysShowDebugCheck_toggled(self, widget):
         """Set always debug"""
-        prefs = config.PrefsConf()
-        # Notifications
-        if self.ui.preferencesAlwaysShowDebugCheck.get_active():
-            prefs.set('Preferences', 'AlwaysShowDebug', 1)
-            self.app.logger.setLevel(logging.DEBUG)
-        else:
-            prefs.set('Preferences', 'AlwaysShowDebug', 0)
-            self.app.logger.setLevel(logging.INFO)
+        active = self.ui.preferencesAlwaysShowDebugCheck.get_active()
+        config.PrefsConf().update(alwaysShowDebug=active)
+        self.app.logger.setLevel(logging.DEBUG if active else logging.INFO)
 
     def on_preferencesResetDontShowMeButton_clicked(self, widget, event=None):
         """Resets all "Don't show me again" messages"""
-        prefs = config.PrefsConf()
-        for option in list(prefs.getPreferences().keys()):
-            if option.lower().startswith('dontshowme_'):
-                prefs.set('Preferences', option, 0)
-                self.app.logger.debug(_('Resetting preference \'%(a)s\' to 0') % {'a': option})
+        names = [field.name for field in dataclasses.fields(config.Preferences) if field.name.startswith('dontShowMe_')]
+        config.PrefsConf().update(**dict.fromkeys(names, False))
+        for name in names:
+            self.app.logger.debug(_('Resetting preference \'%(a)s\' to 0') % {'a': name})
 
     def on_preferencesCustomizeTempDirCheck_toggled(self, widget):
         active = self.ui.preferencesCustomizeTempDirCheck.get_active()
@@ -88,8 +78,5 @@ class PreferencesWindow(Page):
 
     def on_preferencesCloseButton_clicked(self, widget):
         """Close the preferences window"""
-        prefs = config.PrefsConf()
-
-        tempDir = self.ui.preferencesCustomizeTempDirEntry.get_text()
-        prefs.set('Preferences', 'TempDir', tempDir)
+        config.PrefsConf().update(tempDir=self.ui.preferencesCustomizeTempDirEntry.get_text())
         self.ui.preferences.hide()

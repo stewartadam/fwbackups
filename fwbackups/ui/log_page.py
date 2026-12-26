@@ -66,13 +66,13 @@ class LogPage(Page):
     def on_LogViewerClearButton_clicked(self, widget):
         """Clear the log"""
         prefs = config.PrefsConf()
-        if int(prefs.get('Preferences', 'DontShowMe_ClearLog')) == 1:
+        if prefs.getOptions().dontShowMe_ClearLog:
             self._clear()
             return
 
         def onYes(dontShowMe):
             if dontShowMe:
-                prefs.set('Preferences', 'DontShowMe_ClearLog', 1)
+                prefs.update(dontShowMe_ClearLog=True)
             self._clear()
 
         self.app.displayConfirm(self.ui.main, _("Clear the old log entries?"),

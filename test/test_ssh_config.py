@@ -288,22 +288,18 @@ class BackupOptionsTests(SSHConfigTestCase):
     def operation(self, port):
         self.configure('Host nas\n  Port 2222\n  User me\n')
         path = os.path.join(constants.SETLOC, 'remote.conf')
-        config.BackupSetConf(path, True)
-        operation = backup.SetBackupOperation(path)
-        options = operation.config.getOptions()
-        options.update(DestinationType='remote (ssh)', RemoteHost='nas', RemotePort=port)
-        with mock.patch.object(operation.config, 'getOptions', return_value=options):
-            operation.options = operation.getOptions(operation.config)
-        return operation
+        options = config.SetOptions(destinationType='remote (ssh)', remoteHost='nas', remotePort=port)
+        config.BackupSetConf(path, True).save([], options, config.SetTimes())
+        return backup.SetBackupOperation(path)
 
     def test_empty_port(self):
-        operation = self.operation('')
-        self.assertEqual(operation.options['RemotePort'], '')
+        operation = self.operation(None)
+        self.assertIsNone(operation.options.remotePort)
         self.assertEqual(operation.tokens_replace('[remote_username]@[remote_host]:[remote_port]', 'today'), 'me@nas:2222')
 
     def test_port_of_an_older_set(self):
-        operation = self.operation('22')
-        self.assertEqual(operation.options['RemotePort'], 22)
+        operation = self.operation(22)
+        self.assertEqual(operation.options.remotePort, 22)
         self.assertEqual(operation.tokens_replace('[remote_port]', 'today'), '22')
 
 
@@ -356,13 +352,13 @@ class PortSpinTests(unittest.TestCase):
         self.port = widgets.PortSpin(self.spin)
 
     def test_port_of_an_older_set(self):
-        self.port.set('22')
+        self.port.set(22)
         self.assertEqual((self.port.get(), self.spin.text), (22, '22'))
 
     def test_no_port(self):
-        self.port.set('2222')
-        self.port.set('')
-        self.assertEqual((self.port.get(), self.spin.text), ('', ''))
+        self.port.set(2222)
+        self.port.set(None)
+        self.assertEqual((self.port.get(), self.spin.text), (None, ''))
 
     def test_step_up_from_empty_starts_at_22(self):
         self.spin.step(1)
@@ -373,6 +369,6 @@ class PortSpinTests(unittest.TestCase):
     def test_low_ports_can_be_typed_and_loaded(self):
         self.spin.set_text('1')
         self.assertEqual((self.port.get(), self.spin.text), (1, '1'))
-        self.port.set('')
-        self.port.set('1')
+        self.port.set(None)
+        self.port.set(1)
         self.assertEqual((self.port.get(), self.spin.text), (1, '1'))
