@@ -541,7 +541,51 @@
 					<term>Exclude from backup</term>
 					<listitem>
 						<para>
-							Files and folders matching the patterns listed in this text entry will be excluded from the backup. File, folder or patterns for exclusion should be entered one per line. Blank lines are ignored. Wildcards such as <literal>*</literal> and <literal>?</literal> can be used. They don't match slashes: <literal>/home/username/*.log</literal> only leaves out files directly in that folder. Use <literal>**</literal> to include its subfolders, as in <literal>/home/username/**.log</literal>. Patterns are not processed by a shell: write out the full path of your home folder instead of using <literal>$HOME</literal> or <literal>~</literal>. In the example below, all files in the <filename>/home/username/Exclude</filename> folder, all files with the <filename>png</filename> extension, the file <filename>/home/username/foobar.jpg</filename> and lastly any file named <filename>specificname.txt</filename> are all excluded from the backup.
+							Enter one file, folder or pattern per line. Blank lines are ignored. Write out the full path to your home folder because <application>fwbackups</application> does not expand <literal>$HOME</literal> or <literal>~</literal>.
+						</para>
+						<para>
+							In a <guilabel>Direct copy</guilabel>, <literal>*</literal> matches any number of characters and <literal>?</literal> matches one character. Neither matches a slash. For example, <literal>/home/alice/*.log</literal> excludes log files directly in Alice's home folder. Use <literal>/home/alice/**.log</literal> to exclude log files in its subfolders too.
+						</para>
+						<para>
+							For an <guilabel>Archive</guilabel>, GNU <command>tar</command> uses one rule for the whole line. If the line contains <literal>**</literal>, every <literal>*</literal> and <literal>?</literal> on that line can also match a slash. On macOS, the system <command>tar</command> lets wildcards match slashes even on lines without <literal>**</literal>.
+						</para>
+						<para>
+							When you mix <literal>**</literal> with <literal>*</literal> or <literal>?</literal> on one line for an archive, a warning appears below the exclusions. You can still save the set or start the backup. The pattern stays as you entered it.
+						</para>
+						<table id="tabl-fwbackups-Mixed_wildcards">
+							<title>Files backed up with the exclusion <literal>/home/*/cache/**.log</literal></title>
+							<tgroup cols="3">
+								<colspec colwidth="3*"/>
+								<colspec colwidth="1*"/>
+								<colspec colwidth="1*"/>
+								<thead>
+									<row>
+										<entry>File</entry>
+										<entry>Direct copy</entry>
+										<entry>Archive</entry>
+									</row>
+								</thead>
+								<tbody>
+									<row>
+										<entry><filename>/home/alice/cache/deep/a.log</filename></entry>
+										<entry>Excluded</entry>
+										<entry>Excluded</entry>
+									</row>
+									<row>
+										<entry><filename>/home/team/bob/cache/deep/a.log</filename></entry>
+										<entry>Included</entry>
+										<entry>Excluded</entry>
+									</row>
+									<row>
+										<entry><filename>/home/alice/cache/deep/b.txt</filename></entry>
+										<entry>Included</entry>
+										<entry>Included</entry>
+									</row>
+								</tbody>
+							</tgroup>
+						</table>
+						<para>
+							In the second row, the first <literal>*</literal> matches <filename>team/bob</filename> only in the archive. To exclude just Alice's cache logs in both backup types, enter <literal>/home/alice/cache/**.log</literal>. Add a separate line for each additional folder.
 						</para>
 						<example id="exam-fwbackups-User_Guide-Exclude_from_backup-Excluding_files">
 							<title>Excluding files</title>

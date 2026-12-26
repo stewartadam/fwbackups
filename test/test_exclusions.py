@@ -51,12 +51,12 @@ def tearDownModule():
 
 
 class ExclusionTests(unittest.TestCase):
-    def backUp(self, engine, excludes, recursive=True):
+    def backUp(self, engine, excludes):
         """Runs a backup of SOURCE. Returns the names of the files in it"""
         destination = tempfile.mkdtemp(dir=SCRATCH)
         options = config.SetOptions(
             destination=destination, engine=engine, excludes=excludes.split('\n'), oldToKeep=0, pkgListsToFile=False,
-            singleFilesystem=False, recursive=recursive)
+            singleFilesystem=False)
         path = os.path.join(constants.SETLOC, 'docs.conf')
         config.BackupSetConf(path, create=True).save([SOURCE], options, config.SetTimes(entry='0 0 * 1 0'))
         self.assertTrue(backup.SetBackupOperation(path).start())
@@ -69,10 +69,13 @@ class ExclusionTests(unittest.TestCase):
         with tarfile.open(result) as archive:
             return {os.path.relpath('/' + member.name, SOURCE) for member in archive if member.isfile()}
 
-    def check(self, excludes, excluded):
+    def check(self, excludes, excluded, extraInArchive=()):
         for engine in ENGINES:
             with self.subTest(engine=engine):
-                self.assertEqual(self.backUp(engine, excludes), FILES - excluded)
+                expected = FILES - excluded
+                if engine != 'rsync':
+                    expected = expected.difference(extraInArchive)
+                self.assertEqual(self.backUp(engine, excludes), expected)
 
     def test_blank_lines(self):
         """Blank lines exclude nothing, and the other lines still count"""
@@ -82,40 +85,19 @@ class ExclusionTests(unittest.TestCase):
         self.check('[ab].lo?\n%s/sub/*' % SOURCE, {'a.log', 'sub/b.log', 'sub/c.txt'})
 
     def test_wildcards_and_slashes(self):
-        """Only ** goes into subfolders"""
-        self.check('%s/*.log' % SOURCE, {'a.log'})
+        """The system tar of macOS always lets wildcards match slashes."""
+        self.check('%s/*.log' % SOURCE, {'a.log'}, {'sub/b.log'} if constants.DARWIN else ())
         self.check('%s/**.log' % SOURCE, {'a.log', 'sub/b.log'})
-        self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'})
-        self.check('%s/sub?b.log' % SOURCE, set())
+        self.check('%s/**.log\n%s/*.txt' % (SOURCE, SOURCE), {'a.log', 'sub/b.log', 'keep.txt'},
+                   {'sub/c.txt'} if constants.DARWIN else ())
+        self.check('%s/sub?b.log' % SOURCE, set(), {'sub/b.log'} if constants.DARWIN else ())
 
-    def test_mixed_wildcards(self):
-        self.check('%s/*/**.log' % SOURCE, {'sub/b.log'})
-        self.check('%s/**/s?b/*.log' % os.path.dirname(SOURCE), {'sub/b.log'})
-        self.check('%s/**/sub?b.log' % os.path.dirname(SOURCE), set())
-        self.check('%s/*/sub/**' % os.path.dirname(os.path.dirname(SOURCE)), set())
-        self.check('%s/*/**.log\ncache\nsub' % SOURCE, {'cache/d', 'sub/b.log', 'sub/c.txt'})
-
-    def test_mixed_without_subfolders(self):
-        for engine in ENGINES:
-            with self.subTest(engine=engine):
-                found = self.backUp(engine, '%s/**/a.lo?' % os.path.dirname(SOURCE), recursive=False)
-                self.assertEqual(found, {name for name in FILES if '/' not in name and name != 'a.log'})
-
-    def test_failed_listing_is_not_a_success(self):
-        operation = backup.BackupOperation(logger=mock.Mock())
-        operation.options = config.SetOptions()
-        operation.commandStatuses = []
-
-        def run(command, **kwargs):
-            if command[0] == 'find':
-                kwargs['stdoutfd'].write(b'/readable\0')
-                return 1, 'Permission denied'
-            self.assertEqual(kwargs['stdinfd'].read(), b'/readable\0')
-            return 0, ''
-
-        with mock.patch.object(operation, 'runCommand', side_effect=run):
-            self.assertFalse(operation.runBackupCommand(['tar'], SOURCE, ['find']))
-        self.assertEqual(operation.commandStatuses, [0])
+    def test_mixed_wildcards_in_archives(self):
+        """With ** on the same line, tar lets the other wildcards cross slashes too."""
+        parent = os.path.dirname(SOURCE)
+        self.check('%s/*/**.log' % parent, {'a.log', 'sub/b.log'})
+        self.check('%s/*/sub/**.log' % os.path.dirname(parent), set(), {'sub/b.log'})
+        self.check('%s/**/sub?b.log' % parent, set(), {'sub/b.log'})
 
     def test_tar_of_macos(self):
         """It doesn't know the options about slashes"""

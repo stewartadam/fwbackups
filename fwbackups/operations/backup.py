@@ -92,12 +92,6 @@ def withoutBlankLines(excludes):
     return [pattern for pattern in excludes if pattern.strip()]
 
 
-def needsFileList(pattern):
-    """tar has one slash setting per pattern. macOS tar always matches slashes."""
-    single = re.search(r'(?<!\*)\*(?!\*)|[?]', pattern)
-    return bool(single and ('**' in pattern or (constants.DARWIN and '/' in pattern)))
-
-
 def tarExcludes(patterns):
     """Returns the arguments that make tar leave out the same files as rsync does.
     In tar, `*' and `?' also match slashes, unless it is told not to. rsync has `**'
@@ -661,8 +655,7 @@ class BackupOperation(operations.Common):
                     raise ValueError
                 command.append('--one-file-system')
             command += ['--exclude=' + pattern for pattern in self.ownTempPatterns()]
-            patterns = withoutBlankLines(self.options.excludes)
-            command += tarExcludes([pattern for pattern in patterns if not needsFileList(pattern)])
+            command += tarExcludes(withoutBlankLines(self.options.excludes))
         return command
 
     def deleteListFiles(self, pkgListfiles):
@@ -682,7 +675,7 @@ class BackupOperation(operations.Common):
             self.logger.error(_('Connecting succeeded, but the SFTP destination path "%s" is not a folder.') % self.options.remoteFolder)
         return bool(isFolder)
 
-    def pathsToArchive(self, paths, excludes=()):
+    def pathsToArchive(self, paths):
         """Returns the paths to add to a tar archive. If subfolders are not
         included, tar doesn't look inside folders at all. So each folder is
         followed by what is directly in it, other than its subfolders."""
@@ -691,23 +684,19 @@ class BackupOperation(operations.Common):
         followLinks = bool(self.options.followLinks)
         result = []
         for path in paths:
-            place = self.hostFiles.find(path)
-            folder = place and os.path.isdir(place) and (followLinks or not os.path.islink(place))
-            if any(rule.matches(path, folder) for rule in excludes):
-                continue
             result.append(path)
-            if folder:
+            place = self.hostFiles.find(path)
+            if place and os.path.isdir(place) and (followLinks or not os.path.islink(place)):
                 try:
                     with os.scandir(place) as entries:
-                        files = (os.path.join(path, entry.name) for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
-                        result += sorted(name for name in files if not any(rule.matches(name, False) for rule in excludes))
+                        result += sorted(os.path.join(path, entry.name) for entry in entries if not entry.is_dir(follow_symlinks=followLinks))
                 except PermissionError:
                     pass  # already reported by checkPaths()
         return result
 
     def tarArguments(self, paths):
-        """Returns the arguments that make tar add the paths, and the list of files
-        to send to stdin, a command to produce it, or None"""
+        """Returns the arguments that make tar add the paths, and the text to
+        send to its stdin (or None)"""
         lists = []
         if self.listsPath in paths:
             paths = [path for path in paths if path != self.listsPath]
@@ -717,35 +706,10 @@ class BackupOperation(operations.Common):
             lists += [os.path.join(LISTS_FOLDER, name) for name in sorted(os.listdir(self.listsPath))]
             if not paths:
                 return lists, None
-        patterns = [pattern for pattern in self.options.excludes if needsFileList(pattern)]
-        if not self.options.recursive:
-            files = self.pathsToArchive(paths, [sftp.Exclude(pattern) for pattern in patterns])
-            return ['--null', '-T', '-', *lists], '\0'.join(files)
-        if patterns:
-            return ['--no-recursion', '--null', '-T', '-', *lists], self.archiveFileList(paths)
-        return [*paths, *lists], None
-
-    def archiveFileList(self, paths):
-        """List paths on the host, where tar runs. find prunes matching folders
-        and writes names separated by NUL, including names with newlines."""
-        command = ['find']
-        if self.options.followLinks:
-            command.append('-L')
-        if constants.DARWIN:
-            command.append('-E')
-        command.extend(paths)
-        if not constants.DARWIN:
-            command += ['-regextype', 'posix-extended']
-        if self.options.singleFilesystem:
-            command.append('-xdev')
-        # Don't descend into unreadable folders that tar itself would skip.
-        if not self.options.backupHidden:
-            command += ['-name', '.*', '-prune', '-o']
-        for pattern in self.ownTempPatterns() + withoutBlankLines(self.options.excludes):
-            if pattern.endswith('/'):
-                command += ['-type', 'd']
-            command += ['-regex', sftp.excludeExpression(pattern, posix=True), '-prune', '-o']
-        return [*command, '-print0']
+        if self.options.recursive:
+            return [*paths, *lists], None
+        # The files in a folder may not all fit on a command line
+        return ['--null', '-T', '-', *lists], '\0'.join(self.pathsToArchive(paths))
 
     def runCommand(self, command, **kwargs):
         """Runs a command and waits for it to finish, while letting it be
@@ -778,27 +742,15 @@ class BackupOperation(operations.Common):
     def runBackupCommand(self, command, path, stdin=None):
         """Runs a backup command, a list of arguments, see runCommand(). Logs
         its exit status and anything it printed to stderr. Returns True if it
-        exited successfully. stdin can be text or a command producing the file list."""
+        exited successfully. The text in stdin, if any, is sent to the command."""
         command = ['nice', '-n', str(self.options.nice), *command]
         self.logger.debug(_('Running command: %s') % shlex.join(command))
         # The command shares the lock of the set: if fwbackups is killed, it keeps
         # writing, and no other backup of the set may start until it has ended.
         locks = (self.lockFile.fileno(),) if self.lockFile else ()
-        listingFailed = False
         with tempfile.TemporaryFile() as stdinFile:
             # Not a pipe: writing to one waits until the command reads it
-            if isinstance(stdin, list):
-                status, errors = self.runCommand(stdin, stdoutfd=stdinFile, stdinfd=subprocess.DEVNULL)
-                self.ifCancel()
-                if status:
-                    self.checkInterrupted(status)
-                    self.logger.error(errors)
-                    # Archive the readable paths as a partial backup.
-                    if not stdinFile.tell() or self.interrupted:
-                        return False
-                    listingFailed = True
-            else:
-                stdinFile.write(os.fsencode(stdin or ''))
+            stdinFile.write(os.fsencode(stdin or ''))
             stdinFile.seek(0)
             retval, errors = self.runCommand(command, pass_fds=locks, stdinfd=stdinFile)
         self.commandStatuses.append(retval)
@@ -813,7 +765,7 @@ class BackupOperation(operations.Common):
         if output:
             # e.g. tar: "file changed as we read it", "socket ignored"
             self.logger.info(_('The backup command succeeded, but printed these messages:\n%s') % output)
-        return not listingFailed
+        return True
 
     def logCommandStatuses(self):
         """Logs the exit statuses of the backup commands that ran, in one line"""

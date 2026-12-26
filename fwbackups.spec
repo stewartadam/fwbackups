@@ -17,7 +17,7 @@ BuildRequires:     desktop-file-utils
 BuildRequires:     gettext
 
 Requires:          /usr/bin/crontab
-Requires:          tar, rsync, findutils
+Requires:          tar, rsync
 Requires:          gtk4, libadwaita, gobject-introspection
 Requires:          hicolor-icon-theme
 
