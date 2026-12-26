@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-26 08:52+0000\n"
+"PO-Revision-Date: 2026-12-27 00:15+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/da/>\n"
@@ -58,14 +58,18 @@ msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Vælg mellem en direkte kopi af dine filer og et arkiv, med valgfri "
+"komprimering"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopiér kun filer, der er ændret (inkrementel sikkerhedskopiering) med "
+"direkte kopi"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Konfigurer flere sikkerhedskopieringer, hver med sin egen tidsplan"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -640,6 +644,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Destinationen \"%s\" kan ikke bruges, fordi den kun er synlig inde i "
+"Flatpak'en. Vælg en anden, f.eks. en mappe i din hjemmemappe."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -767,6 +773,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak'en har ikke adgang til stien \"%s\" på din computer. "
+"Sikkerhedskopien vil være ufuldstændig."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -781,15 +789,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Kunne ikke gemme pakkelisten, så sikkerhedskopien har muligvis ikke det hele "
+"med: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Ingen understøttet pakkehåndtering blev fundet."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Den udskrev ingen pakker (afslutningsstatus %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -806,7 +816,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Sikkerhedskopien har ikke alle diskoplysninger med: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
