@@ -235,7 +235,7 @@ class InterruptedBackupTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 self.saveSet(engine)
                 operation = self.operation()
-                operation.parseCommand = lambda: 'missing-tool'
+                operation.parseCommand = lambda: ['missing-tool']
                 self.assertFalse(operation.start())
                 self.assertEqual(os.listdir(self.destination), [])
 

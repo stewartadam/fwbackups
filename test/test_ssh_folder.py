@@ -207,8 +207,8 @@ class SSHFolderTests(unittest.TestCase):
         executeSub = backup.fwbackups.executeSub
 
         def limitedExecuteSub(command, **options):
-            if "'%s/%s/Incomplete-" % (folder, backup.OWN_TEMP_NAME) in command:
-                command = "trap '' XFSZ; ulimit -f 100; " + command
+            if any(argument.startswith('%s/%s/Incomplete-' % (folder, backup.OWN_TEMP_NAME)) for argument in command):
+                command = ['sh', '-c', 'trap "" XFSZ; ulimit -f 100; exec "$@"', 'sh', *command]
             return executeSub(command, **options)
 
         return mock.patch.object(backup.fwbackups, 'executeSub', limitedExecuteSub)
