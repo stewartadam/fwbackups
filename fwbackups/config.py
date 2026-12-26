@@ -68,10 +68,10 @@ def _setupConf():
         if not fwbackups.CheckPerms(directory):
             raise ConfigError(_("You do not have read and write permissions on folder `%s'.") % directory)
             sys.exit(1)
-    # They can have a password in them. Versions before 1.45.0 left them behind after a
-    # one-time backup or a restore. The folder is writable, so if this fails it isn't
-    # worth refusing to start.
-    for path in [constants.ONETIMELOC, constants.RESTORELOC]:
+    # Versions before 1.45.0 left these behind. The first two can have a password in them,
+    # and the last one looks like a set. The folder is writable, so if this fails it
+    # isn't worth refusing to start.
+    for path in [constants.ONETIMELOC, constants.RESTORELOC, constants.NEWSETLOC]:
         with contextlib.suppress(OSError):
             os.remove(path)
 

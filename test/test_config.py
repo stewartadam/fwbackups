@@ -291,10 +291,11 @@ class SettingsInMemoryTest(ConfigTestCase):
         self.assertEqual(config.OneTimeSettings(['/a '], config.BackupOptions()).paths, ['/a '])
 
     def test_files_of_older_versions_are_deleted(self):
-        for path in (constants.ONETIMELOC, constants.RESTORELOC):
+        for path in (constants.ONETIMELOC, constants.RESTORELOC, constants.NEWSETLOC):
             write(path, '[Options]\nRemotePassword = c2VjcmV0\n')
         config._setupConf()
         self.assertEqual(sorted(os.listdir(constants.LOC)), ['Sets'])
+        self.assertEqual(os.listdir(constants.SETLOC), [])
 
 
 class OldFilesTest(ConfigTestCase):
@@ -534,11 +535,11 @@ class WindowTest(ConfigTestCase):
         # The user hears about each of the damaged ones
         self.assertEqual(self.app.displayError.call_count, len(damaged) + 1)
 
-    def applyRename(self, saveConfiguration):
-        """Renames the set `docs' to `papers' in the set window"""
-        self.makeSet('docs')
+    def applyRename(self, saveConfiguration, name='docs'):
+        """Renames the set called name to `papers' in the set window"""
+        self.makeSet(name)
         self.window = SetConfigurationWindow(self.app)
-        self.window.action = 'editingSet;docs'
+        self.window.editedSet = name
         self.app.ui.backupset1NameEntry.get_text.return_value = 'papers'
         self.app.ui.backupset2DestinationTypeCombobox.get_active.return_value = 0
         with mock.patch.object(self.window, 'saveConfiguration', side_effect=saveConfiguration):
@@ -547,16 +548,21 @@ class WindowTest(ConfigTestCase):
     def test_failed_rename_keeps_the_old_set(self):
         self.applyRename(OSError('No space left on device'))
         self.assertEqual(os.listdir(constants.SETLOC), ['docs.conf'])
-        self.assertEqual(self.window.action, 'editingSet;docs')
+        self.assertEqual(self.window.editedSet, 'docs')
         self.app.displayError.assert_called_once()
         self.app.ui.backupset.hide.assert_not_called()
 
     def test_rename(self):
-        self.applyRename(lambda conf: conf.save(['/new'], conf.getOptions(), TIMES))
-        self.assertEqual(os.listdir(constants.SETLOC), ['papers.conf'])
-        self.assertEqual(config.BackupSetConf(setPath('papers')).getPaths(), ['/new'])
-        self.app.regenerateCrontab.assert_called_once()
-        self.app.displayError.assert_not_called()
+        for name in ('docs', 'docs; old'):
+            with self.subTest(name):
+                self.app.reset_mock()
+                self.applyRename(lambda conf: conf.save(['/new'], conf.getOptions(), TIMES), name)
+                self.assertEqual(os.listdir(constants.SETLOC), ['papers.conf'])
+                self.assertEqual(config.BackupSetConf(setPath('papers')).getPaths(), ['/new'])
+                self.app.regenerateCrontab.assert_called_once()
+                self.app.displayError.assert_not_called()
+                self.app.ui.backupset.hide.assert_called_once()
+                os.remove(setPath('papers'))
 
 
 if __name__ == '__main__':
