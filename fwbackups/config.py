@@ -274,10 +274,23 @@ class _SettingsFile:
     # Options that a file may lack, as files from before the option was added do
     NOT_REQUIRED = ()
     # The steps that bring a file from an older version up to date, oldest first.
-    # Each is a pattern for the versions whose files need this step and all the
-    # ones after it, and the method that makes the change. Files from versions
-    # that match none of the patterns are not changed.
+    # A file records how many of them it has had, so only add steps at the end.
+    # Each is the method that makes the change, after a pattern for the versions
+    # from before that was recorded whose files need this step and all the ones
+    # after it. New steps have None instead of a pattern: every file that does not
+    # record a number needs them.
     UPGRADES = ()
+    # The option with that number. It would fit better in the General section, or in
+    # a section of its own, but 1.44.0 and older refuse files with an unknown
+    # section or with anything besides Type and Version in General: after going back
+    # to one of them, every set would fail to open and no scheduled backup would run.
+    # They ignore unknown options in OPTIONS_SECTION, so it is there, and
+    # getOptions() leaves it out because it is not a setting.
+    #
+    # The Version in General can't replace it. Files from development builds, or
+    # from before and after a change without a new version, have the same Version
+    # but not the same options.
+    SCHEMA_OPTION = 'SchemaVersion'
 
     def __init__(self, path, create=False):
         """Opens the configuration file at path and ensures that it is valid. If
@@ -299,25 +312,38 @@ class _SettingsFile:
         """Initializes a basic configuration file with default values"""
         config = {'General': {'Version': fwbackups.__version__, 'Type': self.TYPE}}
         config.update(self.SECTIONS)
-        self._config.importDict(config)
+        self._config.importDict(self._withSchemaVersion(config))
 
     def _upgrade(self):
         """Changes a file from an older version to the current format"""
         # Option names were in lowercase until 1.43.2beta3
         name = 'Version' if self._config.has_option('General', 'Version') else 'version'
         version = self._config.get('General', name)
-        if version == fwbackups.__version__:
-            return
-        for versions, step in self.UPGRADES[self._firstUpgrade(version):]:
+        number = self._config.get(self.OPTIONS_SECTION, self.SCHEMA_OPTION, fallback='')
+        done = int(number) if number.isdecimal() else self._firstUpgrade(version)
+        for versions, step in self.UPGRADES[done:]:
             step(self)
-        self._config.set('General', 'Version', fwbackups.__version__)
+        if version != fwbackups.__version__:
+            self._config.set('General', 'Version', fwbackups.__version__)
+        # A file from a newer version keeps its higher number. If the section is
+        # missing, _validate() says so.
+        if self.UPGRADES and (not number.isdecimal() or done < len(self.UPGRADES)) and self._config.has_section(self.OPTIONS_SECTION):
+            self._config.set(self.OPTIONS_SECTION, self.SCHEMA_OPTION, len(self.UPGRADES))
+
+    def _withSchemaVersion(self, sections):
+        """Returns sections with the number of steps in UPGRADES, for a file that
+           needs none of them. Kinds of files without steps have no number."""
+        if not self.UPGRADES:
+            return sections
+        options = {**sections[self.OPTIONS_SECTION], self.SCHEMA_OPTION: len(self.UPGRADES)}
+        return {**sections, self.OPTIONS_SECTION: options}
 
     @classmethod
     def _firstUpgrade(cls, version):
         """Returns the number of the first of the UPGRADES that a file from
-           version needs"""
+           version needs, if the file does not record a number"""
         for number, (versions, step) in enumerate(cls.UPGRADES):
-            if re.fullmatch(versions, version):
+            if versions is None or re.fullmatch(versions, version):
                 return number
         return len(cls.UPGRADES)
 
@@ -332,7 +358,7 @@ class _SettingsFile:
 
     def _errorMessage(self, problem, names=None):
         """Returns the message for a problem found by _validate(). This is
-           `sections' if there are missing or unknown sections, `type' if it is
+           `sections' if there are missing sections, `type' if it is
            another kind of file, or else the name of the section with a problem.
            names lists the options that are missing from OPTIONS_SECTION."""
         raise NotImplementedError
@@ -341,13 +367,14 @@ class _SettingsFile:
         """Validates the configuration file. Ensures all required sections and
            options are present, but does not validate their values."""
         config = self._config.generateDict()
-        # Ensure the configuration sections are present
-        if set(config) != {'General', *self.SECTIONS}:
+        # Ensure the configuration sections are present. Anything unknown is accepted
+        # here and in the General section, so that later versions can add to them.
+        if not {'General', *self.SECTIONS} <= set(config):
             raise ValidationError(self._errorMessage('sections'))
         # Ensure this is really the right kind of configuration file
         if self._config.get('General', 'Type') != self.TYPE:
             raise ValidationError(self._errorMessage('type'))
-        if set(config['General']) != {'Type', 'Version'}:
+        if not {'Type', 'Version'} <= set(config['General']):
             raise ValidationError(self._errorMessage('General'))
         for section, defaults in self.SECTIONS.items():
             if section == self.OPTIONS_SECTION:
@@ -370,7 +397,7 @@ class _SettingsFile:
             if mergeDefaults:
                 self._initialize()
             general = {'Type': self.TYPE, 'Version': fwbackups.__version__}
-            self._config.importDict({'General': general, **sections})
+            self._config.importDict(self._withSchemaVersion({'General': general, **sections}))
             self._validate()
 
     def get(self, section, option):
@@ -379,7 +406,10 @@ class _SettingsFile:
 
     def getOptions(self):
         """Returns a dictionary of all options and their values"""
-        return self._config.generateDict(sections=[self.OPTIONS_SECTION])[self.OPTIONS_SECTION]
+        options = self._config.generateDict(sections=[self.OPTIONS_SECTION])[self.OPTIONS_SECTION]
+        # Not a setting
+        options.pop(self.SCHEMA_OPTION, None)
+        return options
 
 
 class _TemporarySettingsFile(_SettingsFile):
@@ -637,14 +667,6 @@ class PrefsConf(_SettingsFile):
             'Preferences': _("Configuration section 'Options' in the preferences file failed to validate: Missing options '%s'") % names,
         }[problem]
 
-    def _upgrade(self):
-        """Changes a file from an older version to the current format"""
-        super()._upgrade()
-        # Not one of the steps, because those skip files that are already marked
-        # with the current version, and they may not have this option yet
-        if self._config.has_section('Preferences') and not self._config.has_option('Preferences', 'DontShowMe_CronMissing'):
-            self._config.set('Preferences', 'DontShowMe_CronMissing', 0)
-
     def _addLogOptions(self):
         """Log verbosity overrides, pycron support (win32) and the network warning
            (don't show me) were added in 1.43.2beta1"""
@@ -688,6 +710,12 @@ class PrefsConf(_SettingsFile):
         for option in ['ShowTrayIcon', 'MinimizeTrayClose', 'StartMinimized', 'pycronLoc']:
             self._config.remove_option('Preferences', option)
 
+    def _addCronMissing(self):
+        """The warning that cron is missing was added after 1.43.8-rc4 without a
+           new version number, so files from that version can have it or not"""
+        if self._config.has_section('Preferences') and not self._config.has_option('Preferences', 'DontShowMe_CronMissing'):
+            self._config.set('Preferences', 'DontShowMe_CronMissing', 0)
+
     # Preferences first started in 1.43.0 final
     UPGRADES = (
         (r'1\.43\.[01]', _addLogOptions),
@@ -695,6 +723,7 @@ class PrefsConf(_SettingsFile):
         (r'1\.43\.2(rc[123])?|1\.43\.3rc[1-5]', _signCrontabEntries),
         (r'1\.43\.3(rc6)?|1\.43\.4', _addTempDir),
         (r'1\.43\.[567]', _removeTrayOptions),
+        (None, _addCronMissing),
     )
 
     def __rescheduleSets(self, cron):
