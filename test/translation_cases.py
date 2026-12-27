@@ -52,6 +52,7 @@ os.environ['LANGUAGE'] = 'de'
 
 CATALOG = {
     'Idle': 'Untätig',
+    'gzip: fast, lightweight': 'gzip: schnell, leicht',
     'Local folder': 'Lokaler Ordner',
     'Backup': 'Sicherung',
     'OneTime': 'Einmalig',
@@ -95,6 +96,26 @@ class LoadingTestCase(unittest.TestCase):
 
     def test_untranslated_strings_stay_as_they_are(self):
         self.assertEqual(_('Not in the catalog'), 'Not in the catalog')
+
+    @unittest.skipUnless(shutil.which('xvfb-run'), 'needs an isolated display')
+    def test_form_choices(self):
+        from gi.repository import Adw
+
+        from fwbackups.ui.destination_form import DestinationForm
+        from fwbackups.ui.options_form import OptionsForm
+
+        Adw.init()
+        destination = DestinationForm()
+        self.assertEqual(destination.typeCombobox.get_selected_item().get_string(), 'Lokaler Ordner')
+        self.assertEqual(destination.getType(), config.DestinationType.LOCAL)
+        destination.typeCombobox.set_selected(1)
+        self.assertEqual(destination.getType(), config.DestinationType.REMOTE)
+        options = OptionsForm()
+        options.compressCheck.set_active(True)
+        self.assertEqual(options.compressCombo.get_selected_item().get_string(), 'gzip: schnell, leicht')
+        for engine in config.Engine:
+            options.showOptions(config.BackupOptions(engine=engine))
+            self.assertEqual(options.getOptions()['engine'], engine)
 
     def test_ui_files(self):
         path = os.path.join(SCRATCH, 'test.ui')

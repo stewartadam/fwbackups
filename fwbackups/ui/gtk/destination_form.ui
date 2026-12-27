@@ -16,13 +16,17 @@
       </object>
     </child>
     <child>
-      <object class="GtkComboBoxText" id="typeCombobox">
+      <object class="GtkDropDown" id="typeCombobox">
         <property name="hexpand">1</property>
-        <signal name="changed" handler="onTypeChanged"/>
-        <items>
-          <item>Local folder</item>
-          <item>Remote folder (SSH)</item>
-        </items>
+        <property name="model">
+          <object class="GtkStringList">
+            <items>
+              <item translatable="yes">Local folder</item>
+              <item translatable="yes">Remote folder (SSH)</item>
+            </items>
+          </object>
+        </property>
+        <signal name="notify::selected" handler="onTypeChanged"/>
         <layout>
           <property name="column">1</property>
           <property name="row">0</property>
