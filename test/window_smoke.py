@@ -334,7 +334,9 @@ def manageSets():
         removeSet(name)
     expect(setNames(), ['docs'])
     selectSet('docs')
-    click('main2RestoreSetButton')
+    with mock.patch.object(app.restoreWindow, 'listDestination', wraps=app.restoreWindow.listDestination) as listing:
+        click('main2RestoreSetButton')
+        listing.assert_called_once()
     expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
     click('restoreCloseButton')
 
@@ -359,6 +361,11 @@ def browseButtons():
             for button in ('AddFolderButton', 'AddFileButton'):  # the same path is only added once
                 getattr(app.ui, page + button).emit('clicked')
                 expect([row[1] for row in rows], ['/chosen'])
+        view = widget(tree)
+        path = Gtk.TreePath.new_first()
+        view.get_selection().select_path(path)
+        view.row_activated(path, view.get_column(1))
+        expect([row[1] for row in rows], ['/chosen'])
         rows.clear()
 
 
@@ -428,6 +435,31 @@ def backUpOnce():
     expect(app.ui.main3Destination.typeCombobox.get_active(), 0)
 
 
+def invalidRestoreSelection():
+    activate('restore1')
+    picker = app.ui.restore1SetNameCombobox
+    dates = app.ui.restore1SetDateCombobox
+    expect(dates.get_active(), 0)
+    with mock.patch.object(app.restoreWindow, 'makeSettings') as settings:
+        dates.set_active(-1)
+        with expectDialogs('Missing information'):
+            click('restoreStartButton')
+        picker.set_active(-1)
+        expect(dates.get_active(), -1)
+        with expectDialogs('Missing information'):
+            click('restoreStartButton')
+        with mock.patch.object(app.restoreWindow, 'listDestination', return_value=[]):
+            picker.set_active(0)
+        with expectDialogs('No backups found'):
+            click('restoreStartButton')
+        app.ui.restore1SourceTypeCombobox.set_active(1)
+        expect(dates.get_active(), -1)
+        app.ui.restore1SourceTypeCombobox.set_active(0)
+        expect(dates.get_active(), 0)
+        settings.assert_not_called()
+    click('restoreCloseButton')
+
+
 def restoreSet():
     activate('restore1')
     expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
@@ -493,6 +525,13 @@ def restoreSources():
     app.ui.restore1SetNameCombobox.append_text('far')
     activate('restore1')
     names = ['Backup-far-2026-01-02_03-04.tar', 'Backup-far-2026-02-03_04-05.tar.gz', 'unrelated']
+    with mock.patch('fwbackups.ui.restore.runInBackground') as pending:
+        app.ui.restore1SetNameCombobox.set_active(1)
+        click('restoreCloseButton')
+        activate('restore1')
+        pending.call_args.kwargs['onEnd'](mock.Mock(retval=names))
+        expect(app.ui.restore1SetNameCombobox.get_active_text(), 'docs')
+        expect(len(app.ui.restore1SetDateCombobox.get_model()), 1)
     connection = mock.Mock(), mock.Mock(**{'listdir.return_value': names})
     with mock.patch.object(sftp, 'connect', return_value=connection) as connect:
         app.ui.restore1SetNameCombobox.set_active(1)
@@ -513,6 +552,8 @@ def restoreSources():
             app.ui.restore1SetNameCombobox.set_active(1)
             waitForThread()
         expect(app.ui.restore1SetDateCombobox.is_sensitive(), True)
+        with expectDialogs('Missing information'):
+            click('restoreStartButton')
         click('restoreCloseButton')
         expect(app.ui.restore.get_visible(), False)
     os.remove(path)
@@ -649,7 +690,7 @@ def quitDuringBackup():
 
 def run():
     try:
-        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, restoreSet, restoreSources, preferences, log, messages, overview):
+        for step in (makeSet, backUpSet, unchangedSets, setWindow, manageSets, browseButtons, backUpOnce, invalidRestoreSelection, restoreSet, restoreSources, preferences, log, messages, overview):
             print('step', step.__name__, flush=True)
             step()
         print('finished', flush=True)
@@ -661,6 +702,13 @@ def run():
     return GLib.SOURCE_REMOVE
 
 
+# Simulate an older installation with a leftover icon.
+install = os.path.expanduser('~/install')
+os.mkdir(install)
+os.symlink(os.path.join(constants.INSTALL_DIR, 'ui'), os.path.join(install, 'ui'))
+with open(os.path.join(install, 'fwbackups.png'), 'wb'):
+    pass
+constants.INSTALL_DIR = install
 app = ui.fwbackupsApp()
 GLib.timeout_add(200, run)
 sys.exit(app.run(['fwbackups']))

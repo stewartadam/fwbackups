@@ -61,21 +61,6 @@ from .sets_page import SetsPage
 SYSTEM_CRONTAB = '/etc/crontab'
 
 
-def busyCursor(mainwin, insensitive=False):
-    """Set busy cursor in mainwin and make it insensitive if selected"""
-    mainwin.window.set_cursor(Gtk.gdk.Cursor(Gtk.gdk.WATCH))
-    if insensitive:
-        mainwin.set_sensitive(False)
-    widgets.doGtkEvents()
-
-
-def normalCursor(mainwin):
-    """Set Normal cursor in mainwin and make it sensitive"""
-    mainwin.window.set_cursor(None)
-    mainwin.set_sensitive(True)
-    widgets.doGtkEvents()
-
-
 def set_text_markup(widget, text):
     """Sets text of a Gtk.Label and sets use_markup=True"""
     widget.set_text(text)
@@ -152,7 +137,7 @@ class fwbackupsApp(Adw.Application):
         if 'debug' in options:
             self.verbose = 2
 
-        self.do_activate()
+        self.activate()
         return 0
 
     def do_startup(self):
@@ -243,9 +228,6 @@ class fwbackupsApp(Adw.Application):
             win.set_application(self)
         self.runSetup()
 
-    def do_shutdown(self):
-        Gtk.Application.do_shutdown(self)
-
     def _setDefaults(self):
         """Setup default values"""
         self.ui.mainControlNotebook.set_current_page(MainPage.OVERVIEW)
@@ -330,10 +312,6 @@ class fwbackupsApp(Adw.Application):
                              onClosed=lambda: sys.exit(1))
             return
         # Step 3: See what's available and what's not
-        # render icons: about dialog
-        appIcon = os.path.join(constants.INSTALL_DIR, 'fwbackups.png')
-        if os.path.exists(appIcon):
-            Gtk.window_set_default_icon_from_file(appIcon)
         self.statusbar = widgets.StatusBar(self.ui.statusbar1)
 
         self._setDefaults()
