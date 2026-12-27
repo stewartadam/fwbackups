@@ -1,2 +1,20 @@
 Copyright (C) 2010 Stewart Adam
 Publican brand for diffingo.com
+
+Build and install with Publican:
+
+    publican build --formats=xml --langs=all --publish
+    publican install_brand --path=/path/to/Common_Content
+
+To make a source distribution from the fwbackups repository root, use the
+commit that prepared the brand version. This includes only tracked brand
+sources and no generated Publican output. With Git supporting archive --mtime:
+
+    commit=$(git rev-parse HEAD)
+    version=$(git show "$commit:docs/publican-diffingo/publican.cfg" |
+        sed -n 's/^version: //p')
+    date=$(git show -s --format=%cI "$commit")
+    git archive --format=tar --mtime="$date" \
+        --prefix="publican-diffingo-$version/" \
+        "$commit:docs/publican-diffingo" |
+        gzip -n > "publican-diffingo-$version.tgz"
