@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:15+0000\n"
+"PO-Revision-Date: 2026-12-28 00:51+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Bulgarian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/bg/>\n"
@@ -115,7 +115,7 @@ msgstr ""
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Употреба: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -291,7 +291,7 @@ msgstr ""
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Свързване на зададен порт (по подразбиране: от ~/.ssh/config или 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -954,7 +954,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i файла вече бяха на сървъра и не са променени"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1188,13 +1188,13 @@ msgstr "Трасиране: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "„{text}“ не е валидна стойност за {field} на графика"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "„{entry}“ не е валиден график"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1250,7 +1250,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Архивът съдържа папка там с файлове, които сега са изключени"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1356,6 +1356,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Файлът с настройки е повреден: %(error)s\n"
+"\n"
+"Искате ли да започнете с настройките по подразбиране? Ако изберете „Да“, "
+"повреденият файл ще бъде запазен като „%(path)s“. Ако изберете „Не“, "
+"fwbackups ще се затвори и ще остави файла непроменен."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1478,7 +1483,7 @@ msgstr "Архивирането не можа да бъде обобщено: %
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Предишният график за архивиране беше запазен."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1612,6 +1617,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Когато ** е на същия ред, tar позволява на * и ? да съвпадат с разделителите "
+"на папки (/). Това може да изключи повече файлове от очакваното. За "
+"подробности вижте --exclude в man страницата на tar."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1636,7 +1644,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Полетата се проверяват при запазване на комплекта."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1662,7 +1670,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Краен месец"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1837,7 +1845,7 @@ msgstr "Папка:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Преглед..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1972,7 +1980,7 @@ msgstr "Компресиране на архива с"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Формат на компресия"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2127,7 +2135,7 @@ msgstr "_Тест на настройките"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Напредък на теста за връзка"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
