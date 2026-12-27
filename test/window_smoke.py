@@ -102,10 +102,28 @@ def expectDialogs(*titles, answer=False, dontShowMe=False):
     expect(shown, list(titles))
 
 
+def descendants(parent):
+    child = parent.get_first_child()
+    while child:
+        yield child
+        yield from descendants(child)
+        child = child.get_next_sibling()
+
+
+def checkPathRow(view):
+    handleEvents()
+    assert any(isinstance(cell, Gtk.Label) and cell.get_text() == source and cell.get_tooltip_text() == source
+               for cell in descendants(view))
+    assert any(isinstance(cell, Gtk.Image) and cell.get_icon_name() == 'emblem-default-symbolic'
+               for cell in descendants(view))
+
+
 def makeSet():
     activate('new_set1')
     app.ui.backupset1NameEntry.set_text('docs')
-    app.ui.backupset1PathsTreeview.get_model().append(['', source])
+    with choosePath(source):
+        click('backupset1AddFolderButton')
+    checkPathRow(app.ui.backupset1PathsTreeview)
     app.ui.backupset2Destination.localFolderEntry.set_text(destination)
     click('backupsetApplyButton')
     expect(app.ui.backupset.get_visible(), False)
@@ -376,24 +394,39 @@ def browseButtons():
             widget(button).emit('clicked')
         expect(widget(entry).get_text(), '/chosen')
         widget(entry).set_text(previous)
-    for page, tree in (('backupset1', 'backupset1PathsTreeview'), ('main3', 'main3Treeview')):
-        rows = getattr(app.ui, tree).get_model()
-        rows.clear()
-        with choosePath('/chosen'):
-            for button in ('AddFolderButton', 'AddFileButton'):  # the same path is only added once
-                getattr(app.ui, page + button).emit('clicked')
-                expect([row[1] for row in rows], ['/chosen'])
-        view = widget(tree)
-        path = Gtk.TreePath.new_first()
-        view.get_selection().select_path(path)
-        view.row_activated(path, view.get_column(1))
-        expect([row[1] for row in rows], ['/chosen'])
-        rows.clear()
+    for page, view, paths in (('backupset1', app.ui.backupset1PathsTreeview, app.setConfigurationWindow.pathView),
+                              ('main3', app.ui.main3Treeview, app.oneTimePage.pathView)):
+        paths.refresh([])
+        with choosePath(source):
+            for button in ('AddFolderButton', 'AddFileButton'):
+                widget(page + button).emit('clicked')
+                expect(paths.getPaths(), [source])
+        selection = view.get_model()
+        selection.select_item(0, True)
+        view.emit('activate', 0)
+        expect(paths.getPaths(), [source])
+        missing = '/missing/文 件'
+        with mock.patch.object(widgets, 'choosePaths') as choose:
+            widget(page + 'AddFolderButton').emit('clicked')
+            choose.call_args.args[3]([source, missing, missing, '/three', '/four', '/five'])
+        expect(paths.getPaths(), [source, missing, '/three', '/four', '/five'])
+        selection.select_range(1, 2, True)
+        selection.select_item(4, False)
+        widget(page + 'RemoveButton').emit('clicked')
+        expect(paths.getPaths(), [source, '/four'])
+        selection.unselect_all()
+        widget(page + 'RemoveButton').emit('clicked')
+        expect(paths.getPaths(), [source, '/four'])
+        paths.refresh([missing])
+        expect(paths.getPaths(), [missing])
+        paths.refresh([])
 
 
 def backUpOnce():
     activate('one_time_backup1')
-    app.ui.main3Treeview.get_model().append(['', source])
+    with choosePath(source):
+        click('main3AddFolderButton')
+    checkPathRow(app.ui.main3Treeview)
     click('main3NextButton')
     app.ui.main3Destination.typeCombobox.set_selected(1)
     app.ui.main3Destination.server.hostEntry.set_text('server')
@@ -457,7 +490,7 @@ def backUpOnce():
     click('main3FinishButton')
     expect(status(), 'Idle')
     expect(app.ui.main3ControlNotebook.get_current_page(), 0)
-    expect(len(app.ui.main3Treeview.get_model()), 0)
+    expect(app.oneTimePage.pathView.getPaths(), [])
     expect(app.ui.main3Options.compressCheck.get_active(), False)
     expect(app.ui.main3Options.pkgListsToFileCheck.is_sensitive(), True)
     expect(app.ui.main3Destination.typeCombobox.get_selected(), 0)

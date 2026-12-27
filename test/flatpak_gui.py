@@ -220,7 +220,10 @@ def run_test(work, setname):
     enter_name(editor, setname)
     click(editor, 'Add folder')
     choose_folder(work, source.name)
-    # GTK 4's deprecated TreeView may omit its data rows from AT-SPI.\n    # The exact source is independently verified by both restored hashes.
+    path_label = wait_for('chosen source path', lambda: find(editor, str(source), ('label',)))
+    click_node(path_label)
+    rawinput.pressKey('Return')
+    wait_for('source after activation', lambda: find(editor, str(source), ('label',)))
 
     click(editor, 'Destination', ('page tab', 'push button', 'toggle button', 'button'))
     click(editor, 'Browse...')

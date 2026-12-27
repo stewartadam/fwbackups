@@ -29,7 +29,7 @@ from fwbackups.i18n import _
 from . import const as constants
 
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gio, GLib, Gtk, Pango
+from gi.repository import Gio, GLib, GObject, Gtk, Pango
 
 
 class TextViewConsole:
@@ -312,54 +312,61 @@ def choosePaths(parent, title, action, onChosen, onCancelled=None, multiple=Fals
     dialog.show()
 
 
-class View:
-    """
-    Generic view class. Should be subclassed.
-    """
-
-    def _buildListstoreIndex(self, liststore, col):
-        """Build a list of all values in a liststore"""
-        items = []
-        item = liststore.get_iter_first()
-        while item is not None:
-            items.append(liststore.get_value(item, col))
-            item = liststore.iter_next(item)
-        return items
+class PathItem(GObject.Object):
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+        self.access = fwbackups.CheckPerms(path, mustExist=True)
 
 
-class PathView(View):
-    """Wrapper for paths in a treeview"""
+class PathView:
+    """An ordered list of backup paths with independent multiple selection."""
 
-    def __init__(self, treeview, statusbar, ui, parent):
-        self.treeview = treeview
+    def __init__(self, view, statusbar, parent):
         self.statusbar = statusbar
-        self.ui = ui
         self.parent = parent
-        self.logger = fwlogger.getLogger()
+        self.items = Gio.ListStore.new(PathItem)
+        self.selection = Gtk.MultiSelection.new(self.items)
+        view.set_model(self.selection)
+        columns = (
+            (_('Access'), self._setupAccess, self._bindAccess, False),
+            (_('Path'), self._setupPath, self._bindPath, True),
+        )
+        for title, setup, bind, expand in columns:
+            factory = Gtk.SignalListItemFactory()
+            factory.connect('setup', setup)
+            factory.connect('bind', bind)
+            column = Gtk.ColumnViewColumn.new(title, factory)
+            column.set_resizable(True)
+            column.set_expand(expand)
+            view.append_column(column)
 
-        # Give it columns
-        cell = Gtk.CellRendererPixbuf()
-        col = Gtk.TreeViewColumn(_('Access'), cell, icon_name=0)
-        col.set_resizable(True)
-        self.treeview.append_column(col)
+    @staticmethod
+    def _setupAccess(factory, cell):
+        cell.set_child(Gtk.Image())
 
-        cell = Gtk.CellRendererText()
-        cell.set_property('ellipsize', Pango.EllipsizeMode.END)
-        col = Gtk.TreeViewColumn(_('Path'), cell, text=1)
-        col.set_resizable(True)
-        self.treeview.append_column(col)
+    @staticmethod
+    def _bindAccess(factory, cell):
+        image = cell.get_child()
+        access = cell.get_item().access
+        image.set_from_icon_name('emblem-default-symbolic' if access else 'action-unavailable-symbolic')
+        label = _('Read and write access') if access else _('Path missing or lacking read or write access')
+        image.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        image.set_tooltip_text(label)
 
-        self.liststore = Gtk.ListStore(str, str)
-        self.treeview.set_model(self.liststore)
-        self.treeview.set_reorderable(False)
-        self.treeview.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
+    @staticmethod
+    def _setupPath(factory, cell):
+        cell.set_child(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
 
-        # Just to keep things clean.
-        self.clear()
+    @staticmethod
+    def _bindPath(factory, cell):
+        path = cell.get_item().path
+        cell.get_child().set_text(path)
+        cell.get_child().set_tooltip_text(path)
 
     def getPaths(self):
-        """Returns a list of the paths"""
-        return [row[1] for row in self.liststore]
+        """Return a snapshot in display order."""
+        return [item.path for item in self.items]
 
     def addFile(self):
         """Add a file to the pathview"""
@@ -370,43 +377,25 @@ class PathView(View):
         choosePaths(self.parent, _('Choose folder(s)'), Gtk.FileChooserAction.SELECT_FOLDER, self._addNew, multiple=True)
 
     def _addNew(self, paths):
-        """Adds the paths that aren't in the pathview yet"""
-        self.add(paths, self._buildListstoreIndex(self.liststore, 1))
-
-    def add(self, paths, values):
-        """Add a generic path"""
+        seen = set(self.getPaths())
         for path in paths:
-            try:
-                # check if path was added already
-                values.index(path)
-            except ValueError:
-                # path wasn't found, add it
-                self.liststore.append([get_access_icon_for_path(path), path])
+            if path not in seen:
+                self.items.append(PathItem(path))
+                seen.add(path)
 
     def removePath(self):
-        """Remote a path from the pathview"""
-        try:
-            model, paths = self.treeview.get_selection().get_selected_rows()
-            for i in paths:
-                model, paths = self.treeview.get_selection().get_selected_rows()
-                model.remove(model.get_iter(paths[0]))
-        except TypeError:
+        selected = self.selection.get_selection()
+        if selected.is_empty():
             self.statusbar.newmessage(_('Please select a path before choosing an action.'), 3)
             return
-
-    def clear(self):
-        self.liststore.clear()
-
-    def load(self, paths):
-        for path in paths:
-            self.liststore.append([get_access_icon_for_path(path), path])
+        for index in reversed(range(selected.get_size())):
+            self.items.remove(selected.get_nth(index))
 
     def refresh(self, paths):
-        self.clear()
-        self.load(paths)
+        self.items.splice(0, self.items.get_n_items(), [PathItem(path) for path in paths])
 
 
-class ExportView(View):
+class ExportView:
     """Wrapper for backup sets in a Treeview"""
 
     def _on_toggled(self, cell, path, model):

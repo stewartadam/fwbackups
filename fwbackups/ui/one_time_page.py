@@ -50,7 +50,7 @@ class OneTimePage(Page):
         self.ui.main3AdvancedOptions.setup(self.ui.main3Options)
         self.backupProgress = widgets.ProgressBar(self.ui.main3BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Start Backup\' to begin'))
-        self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui, self.ui.main)
+        self.pathView = widgets.PathView(self.ui.main3Treeview, self.app.statusbar, self.ui.main)
         self.ui.main3ControlNotebook.set_current_page(Step.PATHS)
         self.ui.main3ControlNotebook.set_show_tabs(False)
         self._showOptions(DEFAULTS)
@@ -67,7 +67,7 @@ class OneTimePage(Page):
 
     def refresh(self):
         """Prepares the page for another backup. Most of what was filled in stays."""
-        self.ui.main3Treeview.get_model().clear()
+        self.pathView.refresh([])
         self._showOptions(dataclasses.replace(
             self._getOptions(), destinationType=DestinationType.LOCAL, destination=DEFAULTS.destination, remotePort=None,
             engine=Engine.TAR, pkgListsToFile=False, diskInfoToFile=False))
