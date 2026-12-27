@@ -322,6 +322,32 @@ def setWindow():
     expect(setNames(), ['docs'])
 
 
+def scrollExportList():
+    """Force the column view to recycle cells and revisit a changed checkbox."""
+    view = app.ui.ExportTreeview
+    choices = app.setsPage.exportView
+    names = [f'set-{i}' for i in range(500)]
+    choices.refresh(names)
+    adjustment = view.get_vadjustment()
+
+    def visibleCheck(name):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            handleEvents()
+            for cell in descendants(view):
+                if isinstance(cell, Gtk.CheckButton) and cell.get_mapped() and cell.get_tooltip_text() == name:
+                    return cell
+            time.sleep(0.01)
+        raise AssertionError('Export checkbox missing for ' + name)
+
+    visibleCheck(names[0]).set_active(False)
+    adjustment.set_value(adjustment.get_upper())
+    visibleCheck(names[-1]).set_active(False)
+    adjustment.set_value(0)
+    expect(visibleCheck(names[0]).get_active(), False)
+    expect(choices.selected_names(), names[1:-1])
+
+
 def manageSets():
     original = read(setPath('docs'))
     selectSet('docs')
@@ -362,12 +388,30 @@ def manageSets():
     exported = os.path.join(restored, 'exported')
     os.mkdir(exported)
     dialog = app.ui.export_dia
+    activate('export_sets1')
+    handleEvents()
+    choices = app.setsPage.exportView
+    names = setNames()
+    expect(choices.selected_names(), names)
+    checks = [cell for cell in descendants(app.ui.ExportTreeview) if isinstance(cell, Gtk.CheckButton)]
+    expect(len(checks), len(names))
+    checks[0].activate()
+    expect(choices.selected_names(), names[1:])
+    for check in checks[1:]:
+        check.set_active(False)
+    expect(choices.selected_names(), [])
+    scrollExportList()
+    dialog.response(Gtk.ResponseType.CANCEL)
+    expect(os.listdir(exported), [])
     with choosePath(exported):
         activate('export_sets1')
         expect(dialog.get_visible(), True)
         with expectDialogs('Sets exported'):
             dialog.response(Gtk.ResponseType.OK)
         expect(dialog.get_visible(), False)
+        activate('export_sets1')
+        with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=False):
+            dialog.response(Gtk.ResponseType.OK)
         activate('export_sets1')
         with expectDialogs(*['File Exists'] * 4, 'Sets exported', answer=True):
             dialog.response(Gtk.ResponseType.OK)

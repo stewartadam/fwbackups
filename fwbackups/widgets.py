@@ -395,57 +395,63 @@ class PathView:
         self.items.splice(0, self.items.get_n_items(), [PathItem(path) for path in paths])
 
 
+class ExportItem(GObject.Object):
+    checked = GObject.Property(type=bool, default=True)
+
+    def __init__(self, name):
+        super().__init__()
+        self.name = name
+
+
 class ExportView:
-    """Wrapper for backup sets in a Treeview"""
+    """Export choices belong to the sets, independent of focus or scrolling."""
 
-    def _on_toggled(self, cell, path, model):
-        """inverse toggle"""
-        # rendertoggle.set_active(not rendertoggle.get_active)
-        model[path][0] = not model[path][0]
+    def __init__(self, view):
+        self.items = Gio.ListStore.new(ExportItem)
+        view.set_model(Gtk.NoSelection.new(self.items))
+        checks = Gtk.SignalListItemFactory()
+        checks.connect('setup', self._setupCheck)
+        checks.connect('bind', self._bindCheck)
+        checks.connect('unbind', self._unbindCheck)
+        names = Gtk.SignalListItemFactory()
+        names.connect('setup', self._setupName)
+        names.connect('bind', self._bindName)
+        for title, factory in ((_('Export'), checks), (_('Set'), names)):
+            column = Gtk.ColumnViewColumn.new(title, factory)
+            column.set_resizable(True)
+            column.set_expand(factory is names)
+            view.append_column(column)
 
-    def __init__(self, treeview, statusbar, ui):
-        self.treeview = treeview
-        self.logger = fwlogger.getLogger()
-        self.statusbar = statusbar
-        self.ui = ui
-        self.liststore = Gtk.ListStore(bool, str)
-        # Give it columns
-        cell = Gtk.CellRendererToggle()
-        cell.connect('toggled', self._on_toggled, self.liststore)
-        cell.set_property('activatable', True)
-        col = Gtk.TreeViewColumn(_('Export'), cell, active=0)
-        col.set_resizable(True)
-        self.treeview.append_column(col)
+    @staticmethod
+    def _setupCheck(factory, cell):
+        cell.set_child(Gtk.CheckButton(halign=Gtk.Align.CENTER))
 
-        cell = Gtk.CellRendererText()
-        cell.set_property('ellipsize', Pango.EllipsizeMode.END)
-        col = Gtk.TreeViewColumn(_('Set'), cell, text=1)
-        col.set_resizable(True)
-        self.treeview.append_column(col)
+    @staticmethod
+    def _bindCheck(factory, cell):
+        check = cell.get_child()
+        item = cell.get_item()
+        check.set_tooltip_text(item.name)
+        check.update_property([Gtk.AccessibleProperty.LABEL], [item.name])
+        check.binding = item.bind_property('checked', check, 'active',
+                                           GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
 
-        self.treeview.set_model(self.liststore)
-        self.treeview.set_reorderable(False)
-        # Just to keep things clean.
-        self._clear()
+    @staticmethod
+    def _unbindCheck(factory, cell):
+        cell.get_child().binding.unbind()
 
-    def _clear(self):
-        """Clear all sets from the view"""
-        self.liststore.clear()
+    @staticmethod
+    def _setupName(factory, cell):
+        cell.set_child(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
 
-    def _load(self):
-        """Load all set .conf files into the view"""
-        self.logger.debug(_('Parsing configuration files'))
-        files = os.listdir(constants.SETLOC)
-        for file in files:
-            if file.endswith('.conf'):
-                self.liststore.append([True, file.split('.conf')[0]])
-            else:
-                self.logger.warning(_('Refusing to parse file `%s\': configuration files must end in `.conf\'') % file)
+    @staticmethod
+    def _bindName(factory, cell):
+        cell.get_child().set_text(cell.get_item().name)
 
-    def refresh(self):
-        """Clears & reloads the view contents"""
-        self._clear()
-        self._load()
+    def refresh(self, names):
+        self.items.splice(0, self.items.get_n_items(), [ExportItem(name) for name in names])
+
+    def selected_names(self):
+        return [item.name for item in self.items if item.checked]
 
 
 class PortSpin:
