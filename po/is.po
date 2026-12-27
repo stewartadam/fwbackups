@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Icelandic <https://hosted.weblate.org/projects/fwbackups/"
 "translations/is/>\n"
@@ -47,11 +47,15 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups vistar afrit af skjölunum þínum, annaðhvort í eitt skipti eða "
+"samkvæmt áætlun, og endurheimtir þau þegar þú þarft á þeim að halda."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Vistaðu afrit á tölvunni þinni, á öðrum diski eða á fjartengdum hýsli í "
+"gegnum SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
@@ -107,10 +111,12 @@ msgstr "Keyrðu með --help til að fá upplýsingar um notkun."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Ekki var hægt að lesa stillingarnar, svo sjálfgefnar stillingar eru notaðar: "
+"%s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Notkun: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -126,7 +132,7 @@ msgstr "Ekki sýna þessi skilaboð aftur"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Auka orðmergð (prenta villuleitarskilaboð)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -145,12 +151,14 @@ msgstr "Villa kom upp við gerð afritunar!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [VALKOSTIR] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) er listi með bilum á milli yfir nöfn settanna sem á að taka "
+"afrit af."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -166,7 +174,7 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Prenta skilaboð eingöngu í annálaskrá"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
@@ -268,7 +276,7 @@ msgstr "Áfangastaður: staðvær mappa á %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Tengjast fjarlægum hýsli `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
@@ -808,15 +816,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Ekki tókst að vista pakkalistann, svo afritið gæti ekki innihaldið allt af "
+"honum: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Enginn studdur pakkastjóri fannst."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Engir pakkar voru prentaðir (útgöngustaða %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -941,6 +951,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Ekki tókst að halda heimildum eða dagsetningu %(count)i skráa eða mappa á "
+"þjóninum. Sú fyrsta: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
@@ -1152,7 +1164,7 @@ msgstr "Upprunastaður `%s' er hvorki skrá né mappa!"
 #: fwbackups/operations/restore.py:280
 #, python-format
 msgid "Source `%s' is not an archive!"
-msgstr ""
+msgstr "Upprunastaðurinn `%s' er ekki safnskrá!"
 
 #: fwbackups/operations/restore.py:284
 #, python-format
@@ -1300,12 +1312,12 @@ msgstr ""
 #: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
-msgstr ""
+msgstr "Hunsa SSH-stillinguna %(a)s, því ekki var hægt að lesa hana: %(b)s"
 
 #: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "SSH-stillingar notaðar fyrir %(a)s: tengist við %(b)s, gátt %(c)s"
 
 #: fwbackups/ui/__init__.py:253
 #, python-format
@@ -1366,6 +1378,13 @@ msgid ""
 "run automatically</b>.\n"
 "<i>Tip: The 1.42.x configuration was stored in /etc/fwbackups</i>."
 msgstr ""
+"Vegna ákveðinna stórra breytinga í fwbackups verður að flytja stillingarnar "
+"þínar inn handvirkt. Til að gera þetta skaltu keyra fwbackups sem "
+"rótarnotandi og velja <i>Skrá > Flytja inn</i> úr valmyndinni til að flytja "
+"inn gömlu stillingarnar þínar.\n"
+"Ef þessari aðgerð er ekki lokið munu afritin frá útgáfu 1.42.x <b>ekki keyra "
+"sjálfkrafa</b>.\n"
+"<i>Ábending: Stillingar fyrir 1.42.x voru vistaðar í /etc/fwbackups</i>."
 
 #: fwbackups/ui/__init__.py:376
 msgid "cron was not found on this system; scheduled backups will not run"
@@ -1383,6 +1402,11 @@ msgid ""
 "\n"
 "You can still run backups manually."
 msgstr ""
+"Enginn cron-púki fannst á kerfinu þínu. Til að nota áætluð afrit skaltu "
+"setja upp cron-þjónustu (til dæmis cronie) úr pakkastjóranum þínum og virkja "
+"hana við ræsingu.\n"
+"\n"
+"Þú getur samt keyrt afrit handvirkt."
 
 #. noqa: BLE001 - else the window would not open
 #: fwbackups/ui/__init__.py:491
@@ -1420,7 +1444,7 @@ msgstr "Hreinsun á kerfis-crontab mistókst"
 
 #: fwbackups/ui/__init__.py:507
 msgid "Regenerating crontab"
-msgstr ""
+msgstr "Endurgeri crontab"
 
 #: fwbackups/ui/__init__.py:508
 msgid "Please wait... Regenerating crontab"
@@ -1450,7 +1474,7 @@ msgstr "Gat ekki tekið saman öryggisafritið: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Fyrri afritunaráætluninni var haldið."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1581,6 +1605,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Með ** á sömu línu leyfir tar að * og ? passi við möppuskil (/). Þetta getur "
+"útilokað fleiri skrár en búist var við. Sjá --exclude í man-síðu tar fyrir "
+"nánari upplýsingar."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1605,7 +1632,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Reitirnir eru athugaðir þegar þú vistar settið."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1631,7 +1658,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Lokamánuður"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1806,7 +1833,7 @@ msgstr "Mappa:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Velja..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1895,7 +1922,7 @@ msgstr "Framvinda öryggisafritunar:"
 
 #: fwbackups/ui/gtk/main.ui:405 fwbackups/ui/gtk/main.ui:949
 msgid "Backup Sets"
-msgstr ""
+msgstr "Afritasett"
 
 #: fwbackups/ui/gtk/main.ui:560
 msgid "<b>Advanced Options</b>"
@@ -1941,7 +1968,7 @@ msgstr "Þjappa safnskrá með"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Þjöppunarsnið"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2076,7 +2103,7 @@ msgstr "Notandanafn:"
 
 #: fwbackups/ui/gtk/server_form.ui:69
 msgid "Optional if set in ~/.ssh/config"
-msgstr ""
+msgstr "Valfrjálst ef stillt í ~/.ssh/config"
 
 #: fwbackups/ui/gtk/server_form.ui:82
 msgid "Password:"
@@ -2084,7 +2111,7 @@ msgstr "Lykilorð:"
 
 #: fwbackups/ui/gtk/server_form.ui:92
 msgid "Password, or passphrase of your SSH key"
-msgstr ""
+msgstr "Lykilorð, eða lykilsetning SSH-lykilsins þíns"
 
 #: fwbackups/ui/gtk/server_form.ui:107
 msgid "Hide password"
@@ -2096,7 +2123,7 @@ msgstr "_Prófa stillingar"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Framvinda tengiprófunar"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
@@ -2108,6 +2135,8 @@ msgid ""
 "The log file is becoming large (%s). Would you like to clear it? This will "
 "permanently remove all entries from the log."
 msgstr ""
+"Annálaskráin er að verða stór (%s). Viltu hreinsa hana? Þetta mun fjarlægja "
+"allar færslur úr annálnum varanlega."
 
 #: fwbackups/ui/log_page.py:54
 msgid "Log cleared"
