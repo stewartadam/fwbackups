@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/fwbackups/"
 "translations/fr/>\n"
@@ -111,7 +111,7 @@ msgstr ""
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Utilisation : "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -950,7 +950,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i fichiers étaient déjà présents sur le serveur et n'ont pas changé"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1182,12 +1182,13 @@ msgstr "Traceback : %s"
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
 msgstr ""
+"'{text}' n'est pas une valeur valide pour le {field} de la planification"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' n'est pas une planification valide"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1242,6 +1243,8 @@ msgstr ""
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
 msgstr ""
+"La sauvegarde contient à cet endroit un dossier dont les fichiers sont "
+"maintenant exclus"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1348,6 +1351,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Le fichier de préférences est endommagé : %(error)s\n"
+"\n"
+"Voulez-vous recommencer avec les préférences par défaut ? Si oui, le fichier "
+"endommagé sera conservé sous le nom « %(path)s ». Sinon, fwbackups quittera "
+"et laissera le fichier tel quel."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1470,7 +1478,7 @@ msgstr "Impossible de résumer la sauvegarde : %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "La planification de sauvegarde précédente a été conservée."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1604,6 +1612,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Avec ** sur la même ligne, tar permet à * et ? de correspondre aux "
+"séparateurs de dossier (/). Cela peut exclure plus de fichiers que prévu. "
+"Consultez --exclude dans la page man de tar pour plus de détails."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1628,7 +1639,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Les champs sont vérifiés lorsque vous enregistrez le jeu de sauvegarde."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1654,7 +1665,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Mois de fin"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1830,7 +1841,7 @@ msgstr "Dossier:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Parcourir..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1964,7 +1975,7 @@ msgstr "Compresser l'archive avec"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Format de compression"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2119,7 +2130,7 @@ msgstr "_Tester les paramètres"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Progression du test de connexion"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
