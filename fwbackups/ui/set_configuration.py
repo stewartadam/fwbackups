@@ -41,6 +41,17 @@ class SetConfigurationWindow(Page):
         """Prepares the widgets"""
         # The name under which the set that is shown was saved, if it was
         self.editedSet = None
+        selectors = (
+            (self.ui.MonthOnlyBox, self.ui.MonthOnly),
+            (self.ui.MonthFromBox1, self.ui.MonthFrom),
+            (self.ui.MonthFromBox2, self.ui.MonthFrom),
+            (self.ui.DaysWeekOnlyBox, self.ui.DaysWeekOnly),
+            (self.ui.DaysWeekFromBox1, self.ui.DaysWeekFrom),
+            (self.ui.DaysWeekFromBox2, self.ui.DaysWeekFrom),
+            (self.ui.HoursAtBox, self.ui.HoursAt),
+        )
+        for selector, choice in selectors:
+            selector.connect('notify::selected', self._onScheduleSelected, choice)
         self._isScheduleModeChanging = False
         for expander in (self.ui.backupset3EasyConfigExpander, self.ui.backupset3ManualConfigExpander):
             expander.connect('notify::expanded', self._onScheduleExpanded)
@@ -92,40 +103,13 @@ class SetConfigurationWindow(Page):
         self.pathView.removePath()
 
     # TAB 3: TIMES
-    # Time: Only/At
-    def on_MonthOnlyBox_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.MonthOnly.set_active(True)
-
-    def on_DaysWeekOnlyBox_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.DaysWeekOnly.set_active(True)
-
-    def on_HoursAtBox_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.HoursAt.set_active(True)
+    @staticmethod
+    def _onScheduleSelected(widget, prop, choice):
+        choice.set_active(True)
 
     def on_MinutesOnlyScale_change_value(self, widget, scroll, value):
         """Scale changed; Set the right radiobutton"""
         self.ui.MinutesAt.set_active(True)
-
-    # Time: Range (1)
-    def on_MonthFromBox1_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.MonthFrom.set_active(True)
-
-    def on_DaysWeekFromBox1_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.DaysWeekFrom.set_active(True)
-
-    # Time: Range (2)
-    def on_MonthFromBox2_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.MonthFrom.set_active(True)
-
-    def on_DaysWeekFromBox2_changed(self, widget):
-        """Box changed; Set the right radiobutton"""
-        self.ui.DaysWeekFrom.set_active(True)
 
     def _onScheduleExpanded(self, expander, prop):
         if self._isScheduleModeChanging:
@@ -182,21 +166,19 @@ class SetConfigurationWindow(Page):
         self.ui.ManualMonthEntry.set_text('')
         self.ui.ManualDaysOfWeekEntry.set_text('')
 
-        self.ui.MonthOnlyBox.set_active(0)
-        self.ui.MonthFromBox1.set_active(0)
-        self.ui.MonthFromBox2.set_active(0)
+        self.ui.MonthOnlyBox.set_selected(0)
+        self.ui.MonthFromBox1.set_selected(0)
+        self.ui.MonthFromBox2.set_selected(0)
 
-        self.ui.DaysWeekOnlyBox.set_active(0)
-        self.ui.DaysWeekFromBox1.set_active(0)
-        self.ui.DaysWeekFromBox2.set_active(0)
+        self.ui.DaysWeekOnlyBox.set_selected(0)
+        self.ui.DaysWeekFromBox1.set_selected(0)
+        self.ui.DaysWeekFromBox2.set_selected(0)
 
-        self.ui.HoursAtBox.set_active(0)
+        self.ui.HoursAtBox.set_selected(0)
 
         self.ui.MonthAll.set_active(True)
         self.ui.DaysWeekAll.set_active(True)
-        self.ui.MonthAll.set_active(True)
         self.ui.HoursAt.set_active(True)
-        self.ui.HoursAtBox.set_active(0)
         self.ui.MinutesAt.set_active(True)
         self.ui.MinutesAtScale.set_value(0.0)
         self._setScheduleMode(ScheduleMode.SIMPLE)
@@ -208,6 +190,11 @@ class SetConfigurationWindow(Page):
 
     def _showSchedule(self, entry, custom):
         """Show the schedule of a set in the easy or the manual configuration"""
+        if not custom:
+            minute, hour, month, dayOfWeek = scheduling.Schedule.parse(entry).simple_choices()
+            # Cron also accepts 7 for Sunday. Preserve literal 7 and ranges ending
+            # in 7 in the manual editor instead of selecting an out-of-range row.
+            custom = dayOfWeek == 7 or (isinstance(dayOfWeek, tuple) and 7 in dayOfWeek)
         self._setScheduleMode(ScheduleMode.MANUAL if custom else ScheduleMode.SIMPLE)
         if custom:
             # Not a Schedule: show what was entered, even if it isn't valid
@@ -220,7 +207,6 @@ class SetConfigurationWindow(Page):
             self.ui.ManualMonthEntry.set_text(fields[3])
             self.ui.ManualDaysOfWeekEntry.set_text(fields[4])
             return
-        minute, hour, month, dayOfWeek = scheduling.Schedule.parse(entry).simple_choices()
         if minute is None:
             self.ui.MinutesAll.set_active(True)
         else:
@@ -230,25 +216,25 @@ class SetConfigurationWindow(Page):
             self.ui.HoursAll.set_active(True)
         else:
             self.ui.HoursAt.set_active(True)
-            self.ui.HoursAtBox.set_active(hour)
+            self.ui.HoursAtBox.set_selected(hour)
         if month is None:
             self.ui.MonthAll.set_active(True)
         elif isinstance(month, tuple):
             self.ui.MonthFrom.set_active(True)
-            self.ui.MonthFromBox1.set_active(month[0] - 1)
-            self.ui.MonthFromBox2.set_active(month[1] - 1)
+            self.ui.MonthFromBox1.set_selected(month[0] - 1)
+            self.ui.MonthFromBox2.set_selected(month[1] - 1)
         else:
             self.ui.MonthOnly.set_active(True)
-            self.ui.MonthOnlyBox.set_active(month - 1)
+            self.ui.MonthOnlyBox.set_selected(month - 1)
         if dayOfWeek is None:
             self.ui.DaysWeekAll.set_active(True)
         elif isinstance(dayOfWeek, tuple):
             self.ui.DaysWeekFrom.set_active(True)
-            self.ui.DaysWeekFromBox1.set_active(dayOfWeek[0])
-            self.ui.DaysWeekFromBox2.set_active(dayOfWeek[1])
+            self.ui.DaysWeekFromBox1.set_selected(dayOfWeek[0])
+            self.ui.DaysWeekFromBox2.set_selected(dayOfWeek[1])
         else:
             self.ui.DaysWeekOnly.set_active(True)
-            self.ui.DaysWeekOnlyBox.set_active(dayOfWeek)
+            self.ui.DaysWeekOnlyBox.set_selected(dayOfWeek)
 
     def _enteredSchedule(self):
         """Returns the schedule that is set in the easy or the manual configuration.
@@ -261,15 +247,15 @@ class SetConfigurationWindow(Page):
         if self.ui.MinutesAt.get_active():
             minute = int(self.ui.MinutesAtScale.get_value())
         if self.ui.HoursAt.get_active():
-            hour = self.ui.HoursAtBox.get_active()
+            hour = self.ui.HoursAtBox.get_selected()
         if self.ui.MonthOnly.get_active():
-            month = self.ui.MonthOnlyBox.get_active() + 1
+            month = self.ui.MonthOnlyBox.get_selected() + 1
         elif self.ui.MonthFrom.get_active():
-            month = (self.ui.MonthFromBox1.get_active() + 1, self.ui.MonthFromBox2.get_active() + 1)
+            month = (self.ui.MonthFromBox1.get_selected() + 1, self.ui.MonthFromBox2.get_selected() + 1)
         if self.ui.DaysWeekOnly.get_active():
-            dayOfWeek = self.ui.DaysWeekOnlyBox.get_active()
+            dayOfWeek = self.ui.DaysWeekOnlyBox.get_selected()
         elif self.ui.DaysWeekFrom.get_active():
-            dayOfWeek = (self.ui.DaysWeekFromBox1.get_active(), self.ui.DaysWeekFromBox2.get_active())
+            dayOfWeek = (self.ui.DaysWeekFromBox1.get_selected(), self.ui.DaysWeekFromBox2.get_selected())
         return scheduling.Schedule.simple(minute, hour, month, dayOfWeek)
 
     def showConfiguration(self, paths, options, times):
