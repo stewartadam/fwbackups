@@ -72,10 +72,6 @@ class OneTimePage(Page):
             self._getOptions(), destinationType=DestinationType.LOCAL, destination=DEFAULTS.destination, remotePort=None,
             engine=Engine.TAR, pkgListsToFile=False, diskInfoToFile=False))
 
-    def on_OneTimeTreeview_row_activated(self, widget, path, column):
-        """Double click on OneTimeTreeview"""
-        self.pathView.editPath()
-
     def on_main3AddFolderButton_clicked(self, widget):
         """Add path in One-time backup"""
         self.pathView.addFolder()

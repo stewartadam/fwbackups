@@ -86,10 +86,6 @@ class SetConfigurationWindow(Page):
         self.showConfiguration(setConf.getPaths(), setConf.getOptions(), setConf.getTimes())
 
     # TAB 1: PATHS
-    def on_backupset1PathsTreeview_row_activated(self, widget, path, column):
-        """Double click on backupset1PathsTreeview"""
-        self.pathView.editPath()
-
     def on_backupset1AddFolderButton_clicked(self, widget):
         """Add path"""
         self.pathView.addFolder()

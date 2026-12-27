@@ -43,12 +43,14 @@ class RestoreWindow(Page):
 
     def __init__(self, app):
         super().__init__(app)
+        self.backupNames = []
         self.dateRequest = 0
         self.awaitedSet = None  # the name of the set whose backups the server was asked for
 
     def setup(self):
         """Prepares the widgets"""
         self.ui.restore1Server.app = self.app
+        self.ui.restore.connect('hide', self._clearDates)
         self.progress = widgets.ProgressBar(self.ui.restore2RestorationProgress)
         self.progress.progressbar.set_text(_('Click \'Start Restore\' to begin'))
         self.ui.restoreControlNotebook.set_current_page(0)
@@ -57,20 +59,30 @@ class RestoreWindow(Page):
         self.ui.restore1SourceTypeNotebook.set_show_tabs(False)
         self.ui.restore1SourceTypeCombobox.set_active(0)
 
-    def open(self):
+    def open(self, setName=None):
         """Shows the window, to restore any backup"""
         self.ui.restoreControlNotebook.set_current_page(0)
+        self.ui.restore1SetNameCombobox.set_active(-1)
         self.ui.restore1SourceTypeCombobox.set_active(0)
         self.ui.restore1ArchiveEntry.set_text('')
         self.ui.restore1FolderEntry.set_text('')
         self.ui.restore1DestinationEntry.set_text(str(constants.USERHOME))
         self.ui.restore1Server.showOptions(config.BackupOptions())
         self.ui.restore.show()
-        self.ui.restore1SetNameCombobox.set_active(0)
-        self.ui.restore1SetDateCombobox.set_active(0)
+        picker = self.ui.restore1SetNameCombobox
+        if setName is None:
+            picker.set_active(0)
+        else:
+            for index, row in enumerate(picker.get_model()):
+                if row[0] == setName:
+                    picker.set_active(index)
+                    break
 
     def on_restore1SourceTypeCombobox_changed(self, widget):
         """Source type changed: Change sensitivity"""
+        if widget.get_active() < 0:
+            self._clearDates()
+            return
         # Archives and folders on a server have the same page
         active = min(widget.get_active(), SOURCE_TYPES.index(SourceType.REMOTE_ARCHIVE))
         self.ui.restore1SourceTypeNotebook.set_current_page(active)
@@ -80,18 +92,7 @@ class RestoreWindow(Page):
             table.set_sensitive(False)
         tables[active].set_sensitive(True)
 
-    def selectSet(self, setName):
-        """Set the box choices based on setname"""
-        model = self.ui.restore1SetNameCombobox.get_model()
-        iter = model.get_iter_first()
-        offset = 0
-        while iter:
-            if model.get_value(iter, 0) == setName:
-                break
-            iter = model.iter_next(iter)
-            offset += 1
-        self.ui.restore1SetNameCombobox.set_active_iter(iter)
-        self._populateDates(setName)
+        self._refreshDates()
 
     @staticmethod
     def listDestination(options):
@@ -100,14 +101,19 @@ class RestoreWindow(Page):
         with contextlib.closing(fromOptions(options)) as destination, destination.connect() as folder:
             return folder.listNames()
 
-    def _populateDates(self, setName):
-        """Populates restore1SetDateCombobox with the appropriate backup date entries"""
-        if setName == self.awaitedSet:
-            return
+    def _clearDates(self, widget=None):
+        """Invalidate pending replies as well as the displayed dates."""
+        self.backupNames = []
         self.dateRequest += 1
         self.awaitedSet = None
         self._lockSource(False)
         self.ui.restore1SetDateCombobox.remove_all()
+
+    def _populateDates(self, setName):
+        """Populates restore1SetDateCombobox with the appropriate backup date entries"""
+        if setName == self.awaitedSet:
+            return
+        self._clearDates()
         setPath = sets.getPath(setName)
         options = config.BackupSetConf(setPath).getOptions()
         if options.destinationType == DestinationType.REMOTE:
@@ -164,18 +170,20 @@ class RestoreWindow(Page):
         self.ui.restore1SetDateCombobox.set_active(0)
 
     def on_restore1SetNameCombobox_changed(self, widget):
-        activeText = widgets.get_active_text(self.ui.restore1SetNameCombobox)
-        if activeText is None:
+        self._refreshDates()
+
+    def _refreshDates(self):
+        activeText = self.ui.restore1SetNameCombobox.get_active_text()
+        if activeText is None or self.ui.restore1SourceTypeCombobox.get_active() != SOURCE_TYPES.index(SourceType.SET):
+            self._clearDates()
             return
         self._populateDates(activeText)
 
-    def makeSettings(self, setOptions=None):
+    def makeSettings(self, sourceType, setOptions=None, backupName=None):
         """Returns the config.RestoreSettings for what is filled in. setOptions are
         the config.SetOptions of the set, when restoring a backup of one."""
-        sourceType = SOURCE_TYPES[self.ui.restore1SourceTypeCombobox.get_active()]
         destination = self.ui.restore1DestinationEntry.get_text()
         if sourceType == SourceType.SET:
-            backupName = self.backupNames[self.ui.restore1SetDateCombobox.get_active()]
             if setOptions.destinationType == DestinationType.REMOTE:
                 return config.RestoreSettings(
                     sourceType=sourceType,
@@ -204,21 +212,22 @@ class RestoreWindow(Page):
             **self.ui.restore1Server.getLogin())
 
     def on_restoreStartButton_clicked(self, widget):
-        sourceType = SOURCE_TYPES[self.ui.restore1SourceTypeCombobox.get_active()]
-        setOptions = None
+        index = self.ui.restore1SourceTypeCombobox.get_active()
+        if index < 0:
+            return False
+        sourceType = SOURCE_TYPES[index]
+        setOptions = backupName = None
         if sourceType == SourceType.SET:
-            if self.ui.restore1SetDateCombobox.get_active() is None:
-                self.app.displayInfo(self.ui.restore, _('Missing information'), _('Please select a backup date.'))
-                return False
-            setModel = self.ui.restore1SetNameCombobox.get_model()
-            setActiveIter = self.ui.restore1SetNameCombobox.get_active_iter()
-            setName = setModel.get_value(setActiveIter, 0)
-            setPath = sets.getPath(setName)
-            setOptions = config.BackupSetConf(setPath).getOptions()
-            # We can't start a restore if there are no set dates
-            if widgets.get_active_text(self.ui.restore1SetDateCombobox) == _("No backups found"):
+            setName = self.ui.restore1SetNameCombobox.get_active_text()
+            date = self.ui.restore1SetDateCombobox.get_active()
+            if setName and date == 0 and not self.backupNames and self.awaitedSet is None:
                 self.app.displayError(self.ui.restore, _("No backups found"), _("The backup set '%s' does not have any stored backups yet! Choose another set, or alternatively choose a different restore source.") % setName)
                 return False
+            if not setName or not 0 <= date < len(self.backupNames):
+                self.app.displayInfo(self.ui.restore, _('Missing information'), _('Please select a backup date.'))
+                return False
+            backupName = self.backupNames[date]
+            setOptions = config.BackupSetConf(sets.getPath(setName)).getOptions()
         elif sourceType == SourceType.LOCAL_ARCHIVE:
             filename = self.ui.restore1ArchiveEntry.get_text()
             if not filename:
@@ -236,7 +245,7 @@ class RestoreWindow(Page):
         elif not self.ui.restore1Server.checkComplete():  # remote archive or remote folder
             return False
 
-        settings = self.makeSettings(setOptions)
+        settings = self.makeSettings(sourceType, setOptions, backupName)
         # finally...
         self.ui.restoreFinishButton.set_sensitive(False)
         self.ui.restoreFinishButton.show()

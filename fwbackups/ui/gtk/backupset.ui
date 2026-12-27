@@ -135,7 +135,6 @@
                             <property name="child">
                               <object class="GtkTreeView" id="backupset1PathsTreeview">
                                 <property name="focusable">1</property>
-                                <signal name="row-activated" handler="on_backupset1PathsTreeview_row_activated"/>
                                 <accessibility>
                                   <property name="label" translatable="yes">Files and folders to back up</property>
                                 </accessibility>

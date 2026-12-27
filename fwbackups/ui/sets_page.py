@@ -184,8 +184,7 @@ class SetsPage(Page):
         except IndexError:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to restore.'))
             return
-        self.app.restoreWindow.open()
-        self.app.restoreWindow.selectSet(setName)
+        self.app.restoreWindow.open(setName)
 
     def startBackup(self):
         """Start a set backup"""
