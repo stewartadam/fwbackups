@@ -203,10 +203,9 @@
                         <child>
                           <object class="GtkScrolledWindow" id="scrolledwindow5">
                             <property name="child">
-                              <object class="GtkIconView" id="main2Iconview">
+                              <object class="GtkGridView" id="main2Iconview">
                                 <property name="focusable">1</property>
-                                <signal name="item-activated" handler="on_main2Iconview_item_activated"/>
-                                <signal name="selection-changed" handler="on_main2Iconview_selection_changed"/>
+                                <signal name="activate" handler="on_main2Iconview_activate"/>
                                 <accessibility>
                                   <property name="label" translatable="yes">Backup sets</property>
                                 </accessibility>

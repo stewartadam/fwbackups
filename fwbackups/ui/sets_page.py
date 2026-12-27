@@ -19,7 +19,7 @@ The backup sets page of the main window
 """
 import os
 
-from gi.repository import GdkPixbuf, Gtk
+from gi.repository import Gtk, Pango
 
 from fwbackups import const as constants
 from fwbackups import sets, widgets
@@ -39,54 +39,59 @@ class SetsPage(Page):
         self.backupProgress = widgets.ProgressBar(self.ui.main2BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
         self.exportView = widgets.ExportView(self.ui.ExportTreeview, self.app.statusbar, self.ui)
-        self.ui.main2Iconview.set_model(Gtk.ListStore(str, GdkPixbuf.Pixbuf))
-        # Setup Iconview
-        self.ui.main2Iconview.set_reorderable(False)
-        self.ui.main2Iconview.set_text_column(0)
-        self.ui.main2Iconview.set_pixbuf_column(1)
-        self.ui.main2Iconview.set_item_width(110)
-        self.ui.main2Iconview.set_row_spacing(10)
-        self.ui.main2Iconview.set_column_spacing(20)
-        # Keep things clean...
+        self.names = Gtk.StringList.new([])
+        selection = Gtk.SingleSelection.new(self.names)
+        selection.set_autoselect(False)
+        selection.set_can_unselect(True)
+        selection.connect('notify::selected-item', self._selectionChanged)
+        self.ui.main2Iconview.set_model(selection)
+        factory = Gtk.SignalListItemFactory()
+        factory.connect('setup', self._setupTile)
+        factory.connect('bind', self._bindTile)
+        self.ui.main2Iconview.set_factory(factory)
         self.refresh()
 
+    @staticmethod
+    def _setupTile(factory, tile):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
+                      margin_start=10, margin_end=10, margin_top=5, margin_bottom=5)
+        box.append(Gtk.Image(icon_name='folder-symbolic', pixel_size=32))
+        box.append(Gtk.Label(width_request=110, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                             lines=2, ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER))
+        tile.set_child(box)
+
+    @staticmethod
+    def _bindTile(factory, tile):
+        name = tile.get_item().get_string()
+        tile.get_child().get_last_child().set_text(name)
+        tile.get_child().set_tooltip_text(name)
+
     def refresh(self):
-        """Refresh sets"""
-        self._clearSets()
-        self._loadSets()
-
-    def _clearSets(self):
-        """Clear all sets from the view"""
-        self.ui.main2Iconview.get_model().clear()
-        model = self.ui.restore1SetNameCombobox.get_model()
-        if model is not None:
-            model.clear()
-
-    def _loadSets(self):
-        """Load all set .conf files"""
-        loaded_count = 0
+        """Rebuild all set choices together. Never carry a position across reloads."""
+        names = []
         self.app.logger.debug(_('Parsing configuration files'))
         for root, dirs, files in os.walk(constants.SETLOC):
-            files.sort()
-            for name in files:
+            for name in sorted(files):
                 if name.endswith('.conf') and not name.startswith('.conf'):
-
-                    pixbuf = None
-                    icon_theme = Gtk.IconTheme.get_for_display(self.ui.main2Iconview.get_display())
-                    icon = icon_theme.lookup_icon("folder", None, 24, 1, Gtk.TextDirection.NONE, Gtk.IconLookupFlags.FORCE_SYMBOLIC)
-                    if icon.get_file().get_path() is not None:
-                        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon.get_file().get_path(), 32, 32, True)
-                    self.ui.main2Iconview.get_model().append([name.split('.conf')[0], pixbuf])
-                    self.ui.restore1SetNameCombobox.append_text(name.split('.conf')[0])
-                    loaded_count += 1
+                    names.append(name.removesuffix('.conf'))
                 else:
                     self.app.logger.warning(_('Refusing to parse file `%s\': configuration files must end in `.conf\'') % name)
-        self.ui.TotalSetsLabel.set_text(str(loaded_count))
-        self.ui.TotalSetsLabel.set_use_markup(True)
+        self.ui.main2Iconview.get_model().unselect_all()
+        self.names.splice(0, self.names.get_n_items(), names)
+        picker = self.ui.restore1SetNameCombobox
+        picker.remove_all()
+        for name in names:
+            picker.append_text(name)
+        self.ui.TotalSetsLabel.set_text(str(len(names)))
 
-    def on_main2Iconview_item_activated(self, widget, event):
-        """Double click on main2Iconview"""
-        self.on_main2EditSetButton_clicked(None)
+    def _selectedName(self):
+        item = self.ui.main2Iconview.get_model().get_selected_item()
+        return item.get_string() if item is not None else None
+
+    def on_main2Iconview_activate(self, widget, position):
+        item = widget.get_model().get_item(position)
+        if item is not None:
+            self.app.setConfigurationWindow.editSet(item.get_string())
 
     def on_main2NewSetButton_clicked(self, widget):
         """New Set button in main"""
@@ -94,27 +99,19 @@ class SetsPage(Page):
 
     def on_main2EditSetButton_clicked(self, widget):
         """Edit Set button in main"""
-        try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
-            model = self.ui.main2Iconview.get_model()
-            iterator = model.get_iter(selected)
-            setName = model.get_value(iterator, 0)
-        except IndexError:
+        setName = self._selectedName()
+        if setName is None:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to edit.'))
             return
         self.app.setConfigurationWindow.editSet(setName)
 
     def on_main2RemoveSetButton_clicked(self, widget):
         """Removes a set."""
-        try:
-            model = self.ui.main2Iconview.get_model()
-            selected = self.ui.main2Iconview.get_selected_items()[0]
-            iterator = model.get_iter(selected)
-            setName = model.get_value(iterator, 0)
-            setPath = sets.getPath(setName)
-        except IndexError:
+        setName = self._selectedName()
+        if setName is None:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to remove.'))
             return
+        setPath = sets.getPath(setName)
         self.app.displayConfirm(self.ui.main, _("Delete backup set '%s'?") % setName,
                                 _("This action will permanently delete the backup set configuration. This action will not delete any existing backups, or files and folders associated with the set."),
                                 onYes=lambda: self._removeSet(setName, setPath))
@@ -142,9 +139,9 @@ class SetsPage(Page):
         self.app.logger.debug(message)
         self.refresh()
 
-    def on_main2Iconview_selection_changed(self, widget):
+    def _selectionChanged(self, selection, prop):
         """Selection changed, update sensitive widgets!"""
-        desired_state = len(widget.get_selected_items()) > 0
+        desired_state = selection.get_selected_item() is not None
         action_names = ["edit_set1", "remove_set1", "duplicate_set1"]
         for action_name in action_names:
             action = self.app.lookup_action(action_name)
@@ -177,22 +174,16 @@ class SetsPage(Page):
 
     def on_main2RestoreSetButton_clicked(self, widget):
         """Restore button in main"""
-        try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
-            iterator = self.ui.main2Iconview.get_model().get_iter(selected)
-            setName = self.ui.main2Iconview.get_model().get_value(iterator, 0)
-        except IndexError:
+        setName = self._selectedName()
+        if setName is None:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to restore.'))
             return
         self.app.restoreWindow.open(setName)
 
     def startBackup(self):
         """Start a set backup"""
-        try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
-            iterator = self.ui.main2Iconview.get_model().get_iter(selected)
-            name = self.ui.main2Iconview.get_model().get_value(iterator, 0)
-        except IndexError:
+        name = self._selectedName()
+        if name is None:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select to initiate a manual set backup.'))
             return
         self.ui.mainControlNotebook.set_current_page(MainPage.SETS)
@@ -305,11 +296,8 @@ class SetsPage(Page):
 
     def on_duplicate_set1_activate(self, widget, user_data):
         """Duplicate Set entry in menu"""
-        try:
-            selected = self.ui.main2Iconview.get_selected_items()[0]
-            iterator = self.ui.main2Iconview.get_model().get_iter(selected)
-            setName = self.ui.main2Iconview.get_model().get_value(iterator, 0)
-        except IndexError:
+        setName = self._selectedName()
+        if setName is None:
             self.app.displayWarning(self.ui.main, _('No set has been selected'), _('You must select a set to duplicate.'))
             return
         sets.duplicateSet(setName)

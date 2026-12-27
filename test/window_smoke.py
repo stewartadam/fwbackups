@@ -134,11 +134,10 @@ def makeSet():
 
 
 def selectSet(name):
-    view = app.ui.main2Iconview
-    view.unselect_all()
-    for row in view.get_model():
-        if row[0] == name:
-            view.select_path(row.path)
+    selection = app.ui.main2Iconview.get_model()
+    for index, item in enumerate(selection):
+        if item.get_string() == name:
+            selection.set_selected(index)
             return
     raise AssertionError('no set %s' % name)
 
@@ -159,7 +158,7 @@ def setPath(name):
 
 def setNames():
     """Returns the names of the sets, after checking that all lists of sets agree"""
-    names = [row[0] for row in app.ui.main2Iconview.get_model()]
+    names = [item.get_string() for item in app.ui.main2Iconview.get_model()]
     expect([row[0] for row in app.ui.restore1SetNameCombobox.get_model()], names)
     expect(app.ui.TotalSetsLabel.get_text(), str(len(names)))
     expect(sorted(os.listdir(constants.SETLOC)), sorted(name + '.conf' for name in names))
@@ -325,7 +324,9 @@ def setWindow():
 
 def manageSets():
     original = read(setPath('docs'))
-    app.ui.main2Iconview.unselect_all()
+    selectSet('docs')
+    app.setsPage.refresh()
+    expect(app.ui.main2Iconview.get_model().get_selected_item(), None)
     for name in ('edit_set1', 'remove_set1', 'duplicate_set1'):
         expect(app.lookup_action(name).get_enabled(), False)
     for name in ('Edit', 'Remove', 'Restore'):
@@ -338,6 +339,10 @@ def manageSets():
     activate('duplicate_set1')
     expect(setNames(), ['docs', 'docs_copy'])
     expect(read(setPath('docs_copy')), original)
+    selectSet('docs')
+    app.ui.main2Iconview.emit('activate', 1)
+    expect(app.ui.backupset1NameEntry.get_text(), 'docs_copy')
+    click('backupsetCancelButton')
     importSet(setPath('docs'))
     expect(setNames(), ['docs', 'docs1', 'docs_copy'])
     assert "'docs1'" in read(os.path.expanduser('~/crontab'))

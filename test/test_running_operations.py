@@ -70,7 +70,7 @@ class OperationTestCase:
     def setUp(self):
         self.app = mock.MagicMock()
         view = self.app.ui.main2Iconview
-        view.get_model.return_value.get_value.return_value = 'docs'
+        view.get_model.return_value.get_selected_item.return_value.get_string.return_value = 'docs'
         self.page = self.makePage()
         self.bar = getattr(self.page, self.BAR)
 
@@ -215,7 +215,7 @@ class SetBackupTests(OperationTestCase, unittest.TestCase):
         self.app.ui.main2FinishBackupButton.show.assert_called_once_with()
 
     def test_nothing_selected(self):
-        self.app.ui.main2Iconview.get_selected_items.return_value = []
+        self.app.ui.main2Iconview.get_model.return_value.get_selected_item.return_value = None
         self.page.startBackup()
         self.app.displayWarning.assert_called_once()
         self.app._toggleLocked.assert_not_called()
