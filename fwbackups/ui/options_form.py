@@ -25,10 +25,11 @@ from fwbackups import capabilities
 from fwbackups import const as constants
 from fwbackups.capabilities import Capability
 from fwbackups.config import Engine
+from fwbackups.i18n import _
 
 from . import option_widgets
 
-# In the order of the combobox
+# In display order
 COMPRESSED_ENGINES = (Engine.TAR_GZ, Engine.TAR_BZ2, Engine.TAR_ZST)
 
 
@@ -56,6 +57,9 @@ class OptionsForm(Gtk.Box):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.compressionFormats = Gtk.StringList.new([
+            _('gzip: fast, lightweight'), _('bzip2: slower, more efficient'), _('zstd: fastest, efficient'),
+        ])
         # The engine isn't here: several widgets belong to it
         self.optionWidgets = {
             'recursive': self.recursiveCheck,
@@ -88,8 +92,9 @@ class OptionsForm(Gtk.Box):
     def _getEngine(self):
         if self.copyRadio.get_active():
             return Engine.RSYNC
-        if self.compressCheck.get_active():
-            return COMPRESSED_ENGINES[self.compressCombo.get_active()]
+        selected = self.compressCombo.get_selected()
+        if self.compressCheck.get_active() and selected != Gtk.INVALID_LIST_POSITION:
+            return COMPRESSED_ENGINES[selected]
         return Engine.TAR
 
     def getOptions(self):
@@ -110,7 +115,7 @@ class OptionsForm(Gtk.Box):
         compressed = options.engine in COMPRESSED_ENGINES
         self.compressCheck.set_active(compressed)
         if compressed:
-            self.compressCombo.set_active(COMPRESSED_ENGINES.index(options.engine))
+            self.compressCombo.set_selected(COMPRESSED_ENGINES.index(options.engine))
         self.incrementalCheck.set_active(options.incremental and self.incrementalCheck.get_sensitive())
 
     @Gtk.Template.Callback()
@@ -125,10 +130,11 @@ class OptionsForm(Gtk.Box):
     def onCompressToggled(self, widget):
         """Unset the compression combo if not selected"""
         self.compressCombo.set_sensitive(widget.get_active())
-        self.compressCombo.set_active(0 if widget.get_active() else -1)
+        # A populated DropDown automatically selects an item.
+        self.compressCombo.set_model(self.compressionFormats if widget.get_active() else None)
 
     @Gtk.Template.Callback()
-    def onCompressionChanged(self, _widget):
+    def onCompressionChanged(self, widget, prop):
         """zstd is the only one that a backup fails without and that is often missing"""
         missing = False
         if self._getEngine() == Engine.TAR_ZST:

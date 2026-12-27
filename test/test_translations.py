@@ -18,12 +18,18 @@
 Tests fwbackups in German, with the test cases in translation_cases.py.
 """
 import os
+import shutil
 import subprocess
 import sys
 
 
 def test_translations():
     cases = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'translation_cases.py')
-    result = subprocess.run([sys.executable, cases, '--verbose'], stdout=subprocess.PIPE,
+    command = [sys.executable, cases, '--verbose']
+    env = dict(os.environ)
+    if shutil.which('xvfb-run'):
+        command = ['xvfb-run', '-a', *command]
+        env.update(GDK_BACKEND='x11', GSK_RENDERER='cairo', GTK_A11Y='none', DBUS_SESSION_BUS_ADDRESS='disabled:')
+    result = subprocess.run(command, env=env, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, check=False)
     assert result.returncode == 0, result.stdout

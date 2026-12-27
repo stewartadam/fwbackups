@@ -25,7 +25,7 @@ from fwbackups.i18n import _
 
 from . import option_widgets
 
-# In the order of the combobox
+# In display order
 DESTINATION_TYPES = (DestinationType.LOCAL, DestinationType.REMOTE)
 
 
@@ -116,7 +116,8 @@ class DestinationForm(Gtk.Grid):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.app = None
-        self.typeCombobox.set_active(0)
+        self.typeCombobox.set_model(Gtk.StringList.new([_('Local folder'), _('Remote folder (SSH)')]))
+        self.typeCombobox.set_selected(0)
 
     def setup(self, app):
         """app: The fwbackupsApp, which shows messages"""
@@ -124,7 +125,7 @@ class DestinationForm(Gtk.Grid):
 
     def getType(self):
         """Returns the config.DestinationType"""
-        return DESTINATION_TYPES[self.typeCombobox.get_active()]
+        return DESTINATION_TYPES[self.typeCombobox.get_selected()]
 
     def getOptions(self):
         """Returns the options that are filled in, by name"""
@@ -137,7 +138,7 @@ class DestinationForm(Gtk.Grid):
 
     def showOptions(self, options):
         """Shows the destination in a config.BackupOptions"""
-        self.typeCombobox.set_active(DESTINATION_TYPES.index(options.destinationType))
+        self.typeCombobox.set_selected(DESTINATION_TYPES.index(options.destinationType))
         self.localFolderEntry.set_text(options.destination)
         self.server.showOptions(options)
 
@@ -151,9 +152,12 @@ class DestinationForm(Gtk.Grid):
         return False
 
     @Gtk.Template.Callback()
-    def onTypeChanged(self, widget):
+    def onTypeChanged(self, widget, prop):
         """Destination type changed"""
-        self.notebook.set_current_page(widget.get_active())
+        if widget.get_selected() == Gtk.INVALID_LIST_POSITION:
+            widget.set_selected(0)
+            return
+        self.notebook.set_current_page(widget.get_selected())
 
     @Gtk.Template.Callback()
     def onLocalFolderChanged(self, widget):

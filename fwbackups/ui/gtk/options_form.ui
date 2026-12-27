@@ -42,17 +42,12 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkComboBoxText" id="compressCombo">
+                  <object class="GtkDropDown" id="compressCombo">
                     <property name="sensitive">0</property>
-                    <items>
-                      <item>gzip: fast, lightweight</item>
-                      <item>bzip2: slower, more efficient</item>
-                      <item>zstd: fastest, efficient</item>
-                    </items>
                     <accessibility>
                       <property name="label" translatable="yes">Compression format</property>
                     </accessibility>
-                    <signal name="changed" handler="onCompressionChanged"/>
+                    <signal name="notify::selected" handler="onCompressionChanged"/>
                   </object>
                 </child>
                 <child>
