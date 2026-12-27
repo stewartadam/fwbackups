@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/fwbackups/"
 "translations/de/>\n"
@@ -50,25 +50,32 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups speichert Kopien Ihrer Dokumente, entweder einmalig oder nach "
+"einem Zeitplan, und stellt sie bei Bedarf wieder her."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Sichern Sie Backups auf Ihrem Computer, auf einem anderen Laufwerk oder auf "
+"einem Remote-Host über SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Wählen Sie zwischen einer direkten Kopie Ihrer Dateien und einem Archiv mit "
+"optionaler Komprimierung"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopieren Sie bei direkter Kopie nur geänderte Dateien (inkrementelles Backup)"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Richten Sie mehrere Backups ein, jedes mit eigenem Zeitplan"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -107,10 +114,12 @@ msgstr "Starte mit --help für Information über die Verwendung."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Die Einstellungen konnten nicht gelesen werden, daher werden die "
+"Standardeinstellungen verwendet: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Verwendung: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -125,7 +134,7 @@ msgstr "Diese Meldung nicht erneut anzeigen"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Ausführlichkeit erhöhen (Debug-Meldungen ausgeben)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -144,12 +153,14 @@ msgstr "Es gab ein Fehler während der Durchführung des Backups!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPTIONEN] Set_Name(n)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(n) ist eine durch Leerzeichen getrennte Liste der Namen der zu "
+"sichernden Backup-Sets."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -161,11 +172,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Meldungen nur in die Protokolldatei schreiben"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Die Sicherung auch durchführen, wenn das Backup-Set deaktiviert ist"
 
 #: fwbackups/cli.py:180
 #, fuzzy
@@ -183,7 +194,7 @@ msgstr "Die Satzkonfiguration für '%s' wurde nicht gefunden - überspringe."
 msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
-msgstr ""
+msgstr "%(prog)s --destination-type=TYP --engine=ENGINE [OPTIONEN] Pfad(e) Ziel"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -193,6 +204,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Pfad(e) ist eine durch Leerzeichen getrennte Liste der zu sichernden Pfade.\n"
+"Ziel ist der Ordner, in dem die einmalige Sicherung abgelegt wird.\n"
+"\n"
+"Die --remote-Optionen haben keine Wirkung, es sei denn, der Zieltyp ist\n"
+"„remote (ssh)“."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -202,6 +218,12 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Andere Benutzer dieses Computers können ein mit --remote-password "
+"angegebenes Passwort\n"
+"sehen, während die Sicherung läuft. Um es geheim zu halten, verwenden Sie --"
+"remote-password-file\n"
+"oder legen Sie das Passwort in der Umgebungsvariable "
+"FWBACKUPS_REMOTE_PASSWORD ab."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -230,7 +252,7 @@ msgstr "Installierte Pakete in eine Textdatei schreiben"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Festplattenlayout in Dateien speichern"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -241,14 +263,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Die angegebene Sicherungs-Engine verwenden: tar, tar.gz, tar.bz2 oder copy "
+"(rsync funktioniert weiterhin)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
 msgstr ""
+"Dateien überspringen, die auf MUSTER passen. Kann mehrmals angegeben werden"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Die Priorität (Niceness) des Sicherungsprozesses angeben (-20 bis 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -258,23 +283,24 @@ msgstr "Zielordner `%s' vorhanden"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Mit dem entfernten Host „HOSTNAME“ verbinden"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Als angegebener Benutzername verbinden"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Mit dem Passwort „PASSWORT“ verbinden"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Mit dem Passwort aus der ersten Zeile von DATEI verbinden"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
 msgstr ""
+"Über den angegebenen Port verbinden (Standard: aus ~/.ssh/config oder 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -301,6 +327,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Warnung: Andere Benutzer dieses Computers können ein mit --remote-password "
+"angegebenes Passwort sehen. Verwenden Sie stattdessen --remote-password-file "
+"oder die Umgebungsvariable FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -566,6 +595,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"%(count)i Sockets, Pipes, Geräte oder defekte Verknüpfungen ausgelassen. Das "
+"erste: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, fuzzy, python-format
@@ -609,7 +640,7 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:163
 msgid "It is not a folder, or it belongs to another user"
-msgstr ""
+msgstr "Es ist kein Ordner oder gehört einem anderen Benutzer"
 
 #: fwbackups/operations/backup.py:182
 #, fuzzy, python-format
@@ -792,6 +823,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"„%s“ ausgelassen, da es nur installierte Flatpak-Apps enthält und das "
+"Flatpak keinen Zugriff darauf hat."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -804,7 +837,7 @@ msgstr ""
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Es wurde kein unterstützter Paketmanager gefunden."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
@@ -1956,7 +1989,7 @@ msgstr "Komprimiere Archiv mit"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Komprimierungsformat"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2115,7 +2148,7 @@ msgstr "_Überprüfe Eins_tellungen"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Fortschritt des Verbindungstests"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
