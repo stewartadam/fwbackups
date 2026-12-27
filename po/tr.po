@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/tr/>\n"
@@ -49,25 +49,33 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups, belgelerinizin kopyalarını bir kez veya bir zamanlamaya göre "
+"kaydeder ve ihtiyacınız olduğunda bunları geri yükler."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Yedeklemeleri bilgisayarınızda, başka bir sürücüde veya SSH üzerinden uzak "
+"bir sunucuda saklayın"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Dosyalarınızın doğrudan bir kopyası ile isteğe bağlı sıkıştırmalı bir arşiv "
+"arasında seçim yapın"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Doğrudan kopyalama ile yalnızca değişen dosyaları kopyalayın (artımlı "
+"yedekleme)"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Her biri kendi zamanlamasına sahip birden çok yedekleme yapılandırın"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -103,11 +111,11 @@ msgstr "Kullanım bilgisi için --help ile çalıştırın."
 #, python-format
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
-msgstr ""
+msgstr "Tercihler okunamadığı için varsayılan tercihler kullanılıyor: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Kullanım: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -123,7 +131,7 @@ msgstr "Bu iletiyi bir daha gösterme"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Ayrıntı düzeyini artır (hata ayıklama mesajlarını yazdır)"
 
 #: fwbackups/cli.py:141
 #, fuzzy
@@ -143,12 +151,14 @@ msgstr "Yedekleme gerçekleştirilirken bir hata oluştu!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [SEÇENEKLER] Küme_Adı(ları)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Küme_Adı(ları), yedeklenecek kümelerin adlarından oluşan, boşlukla ayrılmış "
+"bir listedir."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -157,14 +167,20 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Çıkış durumu:\n"
+"  0  :  Her şey yedeklendi\n"
+"  1  :  Bir yedekleme başarısız oldu veya iptal edildi ya da bir küme "
+"bulunamadı\n"
+"  3  :  Bir yedekleme hatalarla tamamlandı ve kısmi yedekleme olarak "
+"kaydedildi"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Mesajları yalnızca günlük dosyasına yazdır"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Küme devre dışı olsa bile yedeklemeyi çalıştır"
 
 #: fwbackups/cli.py:180
 #, fuzzy
@@ -183,6 +199,7 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TÜR --engine=MOTOR [SEÇENEKLER] Yol(lar) Hedef"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -192,6 +209,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Yol(lar), yedeklenecek yolların boşlukla ayrılmış bir listesidir.\n"
+"Hedef, tek seferlik yedeklemenin yerleştirileceği klasördür.\n"
+"\n"
+"--remote seçenekleri, hedef türü `remote (ssh)' olmadıkça\n"
+"hiçbir etki yapmaz."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -201,6 +223,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Bu bilgisayarın diğer kullanıcıları, yedekleme çalışırken --remote-password "
+"ile\n"
+"verilen bir parolayı görebilir. Onu gizli tutmak için --remote-password-"
+"file\n"
+"kullanın veya parolayı FWBACKUPS_REMOTE_PASSWORD ortam değişkenine koyun."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -209,6 +236,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Çıkış durumu:\n"
+"  0  :  Her şey yedeklendi\n"
+"  1  :  Yedekleme başarısız oldu veya iptal edildi\n"
+"  3  :  Bir yedekleme hatalarla tamamlandı ve kısmi yedekleme olarak "
+"kaydedildi"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -230,7 +262,7 @@ msgstr "Kurulu paketleri bir metin dosyasına yazdır"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Disk düzenini dosyalara kaydet"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -241,14 +273,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Belirtilen yedekleme motorunu kullan: tar, tar.gz, tar.bz2 veya copy (rsync "
+"yine de çalışır)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "DESEN ile eşleşen dosyaları atla. Birden çok kez belirtilebilir"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
 msgstr ""
+"Yedekleme işleminin önceliğini (nice değeri) belirtin (-20 ile 19 arası)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -258,23 +293,25 @@ msgstr "Hedef: %s üzerinde yerel klasör"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Uzak sunucu `HOSTNAME' adresine bağlan"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Belirtilen kullanıcı adıyla bağlan"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "`PASSWORD' parolasını kullanarak bağlan"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "DOSYA'nın ilk satırındaki parolayı kullanarak bağlan"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
 msgstr ""
+"Belirtilen bağlantı noktasından bağlan (varsayılan: ~/.ssh/config "
+"dosyasından veya 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -301,6 +338,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Uyarı: Bu bilgisayarın diğer kullanıcıları --remote-password ile verilen "
+"parolayı görebilir. Bunun yerine --remote-password-file seçeneğini veya "
+"FWBACKUPS_REMOTE_PASSWORD ortam değişkenini kullanın."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -484,16 +524,16 @@ msgstr "%(type)s dosya sistemi, %(total)s üzerinden %(free)s boş"
 #: fwbackups/diagnostics.py:443
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "SSH sunucu sürümü: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups bu bilgiyi %s üzerinden alamadı:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "disk bulunamadı"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -503,11 +543,11 @@ msgstr "Günlükleyici kurulamadı: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Flatpak'in hangi dosyalara erişebildiği kontrol edilemedi: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak, bilgisayarınızın bu dosyasına veya klasörüne erişemiyor."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -558,6 +598,7 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"%(count)i soket, boru, aygıt veya kırık bağlantı atlandı. İlki: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -610,13 +651,13 @@ msgstr ""
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "`%(folder)s' içinde kalan arşivler aranamadı: %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
-msgstr ""
+msgstr "Yarıda kesilen bir yedeklemeden kalan `%(path)s' (%(size)s) kaldırıldı"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -624,6 +665,7 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Yarıda kesilen bir yedeklemeden kalan `%(path)s' kaldırılamadı: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -632,6 +674,8 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"`%s' geçici klasörü kullanılamaz, çünkü yalnızca Flatpak içinde görünür. "
+"Tercihlerden, ev klasörünüzdeki bir klasör gibi başka bir klasör seçin."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -774,6 +818,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"'%s' atlandı, çünkü yalnızca yüklü Flatpak uygulamalarına sahip ve Flatpak "
+"bunlara erişemiyor."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -920,7 +966,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i dosya zaten sunucudaydı ve değişmedi"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1073,6 +1119,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"`%s' klasörü yalnızca bilgi amaçlı olduğundan geri yüklenmiyor. Yine de bunu "
+"yedeklemede açabilirsiniz."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1151,13 +1199,13 @@ msgstr "Hata izleme: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}', zamanlamanın {field} alanı için geçerli bir değer değil"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' geçerli bir zamanlama değil"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1212,7 +1260,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Yedeklemede, artık hariç tutulan dosyaları içeren bir klasör var"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1261,13 +1309,15 @@ msgstr "fwbackups çalışıyor"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Sunucuya %(b)s bayttan yalnızca %(a)s tanesi ulaştı"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Sunucunun anahtarı, known_hosts dosyanızdaki anahtarla eşleşmiyor. Biri "
+"sunucu gibi davranıyor olabilir ya da sunucu yeniden kuruldu."
 
 #: fwbackups/sshconfig.py:64
 #, python-format
@@ -1318,6 +1368,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Tercihler dosyası bozuk: %(error)s\n"
+"\n"
+"Varsayılan tercihlerle başlamak ister misiniz? Evet derseniz, bozuk dosya '%"
+"(path)s' olarak saklanacak. Hayır derseniz, fwbackups kapanacak ve dosyayı "
+"olduğu gibi bırakacak."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1436,7 +1491,7 @@ msgstr "Yedekleme özetlenemedi: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Önceki yedekleme zamanlaması korundu."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1567,6 +1622,10 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Aynı satırda ** kullanıldığında tar, * ve ? karakterlerinin klasör "
+"ayırıcılarıyla (/) eşleşmesine izin verir. Bu, beklenenden daha fazla "
+"dosyanın hariç tutulmasına neden olabilir. Ayrıntılar için tar man "
+"sayfasındaki --exclude kısmına bakın."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1591,7 +1650,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Alanlar, seti kaydettiğinizde denetlenir."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1617,7 +1676,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Bitiş ayı"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1792,7 +1851,7 @@ msgstr "Klasör:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Gözat..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1927,7 +1986,7 @@ msgstr "Arşivi şununla sıkıştır"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Sıkıştırma biçimi"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2081,7 +2140,7 @@ msgstr "_Ayarları Test Et"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Bağlantı testi ilerlemesi"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
