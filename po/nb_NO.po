@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
 "fwbackups/translations/nb/>\n"
@@ -48,6 +48,8 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups lagrer kopier av dokumentene dine, enten én gang eller etter en "
+"tidsplan, og gjenoppretter dem når du trenger dem."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
@@ -67,6 +69,8 @@ msgstr ""
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopier bare filer som er endret (inkrementell sikkerhetskopiering) med "
+"direkte kopiering"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
@@ -108,11 +112,11 @@ msgstr "Kjør med --help for bruksinformasjon."
 #, python-format
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
-msgstr ""
+msgstr "Innstillingene kunne ikke leses, så standardinnstillingene brukes: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Bruk: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -127,7 +131,7 @@ msgstr "Ikke vis denne meldingen igjen"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Øk detaljnivå (skriv ut feilsøkingsmeldinger)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -136,7 +140,7 @@ msgstr "Det oppstod en feil under initialisering av sikkerhetskopieringen!"
 #: fwbackups/cli.py:148 fwbackups/ui/operations.py:143
 #, python-format
 msgid "Thread returned with retval %s"
-msgstr ""
+msgstr "Tråden returnerte med retval %s"
 
 #: fwbackups/cli.py:150 fwbackups/operations/backup.py:1320
 #: fwbackups/ui/operations.py:228
@@ -146,12 +150,14 @@ msgstr "Feil under sikkerhetskopiering!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [VALG] Settnavn(er)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Settnavn(er) er en mellomromsseparert liste over navnene til settene som "
+"skal sikkerhetskopieres."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -160,30 +166,36 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Avslutningsstatus:\n"
+"  0  :  Alt ble sikkerhetskopiert\n"
+"  1  :  En sikkerhetskopiering mislyktes eller ble avbrutt, eller et sett "
+"ble ikke funnet\n"
+"  3  :  En sikkerhetskopiering ble fullført med feil og ble lagret som en "
+"delvis sikkerhetskopi"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Skriv meldinger kun til loggfil"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Kjør sikkerhetskopieringen selv om sikkerhetskopisettet er slått av"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
-msgstr ""
+msgstr "Ugyldig bruk: Krever minst ett settnavn å sikkerhetskopiere"
 
 #: fwbackups/cli.py:195
 #, python-format
 msgid "The set configuration for '%s' was not found - skipping."
-msgstr ""
+msgstr "Settkonfigurasjonen for «%s» ble ikke funnet – hopper over."
 
 #: fwbackups/cli.py:213
 #, python-format
 msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
-msgstr ""
+msgstr "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Sti(er) Mål"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -193,6 +205,12 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Sti(er) er en liste over stier som skal sikkerhetskopieres, atskilt med "
+"mellomrom.\n"
+"Mål er mappen der engangssikkerhetskopien plasseres.\n"
+"\n"
+"Alternativene for --remote har ingen effekt med mindre måltypen er\n"
+"`ekstern (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -202,6 +220,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Andre brukere av denne datamaskinen kan se et passord gitt med --remote-"
+"password\n"
+"mens sikkerhetskopieringen kjører. For å holde det privat, bruk --remote-"
+"password-file, eller sett\n"
+"passordet i miljøvariabelen FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -210,6 +233,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Avslutningsstatus:\n"
+"  0  :  Alt ble sikkerhetskopiert\n"
+"  1  :  Sikkerhetskopieringen mislyktes eller ble avbrutt\n"
+"  3  :  En sikkerhetskopiering ble fullført med feil og ble lagret som en "
+"delvis sikkerhetskopi"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -231,7 +259,7 @@ msgstr "Skriv en liste over installerte pakker til ei tekstfil"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Lagre diskoppsettet til filer"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -242,14 +270,16 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Bruk den angitte sikkerhetskopimotoren: tar, tar.gz, tar.bz2 eller copy "
+"(rsync fungerer fortsatt)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Hopp over filer som samsvarer med MØNSTER. Kan angis flere ganger"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Angi nice-verdien for sikkerhetskopieringsprosessen (-20 til 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -259,23 +289,23 @@ msgstr "Mål: lokal mappe på %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Koble til ekstern vert `VERTSNAVN'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Koble til som angitt brukernavn"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Koble til med passordet `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Koble til med passordet på den første linjen i FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Koble til på angitt port (standard: fra ~/.ssh/config, eller 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -290,7 +320,7 @@ msgstr "Ukjent måltype '%s'"
 
 #: fwbackups/cli.py:268
 msgid "Nice value must be an integer between -20 and 19"
-msgstr ""
+msgstr "Nice-verdien må være et heltall mellom -20 og 19"
 
 #: fwbackups/cli.py:270
 msgid "You must be root to set a niceness below 0"
@@ -302,6 +332,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Advarsel: andre brukere av denne datamaskinen kan se et passord gitt med --"
+"remote-password. Bruk --remote-password-file eller miljøvariabelen "
+"FWBACKUPS_REMOTE_PASSWORD i stedet."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -383,6 +416,8 @@ msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
 "validate: Missing options '%(b)s'"
 msgstr ""
+"Konfigurasjonsdelen «Options» i settkonfigurasjonen «%(a)s» kunne ikke "
+"valideres: Manglende alternativer «%(b)s»"
 
 #: fwbackups/config.py:701
 msgid "Preferences failed to pass section validation"
@@ -492,11 +527,11 @@ msgstr "SSH-tjenerversjon: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups kunne ikke hente denne informasjonen fra %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "ingen disker ble funnet"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -506,7 +541,7 @@ msgstr "Kunne ikke sette opp loggeren: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Kunne ikke sjekke hvilke filer Flatpak-en har tilgang til: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
@@ -563,6 +598,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Utelot %(count)i sokler, rør, enheter eller ødelagte lenker. Den første: %"
+"(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, fuzzy, python-format
@@ -634,6 +671,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Kunne ikke fjerne «%(path)s», etterlatt av en sikkerhetskopiering som ble "
+"avbrutt: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -642,6 +681,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Den midlertidige mappen «%s» kan ikke brukes, fordi den kun er synlig inne i "
+"Flatpak-en. Velg en annen i innstillingene, for eksempel en mappe i "
+"hjemmemappen din."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -649,6 +691,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Målet «%s» kan ikke brukes, fordi det kun er synlig inne i Flatpak-en. Velg "
+"et annet, for eksempel en mappe i hjemmemappen din."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -656,6 +700,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Kunne ikke begrense rettighetene til «%(a)s» på tjeneren, så andre brukere "
+"der kan muligens lese sikkerhetskopien: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -787,6 +833,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Utelot `%s', fordi den bare har installerte Flatpak-apper, og Flatpaken ikke "
+"har tilgang til den."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -937,7 +985,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i filer var allerede på tjeneren og er ikke endret"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1172,13 +1220,13 @@ msgstr "Sporing: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' er ikke en gyldig verdi for {field} i tidsplanen"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' er ikke en gyldig tidsplan"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1234,7 +1282,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Sikkerhetskopien har en mappe der med filer som nå er ekskludert"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1340,6 +1388,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Innstillingsfilen er skadet: %(error)s\n"
+"\n"
+"Vil du starte med standardinnstillingene? I så fall vil den skadede filen "
+"bli beholdt som '%(path)s'. Hvis ikke, vil fwbackups avslutte og la filen "
+"være som den er."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1459,7 +1512,7 @@ msgstr "Kunne ikke oppsummere sikkerhetskopien: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Den forrige sikkerhetskopieringsplanen ble beholdt."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1591,6 +1644,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Med ** på samme linje lar tar * og ? samsvare med mappeskilletegn (/). Dette "
+"kan ekskludere flere filer enn forventet. Se --exclude i man-siden for tar "
+"for mer informasjon."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1614,7 +1670,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Feltene blir kontrollert når du lagrer settet."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1640,7 +1696,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Sluttmåned"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1815,7 +1871,7 @@ msgstr "Mappe:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Bla gjennom..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 #, fuzzy
@@ -1950,7 +2006,7 @@ msgstr "Komprimer arkiv ved bruk av"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Komprimeringsformat"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2010,11 +2066,11 @@ msgstr "<b>Valg for systemkurv</b>"
 
 #: fwbackups/ui/gtk/preferences.ui:140
 msgid "Reset “Don’t show me again” messages"
-msgstr ""
+msgstr "Tilbakestill «Ikke vis meg dette igjen»-meldinger"
 
 #: fwbackups/ui/gtk/preferences.ui:147
 msgid "Click to reset \"Don't show me again\" messages"
-msgstr ""
+msgstr "Klikk for å tilbakestille «Ikke vis dette igjen»-meldinger"
 
 #: fwbackups/ui/gtk/preferences.ui:180
 msgid "Preferences"
@@ -2022,7 +2078,7 @@ msgstr "Innstillinger"
 
 #: fwbackups/ui/gtk/restore.ui:67
 msgid "Set:"
-msgstr ""
+msgstr "Sett:"
 
 #: fwbackups/ui/gtk/restore.ui:77
 msgid "Date:"
@@ -2106,7 +2162,7 @@ msgstr "_Test innstillinger"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Fremdrift for tilkoblingstest"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
