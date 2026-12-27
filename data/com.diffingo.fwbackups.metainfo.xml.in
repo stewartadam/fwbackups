@@ -46,6 +46,17 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-26" version="1.44.2">
+      <description translate="no">
+        <ul>
+          <li>Backups preserve previous archives on disk write errors and report missing sources and folder listing errors.</li>
+          <li>SSH backups of / keep the backup folder private throughout the transfer.</li>
+          <li>Existing sets named OneTime keep running and need a new name the next time you save them.</li>
+          <li>Saved schedules with extra spaces or tabs keep their intended times. Invalid numeric schedules no longer block valid ones.</li>
+          <li>Screen readers can identify previously unnamed navigation, backup and restore controls.</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-26" version="1.44.1">
       <description translate="no">
         <ul>
