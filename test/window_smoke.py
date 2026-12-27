@@ -159,7 +159,7 @@ def setPath(name):
 def setNames():
     """Returns the names of the sets, after checking that all lists of sets agree"""
     names = [item.get_string() for item in app.ui.main2Iconview.get_model()]
-    expect([row[0] for row in app.ui.restore1SetNameCombobox.get_model()], names)
+    expect([row.get_string() for row in app.ui.restore1SetNameCombobox.get_model()], names)
     expect(app.ui.TotalSetsLabel.get_text(), str(len(names)))
     expect(sorted(os.listdir(constants.SETLOC)), sorted(name + '.conf' for name in names))
     return names
@@ -432,7 +432,7 @@ def manageSets():
     with mock.patch.object(app.restoreWindow, 'listDestination', wraps=app.restoreWindow.listDestination) as listing:
         click('main2RestoreSetButton')
         listing.assert_called_once()
-    expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
+    expect(app.ui.restore1SetNameCombobox.get_selected_item().get_string(), 'docs')
     click('restoreCloseButton')
 
 
@@ -555,30 +555,31 @@ def invalidRestoreSelection():
     activate('restore1')
     picker = app.ui.restore1SetNameCombobox
     dates = app.ui.restore1SetDateCombobox
-    expect(dates.get_active(), 0)
+    expect(dates.get_selected(), 0)
     with mock.patch.object(app.restoreWindow, 'makeSettings') as settings:
-        dates.set_active(-1)
+        catalog = picker.get_model()
+        picker.set_model(Gtk.StringList.new([]))
+        expect(dates.get_selected_item(), None)
+        expect(app.ui.restoreStartButton.is_sensitive(), False)
         with expectDialogs('Missing information'):
-            click('restoreStartButton')
-        picker.set_active(-1)
-        expect(dates.get_active(), -1)
-        with expectDialogs('Missing information'):
-            click('restoreStartButton')
+            app.ui.restoreStartButton.emit('clicked')
         with mock.patch.object(app.restoreWindow, 'listDestination', return_value=[]):
-            picker.set_active(0)
-        with expectDialogs('No backups found'):
-            click('restoreStartButton')
-        app.ui.restore1SourceTypeCombobox.set_active(1)
-        expect(dates.get_active(), -1)
-        app.ui.restore1SourceTypeCombobox.set_active(0)
-        expect(dates.get_active(), 0)
+            picker.set_model(catalog)
+        expect(app.ui.restoreDateStatus.get_text(), 'No backups found')
+        expect(dates.get_selected_item(), None)
+        expect(app.ui.restoreStartButton.is_sensitive(), False)
+        app.ui.restore1SourceTypeCombobox.set_selected(1)
+        expect(dates.get_selected_item(), None)
+        expect(app.ui.restoreStartButton.is_sensitive(), True)
+        app.ui.restore1SourceTypeCombobox.set_selected(0)
+        expect(dates.get_selected(), 0)
         settings.assert_not_called()
     click('restoreCloseButton')
 
 
 def restoreSet():
     activate('restore1')
-    expect(widgets.get_active_text(app.ui.restore1SetNameCombobox), 'docs')
+    expect(app.ui.restore1SetNameCombobox.get_selected_item().get_string(), 'docs')
     app.ui.restore1DestinationEntry.set_text(restored)
     click('restoreStartButton')
     waitForThread()
@@ -608,7 +609,7 @@ def restoreSources():
     for sourceType, entry, value, name in ((1, 'restore1ArchiveEntry', '/backups/a.tar.gz', config.SourceType.LOCAL_ARCHIVE),
                                            (2, 'restore1FolderEntry', '/backups/folder', config.SourceType.LOCAL_FOLDER)):
         activate('restore1')
-        app.ui.restore1SourceTypeCombobox.set_active(sourceType)
+        app.ui.restore1SourceTypeCombobox.set_selected(sourceType)
         app.ui.restore1DestinationEntry.set_text(restored)
         with expectDialogs('Restore source'):
             click('restoreStartButton')
@@ -621,7 +622,7 @@ def restoreSources():
 
     for sourceType, name in ((3, config.SourceType.REMOTE_ARCHIVE), (4, config.SourceType.REMOTE_FOLDER)):
         activate('restore1')
-        app.ui.restore1SourceTypeCombobox.set_active(sourceType)
+        app.ui.restore1SourceTypeCombobox.set_selected(sourceType)
         app.ui.restore1DestinationEntry.set_text(restored)
         with expectDialogs('Missing information', 'Missing information'):
             click('restoreStartButton')
@@ -638,24 +639,27 @@ def restoreSources():
     options = dataclasses.replace(local.getOptions(), destinationType='remote (ssh)', remoteFolder='/backups', **server)
     path = os.path.join(constants.SETLOC, 'far.conf')
     config.BackupSetConf(path, True).save([source], options, config.SetTimes())
-    app.ui.restore1SetNameCombobox.append_text('far')
+    app.setsPage.refresh()
     activate('restore1')
     names = ['Backup-far-2026-01-02_03-04.tar', 'Backup-far-2026-02-03_04-05.tar.gz', 'unrelated']
     with mock.patch('fwbackups.ui.restore.runInBackground') as pending:
-        app.ui.restore1SetNameCombobox.set_active(1)
+        app.ui.restore1SetNameCombobox.set_selected(1)
         click('restoreCloseButton')
         activate('restore1')
         pending.call_args.kwargs['onEnd'](mock.Mock(retval=names))
-        expect(app.ui.restore1SetNameCombobox.get_active_text(), 'docs')
+        expect(app.ui.restore1SetNameCombobox.get_selected_item().get_string(), 'docs')
         expect(len(app.ui.restore1SetDateCombobox.get_model()), 1)
     connection = mock.Mock(), mock.Mock(**{'listdir.return_value': names})
     with mock.patch.object(sftp, 'connect', return_value=connection) as connect:
-        app.ui.restore1SetNameCombobox.set_active(1)
+        app.ui.restore1SetNameCombobox.set_selected(1)
         expect(app.ui.restoreStartButton.is_sensitive(), False)
         waitForThread()
     expect(app.ui.restoreStartButton.is_sensitive(), True)
     expect(tuple(str(argument) for argument in connect.call_args.args), ('server', 'me', 'secret', '2222'))
-    app.ui.restore1SetDateCombobox.set_active(1)  # the newest is first
+    dates = app.ui.restore1SetDateCombobox
+    expect(dates.get_selected_item().name, names[1])
+    dates.set_selected(1)  # the newest is first
+    expect(dates.get_selected_item().name, names[0])
     app.ui.restore1DestinationEntry.set_text(restored)
     expect(savedRestore(), config.RestoreSettings(
         sourceType=config.SourceType.SET, source=os.path.join(restored, names[0]), destination=restored, remoteSource='/backups/' + names[0], **server))
@@ -665,11 +669,11 @@ def restoreSources():
                          (ValueError('odd'), 'Unexpected error')):
         activate('restore1')
         with mock.patch.object(sftp, 'connect', side_effect=error), expectDialogs(title):
-            app.ui.restore1SetNameCombobox.set_active(1)
+            app.ui.restore1SetNameCombobox.set_selected(1)
             waitForThread()
-        expect(app.ui.restore1SetDateCombobox.is_sensitive(), True)
-        with expectDialogs('Missing information'):
-            click('restoreStartButton')
+        expect(app.ui.restore1SetDateCombobox.get_selected_item(), None)
+        expect(app.ui.restoreStartButton.is_sensitive(), False)
+        expect(app.ui.restoreDateStatus.get_visible(), True)
         click('restoreCloseButton')
         expect(app.ui.restore.get_visible(), False)
     os.remove(path)

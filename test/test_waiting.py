@@ -132,7 +132,7 @@ class BackupDatesTests(unittest.TestCase):
         self.mayAnswer['first'].set()
         main_loop.runUntil(lambda: self.window.awaitedSet is None)
         self.app.ui.restoreStartButton.set_sensitive.assert_called_with(True)
-        self.assertEqual(self.window.backupNames, ['Backup-first-2026-01-02_03-04.tar'])
+        self.assertEqual([item.name for item in self.window.backups], ['Backup-first-2026-01-02_03-04.tar'])
 
     def test_choosing_another_set_meanwhile(self):
         self.window._populateDates('first')
@@ -142,7 +142,7 @@ class BackupDatesTests(unittest.TestCase):
         self.mayAnswer['first'].set()
         with mock.patch.object(self.window, '_onRemoteBackupDates', wraps=self.window._onRemoteBackupDates) as late:
             main_loop.runUntil(lambda: late.called)
-        self.assertEqual(self.window.backupNames, ['Backup-second-2026-01-02_03-04.tar'])
+        self.assertEqual([item.name for item in self.window.backups], ['Backup-second-2026-01-02_03-04.tar'])
 
     def test_returning_to_the_first_set(self):
         with mock.patch('fwbackups.ui.restore.runInBackground') as run:
@@ -155,7 +155,7 @@ class BackupDatesTests(unittest.TestCase):
         self.app.ui.restoreStartButton.set_sensitive.assert_called_with(False)
         backups = ['Backup-first-2026-01-02_03-04.tar']
         latest(mock.Mock(retval=backups))
-        self.assertEqual(self.window.backupNames, backups)
+        self.assertEqual([item.name for item in self.window.backups], backups)
         self.app.ui.restoreStartButton.set_sensitive.assert_called_with(True)
 
     def test_asks_once_for_the_same_set(self):

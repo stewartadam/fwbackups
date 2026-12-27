@@ -32,15 +32,18 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="restore1SourceTypeCombobox">
-                        <signal name="changed" handler="on_restore1SourceTypeCombobox_changed"/>
-                        <items>
-                          <item>Set backup</item>
-                          <item>Local archive</item>
-                          <item>Local folder</item>
-                          <item>Remote archive (SSH)</item>
-                          <item>Remote folder (SSH)</item>
-                        </items>
+                      <object class="GtkDropDown" id="restore1SourceTypeCombobox">
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Set backup</item>
+                              <item translatable="yes">Local archive</item>
+                              <item translatable="yes">Local folder</item>
+                              <item translatable="yes">Remote archive (SSH)</item>
+                              <item translatable="yes">Remote folder (SSH)</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">2</property>
@@ -83,9 +86,8 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkComboBoxText" id="restore1SetNameCombobox">
+                                  <object class="GtkDropDown" id="restore1SetNameCombobox">
                                     <property name="hexpand">True</property>
-                                    <signal name="changed" handler="on_restore1SetNameCombobox_changed"/>
                                     <layout>
                                       <property name="column">1</property>
                                       <property name="row">0</property>
@@ -96,7 +98,7 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkComboBoxText" id="restore1SetDateCombobox">
+                                  <object class="GtkDropDown" id="restore1SetDateCombobox">
                                     <property name="hexpand">1</property>
                                     <layout>
                                       <property name="column">1</property>
@@ -105,6 +107,16 @@
                                     <accessibility>
                                       <relation name="labelled-by">label210</relation>
                                     </accessibility>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="restoreDateStatus">
+                                    <property name="xalign">0</property>
+                                    <property name="wrap">1</property>
+                                    <layout>
+                                      <property name="column">1</property>
+                                      <property name="row">1</property>
+                                    </layout>
                                   </object>
                                 </child>
                               </object>

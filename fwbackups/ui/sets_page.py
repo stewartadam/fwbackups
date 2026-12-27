@@ -40,6 +40,7 @@ class SetsPage(Page):
         self.backupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
         self.exportView = widgets.ExportView(self.ui.ExportTreeview)
         self.names = Gtk.StringList.new([])
+        self.ui.restore1SetNameCombobox.set_model(self.names)
         selection = Gtk.SingleSelection.new(self.names)
         selection.set_autoselect(False)
         selection.set_can_unselect(True)
@@ -84,10 +85,6 @@ class SetsPage(Page):
         names = self._setNames()
         self.ui.main2Iconview.get_model().unselect_all()
         self.names.splice(0, self.names.get_n_items(), names)
-        picker = self.ui.restore1SetNameCombobox
-        picker.remove_all()
-        for name in names:
-            picker.append_text(name)
         self.ui.TotalSetsLabel.set_text(str(len(names)))
 
     def _selectedName(self):
