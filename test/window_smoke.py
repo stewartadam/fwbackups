@@ -235,11 +235,17 @@ def setWindow():
     app.ui.backupset2Destination.server.hidePasswordCheck.set_active(False)
     expect(app.ui.backupset2Destination.server.passwordEntry.get_visibility(), True)
 
-    app.ui.MonthOnlyBox.set_active(4)
-    app.ui.DaysWeekFromBox1.set_active(1)
-    app.ui.DaysWeekFromBox2.set_active(5)
+    editor = app.setConfigurationWindow
+    for entry in ('0 0 * * 7', '0 0 * * 5-7', '0 0 * 1-2,11-12 0-1,5-7', '59 23 * 12 6', '0 0 * 1 0'):
+        editor._showSchedule(entry, custom=False)
+        expect(str(editor._enteredSchedule()), entry)
+    editor._setDefaultTimes()
+    expect(str(editor._enteredSchedule()), '0 0 * * *')
+    app.ui.MonthOnlyBox.set_selected(4)
+    app.ui.DaysWeekFromBox1.set_selected(1)
+    app.ui.DaysWeekFromBox2.set_selected(5)
     app.ui.MinutesAll.set_active(True)
-    app.ui.HoursAtBox.set_active(7)
+    app.ui.HoursAtBox.set_selected(7)
     app.ui.backupset4Options.archiveRadio.set_active(True)
     expect(app.ui.backupset4Options.incrementalCheck.get_active(), False)
     expect(app.ui.backupset4Options.incrementalCheck.is_sensitive(), False)

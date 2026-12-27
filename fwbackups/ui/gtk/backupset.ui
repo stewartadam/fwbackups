@@ -4,6 +4,61 @@
   <!-- interface-name fwbackups.ui -->
   <requires lib="gtk" version="4.0"/>
   <requires lib="libadwaita" version="1.1"/>
+  <object class="GtkStringList" id="scheduleMonths">
+    <items>
+      <item translatable="yes">January</item>
+      <item translatable="yes">February</item>
+      <item translatable="yes">March</item>
+      <item translatable="yes">April</item>
+      <item translatable="yes">May</item>
+      <item translatable="yes">June</item>
+      <item translatable="yes">July</item>
+      <item translatable="yes">August</item>
+      <item translatable="yes">September</item>
+      <item translatable="yes">October</item>
+      <item translatable="yes">November</item>
+      <item translatable="yes">December</item>
+    </items>
+  </object>
+  <object class="GtkStringList" id="scheduleWeekdays">
+    <items>
+      <item translatable="yes">Sunday</item>
+      <item translatable="yes">Monday</item>
+      <item translatable="yes">Tuesday</item>
+      <item translatable="yes">Wednesday</item>
+      <item translatable="yes">Thursday</item>
+      <item translatable="yes">Friday</item>
+      <item translatable="yes">Saturday</item>
+    </items>
+  </object>
+  <object class="GtkStringList" id="scheduleHours">
+    <items>
+      <item translatable="yes">0 (12am)</item>
+      <item translatable="yes">1 (1am)</item>
+      <item translatable="yes">2 (2am)</item>
+      <item translatable="yes">3 (3am)</item>
+      <item translatable="yes">4 (4am)</item>
+      <item translatable="yes">5 (5am)</item>
+      <item translatable="yes">6 (6am)</item>
+      <item translatable="yes">7 (7am)</item>
+      <item translatable="yes">8 (8am)</item>
+      <item translatable="yes">9 (9am)</item>
+      <item translatable="yes">10 (10am)</item>
+      <item translatable="yes">11 (11am)</item>
+      <item translatable="yes">12 (Noon)</item>
+      <item translatable="yes">13 (1pm)</item>
+      <item translatable="yes">14 (2pm)</item>
+      <item translatable="yes">15 (3pm)</item>
+      <item translatable="yes">16 (4pm)</item>
+      <item translatable="yes">17 (5pm)</item>
+      <item translatable="yes">18 (6pm)</item>
+      <item translatable="yes">19 (7pm)</item>
+      <item translatable="yes">20 (8pm)</item>
+      <item translatable="yes">21 (9pm)</item>
+      <item translatable="yes">22 (10pm)</item>
+      <item translatable="yes">23 (11pm)</item>
+    </items>
+  </object>
   <object class="GtkWindow" id="backupset">
     <property name="default-width">650</property>
     <property name="destroy-with-parent">True</property>
@@ -472,22 +527,8 @@
                                             <property name="valign">center</property>
                                             <property name="vexpand">0</property>
                                             <child>
-                                              <object class="GtkComboBoxText" id="MonthFromBox1">
-                                                <signal name="changed" handler="on_MonthFromBox1_changed"/>
-                                                <items>
-                                                  <item>January</item>
-                                                  <item>February</item>
-                                                  <item>March</item>
-                                                  <item>April</item>
-                                                  <item>May</item>
-                                                  <item>June</item>
-                                                  <item>July</item>
-                                                  <item>August</item>
-                                                  <item>September</item>
-                                                  <item>October</item>
-                                                  <item>November</item>
-                                                  <item>December</item>
-                                                </items>
+                                              <object class="GtkDropDown" id="MonthFromBox1">
+                                                <property name="model">scheduleMonths</property>
                                                 <layout>
                                                   <property name="column">0</property>
                                                   <property name="row">0</property>
@@ -498,22 +539,8 @@
                                               </object>
                                             </child>
                                             <child>
-                                              <object class="GtkComboBoxText" id="MonthFromBox2">
-                                                <signal name="changed" handler="on_MonthFromBox2_changed"/>
-                                                <items>
-                                                  <item>January</item>
-                                                  <item>February</item>
-                                                  <item>March</item>
-                                                  <item>April</item>
-                                                  <item>May</item>
-                                                  <item>June</item>
-                                                  <item>July</item>
-                                                  <item>August</item>
-                                                  <item>September</item>
-                                                  <item>October</item>
-                                                  <item>November</item>
-                                                  <item>December</item>
-                                                </items>
+                                              <object class="GtkDropDown" id="MonthFromBox2">
+                                                <property name="model">scheduleMonths</property>
                                                 <layout>
                                                   <property name="column">0</property>
                                                   <property name="row">2</property>
@@ -541,26 +568,12 @@
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkComboBoxText" id="MonthOnlyBox">
+                                          <object class="GtkDropDown" id="MonthOnlyBox">
                                             <property name="halign">center</property>
                                             <property name="hexpand">0</property>
                                             <property name="valign">center</property>
                                             <property name="vexpand">0</property>
-                                            <signal name="changed" handler="on_MonthOnlyBox_changed"/>
-                                            <items>
-                                              <item>January</item>
-                                              <item>February</item>
-                                              <item>March</item>
-                                              <item>April</item>
-                                              <item>May</item>
-                                              <item>June</item>
-                                              <item>July</item>
-                                              <item>August</item>
-                                              <item>September</item>
-                                              <item>October</item>
-                                              <item>November</item>
-                                              <item>December</item>
-                                            </items>
+                                            <property name="model">scheduleMonths</property>
                                             <layout>
                                               <property name="column">1</property>
                                               <property name="row">1</property>
@@ -642,17 +655,8 @@
                                             <property name="valign">center</property>
                                             <property name="vexpand">0</property>
                                             <child>
-                                              <object class="GtkComboBoxText" id="DaysWeekFromBox2">
-                                                <signal name="changed" handler="on_DaysWeekFromBox2_changed"/>
-                                                <items>
-                                                  <item>Sunday</item>
-                                                  <item>Monday</item>
-                                                  <item>Tuesday</item>
-                                                  <item>Wednesday</item>
-                                                  <item>Thursday</item>
-                                                  <item>Friday</item>
-                                                  <item>Saturday</item>
-                                                </items>
+                                              <object class="GtkDropDown" id="DaysWeekFromBox2">
+                                                <property name="model">scheduleWeekdays</property>
                                                 <layout>
                                                   <property name="column">0</property>
                                                   <property name="row">2</property>
@@ -663,17 +667,8 @@
                                               </object>
                                             </child>
                                             <child>
-                                              <object class="GtkComboBoxText" id="DaysWeekFromBox1">
-                                                <signal name="changed" handler="on_DaysWeekFromBox1_changed"/>
-                                                <items>
-                                                  <item>Sunday</item>
-                                                  <item>Monday</item>
-                                                  <item>Tuesday</item>
-                                                  <item>Wednesday</item>
-                                                  <item>Thursday</item>
-                                                  <item>Friday</item>
-                                                  <item>Saturday</item>
-                                                </items>
+                                              <object class="GtkDropDown" id="DaysWeekFromBox1">
+                                                <property name="model">scheduleWeekdays</property>
                                                 <layout>
                                                   <property name="column">0</property>
                                                   <property name="row">0</property>
@@ -702,21 +697,12 @@
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkComboBoxText" id="DaysWeekOnlyBox">
+                                          <object class="GtkDropDown" id="DaysWeekOnlyBox">
                                             <property name="halign">center</property>
                                             <property name="hexpand">0</property>
                                             <property name="valign">center</property>
                                             <property name="vexpand">0</property>
-                                            <signal name="changed" handler="on_DaysWeekOnlyBox_changed"/>
-                                            <items>
-                                              <item>Sunday</item>
-                                              <item>Monday</item>
-                                              <item>Tuesday</item>
-                                              <item>Wednesday</item>
-                                              <item>Thursday</item>
-                                              <item>Friday</item>
-                                              <item>Saturday</item>
-                                            </items>
+                                            <property name="model">scheduleWeekdays</property>
                                             <layout>
                                               <property name="column">1</property>
                                               <property name="row">1</property>
@@ -777,38 +763,12 @@
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkComboBoxText" id="HoursAtBox">
+                                          <object class="GtkDropDown" id="HoursAtBox">
                                             <property name="halign">center</property>
                                             <property name="hexpand">0</property>
                                             <property name="valign">center</property>
                                             <property name="vexpand">0</property>
-                                            <signal name="changed" handler="on_HoursAtBox_changed"/>
-                                            <items>
-                                              <item>0 (12am)</item>
-                                              <item>1 (1am)</item>
-                                              <item>2 (2am)</item>
-                                              <item>3 (3am)</item>
-                                              <item>4 (4am)</item>
-                                              <item>5 (5am)</item>
-                                              <item>6 (6am)</item>
-                                              <item>7 (7am)</item>
-                                              <item>8 (8am)</item>
-                                              <item>9 (9am)</item>
-                                              <item>10 (10am)</item>
-                                              <item>11 (11am)</item>
-                                              <item>12 (Noon)</item>
-                                              <item>13 (1pm)</item>
-                                              <item>14 (2pm)</item>
-                                              <item>15 (3pm)</item>
-                                              <item>16 (4pm)</item>
-                                              <item>17 (5pm)</item>
-                                              <item>18 (6pm)</item>
-                                              <item>19 (7pm)</item>
-                                              <item>20 (8pm)</item>
-                                              <item>21 (9pm)</item>
-                                              <item>22 (10pm)</item>
-                                              <item>23 (11pm)</item>
-                                            </items>
+                                            <property name="model">scheduleHours</property>
                                             <layout>
                                               <property name="column">1</property>
                                               <property name="row">1</property>

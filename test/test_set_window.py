@@ -49,8 +49,8 @@ class Widget:
     def get(self):
         return self.value
 
-    set_text = set_value = set_expanded = set_sensitive = set
-    get_text = get_value = get_expanded = get_active = get
+    set_selected = set_text = set_value = set_expanded = set_sensitive = set
+    get_selected = get_text = get_value = get_expanded = get_active = get
 
 
 class Widgets(collections.defaultdict):
