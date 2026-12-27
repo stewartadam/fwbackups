@@ -32,7 +32,7 @@ from fwbackups.ui.sets_page import SetsPage
 class SelectionTests(unittest.TestCase):
     def test_editing_without_a_selection_warns(self):
         app = mock.MagicMock()
-        app.ui.main2Iconview.get_selected_items.return_value = []
+        app.ui.main2Iconview.get_model.return_value.get_selected_item.return_value = None
         SetsPage(app).on_main2EditSetButton_clicked(None)
         app.displayWarning.assert_called_once()
         app.setConfigurationWindow.editSet.assert_not_called()
@@ -46,7 +46,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_failing_to_remove_the_schedule_names_the_set(self):
         app = mock.MagicMock()
-        app.ui.main2Iconview.get_model.return_value.get_value.return_value = 'docs'
+        app.ui.main2Iconview.get_model.return_value.get_selected_item.return_value.get_string.return_value = 'docs'
         app.displayConfirm.side_effect = lambda *args, onYes: onYes()
         app.regenerateCrontab.side_effect = OSError('disk full')
         page = SetsPage(app)
@@ -56,11 +56,11 @@ class SelectionTests(unittest.TestCase):
                          "Could not remove the automated backup schedule for set 'docs'")
 
     def test_set_actions_need_a_selection(self):
-        for selected in ([], ['path']):
+        for selected in (None, mock.Mock()):
             with self.subTest(selected=selected):
-                app, view = mock.MagicMock(), mock.Mock()
-                view.get_selected_items.return_value = selected
-                SetsPage(app).on_main2Iconview_selection_changed(view)
+                app = mock.MagicMock()
+                app.ui.main2Iconview.get_model.return_value.get_selected_item.return_value = selected
+                SetsPage(app).updateSelectionActions()
                 app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
 
 

@@ -172,32 +172,12 @@ def nearby_restore(main):
 
 
 def select_test_set(main, work, setname):
-    """Select the single test set through the UI, including legacy IconView.
-
-    GTK 4 no longer exposes IconView's items through AT-SPI. Focus the
-    container and use keyboard navigation instead of hard-coded item bounds.
-    The disposable profile must contain exactly the expected named set.
-    """
+    """Select the only saved set by its visible grid label."""
     saved = work / 'gui-home/.fwbackups/Sets'
     wait_for('saved configuration', lambda: True if (saved / f'{setname}.conf').is_file() else None)
     assert [path.name for path in saved.glob('*.conf')] == [f'{setname}.conf']
-    named = find(main, setname, interactive=True)
-    if named is not None:
-        click_node(named)
-        return
-    scroll = wait_for('backup set grid', lambda: find(main, roles=('scroll pane',)))
-    grid = next(child for child in scroll.children if child.roleName == 'panel')
-    # GtkIconView may advertise a component but reject GrabFocus. A
-    # click on the actual container focuses it without guessing item bounds.
-    try:
-        focused = grid.queryComponent().grabFocus()
-    except GLib.Error:
-        focused = False
-    if not focused:
-        click_node(grid)
-    # Home selects the first (and only) item in GtkIconView. Space is
-    # intentionally not sent; a misplaced focus could activate a button.
-    rawinput.pressKey('Home')
+    named = wait_for('set grid label', lambda: find(main, setname, ('label',), interactive=True))
+    click_node(named)
     assert not find(root, 'Configure Set', WINDOW_ROLES), 'Selection unexpectedly reopened the set editor'
 
 
@@ -235,6 +215,13 @@ def run_test(work, setname):
     click(editor, 'Apply')
     wait_for('set editor hidden', lambda: True if not find(root, 'Configure Set', WINDOW_ROLES) else None)
     select_test_set(main, work, setname)
+    rawinput.pressKey('Home')
+    rawinput.pressKey('Return')
+    editor = window('Configure Set')
+    wait_for('activated set name', lambda: next(
+        (n for n in nodes(editor) if visible(n) and n.roleName in ('text', 'entry') and n.text == setname), None))
+    click(editor, 'Cancel')
+    wait_for('set editor hidden', lambda: True if not find(root, 'Configure Set', WINDOW_ROLES) else None)
     click(main, 'Backup now')
     wait_complete(main)
     assert len(list(backups.glob(f'Backup-{setname}-*.tar'))) == 1, list(backups.iterdir())
