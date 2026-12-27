@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Indonesian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/id/>\n"
@@ -111,11 +111,11 @@ msgstr "Jalankan dengan --help untuk informasi penggunaan."
 #, python-format
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
-msgstr ""
+msgstr "Preferensi tidak dapat dibaca, sehingga preferensi bawaan digunakan: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Penggunaan: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -131,11 +131,11 @@ msgstr "Jangan tampilkan pesan ini lagi"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Tingkatkan kedetailan (tampilkan pesan debug)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
-msgstr ""
+msgstr "Terjadi kesalahan saat menginisialisasi operasi pencadangan!"
 
 #: fwbackups/cli.py:148 fwbackups/ui/operations.py:143
 #, python-format
@@ -145,17 +145,19 @@ msgstr "Thread kembali dengan retval %s"
 #: fwbackups/cli.py:150 fwbackups/operations/backup.py:1320
 #: fwbackups/ui/operations.py:228
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "Terjadi kesalahan saat melakukan pencadangan!"
 
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPSI] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) adalah daftar nama set yang akan dicadangkan, dipisahkan dengan "
+"spasi."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -181,6 +183,7 @@ msgstr ""
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
 msgstr ""
+"Penggunaan tidak valid: Memerlukan setidaknya satu nama set untuk dicadangkan"
 
 #: fwbackups/cli.py:195
 #, python-format
@@ -219,6 +222,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Status keluar:\n"
+"  0  :  Semua berhasil dicadangkan\n"
+"  1  :  Pencadangan gagal atau dibatalkan\n"
+"  3  :  Pencadangan selesai dengan kesalahan dan disimpan sebagai cadangan "
+"sebagian"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -240,7 +248,7 @@ msgstr "Cetak paket yang terpasang ke berkas teks"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Simpan tata letak disk ke berkas"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -311,6 +319,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Peringatan: pengguna lain komputer ini dapat melihat kata sandi yang "
+"diberikan dengan --remote-password. Gunakan --remote-password-file atau "
+"variabel lingkungan FWBACKUPS_REMOTE_PASSWORD sebagai gantinya."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -339,7 +350,7 @@ msgstr "Mesin tidak ditentukan"
 #: fwbackups/config.py:64
 #, python-format
 msgid "Could not create configuration folder `%s':"
-msgstr ""
+msgstr "Tidak dapat membuat folder konfigurasi `%s':"
 
 #: fwbackups/config.py:70
 #, python-format
@@ -499,11 +510,11 @@ msgstr "Versi server SSH: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups tidak dapat memperoleh informasi ini dari %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "tidak ada disk yang ditemukan"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -513,11 +524,12 @@ msgstr "Tidak dapat menyiapkan logger: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Tidak dapat memeriksa berkas mana yang dapat diakses oleh Flatpak: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
+"Flatpak tidak memiliki akses ke berkas atau folder ini di komputer Anda."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -620,13 +632,15 @@ msgstr ""
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "Tidak dapat mencari arsip sisa di `%(folder)s': %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Menghapus `%(path)s' (%(size)s), yang tertinggal akibat pencadangan yang "
+"terganggu"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -644,6 +658,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Folder sementara `%s' tidak dapat digunakan, karena hanya terlihat di dalam "
+"Flatpak. Pilih folder lain di preferensi, misalnya folder di dalam folder "
+"rumah Anda."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -651,6 +668,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Tujuan `%s' tidak dapat digunakan, karena hanya terlihat di dalam Flatpak. "
+"Pilih folder lain, misalnya folder di dalam folder rumah Anda."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -1101,6 +1120,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Tidak dapat memulihkan izin atau tanggal dari %(count)i berkas atau folder. "
+"Yang pertama: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1108,6 +1129,9 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Tidak dapat memulihkan ke `%s', karena Flatpak tidak memiliki akses ke "
+"folder tersebut di komputer Anda. Pilih folder lain, misalnya folder di "
+"dalam folder rumah Anda."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1155,6 +1179,8 @@ msgid ""
 "Some files or folders could not be restored:\n"
 "%s"
 msgstr ""
+"Beberapa berkas atau folder tidak dapat dipulihkan:\n"
+"%s"
 
 #: fwbackups/operations/restore.py:313
 #, python-format
@@ -1452,7 +1478,7 @@ msgstr "Tidak dapat meringkas cadangan: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Jadwal pencadangan sebelumnya tetap digunakan."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1577,6 +1603,8 @@ msgid ""
 "Exclude from backup:\n"
 " (newline separated)"
 msgstr ""
+"Kecualikan dari cadangan:\n"
+" (dipisahkan dengan baris baru)"
 
 #: fwbackups/ui/gtk/advanced_options_form.ui:77
 msgid ""
@@ -1584,6 +1612,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Dengan ** pada baris yang sama, tar membiarkan * dan ? mencocokkan pemisah "
+"folder (/). Ini dapat mengecualikan lebih banyak berkas dari yang "
+"diharapkan. Lihat --exclude pada halaman manual tar untuk detailnya."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1608,7 +1639,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Kolom-kolom ini akan diperiksa saat Anda menyimpan set."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1634,7 +1665,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Bulan akhir"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1809,7 +1840,7 @@ msgstr "Folder:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Jelajahi..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1942,7 +1973,7 @@ msgstr "Kompres arsip menggunakan"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Format kompresi"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2096,7 +2127,7 @@ msgstr "_Uji Pengaturan"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Kemajuan uji koneksi"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
@@ -2382,11 +2413,11 @@ msgstr "Terjadi kesalahan saat melakukan operasi pemulihan"
 
 #: fwbackups/ui/restore.py:306
 msgid "Restore cancelled"
-msgstr ""
+msgstr "Pemulihan dibatalkan"
 
 #: fwbackups/ui/restore.py:307
 msgid "The restore operation was cancelled"
-msgstr ""
+msgstr "Operasi pemulihan dibatalkan"
 
 #: fwbackups/ui/set_configuration.py:148 fwbackups/ui/set_configuration.py:150
 #: fwbackups/ui/set_configuration.py:153
