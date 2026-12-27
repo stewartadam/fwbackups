@@ -58,9 +58,9 @@ class SelectionTests(unittest.TestCase):
     def test_set_actions_need_a_selection(self):
         for selected in (None, mock.Mock()):
             with self.subTest(selected=selected):
-                app, view = mock.MagicMock(), mock.Mock()
-                view.get_selected_item.return_value = selected
-                SetsPage(app)._selectionChanged(view, None)
+                app = mock.MagicMock()
+                app.ui.main2Iconview.get_model.return_value.get_selected_item.return_value = selected
+                SetsPage(app).updateSelectionActions()
                 app.lookup_action.return_value.set_enabled.assert_called_with(bool(selected))
 
 

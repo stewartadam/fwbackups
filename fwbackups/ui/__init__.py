@@ -442,12 +442,7 @@ class fwbackupsApp(Adw.Application):
         for widget in keepSensitive:
             widget.set_sensitive(True)
 
-        # these get unlocked on change of selection
-        for action_name in ["edit_set1",
-                            "duplicate_set1",
-                            "remove_set1"]:
-            action = self.lookup_action(action_name)
-            action.set_enabled(False)
+        self.setsPage.updateSelectionActions()
 
     def help(self):
         """Open the online user manual"""

@@ -342,7 +342,10 @@ def manageSets():
     selectSet('docs')
     app.ui.main2Iconview.emit('activate', 1)
     expect(app.ui.backupset1NameEntry.get_text(), 'docs_copy')
+    commands = [app.lookup_action(name) for name in ('edit_set1', 'duplicate_set1', 'remove_set1')]
+    assert not any(command.get_enabled() for command in commands)
     click('backupsetCancelButton')
+    assert all(command.get_enabled() for command in commands)
     importSet(setPath('docs'))
     expect(setNames(), ['docs', 'docs1', 'docs_copy'])
     assert "'docs1'" in read(os.path.expanduser('~/crontab'))

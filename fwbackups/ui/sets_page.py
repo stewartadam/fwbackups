@@ -43,8 +43,9 @@ class SetsPage(Page):
         selection = Gtk.SingleSelection.new(self.names)
         selection.set_autoselect(False)
         selection.set_can_unselect(True)
-        selection.connect('notify::selected-item', self._selectionChanged)
+        selection.connect('notify::selected-item', self.updateSelectionActions)
         self.ui.main2Iconview.set_model(selection)
+        self.updateSelectionActions()
         factory = Gtk.SignalListItemFactory()
         factory.connect('setup', self._setupTile)
         factory.connect('bind', self._bindTile)
@@ -139,9 +140,9 @@ class SetsPage(Page):
         self.app.logger.debug(message)
         self.refresh()
 
-    def _selectionChanged(self, selection, prop):
-        """Selection changed, update sensitive widgets!"""
-        desired_state = selection.get_selected_item() is not None
+    def updateSelectionActions(self, selection=None, prop=None):
+        """An editor or operation can lock the grid without changing selection."""
+        desired_state = self.ui.main2Iconview.get_sensitive() and self._selectedName() is not None
         action_names = ["edit_set1", "remove_set1", "duplicate_set1"]
         for action_name in action_names:
             action = self.app.lookup_action(action_name)
