@@ -23,16 +23,18 @@ a temporary folder.
 import dataclasses
 import os
 import shutil
-import tarfile
 import tempfile
 import unittest
 
 from fwbackups import config
 from fwbackups import const as constants
 from fwbackups.operations import backup
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
-ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2']
+ENGINES = ['rsync', 'tar', 'tar.gz', 'tar.bz2', 'tar.zst']
 
 
 def create(folder, *names):

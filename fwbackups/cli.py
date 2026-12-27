@@ -229,7 +229,7 @@ the password in the FWBACKUPS_REMOTE_PASSWORD environment variable.""") + '\n\n'
     parser.add_option('-d', '--diskinfo2file', action='store_true', help=_('Save the disk layout to files'))
     parser.add_option('-s', '--sparse', action='store_true', help=_('Handle sparse files efficiently'))
     parser.add_option('-e', '--engine', metavar='ENGINE',
-                      help=_('Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still works)'))
+                      help=_('Use the specified backup engine: tar, tar.gz, tar.bz2, tar.zst or copy (rsync still works)'))
     parser.add_option('-x', '--exclude', action='append', default=[], metavar='PATTERN',
                       help=_('Skip files matching PATTERN. Can be given several times'))
     parser.add_option('-n', '--nice', metavar='NICE',

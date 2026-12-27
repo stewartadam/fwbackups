@@ -2,7 +2,7 @@
 
 ## Tests
 
-Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cron.py`. They need `tar`, `rsync`, `pigz` (or one test is skipped), `msgfmt` (from gettext) and `localedef` with the locale sources (from locales on Debian and Ubuntu), but no SSH server and no display. `test/test_window.py` drives the real window in an X server of its own, and is skipped if `xvfb-run` isn't installed.
+Run the tests with `uv run pytest`, or one file with `uv run pytest test/test_cron.py`. They need `tar`, `rsync`, `zstd`, `pigz` (or one test is skipped), `msgfmt` (from gettext) and `localedef` with the locale sources (from locales on Debian and Ubuntu), but no SSH server and no display. `test/test_window.py` drives the real window in an X server of its own, and is skipped if `xvfb-run` isn't installed.
 
 Add `-n auto` to run the whole suite in parallel, one process per CPU, as CI does. Each process has its own home folder, but tests in different files, or in the same file, then run at the same time and in no fixed order. Don't rely on a fixed port, a shared path such as `/tmp/something`, or an earlier test.
 
@@ -20,7 +20,7 @@ uv run coverage html
 
 This includes the command-line tools the tests start as separate processes. CI also adds the lines run by the Docker SSH operations test (see `INSTALL.md`). The summary of the **coverage** job lists the coverage of each file and of the lines a pull request changes, and the full HTML report is attached to the workflow run as `coverage-report`. The report for `main` is published at `https://stewartadam.github.io/fwbackups/`. Coverage is reported, not enforced.
 
-`test/flatpak.sh` runs scheduled backups, also two at the same time, opens the window, and runs the tests of backups and restores, including those over SSH, inside the installed Flatpak, where `tar` and `rsync` run on the host. It needs `rsync`, `xvfb-run`, `xwininfo` and `gapplication`. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
+`test/flatpak.sh` runs scheduled backups, also two at the same time, opens the window, and runs the tests of backups and restores, including those over SSH, inside the installed Flatpak, where `tar` and `rsync` run on the host. It needs `rsync`, `zstd`, `xvfb-run`, `xwininfo` and `gapplication`. CI builds the Flatpak and runs it. To do the same, [build and install the Flatpak](INSTALL.md#building-flatpak) from your changes first.
 
 `test/flatpak-gui.sh` is a separate black-box GUI smoke test of the installed Flatpak: Dogtail drives the real GTK controls and desktop portal, creates a set, backs it up, restores two files and verifies their hashes, and checks the reserved OneTime name. CI runs it in its own Xvfb display and D-Bus session. It needs `python3-dogtail`, `at-spi2-core`, `openbox`, `xdg-desktop-portal` and `xdg-desktop-portal-gtk` in addition to the Flatpak test dependencies. Run it only in a **disposable Linux user account or VM**, because it exercises the actual crontab: `FWBACKUPS_GUI_TEST_DISPOSABLE_USER=1 test/flatpak-gui.sh`. It refuses an account with existing cron jobs.
 

@@ -28,7 +28,6 @@ import itertools
 import os
 import shutil
 import stat
-import tarfile
 import tempfile
 import threading
 import unittest
@@ -42,6 +41,9 @@ from fwbackups import config, fwlogger, sftp, sshclient
 from fwbackups import const as constants
 from fwbackups.operations import Result, backup, destination
 from fwbackups.operations.backup import BackupStatus
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
 OLD = 1000000000  # 2001-09-09
@@ -374,7 +376,7 @@ class SSHFolderTests(unittest.TestCase):
                 raise PermissionError(path)
             return scan(path)
 
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             with self.subTest(engine=engine), mock.patch('os.scandir', denied):
                 path = self.backup(expected=False, engine=engine, recursive=False)
                 self.assertTrue(os.path.basename(path).startswith('Partial-Backup-'))
@@ -449,7 +451,7 @@ class SSHFolderTests(unittest.TestCase):
             return upload(sftpClient, src, dst, stats)
 
         environment = {name: value for name, value in os.environ.items() if name not in ('TMPDIR', 'TEMP', 'TMP')}
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             write(leftover)
             with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
                     mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
@@ -487,7 +489,7 @@ class SSHFolderTests(unittest.TestCase):
         large = os.path.join(self.work, 'large')
         os.mkdir(large)
         environment = {name: value for name, value in os.environ.items() if name not in ('TMPDIR', 'TEMP', 'TMP')}
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             with self.subTest(engine=engine), mock.patch.object(backup, 'LARGE_TEMP_FOLDER', large), \
                     mock.patch.object(tempfile, 'tempdir', '/tmp'), mock.patch.dict(os.environ, environment, clear=True), \
                     self.smallFolder('/tmp'):
@@ -500,7 +502,7 @@ class SSHFolderTests(unittest.TestCase):
         self.writeLargeFile()
         staging = os.path.join(self.work, 'staging')
         os.mkdir(staging)
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging), self.smallFolder(staging):
                 archive = self.backup(engine=engine, expected=False)
                 self.assertIn('File too large', ''.join(message for level, message in self.messages if level == 'ERROR'))
@@ -583,7 +585,7 @@ class SSHFolderTests(unittest.TestCase):
             with mock.patch.object(tempfile, 'tempdir', staging):
                 finish = self.startOther(kind, staging)
                 try:
-                    for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2']:
+                    for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
                         for place in [{}, {'destinationType': 'local', 'destination': local}]:
                             source = os.path.join(link, 'docs') if place else self.source
                             with self.subTest(other=kind, engine=engine, **place):
@@ -645,7 +647,7 @@ class SSHFolderTests(unittest.TestCase):
         # The temporary folder may be in a folder that is backed up
         staging = os.path.join(self.source, 'tmp [1]*')
         os.mkdir(staging)
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             with self.subTest(engine=engine), mock.patch.object(tempfile, 'tempdir', staging):
                 archive = self.backup(engine=engine)
                 with tarfile.open(archive) as fh:

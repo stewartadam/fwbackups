@@ -47,10 +47,23 @@
                     <items>
                       <item>gzip: fast, lightweight</item>
                       <item>bzip2: slower, more efficient</item>
+                      <item>zstd: fastest, efficient</item>
                     </items>
                     <accessibility>
                       <property name="label" translatable="yes">Compression format</property>
                     </accessibility>
+                    <signal name="changed" handler="onCompressionChanged"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="zstdMissingLabel">
+                    <property name="visible">0</property>
+                    <property name="label" translatable="yes">zstd is not installed</property>
+                    <property name="tooltip-text" translatable="yes">Install zstd from your package manager, or the backup will fail.</property>
+                    <property name="margin-start">8</property>
+                    <style>
+                      <class name="warning"/>
+                    </style>
                   </object>
                 </child>
                 <layout>

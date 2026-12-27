@@ -263,6 +263,7 @@ class Engine(StrEnum):
     TAR = 'tar'
     TAR_GZ = 'tar.gz'
     TAR_BZ2 = 'tar.bz2'
+    TAR_ZST = 'tar.zst'
     RSYNC = 'rsync'  # a direct copy, also when it is uploaded over SFTP
 
     @property

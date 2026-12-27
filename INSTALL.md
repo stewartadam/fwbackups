@@ -20,32 +20,33 @@ If you do want to build from source, fwbackups is built with [uv](https://docs.a
 - Python 3.13 or later
   - asyncssh package, version 2.25.0 or later, with bcrypt and ifaddr
   - pygobject package
+  - backports.zstd package, only for Python 3.13
 - GTK 4
 - libadwaita 1.x
 - gettext
 - cronie (or any other cron service that provides `crontab`)
 - `tar` (archive engine) or `rsync` (direct copy engine) binaries on system `$PATH`
-- `pigz` (optional, makes gzip-compressed archive backups faster)
+- `pigz` (optional, makes gzip-compressed archive backups faster) and `zstd` (optional, for zstd-compressed archive backups)
 
 These packages can be installed on Fedora-based systems:
 
 ```sh
 dnf install uv python3-pip cronie rsync gettext gtk4 libadwaita adwaita-icon-theme python3-gobject
-python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0" "backports.zstd; python_version < '3.14'"
 ```
 
 On Ubuntu/Debian-based systems:
 
 ```sh
 apt-get install python3-pip cron rsync gettext gtk4 libadwaita-1-0 adwaita-icon-theme python3-gi
-python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0" "backports.zstd; python_version < '3.14'"
 ```
 
 On MacOS:
 
 ```sh
 brew install uv rsync gettext gtk4 libadwaita adwaita-icon-theme pygobject3
-python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0"
+python3 -m pip install "asyncssh[bcrypt,ifaddr]>=2.25.0" "backports.zstd; python_version < '3.14'"
 ```
 
 ## Try fwbackups (run from source)

@@ -112,7 +112,7 @@ class BackupTests(unittest.TestCase):
         with open(os.path.join(tools, 'flatpak-spawn'), 'w') as fh:
             fh.write('#!/bin/sh\nhost=\nwhile case "$1" in --*) true;; *) false;; esac; do\n[ "$1" = --host ] && host=1\nshift\ndone\n[ "$host" ] || exit 1\necho "$1" >> "%s"\nexec "$@"\n' % log)
         os.chmod(fh.name, 0o755)
-        for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             with self.subTest(engine=engine), mock.patch.object(constants, 'IS_FLATPAK', True), \
                     mock.patch.dict(os.environ, {'PATH': tools + os.pathsep + os.environ['PATH']}):
                 shutil.rmtree(self.destination)
@@ -167,6 +167,18 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.backUpWithPigz('head -c 100 | gzip; exit 1')
         self.assertFalse([name for name in os.listdir(self.destination) if name.startswith('Backup-')])
+
+    def test_zstd(self):
+        """Unlike pigz, it is needed, however many cores there are"""
+        operation = self.operation('tar.zst')
+        with mock.patch.object(os, 'process_cpu_count', return_value=1):
+            self.assertIn('--use-compress-program=zstd -T1', operation.parseCommand())
+        for found, reason in [(mock.Mock(return_value=set()), 'zstd is not installed'),
+                              (mock.Mock(side_effect=capabilities.DetectionError('no access')), 'no access')]:
+            with self.subTest(reason), mock.patch.object(capabilities, 'detect', found), self.assertLogs(level='ERROR') as logs:
+                self.assertIs(self.operation('tar.zst').start(), Result.FAILED)
+                self.assertIn(reason, ''.join(logs.output))
+                self.assertEqual(os.listdir(self.destination), [])
 
     def test_user_command_prints_invalid_text(self):
         """That doesn't cost the backup"""

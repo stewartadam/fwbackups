@@ -91,7 +91,7 @@ class FileNameTests(unittest.TestCase):
             for name in NAMES:
                 with open(os.path.join(source, folder, name + '.txt'), 'wb') as fh:
                     fh.write(os.fsencode(name))
-        for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['rsync', 'tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             for recursive in [0, 1]:
                 with self.subTest(engine=engine, recursive=recursive):
                     expected = self.contents(source)

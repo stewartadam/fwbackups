@@ -29,7 +29,6 @@ import signal
 import socket
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import unittest
@@ -38,6 +37,9 @@ from unittest import mock
 from fwbackups import config
 from fwbackups import const as constants
 from fwbackups.operations import backup
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 SCRATCH = tempfile.mkdtemp(prefix='fwbackups-test-')
@@ -45,7 +47,7 @@ SOURCE = os.path.join(SCRATCH, 'source')
 SHIMS = os.path.join(SCRATCH, 'shims')
 GOOD = 'Backup-docs-2026-01-02_10-00'
 OLDER = 'Backup-docs-2026-01-01_10-00'
-EXTENSIONS = {'rsync': '', 'tar': '.tar', 'tar.gz': '.tar.gz', 'tar.bz2': '.tar.bz2'}
+EXTENSIONS = {'rsync': '', 'tar': '.tar', 'tar.gz': '.tar.gz', 'tar.bz2': '.tar.bz2', 'tar.zst': '.tar.zst'}
 
 
 def setUpModule():
@@ -354,7 +356,7 @@ class InterruptedBackupTests(unittest.TestCase):
                 raise PermissionError(path)
             return scan(path)
 
-        for engine in ['tar', 'tar.gz', 'tar.bz2']:
+        for engine in ['tar', 'tar.gz', 'tar.bz2', 'tar.zst']:
             for recursive, missing in [(True, True), (False, True), (False, False)]:
                 with self.subTest(engine=engine, recursive=recursive, missing=missing):
                     os.makedirs(other, exist_ok=True)

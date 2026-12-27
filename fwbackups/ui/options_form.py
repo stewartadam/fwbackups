@@ -21,13 +21,15 @@ import re
 
 from gi.repository import Gtk
 
+from fwbackups import capabilities
 from fwbackups import const as constants
+from fwbackups.capabilities import Capability
 from fwbackups.config import Engine
 
 from . import option_widgets
 
 # In the order of the combobox
-COMPRESSED_ENGINES = (Engine.TAR_GZ, Engine.TAR_BZ2)
+COMPRESSED_ENGINES = (Engine.TAR_GZ, Engine.TAR_BZ2, Engine.TAR_ZST)
 
 
 @option_widgets.template('options_form.ui')
@@ -39,6 +41,7 @@ class OptionsForm(Gtk.Box):
     archiveRadio = Gtk.Template.Child()
     compressCheck = Gtk.Template.Child()
     compressCombo = Gtk.Template.Child()
+    zstdMissingLabel = Gtk.Template.Child()
     copyRadio = Gtk.Template.Child()
     incrementalCheck = Gtk.Template.Child()
     optionsGrid = Gtk.Template.Child()
@@ -123,6 +126,17 @@ class OptionsForm(Gtk.Box):
         """Unset the compression combo if not selected"""
         self.compressCombo.set_sensitive(widget.get_active())
         self.compressCombo.set_active(0 if widget.get_active() else -1)
+
+    @Gtk.Template.Callback()
+    def onCompressionChanged(self, _widget):
+        """zstd is the only one that a backup fails without and that is often missing"""
+        missing = False
+        if self._getEngine() == Engine.TAR_ZST:
+            try:
+                missing = Capability.ZSTD not in capabilities.detect()
+            except capabilities.DetectionError:
+                pass  # the backup will say why
+        self.zstdMissingLabel.set_visible(missing)
 
 
 def mixedWildcards(pattern):

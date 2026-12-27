@@ -24,7 +24,6 @@ import dataclasses
 import glob
 import os
 import shutil
-import tarfile
 import tempfile
 import unittest
 from unittest import mock
@@ -32,6 +31,9 @@ from unittest import mock
 from fwbackups import config, fwlogger
 from fwbackups import const as constants
 from fwbackups.operations import backup
+from fwbackups.operations.restore import (
+    tarfile,  # it can read zstd on all versions of Python
+)
 
 # Runs the command with the host's programs, which the sandbox doesn't have
 FLATPAK_SPAWN = """
@@ -166,7 +168,7 @@ class PackageListTests(unittest.TestCase):
         self.fake(self.host, 'lsblk', 'echo \'{"blockdevices": [{"kname": "sda"}]}\'')
         setPath = os.path.join(constants.SETLOC, 'place.conf')
         lists = ['Disk Information (lsblk).json', 'Disk Information (lsblk).txt', 'rpm - Package list.txt']
-        for engine, incremental in [('tar', 0), ('tar.gz', 0), ('tar.bz2', 0), ('rsync', 0), ('rsync', 1)]:
+        for engine, incremental in [('tar', 0), ('tar.gz', 0), ('tar.bz2', 0), ('tar.zst', 0), ('rsync', 0), ('rsync', 1)]:
             for recursive in [1, 0]:
                 with self.subTest(engine=engine, incremental=incremental, recursive=recursive):
                     destination = tempfile.mkdtemp(dir=self.scratch)

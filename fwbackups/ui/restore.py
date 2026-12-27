@@ -227,7 +227,7 @@ class RestoreWindow(Page):
             elif not filename.endswith(config.ARCHIVE_EXTENSIONS):
                 self.app.displayInfo(self.ui.restore, _('Wrong file type'),
                                  _('The file you selected is not a supported archive.\n' +
-                                 'Supported archives types are tar with no, gzip or bzip2 compression.'))
+                                 'Supported archives types are tar with no, gzip, bzip2 or zstd compression.'))
                 return False
         elif sourceType == SourceType.LOCAL_FOLDER:
             if not self.ui.restore1FolderEntry.get_text():

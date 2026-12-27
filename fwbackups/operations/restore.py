@@ -20,7 +20,7 @@ This file contains the logic for the restore operation
 import functools
 import os
 import stat
-import tarfile
+import sys
 from enum import Enum
 
 from fwbackups import (
@@ -36,6 +36,11 @@ from fwbackups.i18n import _
 from fwbackups.operations import Result
 from fwbackups.operations.backup import LISTS_FOLDER
 from fwbackups.operations.destination import RemoteDestination
+
+if sys.version_info >= (3, 14):
+    import tarfile
+else:  # the same module, which can't read zstd before Python 3.14
+    from backports.zstd import tarfile
 
 
 class RestoreStatus(Enum):
@@ -306,7 +311,6 @@ class RestoreOperation(operations.Common):
             raise
         except Exception:  # noqa: BLE001 - logged in full
             self.logger.error('Error(s) occurred while restoring certain files or folders.\nPlease check the traceback below to determine if any files are incomplete or missing.')
-            import sys
             import traceback
             (etype, value, tb) = sys.exc_info()
             tracebackText = ''.join(traceback.format_exception(etype, value, tb))

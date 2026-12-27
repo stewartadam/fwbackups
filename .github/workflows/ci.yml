@@ -101,7 +101,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libgirepository-2.0-dev libcairo2-dev pkg-config \
-            gir1.2-gtk-4.0 gir1.2-adw-1 gettext locales xvfb xauth pigz
+            gir1.2-gtk-4.0 gir1.2-adw-1 gettext locales xvfb xauth pigz zstd
 
       - name: Install uv
         run: pipx install uv==0.13.13
@@ -334,7 +334,7 @@ jobs:
       - name: Install Flatpak
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync \
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils dbus rsync zstd \
             xvfb xauth x11-utils libglib2.0-bin dbus-x11 openbox at-spi2-core \
             cron python3-dogtail x11-utils xdg-desktop-portal xdg-desktop-portal-gtk
           flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo

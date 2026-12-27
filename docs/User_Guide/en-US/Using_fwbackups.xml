@@ -204,11 +204,14 @@
 							Your backup will be stored differently depending on the backup format selected.
 						</para>
 						<para>
-							An <guilabel>Archive</guilabel> backup packs all of the files into a single (often large) "tar" archive file. Archive backups do not support incremental backups; a full snapshot must be created each time. Archive backups support both gzip and bzip2 on-the-fly compression.
+							An <guilabel>Archive</guilabel> backup packs all of the files into a single (often large) "tar" archive file. Archive backups do not support incremental backups; a full snapshot must be created each time. Archive backups support gzip, bzip2 and zstd on-the-fly compression.
 							<note>
 								<title>Reducing backup size with compression</title>
 								<para>
 									Enabling compression will utilize more system resources during the backup, but results in smaller file sizes. <emphasis>gzip</emphasis> is a relatively lightweight compression with a good compression ratio. If you would like to further reduce the size of your backups, consider switching to <emphasis>bzip2</emphasis> compression. Although it is much slower than gzip, bzip2 is able to achieve smaller file sizes.
+								</para>
+								<para>
+									<emphasis>zstd</emphasis> is usually the fastest, and its files are typically about as small as those of gzip or smaller. It needs the <command>zstd</command> program on your computer, also for the Flatpak version, and it uses all but one of the CPU cores. Versions of fwbackups before 1.45.0 can't restore these backups, and other programs need zstd support to open them.
 								</para>
 								<para>
 									If <command>pigz</command> is installed on your computer, fwbackups uses it to make gzip backups faster, on all but one of the CPU cores. This needs at least three cores. The Flatpak version uses the <command>pigz</command> of your computer too. The backups are still ordinary gzip archives, and restoring them doesn't need <command>pigz</command>.

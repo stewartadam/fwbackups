@@ -13,7 +13,7 @@
 		<section id="sect-fwbackups-User_Guide-Backup_formats-Archivetar_backups">
 			<title>Archive/tar backups</title>
 			<para>
-				<guilabel>Archive</guilabel> backups call the <command>tar</command> executable directly to create a standard GNU tar archive, optionally with gzip or bzip2 compression. Backup compression is applied on-the-fly without the need for the tar archive to be created first.
+				<guilabel>Archive</guilabel> backups call the <command>tar</command> executable directly to create a standard GNU tar archive, optionally with gzip, bzip2 or zstd compression. Backup compression is applied on-the-fly without the need for the tar archive to be created first.
 			</para>
 			<para>
 				Because the backup is in the format of a standard tar archive, should fwbackups ever fail to restore a backup any utility supporting the tar format may be used to extract files from the backup. For those comfortable with the command line, a simple <command>tar xf &lt;backup file&gt;</command> will extract all files from the backup.

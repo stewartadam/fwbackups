@@ -86,9 +86,14 @@ ONETIME_LOCK = constants.LOC / 'onetime.lock'
 # archive, and so add the paths one at a time.
 TAR_MODES = {Engine.TAR: 'rf', Engine.TAR_GZ: 'cfz', Engine.TAR_BZ2: 'cfj'}
 
-# Programs that make the same kind of archive on several CPU cores, and their option
-# for the number of cores. They are optional: without them, tar is called as above.
-PARALLEL_COMPRESSORS = {Engine.TAR_GZ: (Capability.PIGZ, '-p')}
+# Programs that compress on several CPU cores, and their option for the number of
+# cores. An engine that is also in TAR_MODES can do without.
+COMPRESSORS = {Engine.TAR_GZ: (Capability.PIGZ, '-p'), Engine.TAR_ZST: (Capability.ZSTD, '-T')}
+
+
+class MissingProgramError(Exception):
+    """The backup can't be made without a program that is not installed. The text
+    says which one."""
 
 
 def withoutBlankLines(excludes):
@@ -628,24 +633,30 @@ class BackupOperation(operations.Common):
             self.logger.info(_('The backup does not have all disk information: %s') % '; '.join(problems))
         return paths
 
-    def parallelCompressor(self):
-        """Returns the command that tar can run to compress the archive on several
-        CPU cores at once, or None if there is none for this engine."""
-        if self.options.engine not in PARALLEL_COMPRESSORS:
+    def compressor(self):
+        """Returns the command that tar has to run to compress the archive, or None if
+        tar can do it as in TAR_MODES. Raises a MissingProgramError if it can't."""
+        if self.options.engine not in COMPRESSORS:
             return None
-        program, coresOption = PARALLEL_COMPRESSORS[self.options.engine]
+        program, coresOption = COMPRESSORS[self.options.engine]
+        optional = self.options.engine in TAR_MODES
         # Leave a core for everything else that the user is doing
-        cores = (os.process_cpu_count() or 1) - 1
-        if cores < 2:
+        cores = max((os.process_cpu_count() or 1) - 1, 1)
+        if cores == 1 and optional:
             return None  # not faster than what tar uses by itself
         try:
-            if program not in capabilities.detect(self.environment):
-                self.logger.debug(_('%s is not installed, so the backup is compressed on one CPU core') % program)
-                return None
+            if program in capabilities.detect(self.environment):
+                problem = None
+            else:
+                problem = _('%s is not installed on this computer.') % program
         except capabilities.DetectionError as error:
-            self.logger.debug(_('Could not check if %(program)s is installed: %(error)s') % {'program': program, 'error': error})
+            problem = _('Could not check if %(program)s is installed: %(error)s') % {'program': program, 'error': error}
+        if problem:
+            if not optional:
+                raise MissingProgramError(problem)
+            self.logger.debug(problem)
             return None
-        self.logger.info(_('Compressing with %(program)s on up to %(count)i CPU cores') % {'program': program, 'count': cores})
+        self.logger.info(_('Compressing with %(program)s, CPU cores used at most: %(count)i') % {'program': program, 'count': cores})
         return '%s %s%i' % (program, coresOption, cores)
 
     def parseCommand(self):
@@ -674,7 +685,7 @@ class BackupOperation(operations.Common):
                 command.append('--filter=hide ' + pattern)
             command += ['--exclude=' + pattern for pattern in withoutBlankLines(self.options.excludes)]
         else:
-            compressor = self.parallelCompressor()
+            compressor = self.compressor()
             if compressor:
                 command = ['tar', 'cf', self.workDest, '--use-compress-program=' + compressor]
             else:
@@ -1020,7 +1031,11 @@ class BackupOperation(operations.Common):
                 not self.prepareDestinationFolder(self.options.destination):
             return Result.FAILED
         self.ifCancel()
-        command = self.parseCommand()
+        try:
+            command = self.parseCommand()
+        except MissingProgramError as error:
+            self.logger.error(_("Can't make a %(engine)s backup: %(reason)s") % {'engine': self.options.engine, 'reason': error})
+            return Result.FAILED
         if not self.prepare():
             return Result.FAILED
         self.ifCancel()
