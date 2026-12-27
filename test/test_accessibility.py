@@ -19,7 +19,7 @@ GTK_DIR = ROOT / 'fwbackups/ui/gtk'
 TYPES = {
     'GtkEntry', 'GtkPasswordEntry', 'GtkSpinButton', 'GtkScale',
     'GtkComboBox', 'GtkComboBoxText', 'GtkDropDown', 'GtkTextView',
-    'GtkTreeView', 'GtkIconView', 'GtkProgressBar',
+    'GtkTreeView', 'GtkColumnView', 'GtkIconView', 'GtkProgressBar',
 }
 CUSTOM_BUTTONS = {
     'OverviewRadioTool': 'Overview',

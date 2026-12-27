@@ -56,7 +56,7 @@ class SetConfigurationWindow(Page):
         for expander in (self.ui.backupset3EasyConfigExpander, self.ui.backupset3ManualConfigExpander):
             expander.connect('notify::expanded', self._onScheduleExpanded)
         self.ui.backupset2Destination.setup(self.app)
-        self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui, self.ui.backupset)
+        self.pathView = widgets.PathView(self.ui.backupset1PathsTreeview, self.app.statusbar, self.ui.backupset)
         self.ui.backupset4Options.setupForSets()
         self.ui.backupset5AdvancedOptions.setup(self.ui.backupset4Options)
         self.ui.backupset4Options.incrementalCheck.connect('toggled', self._onIncrementalToggled)
