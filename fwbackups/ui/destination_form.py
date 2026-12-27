@@ -116,7 +116,6 @@ class DestinationForm(Gtk.Grid):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.app = None
-        self.typeCombobox.set_model(Gtk.StringList.new([_('Local folder'), _('Remote folder (SSH)')]))
         self.typeCombobox.set_selected(0)
 
     def setup(self, app):

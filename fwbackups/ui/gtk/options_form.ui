@@ -1,6 +1,13 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <interface domain="fwbackups">
   <requires lib="gtk" version="4.0"/>
+  <object class="GtkStringList" id="compressionFormats">
+    <items>
+      <item translatable="yes">gzip: fast, lightweight</item>
+      <item translatable="yes">bzip2: slower, more efficient</item>
+      <item translatable="yes">zstd: fastest, efficient</item>
+    </items>
+  </object>
   <template class="FwbackupsOptionsForm" parent="GtkBox">
     <property name="orientation">vertical</property>
     <property name="spacing">18</property>

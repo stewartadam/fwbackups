@@ -25,7 +25,6 @@ from fwbackups import capabilities
 from fwbackups import const as constants
 from fwbackups.capabilities import Capability
 from fwbackups.config import Engine
-from fwbackups.i18n import _
 
 from . import option_widgets
 
@@ -42,6 +41,7 @@ class OptionsForm(Gtk.Box):
     archiveRadio = Gtk.Template.Child()
     compressCheck = Gtk.Template.Child()
     compressCombo = Gtk.Template.Child()
+    compressionFormats = Gtk.Template.Child()
     zstdMissingLabel = Gtk.Template.Child()
     copyRadio = Gtk.Template.Child()
     incrementalCheck = Gtk.Template.Child()
@@ -57,9 +57,6 @@ class OptionsForm(Gtk.Box):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.compressionFormats = Gtk.StringList.new([
-            _('gzip: fast, lightweight'), _('bzip2: slower, more efficient'), _('zstd: fastest, efficient'),
-        ])
         # The engine isn't here: several widgets belong to it
         self.optionWidgets = {
             'recursive': self.recursiveCheck,
