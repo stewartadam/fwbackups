@@ -1,117 +1,111 @@
 name: User guide
-
-# Puts the user guide of a published release online, where the Help menu opens it.
-# See docs/contributing/releases.md. Never runs for pull requests, as it uses secrets.
+# One-time, narrowly scoped download mirror maintenance. Do not merge this branch.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Release whose guide to upload again, such as v1.2.3
+        description: Must be v1.44.2
         type: string
         required: true
-
 permissions:
   contents: read
-
 concurrency:
   group: user-guide
   cancel-in-progress: false
-
 jobs:
-  # Runs the repository's code and Publican, so it gets no secrets.
-  build:
-    name: Build the user guide
+  prepare:
+    if: inputs.tag == 'v1.44.2'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      newest: ${{ steps.version.outputs.newest }}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Prepare exact public releases and updated listing
+        run: |
+          set -euo pipefail
+          mkdir payload
+          for v in 1.43.8 1.44.0 1.44.1 1.44.2; do
+            url="https://github.com/stewartadam/fwbackups/releases/download/v$v"
+            curl -fsSL "$url/fwbackups-$v.tar.xz" -o "payload/fwbackups-$v.tar.xz"
+            curl -fsSL "$url/SHA256SUMS" -o "SHA256SUMS-$v"
+            (cd payload; sha256sum --strict -c "../SHA256SUMS-$v")
+            xz -t "payload/fwbackups-$v.tar.xz"
+          done
+          (cd payload; sha256sum -c <<'SUMS'
+          ec8e3a855d35978940dee002cc68feb0ea04fe5e2fc3ee29f2401cc3251e68b4  fwbackups-1.43.8.tar.xz
+          6c5f5b71a8485b8d227ed03da8c1bacbcfaeadcc7edd789659b75eaff629758c  fwbackups-1.44.0.tar.xz
+          54f1486e912ed843e97e74b98ff871f7030a753152c592c675f3f772bc3b1aaa  fwbackups-1.44.1.tar.xz
+          b2afb5602127fcf6d901e212896be4a672a2fd41cbab8189eed3ba5184f58d8c  fwbackups-1.44.2.tar.xz
+          SUMS
+          )
+          curl -fsSL https://downloads.diffingo.com/fwbackups/index.html -o index-original.html
+          echo 'a1412667843c4d5d68118a7b2521cf2c99df8a462e21ea48d4c1d7f3fd9501ca  index-original.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path('index-original.html').read_bytes()
+          old = b'<li><a href="com.diffingo.fwbackups-1.43.8-rc1.flatpak">com.diffingo.fwbackups-1.43.8-rc1.flatpak</a> <small>(15,100,152 bytes)</small></li>\n'
+          marker = b'<li><a href="publican-diffingo-0.1.tgz">'
+          assert source.count(old) == source.count(marker) == 1
+          rows = []
+          for path in sorted(Path('payload').glob('*.tar.xz')):
+              assert path.name.encode() not in source
+              rows.append(f'<li><a href="{path.name}">{path.name}</a> <small>({path.stat().st_size:,} bytes)</small></li>\n'.encode())
+          result = source.replace(old, b'').replace(marker, b''.join(rows) + marker)
+          assert result.replace(b''.join(rows), b'').replace(b'<li><a href="FWBackups-1.4.tar.gz">',old + b'<li><a href="FWBackups-1.4.tar.gz">') == source
+          Path('payload/index.html').write_bytes(result)
+          PY
+      - uses: actions/upload-artifact@v7.0.2
         with:
-          persist-credentials: false
-          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
-          # All tags, to see whether this release is the newest.
-          fetch-depth: 0
-
-      # From the tag, so that it also works for releases from before this workflow.
-      - name: Read the version
-        id: version
-        env:
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
-        run: |
-          newest=$(git tag --list | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort --version-sort | tail -n 1)
-          {
-            echo "version=${TAG#v}"
-            if [[ "$TAG" == "$newest" ]]; then echo newest=true; else echo newest=false; fi
-          } | tee -a "$GITHUB_OUTPUT"
-
-      - name: Install Publican
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends publican
-
-      - name: Build
-        run: docs/User_Guide/build.sh
-
-      # Guides built from 1.44.1 and older would lose images and styles online, and
-      # replace good ones that were corrected by hand.
-      - name: Check that the pages work online
-        run: |
-          if grep -rqF --include='*.html' 'Common_Content/images//' docs/html || [[ ! -f docs/html/Common_Content/css/lang.css ]]; then
-            echo "::error::Images or styles of this guide would be missing online, so it is not uploaded. Its release needs the fixes to docs/publican-diffingo from pull request 181."
-            exit 1
-          fi
-
-      - name: Upload the pages for the next job
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: user-guide
-          path: docs/html/
+          name: download-mirror-payload
+          path: payload
           if-no-files-found: error
-
-  # Handles the pages only as data: it checks out nothing and runs no repository code.
   upload:
-    name: Upload the user guide
-    needs: build
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: user-guide
-          path: html
-
-      - name: Upload to downloads.diffingo.com
+          name: download-mirror-payload
+          path: payload
+      - name: Upload only the four pinned archives, listing, and remove the obsolete Flatpak
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
-          # R2 doesn't support the checksums that newer versions add to every request.
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          VERSION: ${{ needs.build.outputs.version }}
-          # The newest full release also replaces the guide that has no version in its address.
-          NEWEST: ${{ needs.build.outputs.newest }}
         run: |
-          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || -z "$R2_ACCOUNT_ID" ]]; then
-            echo "::error::The user guide of $VERSION is not online. Add the secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ACCOUNT_ID, then re-run this job. The release itself is fine."
-            exit 1
-          fi
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ || ! -s html/index.html ]]; then
-            echo "::error::Unexpected version or pages"
-            exit 1
-          fi
-          folders=("$VERSION-html")
-          if [[ "$NEWEST" == true ]]; then folders+=(html); fi
-          for folder in "${folders[@]}"; do
-            copy=(aws s3 cp html "s3://diffingo-downloads/fwbackups/docs/$folder" --recursive --no-progress
-              --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com")
-            # Pages last: Cloudflare remembers for hours that a style or image was missing.
-            "${copy[@]}" --exclude '*.html'
-            "${copy[@]}" --exclude '*' --include '*.html'
-            echo "Uploaded https://downloads.diffingo.com/fwbackups/docs/$folder/index.html" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          [[ -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" && -n "$R2_ACCOUNT_ID" ]]
+          bucket=diffingo-downloads
+          root="s3://$bucket/fwbackups"
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          old=com.diffingo.fwbackups-1.43.8-rc1.flatpak
+          aws --endpoint-url "$endpoint" s3 cp "$root/index.html" index-original.html --no-progress
+          echo 'a1412667843c4d5d68118a7b2521cf2c99df8a462e21ea48d4c1d7f3fd9501ca  index-original.html' | sha256sum -c -
+          aws --endpoint-url "$endpoint" s3 cp "$root/$old" "$old" --no-progress
+          echo '7686730925264c0a53ea086dbd18fff845c3f6a97d1b8ba0de019b26e7852ebe  com.diffingo.fwbackups-1.43.8-rc1.flatpak' | sha256sum -c -
+          (cd payload; sha256sum -c <<'SUMS'
+          ec8e3a855d35978940dee002cc68feb0ea04fe5e2fc3ee29f2401cc3251e68b4  fwbackups-1.43.8.tar.xz
+          6c5f5b71a8485b8d227ed03da8c1bacbcfaeadcc7edd789659b75eaff629758c  fwbackups-1.44.0.tar.xz
+          54f1486e912ed843e97e74b98ff871f7030a753152c592c675f3f772bc3b1aaa  fwbackups-1.44.1.tar.xz
+          b2afb5602127fcf6d901e212896be4a672a2fd41cbab8189eed3ba5184f58d8c  fwbackups-1.44.2.tar.xz
+          SUMS
+          )
+          for v in 1.43.8 1.44.0 1.44.1 1.44.2; do
+            file="fwbackups-$v.tar.xz"
+            n=$(aws --endpoint-url "$endpoint" s3api list-objects-v2 --bucket "$bucket" --prefix "fwbackups/$file" --query "length(Contents[?Key=='fwbackups/$file'] || \`[]\`)" --output text)
+            [[ "$n" == 0 ]]
           done
+          for v in 1.43.8 1.44.0 1.44.1 1.44.2; do
+            file="fwbackups-$v.tar.xz"
+            aws --endpoint-url "$endpoint" s3 cp "payload/$file" "$root/$file" --content-type application/x-xz --no-progress
+            aws --endpoint-url "$endpoint" s3 cp "$root/$file" "check-$file" --no-progress
+            cmp "payload/$file" "check-$file"
+          done
+          aws --endpoint-url "$endpoint" s3 cp payload/index.html "$root/index.html" --content-type 'text/html; charset=utf-8' --no-progress
+          aws --endpoint-url "$endpoint" s3 cp "$root/index.html" check-index.html --no-progress
+          cmp payload/index.html check-index.html
+          aws --endpoint-url "$endpoint" s3 rm "$root/$old"
+          n=$(aws --endpoint-url "$endpoint" s3api list-objects-v2 --bucket "$bucket" --prefix "fwbackups/$old" --query "length(Contents[?Key=='fwbackups/$old'] || \`[]\`)" --output text)
+          [[ "$n" == 0 ]]
