@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/es/>\n"
@@ -111,10 +111,12 @@ msgstr "Ejecutalo con --help para tener información de uso."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"No se pudieron leer las preferencias, por lo que se usan las preferencias "
+"predeterminadas: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Uso: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -129,11 +131,11 @@ msgstr "No volver a mostrar este mensaje"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Aumentar el detalle (mostrar mensajes de depuración)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
-msgstr ""
+msgstr "¡Se produjo un error al iniciar la operación de copia de seguridad!"
 
 #: fwbackups/cli.py:148 fwbackups/ui/operations.py:143
 #, python-format
@@ -143,17 +145,19 @@ msgstr "El hilo ha retornado el valor %s"
 #: fwbackups/cli.py:150 fwbackups/operations/backup.py:1320
 #: fwbackups/ui/operations.py:228
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "¡Se produjo un error al realizar la copia de seguridad!"
 
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPCIONES] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) es una lista separada por espacios con los nombres de los "
+"conjuntos de los que se hará una copia de seguridad."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -171,11 +175,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Mostrar mensajes solo en el archivo de registro"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Ejecutar la copia de seguridad aunque el conjunto esté deshabilitado"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -194,6 +198,7 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPCIONES] Ruta(s) Destino"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -203,6 +208,12 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Ruta(s) es una lista de las rutas que se van a respaldar, separadas por "
+"espacios.\n"
+"Destino es la carpeta en la que se coloca la copia de seguridad única.\n"
+"\n"
+"Las opciones --remote no tienen efecto a menos que el tipo de destino sea\n"
+"«remoto (ssh)»."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -212,6 +223,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Otros usuarios de este equipo pueden ver una contraseña proporcionada con --"
+"remote-password\n"
+"mientras se ejecuta la copia de seguridad. Para mantenerla privada, use --"
+"remote-password-file, o\n"
+"ponga la contraseña en la variable de entorno FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -220,6 +236,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estado de salida:\n"
+"  0  :  Se realizó la copia de seguridad de todo\n"
+"  1  :  La copia de seguridad falló o se canceló\n"
+"  3  :  Una copia de seguridad terminó con errores y se guardó como copia de "
+"seguridad parcial"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -241,7 +262,7 @@ msgstr "Imprimir los paquetes instalados en un archivo de texto"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Guardar la distribución del disco en archivos"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -252,14 +273,18 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Usar el motor de copia de seguridad especificado: tar, tar.gz, tar.bz2 o "
+"copy (rsync sigue funcionando)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
 msgstr ""
+"Omitir los archivos que coincidan con PATTERN. Se puede indicar varias veces"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
 msgstr ""
+"Indicar la prioridad (niceness) del proceso de copia de seguridad (-20 a 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -269,23 +294,24 @@ msgstr "Destino: carpeta local en %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Conectar al host remoto «HOSTNAME»"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Conectar con el nombre de usuario especificado"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Conectar usando la contraseña «PASSWORD»"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Conectar usando la contraseña de la primera línea de FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
 msgstr ""
+"Conectar en el puerto especificado (por defecto: desde ~/.ssh/config, o 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -312,6 +338,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Advertencia: otros usuarios de este equipo pueden ver una contraseña "
+"proporcionada con --remote-password. Use --remote-password-file o la "
+"variable de entorno FWBACKUPS_REMOTE_PASSWORD en su lugar."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -505,11 +534,11 @@ msgstr "Versión del servidor SSH: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups no pudo obtener esta información de %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "no se encontraron discos"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -519,11 +548,11 @@ msgstr "No se pudo configurar el registro: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "No se pudo comprobar a qué archivos puede acceder Flatpak: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak no tiene acceso a este archivo o carpeta de su equipo."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -574,6 +603,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Se omitieron %(count)i sockets, tuberías, dispositivos o enlaces rotos. El "
+"primero: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -627,13 +658,15 @@ msgstr ""
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "No se pudieron buscar archivos sobrantes en «%(folder)s»: %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Se eliminó «%(path)s» (%(size)s), dejado por una copia de seguridad que se "
+"interrumpió"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -641,6 +674,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"No se pudo eliminar «%(path)s», dejado por una copia de seguridad que se "
+"interrumpió: %(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -800,6 +835,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Se omitió «%s», porque solo contiene aplicaciones Flatpak instaladas y "
+"Flatpak no tiene acceso a ella."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -825,11 +862,15 @@ msgstr "No mostró ningún paquete (estado de salida %s)."
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"No se pudo obtener la lista de paquetes. El archivo en la copia de seguridad "
+"tiene el motivo: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"No se pudo obtener la información del disco, por lo que la copia de "
+"seguridad no la tiene: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
@@ -945,11 +986,13 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"No se pudieron conservar los permisos o la fecha de %(count)i archivos o "
+"carpetas en el servidor. El primero: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i archivos ya estaban en el servidor y no han cambiado"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1117,6 +1160,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"No se pudieron restaurar los permisos o la fecha de %(count)i archivos o "
+"carpetas. El primero: %(error)s"
 
 #: fwbackups/operations/restore.py:212
 #, python-format
@@ -1124,6 +1169,9 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"No se puede restaurar en «%s», porque el Flatpak no tiene acceso a esa "
+"carpeta de su equipo. Elija otra, como una carpeta dentro de su carpeta "
+"personal."
 
 #: fwbackups/operations/restore.py:240
 #, python-format
@@ -1171,6 +1219,8 @@ msgid ""
 "Some files or folders could not be restored:\n"
 "%s"
 msgstr ""
+"No se pudieron restaurar algunos archivos o carpetas:\n"
+"%s"
 
 #: fwbackups/operations/restore.py:313
 #, python-format
@@ -1181,13 +1231,13 @@ msgstr "Traceback: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "«{text}» no es un valor válido para {field} de la programación"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "«{entry}» no es una programación válida"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1239,10 +1289,14 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"El servidor envió el nombre de archivo no seguro «%(name)s» para la carpeta "
+"«%(folder)s». No se restauró."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
 msgstr ""
+"La copia de seguridad tiene ahí una carpeta con archivos que ahora están "
+"excluidos"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1311,7 +1365,7 @@ msgstr "Ignorando la configuración SSH %(a)s, no se pudo leer: %(b)s"
 #: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "Configuración SSH aplicada para %(a)s: conectando a %(b)s, puerto %(c)s"
 
 #: fwbackups/ui/__init__.py:253
 #, fuzzy, python-format
@@ -1350,6 +1404,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"El archivo de preferencias está dañado: %(error)s\n"
+"\n"
+"¿Desea comenzar con las preferencias predeterminadas? Si es así, el archivo "
+"dañado se conservará como «%(path)s». Si no, fwbackups se cerrará y dejará "
+"el archivo tal como está."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1474,7 +1533,7 @@ msgstr "No se pudo resumir la copia de seguridad: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Se conservó la programación de copia de seguridad anterior."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1607,6 +1666,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Con ** en la misma línea, tar permite que * y ? coincidan con los "
+"separadores de carpetas (/). Esto puede excluir más archivos de lo esperado. "
+"Consulte --exclude en la página man de tar para más detalles."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1631,7 +1693,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Los campos se comprueban al guardar el conjunto de copia de seguridad."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1651,11 +1713,11 @@ msgstr "Desde:"
 
 #: fwbackups/ui/gtk/backupset.ui:498
 msgid "Start month"
-msgstr ""
+msgstr "Mes de inicio"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Mes de finalización"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1831,7 +1893,7 @@ msgstr "Directorio:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Explorar..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1964,7 +2026,7 @@ msgstr "Comprimir archivo usando"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Formato de compresión"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2120,7 +2182,7 @@ msgstr "_Probar configuración"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Progreso de la prueba de conexión"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
@@ -2471,7 +2533,7 @@ msgstr "fwbackups usará los tiempos predeterminados en su lugar."
 #: fwbackups/ui/set_configuration.py:312
 #, python-format
 msgid "Could not save set '%(a)s': %(b)s"
-msgstr ""
+msgstr "No se pudo guardar el conjunto «%(a)s»: %(b)s"
 
 #: fwbackups/ui/set_configuration.py:313
 #, python-format
