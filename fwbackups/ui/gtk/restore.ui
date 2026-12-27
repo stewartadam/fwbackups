@@ -45,6 +45,9 @@
                           <property name="column">1</property>
                           <property name="row">2</property>
                         </layout>
+                        <accessibility>
+                          <relation name="labelled-by">label306</relation>
+                        </accessibility>
                       </object>
                     </child>
                     <child>
@@ -87,6 +90,9 @@
                                       <property name="column">1</property>
                                       <property name="row">0</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label313</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -96,6 +102,9 @@
                                       <property name="column">1</property>
                                       <property name="row">1</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label210</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                               </object>
@@ -141,6 +150,9 @@
                                       <property name="column">1</property>
                                       <property name="row">0</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label320</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -196,6 +208,9 @@
                                       <property name="column">1</property>
                                       <property name="row">0</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label333</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -245,6 +260,9 @@
                                       <property name="column">1</property>
                                       <property name="row">4</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label310</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -258,6 +276,9 @@
                                       <property name="column">1</property>
                                       <property name="row">2</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label311</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -270,6 +291,9 @@
                                       <property name="column">1</property>
                                       <property name="row">1</property>
                                     </layout>
+                                    <accessibility>
+                                      <relation name="labelled-by">label312</relation>
+                                    </accessibility>
                                   </object>
                                 </child>
                                 <child>
@@ -338,6 +362,9 @@
                                         <property name="pulse-step">0.10000000149</property>
                                         <property name="text" translatable="yes"/>
                                         <property name="valign">center</property>
+                                        <accessibility>
+                                          <property name="label" translatable="yes">Connection test progress</property>
+                                        </accessibility>
                                       </object>
                                     </child>
                                     <layout>
@@ -395,6 +422,9 @@
                                         <property name="hexpand">1</property>
                                         <property name="invisible-char">•</property>
                                         <property name="text" translatable="yes"/>
+                                        <accessibility>
+                                          <relation name="labelled-by">label308</relation>
+                                        </accessibility>
                                       </object>
                                     </child>
                                     <child>
@@ -411,6 +441,9 @@
                                         <property name="climb-rate">1</property>
                                         <property name="focusable">1</property>
                                         <property name="numeric">1</property>
+                                        <accessibility>
+                                          <relation name="labelled-by">label309</relation>
+                                        </accessibility>
                                       </object>
                                     </child>
                                     <layout>
@@ -488,6 +521,9 @@
                             <property name="invisible-char">•</property>
                             <property name="text" translatable="yes"/>
                             <signal name="changed" handler="on_restore1DestinationEntry_changed"/>
+                            <accessibility>
+                              <relation name="labelled-by">label343</relation>
+                            </accessibility>
                           </object>
                         </child>
                         <child>
@@ -559,6 +595,9 @@
                             <property name="pulse-step">0.00999999977648</property>
                             <property name="text" translatable="yes"/>
                             <property name="valign">center</property>
+                            <accessibility>
+                              <relation name="labelled-by">label339</relation>
+                            </accessibility>
                           </object>
                         </child>
                         <child>
@@ -664,6 +703,9 @@
                     </child>
                   </object>
                 </child>
+                <accessibility>
+                  <relation name="labelled-by">label430</relation>
+                </accessibility>
               </object>
             </child>
           </object>

@@ -218,6 +218,9 @@
                                 <property name="focusable">1</property>
                                 <signal name="item-activated" handler="on_main2Iconview_item_activated"/>
                                 <signal name="selection-changed" handler="on_main2Iconview_selection_changed"/>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Backup sets</property>
+                                </accessibility>
                               </object>
                             </property>
                             <property name="focusable">1</property>
@@ -331,6 +334,9 @@
                                 <property name="pulse-step">0.00999999977648</property>
                                 <property name="text" translatable="yes"/>
                                 <property name="valign">center</property>
+                                <accessibility>
+                                  <relation name="labelled-by">label244</relation>
+                                </accessibility>
                               </object>
                             </child>
                             <child>
@@ -342,6 +348,9 @@
                                 <property name="use-underline">True</property>
                                 <property name="valign">center</property>
                                 <signal name="clicked" handler="on_main2CancelBackupButton_clicked"/>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Cancel backup</property>
+                                </accessibility>
                               </object>
                             </child>
                             <child>
@@ -447,6 +456,9 @@
                                           <object class="GtkTreeView" id="main3Treeview">
                                             <property name="focusable">1</property>
                                             <signal name="row-activated" handler="on_OneTimeTreeview_row_activated"/>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Files and folders to back up</property>
+                                            </accessibility>
                                           </object>
                                         </property>
                                         <property name="focusable">1</property>
@@ -546,6 +558,9 @@
                                           <property name="column">1</property>
                                           <property name="row">0</property>
                                         </layout>
+                                        <accessibility>
+                                          <relation name="labelled-by">label368</relation>
+                                        </accessibility>
                                       </object>
                                     </child>
                                     <child>
@@ -600,6 +615,9 @@
                                                       <property name="column">2</property>
                                                       <property name="row">0</property>
                                                     </layout>
+                                                    <accessibility>
+                                                      <relation name="labelled-by">label377</relation>
+                                                    </accessibility>
                                                   </object>
                                                 </child>
                                                 <child>
@@ -637,6 +655,9 @@
                                                       <property name="column">1</property>
                                                       <property name="row">4</property>
                                                     </layout>
+                                                    <accessibility>
+                                                      <relation name="labelled-by">label383</relation>
+                                                    </accessibility>
                                                   </object>
                                                 </child>
                                                 <child>
@@ -649,6 +670,9 @@
                                                       <property name="column">1</property>
                                                       <property name="row">1</property>
                                                     </layout>
+                                                    <accessibility>
+                                                      <relation name="labelled-by">label385</relation>
+                                                    </accessibility>
                                                   </object>
                                                 </child>
                                                 <child>
@@ -717,6 +741,9 @@
                                                         <property name="halign">center</property>
                                                         <property name="pulse-step">0.10000000149</property>
                                                         <property name="valign">center</property>
+                                                        <accessibility>
+                                                          <property name="label" translatable="yes">Connection test progress</property>
+                                                        </accessibility>
                                                       </object>
                                                     </child>
                                                     <layout>
@@ -760,6 +787,9 @@
                                                       <property name="column">1</property>
                                                       <property name="row">2</property>
                                                     </layout>
+                                                    <accessibility>
+                                                      <relation name="labelled-by">label384</relation>
+                                                    </accessibility>
                                                   </object>
                                                 </child>
                                                 <child>
@@ -784,6 +814,9 @@
                                                         <property name="hexpand">1</property>
                                                         <property name="invisible-char">•</property>
                                                         <property name="text" translatable="yes"/>
+                                                        <accessibility>
+                                                          <relation name="labelled-by">label381</relation>
+                                                        </accessibility>
                                                       </object>
                                                     </child>
                                                     <child>
@@ -800,6 +833,9 @@
                                                         <property name="climb-rate">1</property>
                                                         <property name="focusable">1</property>
                                                         <property name="numeric">1</property>
+                                                        <accessibility>
+                                                          <relation name="labelled-by">label382</relation>
+                                                        </accessibility>
                                                       </object>
                                                     </child>
                                                     <layout>
@@ -907,6 +943,9 @@
                                                       <item>gzip: fast, lightweight</item>
                                                       <item>bzip2: slower, more efficient</item>
                                                     </items>
+                                                    <accessibility>
+                                                      <property name="label" translatable="yes">Compression format</property>
+                                                    </accessibility>
                                                   </object>
                                                 </child>
                                                 <layout>
@@ -1060,6 +1099,9 @@
                                                   <property name="column">1</property>
                                                   <property name="row">1</property>
                                                 </layout>
+                                                <accessibility>
+                                                  <relation name="labelled-by">label406</relation>
+                                                </accessibility>
                                               </object>
                                             </child>
                                             <child>
@@ -1072,6 +1114,9 @@
                                                     <property name="pixels-above-lines">6</property>
                                                     <property name="pixels-below-lines">6</property>
                                                     <property name="right-margin">2</property>
+                                                    <accessibility>
+                                                      <relation name="labelled-by">label405</relation>
+                                                    </accessibility>
                                                   </object>
                                                 </property>
                                                 <property name="focusable">1</property>
@@ -1164,6 +1209,9 @@
                                             <property name="pulse-step">0.00999999977648</property>
                                             <property name="text" translatable="yes"/>
                                             <property name="valign">center</property>
+                                            <accessibility>
+                                              <relation name="labelled-by">label92</relation>
+                                            </accessibility>
                                           </object>
                                         </child>
                                         <child>
@@ -1175,6 +1223,9 @@
                                             <property name="sensitive">0</property>
                                             <property name="use-underline">True</property>
                                             <signal name="clicked" handler="on_main3CancelBackupButton_clicked"/>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Cancel backup</property>
+                                            </accessibility>
                                           </object>
                                         </child>
                                         <layout>
@@ -1318,6 +1369,9 @@
                                 <property name="left-margin">10</property>
                                 <property name="right-margin">10</property>
                                 <property name="wrap-mode">word</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Backup log</property>
+                                </accessibility>
                               </object>
                             </property>
                             <property name="focusable">1</property>
@@ -1364,6 +1418,9 @@
                                     </child>
                                   </object>
                                 </child>
+                                <accessibility>
+                                  <relation name="labelled-by">label186</relation>
+                                </accessibility>
                               </object>
                             </child>
                             <child>
@@ -1457,6 +1514,9 @@
                     </child>
                   </object>
                 </child>
+                <accessibility>
+                  <property name="label" translatable="yes">Overview</property>
+                </accessibility>
               </object>
             </child>
             <child>
@@ -1483,6 +1543,9 @@
                     </child>
                   </object>
                 </child>
+                <accessibility>
+                  <property name="label" translatable="yes">Backup Sets</property>
+                </accessibility>
               </object>
             </child>
             <child>
@@ -1505,6 +1568,9 @@
                     </child>
                   </object>
                 </child>
+                <accessibility>
+                  <property name="label" translatable="yes">One-Time Backup</property>
+                </accessibility>
               </object>
             </child>
             <child>
@@ -1531,6 +1597,9 @@
                     </child>
                   </object>
                 </child>
+                <accessibility>
+                  <property name="label" translatable="yes">Log Viewer</property>
+                </accessibility>
               </object>
             </child>
             <child>
