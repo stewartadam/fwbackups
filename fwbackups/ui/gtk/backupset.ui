@@ -218,7 +218,6 @@
                           <object class="GtkExpander" id="backupset3ManualConfigExpander">
                             <property name="focusable">1</property>
                             <property name="vexpand">True</property>
-                            <signal name="activate" handler="on_backupset3ManualConfigExpander_activate"/>
                             <child>
                               <object class="GtkGrid" id="backupset3ManualConfigTable">
                                 <property name="column-spacing">6</property>
@@ -417,7 +416,6 @@
                           <object class="GtkExpander" id="backupset3EasyConfigExpander">
                             <property name="expanded">1</property>
                             <property name="focusable">1</property>
-                            <signal name="activate" handler="on_backupset3EasyConfigExpander_activate"/>
                             <child>
                               <object class="GtkGrid" id="backupset3EasyConfigTable">
                                 <property name="column-spacing">12</property>
