@@ -6,7 +6,7 @@
     <property name="column-spacing">12</property>
     <property name="row-spacing">6</property>
     <child>
-      <object class="GtkLabel">
+      <object class="GtkLabel" id="destinationTypeLabel">
         <property name="label" translatable="yes">Destination type:</property>
         <property name="xalign">0</property>
         <layout>
@@ -27,6 +27,9 @@
           <property name="column">1</property>
           <property name="row">0</property>
         </layout>
+        <accessibility>
+          <relation name="labelled-by">destinationTypeLabel</relation>
+        </accessibility>
       </object>
     </child>
     <child>
@@ -40,7 +43,7 @@
             <property name="column-spacing">12</property>
             <property name="valign">start</property>
             <child>
-              <object class="GtkLabel">
+              <object class="GtkLabel" id="localFolderLabel">
                 <property name="label" translatable="yes">Folder:</property>
                 <property name="xalign">0</property>
                 <layout>
@@ -66,6 +69,9 @@
                   <property name="column">2</property>
                   <property name="row">0</property>
                 </layout>
+                <accessibility>
+                  <relation name="labelled-by">localFolderLabel</relation>
+                </accessibility>
               </object>
             </child>
             <child>

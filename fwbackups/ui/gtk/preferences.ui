@@ -67,6 +67,9 @@
                               <property name="column">1</property>
                               <property name="row">0</property>
                             </layout>
+                            <accessibility>
+                              <relation name="labelled-by">preferencesCustomizeTempDirCheck</relation>
+                            </accessibility>
                           </object>
                         </child>
                         <child>
@@ -133,6 +136,9 @@
                         <property name="valign">center</property>
                       </object>
                     </child>
+                    <accessibility>
+                      <property name="label" translatable="yes">Reset “Don’t show me again” messages</property>
+                    </accessibility>
                   </object>
                 </child>
                 <child>
