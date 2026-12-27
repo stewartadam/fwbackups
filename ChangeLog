@@ -1,5 +1,25 @@
 # This is the full fwbackups changelog, with detailed listing of changes between
 # various versions dating all the way back from the very beginning.
+|| Version 1.44.2 changes ||
+  * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
+    - Saved schedules with extra spaces or tabs now keep their intended
+      backup times when editing a set or updating the crontab (#252)
+    - A disk write error while saving a local archive no longer replaces
+      a good backup (#258, #259)
+    - Direct copies over SSH report sources that disappear during backup.
+      Archives made without subfolders report errors listing files (#258, #259)
+    - Backing up / over SSH keeps the backup folder private throughout
+      the transfer (#258, #259)
+    - Failed and cancelled backups clean up temporary disk and package
+      lists (#258)
+    - A set with an invalid numeric schedule no longer prevents valid
+      schedules from being saved (#260, #261)
+    - OneTime is reserved for one-time backups, regardless of case.
+      Existing sets with this name keep running as before. Choose another
+      name the next time you save the set (#262, #263)
+    - Screen readers can identify navigation, cancel buttons, backup and
+      restore form fields, and other previously unnamed controls (#265, #266)
+
 || Version 1.44.1 changes ||
   * Sat Dec 26 2026 Stewart Adam <s.adam at diffingo.com>
     - In the Flatpak, "Direct copy" backups of the home folder to a remote host
