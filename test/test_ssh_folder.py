@@ -189,7 +189,7 @@ class SSHFolderTests(unittest.TestCase):
         os.utime(os.path.join(self.source, 'c.txt'), (OLD, OLD))  # only the size is different
         os.utime(os.path.join(self.source, 'sub/d.txt'), (OLD, OLD + 1))
         os.chmod(os.path.join(self.source, 'a.png'), 0o600)
-        self.update(['c.txt', 'new.txt', 'sub/d.txt'], len(everything) - 2)
+        folder = self.update(['c.txt', 'new.txt', 'sub/d.txt'], len(everything) - 2)
         for name in tree(self.source):
             with self.subTest(name=name):
                 local, remote = (os.lstat(root + os.path.join(self.source, name)) for root in ('', folder))
@@ -215,7 +215,8 @@ class SSHFolderTests(unittest.TestCase):
         write(os.path.join(self.source, 'was-link'))
         write(os.path.join(self.source, 'was-file', 'inside'))
         os.symlink('sub/old', os.path.join(self.source, 'link'))
-        self.assertEqual(self.backup(incremental=True, backupHidden=False, excludes=['*.bak']), folder)
+        folder = self.backup(incremental=True, backupHidden=False, excludes=['*.bak'])
+        self.assertEqual(os.listdir(self.remote), [os.path.basename(folder)])
         # Like with rsync, what is left out now stays as it was
         self.assertEqual(self.uploaded(folder), sorted([*tree(self.source), '.hidden', 'keep.bak']))
         self.assertEqual(os.readlink(folder + os.path.join(self.source, 'link')), 'sub/old')
@@ -636,7 +637,8 @@ class SSHFolderTests(unittest.TestCase):
         folder = os.path.join(local, os.path.basename(self.backup(**options)))
         self.assertIn(name, self.uploaded(folder))
         with mock.patch.object(tempfile, 'tempdir', os.path.join(self.source, 'tmp')):
-            self.assertEqual(os.path.join(local, os.path.basename(self.backup(**options))), folder)
+            folder = os.path.join(local, os.path.basename(self.backup(**options)))
+        self.assertEqual(os.listdir(local), [os.path.basename(folder)])
         self.assertNotIn(name, self.uploaded(folder))
 
     def test_archive_does_not_contain_itself(self):
