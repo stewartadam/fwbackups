@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sq/>\n"
@@ -114,10 +114,12 @@ msgstr "Ekzekutojeni me --help për informacion rreth përdorimit."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Preferencat nuk mund të lexoheshin, kështu që përdoren preferencat "
+"parazgjedhje: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Përdorimi: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -133,7 +135,7 @@ msgstr "Mos ma trego më këtë mesazh"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Rrit nivelin e detajeve (shfaq mesazhe diagnostikimi)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -152,12 +154,14 @@ msgstr "Ndodhi një gabim gjatë kryerjes së kopjes rezervë!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPSIONE] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) është një listë e emrave të grupeve për kopje rezervë, ndarë me "
+"hapësira."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -173,11 +177,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Shfaq mesazhet vetëm në skedarin e regjistrit"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Krijo kopjen rezervë edhe nëse grupi është çaktivizuar"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -197,6 +201,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPSIONE] Path(s) "
+"Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -206,6 +212,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) është një listë e shtigjeve për kopje rezervë, ndarë me hapësira.\n"
+"Destination është dosja në të cilën vendoset kopja rezervë njëhershme.\n"
+"\n"
+"Opsionet --remote nuk kanë efekt nëse lloji i destinacionit nuk është\n"
+"`remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -215,6 +226,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Përdorues të tjerë të këtij kompjuteri mund ta shohin fjalëkalimin e dhënë "
+"me --remote-password\n"
+"ndërsa kopja rezervë po krijohet. Për ta mbajtur privat, përdorni --remote-"
+"password-file, ose vendoseni\n"
+"fjalëkalimin në variablin e mjedisit FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -248,7 +264,7 @@ msgstr "Shkruaj paketat e instaluara në një skedar teksti"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Ruaj strukturën e diskut në skedarë"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -259,14 +275,18 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Përdor motorin e specifikuar të kopjes rezervë: tar, tar.gz, tar.bz2 ose "
+"copy (rsync funksionon ende)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Anashkalo skedarët që përputhen me PATTERN. Mund të jepet disa herë"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
 msgstr ""
+"Tregoni nivelin e prioritetit (niceness) të procesit të kopjes rezervë (nga -"
+"20 deri në 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -276,23 +296,23 @@ msgstr "Destinacioni: dosje lokale në %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Lidhu me hostin e largët `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Lidhu si përdoruesi i specifikuar"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Lidhu duke përdorur fjalëkalimin `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Lidhu duke përdorur fjalëkalimin në rreshtin e parë të FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Lidhu në portën e specifikuar (parazgjedhje: nga ~/.ssh/config, ose 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -319,6 +339,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Kujdes: përdorues të tjerë të këtij kompjuteri mund ta shohin fjalëkalimin e "
+"dhënë me --remote-password. Në vend të kësaj, përdorni --remote-password-"
+"file ose ndryshoren e mjedisit FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -579,6 +602,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"U lanë jashtë %(count)i socket-e, pipe-a, pajisje ose lidhje të dëmtuara. E "
+"para: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -807,6 +832,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"U la jashtë `%s', sepse ka vetëm aplikacione Flatpak të instaluara dhe "
+"Flatpak-u nuk ka qasje tek ajo."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -959,7 +986,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i skedarë ishin tashmë në server dhe nuk kanë ndryshuar"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1195,13 +1222,13 @@ msgstr "Gjurma: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' nuk është një vlerë e vlefshme për {field} të orarit"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' nuk është një orar i vlefshëm"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1257,7 +1284,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Kopja rezervë ka një dosje atje me skedarë që tani janë përjashtuar"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1364,6 +1391,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Skedari i preferencave është i dëmtuar: %(error)s\n"
+"\n"
+"Dëshironi të filloni me preferencat parazgjedhje? Nëse po, skedari i dëmtuar "
+"do të ruhet si '%(path)s'. Nëse jo, fwbackups do të mbyllet dhe do ta lërë "
+"skedarin siç është."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1485,7 +1517,7 @@ msgstr "Nuk u përmblodh dot kopja rezervë: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Orari i mëparshëm i kopjes rezervë u mbajt."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1618,6 +1650,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Me ** në të njëjtën rresht, tar lejon që * dhe ? të përputhen me ndarësit e "
+"dosjeve (/). Kjo mund të përjashtojë më shumë skedarë sesa pritej. Shihni --"
+"exclude te faqja man e tar për detaje."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1642,7 +1677,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Fushat kontrollohen kur ruani grupin."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1668,7 +1703,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Muaji i fundit"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1843,7 +1878,7 @@ msgstr "Dosja:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Shfleto..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1979,7 +2014,7 @@ msgstr "Ngjesh arkivin duke përdorur"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Formati i kompresimit"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2134,7 +2169,7 @@ msgstr "_Testo Rregullimet"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Përparimi i testit të lidhjes"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
