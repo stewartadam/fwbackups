@@ -38,7 +38,7 @@ class SetsPage(Page):
         """Prepares the widgets"""
         self.backupProgress = widgets.ProgressBar(self.ui.main2BackupProgress)
         self.backupProgress.progressbar.set_text(_('Click \'Backup Set Now\' to begin'))
-        self.exportView = widgets.ExportView(self.ui.ExportTreeview, self.app.statusbar, self.ui)
+        self.exportView = widgets.ExportView(self.ui.ExportTreeview)
         self.names = Gtk.StringList.new([])
         selection = Gtk.SingleSelection.new(self.names)
         selection.set_autoselect(False)
@@ -67,8 +67,8 @@ class SetsPage(Page):
         tile.get_child().get_last_child().set_text(name)
         tile.get_child().set_tooltip_text(name)
 
-    def refresh(self):
-        """Rebuild all set choices together. Never carry a position across reloads."""
+    def _setNames(self):
+        """Read the current set names in display order."""
         names = []
         self.app.logger.debug(_('Parsing configuration files'))
         for root, dirs, files in os.walk(constants.SETLOC):
@@ -77,6 +77,11 @@ class SetsPage(Page):
                     names.append(name.removesuffix('.conf'))
                 else:
                     self.app.logger.warning(_('Refusing to parse file `%s\': configuration files must end in `.conf\'') % name)
+        return names
+
+    def refresh(self):
+        """Rebuild all set choices together. Never carry a position across reloads."""
+        names = self._setNames()
         self.ui.main2Iconview.get_model().unselect_all()
         self.names.splice(0, self.names.get_n_items(), names)
         picker = self.ui.restore1SetNameCombobox
@@ -242,7 +247,7 @@ class SetsPage(Page):
 
     def on_export_sets1_activate(self, widget, user_data):
         """Export Sets entry in menu"""
-        self.exportView.refresh()
+        self.exportView.refresh(self._setNames())
         self.ui.export_dia.set_transient_for(self.ui.main)
         self.ui.export_dia.show()
 
@@ -259,8 +264,7 @@ class SetsPage(Page):
     def _exportSets(self, destinations):
         """Exports the selected sets to a folder"""
         folder = destinations[0]
-        setNames = [row[1] for row in self.exportView.liststore if row[0]]
-        self._exportRemaining(setNames, folder)
+        self._exportRemaining(self.exportView.selected_names(), folder)
 
     def _exportRemaining(self, setNames, folder):
         """Exports these sets, one at a time because a question can come in between"""

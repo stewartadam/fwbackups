@@ -19,7 +19,7 @@ GTK_DIR = ROOT / 'fwbackups/ui/gtk'
 TYPES = {
     'GtkEntry', 'GtkPasswordEntry', 'GtkSpinButton', 'GtkScale',
     'GtkComboBox', 'GtkComboBoxText', 'GtkDropDown', 'GtkTextView',
-    'GtkTreeView', 'GtkColumnView', 'GtkGridView', 'GtkProgressBar',
+    'GtkColumnView', 'GtkGridView', 'GtkProgressBar',
 }
 CUSTOM_BUTTONS = {
     'OverviewRadioTool': 'Overview',
@@ -72,7 +72,7 @@ assert app.register(None)
 for name in (
     'OverviewRadioTool', 'BackupSetsRadioTool', 'OneTimeRadioTool', 'LogViewRadioTool',
     'main2CancelBackupButton', 'main3CancelBackupButton', 'preferencesResetDontShowMeButton',
-    'main2Iconview', 'backupset1PathsTreeview',
+    'main2Iconview', 'backupset1PathsTreeview', 'ExportTreeview',
 ):
     widget = getattr(app.ui, name)
     assert Gtk.test_accessible_has_property(widget, Gtk.AccessibleProperty.LABEL), name
