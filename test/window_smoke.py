@@ -264,14 +264,30 @@ def setWindow():
     # The manual schedule replaces the easy one
     selectSet('far')
     click('main2EditSetButton')
-    app.ui.backupset3ManualConfigExpander.emit('activate')
-    expect(app.ui.backupset3EasyConfigTable.get_sensitive(), False)
-    expect(app.ui.backupset3ManualConfigTable.get_sensitive(), True)
-    app.ui.backupset3EasyConfigExpander.emit('activate')
-    expect(app.ui.backupset3EasyConfigTable.get_sensitive(), True)
+    easy = app.ui.backupset3EasyConfigExpander
+    manual = app.ui.backupset3ManualConfigExpander
+    editor = app.setConfigurationWindow
+    expect(easy.get_expanded(), True)
+    entry = '*/5 0-6/2 1,15 * 1-5'
+    editor._showSchedule(entry, custom=True)
+    for expander in (easy, manual, manual, easy) * 3:
+        custom = not manual.get_expanded()
+        expander.emit('activate')
+        expect(manual.get_expanded(), custom)
+        expect(easy.get_expanded(), not custom)
+        expect(app.ui.backupset3EasyConfigTable.get_sensitive(), not custom)
+        expect(app.ui.backupset3ManualConfigTable.get_sensitive(), custom)
+        expect(str(editor._enteredSchedule()), entry if custom else '* 7 * 5 1-5')
+    expect(manual.get_expanded(), True)
     app.ui.backupset1NameEntry.set_text('away')
     click('backupsetApplyButton')
     expect(setNames(), ['away', 'docs'])
+    expect(config.BackupSetConf(setPath('away')).getTimes().entry, entry)
+    selectSet('away')
+    click('main2EditSetButton')
+    expect(manual.get_expanded(), True)
+    expect(str(editor._enteredSchedule()), entry)
+    click('backupsetCancelButton')
     removeSet('away')
 
     activate('new_set1')
