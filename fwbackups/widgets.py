@@ -349,7 +349,7 @@ class PathView:
     def _bindAccess(factory, cell):
         image = cell.get_child()
         access = cell.get_item().access
-        image.set_from_icon_name('emblem-default-symbolic' if access else 'action-unavailable-symbolic')
+        image.set_from_icon_name(_access_icon(access))
         label = _('Read and write access') if access else _('Path missing or lacking read or write access')
         image.update_property([Gtk.AccessibleProperty.LABEL], [label])
         image.set_tooltip_text(label)
@@ -505,8 +505,9 @@ def doGtkEvents():
         GLib.MainContext.iteration(context)
 
 
+def _access_icon(access):
+    return 'object-select-symbolic' if access else 'action-unavailable-symbolic'
+
+
 def get_access_icon_for_path(path):
-    if fwbackups.CheckPerms(path, mustExist=True):
-        return 'emblem-default-symbolic'
-    else:
-        return 'action-unavailable-symbolic'
+    return _access_icon(fwbackups.CheckPerms(path, mustExist=True))

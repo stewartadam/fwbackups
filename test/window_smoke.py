@@ -114,8 +114,11 @@ def checkPathRow(view):
     handleEvents()
     assert any(isinstance(cell, Gtk.Label) and cell.get_text() == source and cell.get_tooltip_text() == source
                for cell in descendants(view))
-    assert any(isinstance(cell, Gtk.Image) and cell.get_icon_name() == 'emblem-default-symbolic'
-               for cell in descendants(view))
+    theme = Gtk.IconTheme.get_for_display(view.get_display())
+    icon = widgets.get_access_icon_for_path(source)
+    expect(icon, 'object-select-symbolic')
+    assert theme.has_icon(icon), icon
+    assert any(isinstance(cell, Gtk.Image) and cell.get_icon_name() == icon for cell in descendants(view))
 
 
 def makeSet():
