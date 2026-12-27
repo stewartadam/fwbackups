@@ -18,6 +18,7 @@
 The window with the settings of a backup set
 """
 import os
+from enum import Enum, auto
 
 from fwbackups import config, scheduling, sets, widgets
 from fwbackups import const as constants
@@ -28,6 +29,11 @@ from . import option_widgets
 from .page import Page
 
 
+class ScheduleMode(Enum):
+    SIMPLE = auto()
+    MANUAL = auto()
+
+
 class SetConfigurationWindow(Page):
     """Adds and edits backup sets"""
 
@@ -35,7 +41,7 @@ class SetConfigurationWindow(Page):
         """Prepares the widgets"""
         # The name under which the set that is shown was saved, if it was
         self.editedSet = None
-        self._changingMode = False
+        self._isScheduleModeChanging = False
         for expander in (self.ui.backupset3EasyConfigExpander, self.ui.backupset3ManualConfigExpander):
             expander.connect('notify::expanded', self._onScheduleExpanded)
         self.ui.backupset2Destination.setup(self.app)
@@ -122,21 +128,25 @@ class SetConfigurationWindow(Page):
         self.ui.DaysWeekFrom.set_active(True)
 
     def _onScheduleExpanded(self, expander, prop):
-        if self._changingMode:
+        if self._isScheduleModeChanging:
             return
-        manual = expander is self.ui.backupset3ManualConfigExpander
-        self._setScheduleMode(manual if expander.get_expanded() else not manual)
+        if expander is self.ui.backupset3ManualConfigExpander:
+            mode = ScheduleMode.MANUAL if expander.get_expanded() else ScheduleMode.SIMPLE
+        else:
+            mode = ScheduleMode.SIMPLE if expander.get_expanded() else ScheduleMode.MANUAL
+        self._setScheduleMode(mode)
 
-    def _setScheduleMode(self, manual):
+    def _setScheduleMode(self, mode: ScheduleMode):
         """Keep exactly one schedule open, preserving both sets of fields."""
-        self._changingMode = True
+        manual = mode is ScheduleMode.MANUAL
+        self._isScheduleModeChanging = True
         try:
             self.ui.backupset3EasyConfigExpander.set_expanded(not manual)
             self.ui.backupset3ManualConfigExpander.set_expanded(manual)
             self.ui.backupset3EasyConfigTable.set_sensitive(not manual)
             self.ui.backupset3ManualConfigTable.set_sensitive(manual)
         finally:
-            self._changingMode = False
+            self._isScheduleModeChanging = False
 
     # TAB 4: OPTIONS
     def _onIncrementalToggled(self, widget):
@@ -189,7 +199,7 @@ class SetConfigurationWindow(Page):
         self.ui.HoursAtBox.set_active(0)
         self.ui.MinutesAt.set_active(True)
         self.ui.MinutesAtScale.set_value(0.0)
-        self._setScheduleMode(False)
+        self._setScheduleMode(ScheduleMode.SIMPLE)
 
     def _setDefaults(self):
         """Clean up for display"""
@@ -198,7 +208,7 @@ class SetConfigurationWindow(Page):
 
     def _showSchedule(self, entry, custom):
         """Show the schedule of a set in the easy or the manual configuration"""
-        self._setScheduleMode(custom)
+        self._setScheduleMode(ScheduleMode.MANUAL if custom else ScheduleMode.SIMPLE)
         if custom:
             # Not a Schedule: show what was entered, even if it isn't valid
             fields = scheduling.time_fields(entry)
