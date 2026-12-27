@@ -28,6 +28,7 @@ fwbackups/ui/preferences.py
 fwbackups/ui/restore.py
 fwbackups/ui/set_configuration.py
 fwbackups/ui/sets_page.py
+fwbackups/capabilities.py
 fwbackups/config.py
 fwbackups/cron.py
 fwbackups/__init__.py
