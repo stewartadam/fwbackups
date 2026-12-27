@@ -1,117 +1,92 @@
 name: User guide
-
-# Puts the user guide of a published release online, where the Help menu opens it.
-# See docs/contributing/releases.md. Never runs for pull requests, as it uses secrets.
+# One-time Publican brand distribution publication. Do not merge this branch.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Release whose guide to upload again, such as v1.2.3
+        description: Must be publican-diffingo-0.2
         type: string
         required: true
-
 permissions:
   contents: read
-
 concurrency:
   group: user-guide
   cancel-in-progress: false
-
 jobs:
-  # Runs the repository's code and Publican, so it gets no secrets.
-  build:
-    name: Build the user guide
+  prepare:
+    if: inputs.tag == 'publican-diffingo-0.2'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      newest: ${{ steps.version.outputs.newest }}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
-          # All tags, to see whether this release is the newest.
+          ref: 650d4f10d0f4be50cf883e9468c5e005cbeb07b7
           fetch-depth: 0
-
-      # From the tag, so that it also works for releases from before this workflow.
-      - name: Read the version
-        id: version
-        env:
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      - name: Reproduce verified brand archive and add exact directory listing entry
         run: |
-          newest=$(git tag --list | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort --version-sort | tail -n 1)
-          {
-            echo "version=${TAG#v}"
-            if [[ "$TAG" == "$newest" ]]; then echo newest=true; else echo newest=false; fi
-          } | tee -a "$GITHUB_OUTPUT"
-
-      - name: Install Publican
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends publican
-
-      - name: Build
-        run: docs/User_Guide/build.sh
-
-      # Guides built from 1.44.1 and older would lose images and styles online, and
-      # replace good ones that were corrected by hand.
-      - name: Check that the pages work online
-        run: |
-          if grep -rqF --include='*.html' 'Common_Content/images//' docs/html || [[ ! -f docs/html/Common_Content/css/lang.css ]]; then
-            echo "::error::Images or styles of this guide would be missing online, so it is not uploaded. Its release needs the fixes to docs/publican-diffingo from pull request 181."
-            exit 1
-          fi
-
-      - name: Upload the pages for the next job
-        uses: actions/upload-artifact@v7.0.2
+          set -euo pipefail
+          commit=ef6f2e7207719ce45db7d1049cc1a8c7b6fea0de
+          for rev in "$commit" HEAD; do
+            [[ "$(git rev-parse "$rev:docs/publican-diffingo")" == 3e636bd225526fedbcd7783ad75269bd707a2387 ]]
+          done
+          mkdir payload
+          version=$(git show "$commit:docs/publican-diffingo/publican.cfg" | sed -n 's/^version: //p')
+          [[ "$version" == 0.2 ]]
+          date=$(git show -s --format=%cI "$commit")
+          git archive --format=tar --mtime="$date" --prefix="publican-diffingo-$version/" "$commit:docs/publican-diffingo" | gzip -n > "payload/publican-diffingo-$version.tgz"
+          echo 'd0d0bea039f1d6aa252f7977ed5bc350f11dd3bf0aff8a26d4f1927e240532b4  payload/publican-diffingo-0.2.tgz' | sha256sum -c -
+          curl -fsSL https://downloads.diffingo.com/fwbackups/index.html -o index-original.html
+          echo 'bdbc2293220a5c638c13a4c0e2ee35e8aba425667364e2f23a568cb0294467da  index-original.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path('index-original.html').read_bytes()
+          row = b'<li><a href="publican-diffingo-0.1.tgz">publican-diffingo-0.1.tgz</a> <small>(102,170 bytes)</small></li>\n'
+          added = b'<li><a href="publican-diffingo-0.2.tgz">publican-diffingo-0.2.tgz</a> <small>(102,512 bytes)</small></li>\n'
+          assert source.count(row) == 1 and added not in source
+          result = source.replace(row, row+added)
+          assert result.replace(added, b'') == source
+          Path('payload/index.html').write_bytes(result)
+          PY
+      - uses: actions/upload-artifact@v7.0.2
         with:
-          name: user-guide
-          path: docs/html/
+          name: brand-publication
+          path: payload
           if-no-files-found: error
-
-  # Handles the pages only as data: it checks out nothing and runs no repository code.
   upload:
-    name: Upload the user guide
-    needs: build
+    needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: user-guide
-          path: html
-
-      - name: Upload to downloads.diffingo.com
+          name: brand-publication
+          path: payload
+      - name: Publish only the verified new brand archive and its directory listing
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
-          # R2 doesn't support the checksums that newer versions add to every request.
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          VERSION: ${{ needs.build.outputs.version }}
-          # The newest full release also replaces the guide that has no version in its address.
-          NEWEST: ${{ needs.build.outputs.newest }}
         run: |
-          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || -z "$R2_ACCOUNT_ID" ]]; then
-            echo "::error::The user guide of $VERSION is not online. Add the secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ACCOUNT_ID, then re-run this job. The release itself is fine."
-            exit 1
-          fi
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ || ! -s html/index.html ]]; then
-            echo "::error::Unexpected version or pages"
-            exit 1
-          fi
-          folders=("$VERSION-html")
-          if [[ "$NEWEST" == true ]]; then folders+=(html); fi
-          for folder in "${folders[@]}"; do
-            copy=(aws s3 cp html "s3://diffingo-downloads/fwbackups/docs/$folder" --recursive --no-progress
-              --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com")
-            # Pages last: Cloudflare remembers for hours that a style or image was missing.
-            "${copy[@]}" --exclude '*.html'
-            "${copy[@]}" --exclude '*' --include '*.html'
-            echo "Uploaded https://downloads.diffingo.com/fwbackups/docs/$folder/index.html" >> "$GITHUB_STEP_SUMMARY"
-          done
+          set -euo pipefail
+          [[ -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" && -n "$R2_ACCOUNT_ID" ]]
+          bucket=diffingo-downloads
+          root="s3://$bucket/fwbackups"
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          file=publican-diffingo-0.2.tgz
+          echo 'd0d0bea039f1d6aa252f7977ed5bc350f11dd3bf0aff8a26d4f1927e240532b4  payload/publican-diffingo-0.2.tgz' | sha256sum -c -
+          aws --endpoint-url "$endpoint" s3 cp "$root/index.html" index-original.html --no-progress
+          echo 'bdbc2293220a5c638c13a4c0e2ee35e8aba425667364e2f23a568cb0294467da  index-original.html' | sha256sum -c -
+          aws --endpoint-url "$endpoint" s3 cp "$root/publican-diffingo-0.1.tgz" publican-diffingo-0.1.tgz --no-progress
+          echo '7c6b74f1421b566f8d2e13e8c584924d21a0bf31bea03d5a4a16bdbabdec28d1  publican-diffingo-0.1.tgz' | sha256sum -c -
+          n=$(aws --endpoint-url "$endpoint" s3api list-objects-v2 --bucket "$bucket" --prefix "fwbackups/$file" --query "length(Contents[?Key=='fwbackups/$file'] || \`[]\`)" --output text)
+          [[ "$n" == 0 ]]
+          aws --endpoint-url "$endpoint" s3 cp "payload/$file" "$root/$file" --content-type application/gzip --no-progress
+          aws --endpoint-url "$endpoint" s3 cp "$root/$file" "check-$file" --no-progress
+          cmp "payload/$file" "check-$file"
+          aws --endpoint-url "$endpoint" s3 cp payload/index.html "$root/index.html" --content-type 'text/html; charset=utf-8' --no-progress
+          aws --endpoint-url "$endpoint" s3 cp "$root/index.html" check-index.html --no-progress
+          cmp payload/index.html check-index.html
