@@ -86,6 +86,10 @@ ONETIME_LOCK = constants.LOC / 'onetime.lock'
 # archive, and so add the paths one at a time.
 TAR_MODES = {Engine.TAR: 'rf', Engine.TAR_GZ: 'cfz', Engine.TAR_BZ2: 'cfj'}
 
+# Programs that make the same kind of archive on several CPU cores, and their option
+# for the number of cores. They are optional: without them, tar is called as above.
+PARALLEL_COMPRESSORS = {Engine.TAR_GZ: (Capability.PIGZ, '-p')}
+
 
 def withoutBlankLines(excludes):
     """Returns the patterns in a list of excludes. Blank lines are left out: tar
@@ -624,6 +628,26 @@ class BackupOperation(operations.Common):
             self.logger.info(_('The backup does not have all disk information: %s') % '; '.join(problems))
         return paths
 
+    def parallelCompressor(self):
+        """Returns the command that tar can run to compress the archive on several
+        CPU cores at once, or None if there is none for this engine."""
+        if self.options.engine not in PARALLEL_COMPRESSORS:
+            return None
+        program, coresOption = PARALLEL_COMPRESSORS[self.options.engine]
+        # Leave a core for everything else that the user is doing
+        cores = (os.process_cpu_count() or 1) - 1
+        if cores < 2:
+            return None  # not faster than what tar uses by itself
+        try:
+            if program not in capabilities.detect(self.environment):
+                self.logger.debug(_('%s is not installed, so the backup is compressed on one CPU core') % program)
+                return None
+        except capabilities.DetectionError as error:
+            self.logger.debug(_('Could not check if %(program)s is installed: %(error)s') % {'program': program, 'error': error})
+            return None
+        self.logger.info(_('Compressing with %(program)s on up to %(count)i CPU cores') % {'program': program, 'count': cores})
+        return '%s %s%i' % (program, coresOption, cores)
+
     def parseCommand(self):
         """Returns the command for the engine and options of this backup, as a
         list of arguments. The paths to back up still have to be added."""
@@ -650,7 +674,11 @@ class BackupOperation(operations.Common):
                 command.append('--filter=hide ' + pattern)
             command += ['--exclude=' + pattern for pattern in withoutBlankLines(self.options.excludes)]
         else:
-            command = ['tar', TAR_MODES[self.options.engine], self.workDest]
+            compressor = self.parallelCompressor()
+            if compressor:
+                command = ['tar', 'cf', self.workDest, '--use-compress-program=' + compressor]
+            else:
+                command = ['tar', TAR_MODES[self.options.engine], self.workDest]
             if not self.options.recursive:
                 command.append('--no-recursion')
             if not self.options.backupHidden:

@@ -32,6 +32,7 @@ class Capability(StrEnum):
     RPM = 'rpm'
     PACMAN = 'pacman'
     DPKG = 'dpkg'
+    PIGZ = 'pigz'
 
 
 class DetectionError(Exception):

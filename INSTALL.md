@@ -25,6 +25,7 @@ If you do want to build from source, fwbackups is built with [uv](https://docs.a
 - gettext
 - cronie (or any other cron service that provides `crontab`)
 - `tar` (archive engine) or `rsync` (direct copy engine) binaries on system `$PATH`
+- `pigz` (optional, makes gzip-compressed archive backups faster)
 
 These packages can be installed on Fedora-based systems:
 
