@@ -492,18 +492,6 @@ class PortSpin:
         self.spin.update()
 
 
-def get_active_text(combobox):
-    """
-    Re-implememt the removed Gtk.Combobox.get_active_text()
-    """
-    if isinstance(combobox, Gtk.ComboBoxText):
-        return combobox.get_active_text()
-    else:
-        model = combobox.get_model()
-        active_iter = combobox.get_active_iter()
-        return model.get_value(active_iter, 1)
-
-
 def doGtkEvents():
     """Process gtk events"""
     context = GLib.MainContext.default()
