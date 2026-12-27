@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Malay <https://hosted.weblate.org/projects/fwbackups/"
 "translations/ms/>\n"
@@ -113,11 +113,11 @@ msgstr "Jalankan dengan --help untuk maklumat penggunaan."
 #, python-format
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
-msgstr ""
+msgstr "Keutamaan tidak dapat dibaca, jadi keutamaan lalai digunakan: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Penggunaan: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -132,7 +132,7 @@ msgstr "Jangan tunjuk mesej ini lagi"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Tingkatkan keperincian (cetak mesej nyahpepijat)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -151,12 +151,14 @@ msgstr "Terdapat ralat ketika membuat sandar!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPSYEN] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) ialah senarai nama set yang akan disandarkan, dipisahkan dengan "
+"ruang."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -172,11 +174,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Cetak mesej ke fail log sahaja"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Jalankan sandaran walaupun set dinyahdayakan"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -195,6 +197,7 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPSYEN] Path(s) Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -204,6 +207,12 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) ialah senarai laluan yang akan disandarkan, dipisahkan dengan "
+"ruang.\n"
+"Destination ialah folder tempat sandaran sekali sahaja diletakkan.\n"
+"\n"
+"Opsyen --remote tidak memberi kesan melainkan jenis destinasi ialah\n"
+"`remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -213,6 +222,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Pengguna lain komputer ini boleh melihat kata laluan yang diberikan dengan --"
+"remote-password\n"
+"semasa sandaran dijalankan. Untuk mengekalkannya secara peribadi, gunakan --"
+"remote-password-file, atau letakkan\n"
+"kata laluan dalam pembolehubah persekitaran FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -245,7 +259,7 @@ msgstr "Cetak pakej terpasang ke fail teks"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Simpan susun atur cakera ke dalam fail"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -256,14 +270,16 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Gunakan enjin sandaran yang dinyatakan: tar, tar.gz, tar.bz2 atau copy "
+"(rsync masih berfungsi)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Langkau fail yang sepadan dengan CORAK. Boleh diberikan beberapa kali"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Nyatakan tahap keutamaan (niceness) proses sandaran (-20 hingga 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -273,23 +289,24 @@ msgstr "Folder destination `%s' wujud"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Sambung ke hos jauh `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Sambung sebagai nama pengguna yang dinyatakan"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Sambung menggunakan kata laluan `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Sambung menggunakan kata laluan pada baris pertama FAIL"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
 msgstr ""
+"Sambung pada port yang dinyatakan (lalai: daripada ~/.ssh/config, atau 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -316,6 +333,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Amaran: pengguna lain komputer ini boleh melihat kata laluan yang diberikan "
+"dengan --remote-password. Gunakan --remote-password-file atau pembolehubah "
+"persekitaran FWBACKUPS_REMOTE_PASSWORD sebagai gantinya."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -575,6 +595,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Mengetepikan %(count)i soket, paip, peranti atau pautan rosak. Yang pertama: "
+"%(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, fuzzy, python-format
@@ -815,6 +837,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Mengetepikan `%s', kerana ia hanya mempunyai aplikasi Flatpak yang dipasang "
+"dan Flatpak tiada akses kepadanya."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -964,7 +988,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i fail sudah berada pada pelayan dan tidak berubah"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1202,13 +1226,13 @@ msgstr "Surih balik: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' bukan nilai sah untuk {field} jadual"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' bukan jadual yang sah"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1264,7 +1288,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Sandaran mempunyai folder di situ dengan fail yang kini dikecualikan"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1371,6 +1395,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Fail keutamaan rosak: %(error)s\n"
+"\n"
+"Adakah anda ingin bermula dengan keutamaan lalai? Jika ya, fail yang rosak "
+"akan disimpan sebagai '%(path)s'. Jika tidak, fwbackups akan keluar dan "
+"membiarkan fail seperti sediakala."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1489,7 +1518,7 @@ msgstr "Tidak dapat buang set sandar '%s'"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Jadual sandaran sebelumnya dikekalkan."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1624,6 +1653,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Dengan ** pada baris yang sama, tar membenarkan * dan ? sepadan dengan "
+"pemisah folder (/). Ini boleh mengecualikan lebih banyak fail daripada yang "
+"dijangka. Lihat --exclude dalam halaman man tar untuk butiran lanjut."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1648,7 +1680,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Medan-medan akan disemak apabila anda menyimpan set tersebut."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1674,7 +1706,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Bulan tamat"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1852,7 +1884,7 @@ msgstr "Folder:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Semak Imbas..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 #, fuzzy
@@ -1989,7 +2021,7 @@ msgstr "Mampat arkib menggunakan"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Format mampatan"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2150,7 +2182,7 @@ msgstr "Tetapan _Uji"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Kemajuan ujian sambungan"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
