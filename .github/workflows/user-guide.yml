@@ -48,6 +48,27 @@ jobs:
             if [[ "$TAG" == "$newest" ]]; then echo newest=true; else echo newest=false; fi
           } | tee -a "$GITHUB_OUTPUT"
 
+      # This temporary fallback is restricted to the published maintenance release.
+      # The four brand fixes are from the already merged PR 181; only the scratch
+      # checkout is changed. The normal build guard and upload job are unchanged.
+      - name: Apply 1.44.2 guide rendering fixes
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          if [[ "$TAG" != "v1.44.2" || "$(git rev-parse HEAD)" != "4812579566269bf3baece674b94e29f2f76f6ff1" ]]; then
+            echo "::error::This temporary workflow is only for the exact published v1.44.2 release."
+            exit 1
+          fi
+          fix=6d52f642fc3890604dd437d31067d0cddffb9c5a
+          for file in \
+            docs/publican-diffingo/en-US/css/lang.css \
+            docs/publican-diffingo/en-US/css/overrides.css \
+            docs/publican-diffingo/xsl/html-single.xsl \
+            docs/publican-diffingo/xsl/html.xsl; do
+            mkdir -p "$(dirname "$file")"
+            git show "$fix:$file" > "$file"
+          done
+
       - name: Install Publican
         run: |
           sudo apt-get update
