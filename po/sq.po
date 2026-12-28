@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sq/>\n"
@@ -103,7 +103,7 @@ msgstr "Formësimi i orarit të kopjeve rezervë"
 #: fwbackups/capabilities.py:58
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
-msgstr ""
+msgstr "Komandat e këtij kompjuteri nuk u gjetën dot (statusi i daljes %s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -886,7 +886,7 @@ msgstr "Kopja rezervë nuk i ka të gjitha të dhënat e diskut: %s"
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s nuk është i instaluar në këtë kompjuter."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -898,6 +898,8 @@ msgstr "Nuk u arrit të ruhej grupi '%(a)s': %(b)s"
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Duke kompresuar me %(program)s, bërthamat e CPU-së të përdorura maksimumi: %"
+"(count)i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -1074,7 +1076,7 @@ msgstr "Nuk ka shtigje për të bërë kopje rezërvë!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Nuk mund të krijohet një kopje rezervë %(engine)s: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1687,175 +1689,175 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "Janar"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "Shkurt"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "Mars"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "Prill"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "Maj"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "Qershor"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "Korrik"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "Gusht"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "Shtator"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "Tetor"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "Nëntor"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "Dhjetor"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "E diel"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "E hënë"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "E martë"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "E mërkurë"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "E enjte"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "E premte"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "E shtunë"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (12 e natës)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (1 e natës)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (2 e natës)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (3 e natës)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (4 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (5 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (6 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (7 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (8 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (9 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11 e mengjesit)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (Mesdita)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (1 e pasdites)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (2 e pasdites)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (3 e pasdites)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (4 e pasdites)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (ora 17:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (ora 18:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (ora 19:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (ora 20:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (ora 21:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (ora 22:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (ora 23:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2217,15 +2219,15 @@ msgstr "Rikthim"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: i shpejtë, i lehtë"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: më i ngadaltë, më efikas"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: më i shpejtë, efikas"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2245,11 +2247,13 @@ msgstr "Formati i kompresimit"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd nuk është i instaluar"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Instaloni zstd nga menaxheri juaj i paketave, përndryshe kopja rezervë do të "
+"dështojë."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2325,11 +2329,11 @@ msgstr "kopje rezervë e njëhershme"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Arkiv lokal"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Arkiv i largët (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -3004,11 +3008,11 @@ msgstr "Shtegu"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Qasje leximi dhe shkrimi"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Shtegu mungon ose nuk ka qasje leximi apo shkrimi"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."
