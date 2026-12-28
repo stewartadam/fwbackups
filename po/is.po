@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Icelandic <https://hosted.weblate.org/projects/fwbackups/"
 "translations/is/>\n"
@@ -271,7 +271,7 @@ msgstr ""
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Tilgreindu forgang (niceness) afritunarferlisins (-20 til 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -325,6 +325,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Aðvörun: aðrir notendur þessarar tölvu geta séð lykilorð sem gefið er upp "
+"með --remote-password. Notaðu frekar --remote-password-file eða "
+"umhverfisbreytuna FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -586,6 +589,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Sleppt var %(count)i sökklum, pípum, tækjum eða brotnum tenglum. Sú fyrsta: %"
+"(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -1215,13 +1220,13 @@ msgstr "Villurakning: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' er ekki gilt gildi fyrir {field} áætlunarinnar"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' er ekki gild áætlun"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1276,7 +1281,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Afritið inniheldur möppu þar sem skrár eru nú útilokaðar"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1645,167 +1650,167 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "mars"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "apríl"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "maí"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "júní"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "júlí"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "ágúst"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "september"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "október"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "nóvember"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "desember"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "sunnudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "mánudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "þriðjudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "miðvikudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "fimmtudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "föstudagur"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "laugardagur"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (12 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (1 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (2 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (3 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (4 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (5 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (6 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (7 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (8 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (9 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11 f.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (Hádegi)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (1 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (2 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (3 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (4 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (5 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (6 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (7 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (8 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (9 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (10 e.h.)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (kl. 23)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2166,15 +2171,15 @@ msgstr "Endurheimta"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: hratt, létt"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: hægara, skilvirkara"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: hraðast, skilvirkt"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2194,11 +2199,12 @@ msgstr "Þjöppunarsnið"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd er ekki uppsett"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Settu upp zstd með pakkastjóranum þínum, annars mun afritunin mistakast."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2274,11 +2280,11 @@ msgstr "einskiptis afrit"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Staðbundin safnskrá"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Fjartengd safnskrá (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -2944,11 +2950,11 @@ msgstr "Slóð"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Lestrar- og skrifaraðgangur"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Slóð vantar eða skortir lestrar- eða skrifaraðgang"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."
