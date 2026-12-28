@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Lithuanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/lt/>\n"
@@ -20,8 +20,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < "
-"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? "
-"1 : n % 1 != 0 ? 2: 3);\n"
+"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 "
+": n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
@@ -104,7 +104,7 @@ msgstr "Atsarginių kopijų tvarkaraščio konfigūracija"
 #: fwbackups/capabilities.py:58
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
-msgstr ""
+msgstr "Nepavyko gauti šio kompiuterio komandų sąrašo (išėjimo kodas %s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -889,7 +889,7 @@ msgstr "Atsarginėje kopijoje nėra visos disko informacijos: %s"
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s neįdiegta šiame kompiuteryje."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -901,6 +901,8 @@ msgstr "Nepavyko išsaugoti rinkinio „%(a)s“: %(b)s"
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Suspaudžiama naudojant %(program)s, daugiausiai naudojamų procesoriaus "
+"branduolių: %(count)i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -1074,7 +1076,7 @@ msgstr "Nėra kelių, kuriuos būtų galima kopijuoti!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Nepavyko sukurti %(engine)s atsarginės kopijos: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1682,175 +1684,175 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "Sausis"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "Vasaris"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "Kovas"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "Balandis"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "Gegužė"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "Birželis"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "Liepa"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "Rugpjūtis"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "Rugsėjis"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "Spalis"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "Lapkritis"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "Gruodis"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "Sekmadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "Pirmadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "Antradienis"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "Trečiadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "Ketvirtadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "Penktadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "Šeštadienis"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (0:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (1:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (2:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (3:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (4:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (5:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (6:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (7:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (8:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (9:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (vidurdienis)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (13:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (14:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (15:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (16:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (17:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (18:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (19:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (20:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (21:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (22:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (23:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2211,15 +2213,15 @@ msgstr "Atkurti"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: greitas, lengvas"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: lėtesnis, efektyvesnis"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: greičiausias, efektyvus"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2239,11 +2241,12 @@ msgstr "Suspaudimo formatas"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd neįdiegtas"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Įdiekite zstd naudodami paketų tvarkyklę, kitaip atsarginė kopija nepavyks."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2321,11 +2324,11 @@ msgstr "vienkartinė atsarginė kopija"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Vietinis archyvas"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Nuotolinis archyvas (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -2999,11 +3002,11 @@ msgstr "Kelias"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Skaitymo ir rašymo prieiga"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Trūksta kelio arba nėra skaitymo ar rašymo prieigos"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."
