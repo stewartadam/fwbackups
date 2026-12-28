@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Galician <https://hosted.weblate.org/projects/fwbackups/"
 "translations/gl/>\n"
@@ -49,6 +49,8 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups garda copias dos seus documentos, xa sexa unha vez ou de forma "
+"programada, e restáuraas cando as necesite."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
@@ -68,6 +70,8 @@ msgstr ""
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Copiar só os ficheiros que cambiaron (copia de seguranza incremental) con "
+"copia directa"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
@@ -101,6 +105,7 @@ msgstr "Configuración da planificación de copias de seguridade"
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
 msgstr ""
+"Non se puideron consultar as ordes deste computador (estado de saída %s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -171,6 +176,12 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estado de saída:\n"
+"  0  :  Fíxose a copia de seguranza de todo\n"
+"  1  :  Unha copia de seguranza fallou ou foi cancelada, ou non se atopou un "
+"conxunto\n"
+"  3  :  Unha copia de seguranza rematou con erros e gardouse como copia de "
+"seguranza parcial"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -235,6 +246,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estado de saída:\n"
+"  0  :  Fíxose a copia de seguranza de todo\n"
+"  1  :  A copia de seguranza fallou ou foi cancelada\n"
+"  3  :  Unha copia de seguranza rematou con erros e gardouse como copia de "
+"seguranza parcial"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -534,11 +550,11 @@ msgstr "Versión do servidor SSH: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:595
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups non puido obter esta información de %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "non se atopou ningún disco"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -548,11 +564,11 @@ msgstr "Non se puido configurar o rexistro: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Non se puido comprobar a que ficheiros pode acceder o Flatpak: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "O Flatpak non ten acceso a este ficheiro ou cartafol do seu computador."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -704,6 +720,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Non se puideron restrinxir os permisos de `%(a)s' no servidor, polo que "
+"outros usuarios alí poderían ler a copia de seguranza: %(b)s"
 
 #: fwbackups/operations/backup.py:343
 msgid "The backup was interrupted before it finished."
@@ -825,6 +843,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"O Flatpak non ten acceso á ruta `%s' do seu computador. A copia de seguranza "
+"será incompleta."
 
 #: fwbackups/operations/backup.py:545
 #, python-format
@@ -841,15 +861,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Non se puido gardar a lista de paquetes, polo que a copia de seguranza "
+"podería non telos todos: %s"
 
 #: fwbackups/operations/backup.py:598
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Non se atopou ningún xestor de paquetes compatíbel."
 
 #: fwbackups/operations/backup.py:616
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Non imprimiu ningún paquete (estado de saída %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:622
@@ -864,16 +886,18 @@ msgstr ""
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Non se puido obter a información do disco, polo que a copia de seguranza non "
+"a ten: %s"
 
 #: fwbackups/operations/backup.py:633
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "A copia de seguranza non ten toda a información do disco: %s"
 
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s non está instalado neste computador."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -885,6 +909,8 @@ msgstr "Non se puido sincronizar `%(a)s' co disco: %(b)s"
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Comprimindo con %(program)s, número máximo de núcleos da CPU usados: %(count)"
+"i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -993,6 +1019,8 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Non se puideron manter os permisos ou a data de %(count)i ficheiros ou "
+"cartafoles no servidor. O primeiro: %(error)s"
 
 #: fwbackups/operations/backup.py:909
 #, python-format
@@ -1062,7 +1090,7 @@ msgstr "Non hai rutas para facer a copia de seguranza!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Non se pode facer unha copia de seguranza %(engine)s: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1171,6 +1199,8 @@ msgid ""
 "Could not restore the permissions or date of %(count)i files or folders. The "
 "first one: %(error)s"
 msgstr ""
+"Non se puideron restaurar os permisos ou a data de %(count)i ficheiros ou "
+"cartafoles. O primeiro: %(error)s"
 
 #: fwbackups/operations/restore.py:217
 #, python-format
@@ -1178,6 +1208,9 @@ msgid ""
 "Can't restore to `%s', because the Flatpak has no access to that folder of "
 "your computer. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Non é posíbel restaurar en `%s', porque o Flatpak non ten acceso a ese "
+"cartafol do seu computador. Escolla outro, como un cartafol dentro do seu "
+"cartafol persoal."
 
 #: fwbackups/operations/restore.py:245
 #, python-format
@@ -1294,6 +1327,8 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"O servidor enviou o nome de ficheiro inseguro «%(name)s» para o cartafol «%"
+"(folder)s». Non se restaurou."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
@@ -1367,7 +1402,7 @@ msgstr "Non se puido crear o cartafol de destino `%(a)s': %(b)s"
 #: fwbackups/sshconfig.py:114
 #, python-format
 msgid "SSH configuration applied for %(a)s: connecting to %(b)s, port %(c)s"
-msgstr ""
+msgstr "Configuración SSH aplicada para %(a)s: conectando a %(b)s, porto %(c)s"
 
 #: fwbackups/ui/__init__.py:235
 #, fuzzy, python-format
@@ -1674,175 +1709,175 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "xaneiro"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "febreiro"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "marzo"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "abril"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "maio"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "xuño"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "xullo"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "agosto"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "setembro"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "outubro"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "novembro"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "decembro"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "domingo"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "luns"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "martes"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "mércores"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "Xoves"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "Venres"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "Sábado"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (12am)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (1am)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (2am)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (3am)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (4am)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (5am)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (6am)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (7am)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (8am)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (9am)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10am)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11am)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (Mediodía)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (1pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (2pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (3pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (4pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (5pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (6pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (7pm)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (8 p.m.)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (9 p.m.)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (10 p.m.)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (11 p.m.)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2204,15 +2239,15 @@ msgstr "Restaurar"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: rápido, lixeiro"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: máis lento, máis eficiente"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: o máis rápido, eficiente"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2232,11 +2267,12 @@ msgstr "Formato de compresión"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd non está instalado"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Instale zstd desde o seu xestor de paquetes, ou a copia de seguranza fallará."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2313,11 +2349,11 @@ msgstr "copia de seguridade puntual"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Arquivo local"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Arquivo remoto (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -2999,11 +3035,11 @@ msgstr "Ruta"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Acceso de lectura e escritura"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "A ruta falta ou carece de acceso de lectura ou escritura"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."
