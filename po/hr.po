@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/hr/>\n"
@@ -112,11 +112,11 @@ msgstr "Pokreni s --help za informacije o uporabi."
 #, python-format
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
-msgstr ""
+msgstr "Postavke se nisu mogle učitati, stoga se koriste zadane postavke: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Uporaba: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -132,7 +132,7 @@ msgstr "Ne prikazuj mi ovu poruku ponovno"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Povećaj opširnost ispisa (ispis poruka za otklanjanje grešaka)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -151,12 +151,14 @@ msgstr "Došlo je do greške tijekom izvođenja sigurnosne kopije!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPTIONS] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) je razmakom odvojen popis imena setova sigurnosnih kopija koje "
+"treba izraditi."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -165,14 +167,20 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Izlazni status:\n"
+"  0  :  Sve je sigurnosno kopirano\n"
+"  1  :  Sigurnosno kopiranje nije uspjelo ili je otkazano, ili skup nije "
+"pronađen\n"
+"  3  :  Sigurnosno kopiranje je završeno s greškama i spremljeno je kao "
+"djelomična sigurnosna kopija"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Ispisuj poruke samo u datoteku zapisnika"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Pokreni sigurnosno kopiranje čak i ako je set onemogućen"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -190,6 +198,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
+"Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -199,6 +209,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) je razmakom odvojen popis putanja za sigurnosno kopiranje.\n"
+"Destination je mapa u koju se sprema jednokratna sigurnosna kopija.\n"
+"\n"
+"Opcije --remote nemaju učinka osim ako odredište nije\n"
+"tipa `remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -208,6 +223,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Drugi korisnici ovog računala mogu vidjeti lozinku zadanu pomoću --remote-"
+"password\n"
+"dok se sigurnosno kopiranje izvodi. Kako biste je zaštitili, koristite --"
+"remote-password-file ili\n"
+"postavite lozinku u varijablu okruženja FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -216,6 +236,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Izlazni status:\n"
+"  0  :  Sve je sigurnosno kopirano\n"
+"  1  :  Sigurnosno kopiranje nije uspjelo ili je otkazano\n"
+"  3  :  Sigurnosno kopiranje je završeno s greškama i spremljeno je kao "
+"djelomična sigurnosna kopija"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -237,7 +262,7 @@ msgstr "Ispiši instalirane pakete u tekstualnu datoteku"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Spremi raspored diska u datoteke"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -248,14 +273,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Koristi navedeni pogon za sigurnosno kopiranje: tar, tar.gz, tar.bz2 ili "
+"copy (rsync i dalje radi)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
 msgstr ""
+"Preskoči datoteke koje odgovaraju uzorku PATTERN. Može se navesti više puta"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Odredi prioritet (niceness) procesa sigurnosnog kopiranja (-20 do 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -265,23 +293,23 @@ msgstr "Destinacija: lokalna mapa na %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Poveži se s udaljenim računalom `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Poveži se kao navedeni korisnik"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Poveži se koristeći lozinku `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Poveži se koristeći lozinku s prvog retka datoteke FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Poveži se na navedeni port (zadano: iz ~/.ssh/config, ili 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -308,6 +336,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Upozorenje: drugi korisnici ovog računala mogu vidjeti lozinku zadanu "
+"pomoću --remote-password. Umjesto toga koristite --remote-password-file ili "
+"varijablu okruženja FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -500,11 +531,11 @@ msgstr "Verzija SSH poslužitelja: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups nije uspio dobiti ovu informaciju od %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "nijedan disk nije pronađen"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -514,11 +545,11 @@ msgstr "Nije moguće postaviti zapisnik: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Nije moguće provjeriti kojim datotekama Flatpak ima pristup: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak nema pristup ovoj datoteci ili mapi na vašem računalu."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -569,6 +600,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Izostavljeno je %(count)i utičnica, cjevovoda, uređaja ili pokvarenih "
+"poveznica. Prvi od njih: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -622,13 +655,14 @@ msgstr ""
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "Nije moguće pretražiti preostale arhive u `%(folder)s': %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Uklonjeno `%(path)s' (%(size)s), ostalo nakon prekinute sigurnosne kopije"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -636,6 +670,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Nije moguće ukloniti `%(path)s', ostalo nakon prekinute sigurnosne kopije: %"
+"(error)s"
 
 #: fwbackups/operations/backup.py:304
 #, python-format
@@ -644,6 +680,8 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Privremena mapa `%s' se ne može koristiti, jer je vidljiva samo unutar "
+"Flatpaka. Odaberite drugu u postavkama, poput mape u vašoj osobnoj mapi."
 
 #: fwbackups/operations/backup.py:306
 #, python-format
@@ -651,6 +689,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Odredište `%s' se ne može koristiti, jer je vidljivo samo unutar Flatpaka. "
+"Odaberite drugo, poput mape u vašoj osobnoj mapi."
 
 #: fwbackups/operations/backup.py:318
 #, python-format
@@ -658,6 +698,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Nije moguće ograničiti dozvole za `%(a)s' na poslužitelju, pa drugi "
+"korisnici ondje možda mogu čitati sigurnosnu kopiju: %(b)s"
 
 #: fwbackups/operations/backup.py:333
 msgid "The backup was interrupted before it finished."
@@ -778,6 +820,8 @@ msgid ""
 "The Flatpak has no access to path `%s' of your computer. The backup will be "
 "incomplete."
 msgstr ""
+"Flatpak nema pristup putanji `%s' na vašem računalu. Sigurnosna kopija će "
+"biti nepotpuna."
 
 #: fwbackups/operations/backup.py:535
 #, python-format
@@ -785,6 +829,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Izostavljeno `%s', jer sadrži samo instalirane Flatpak aplikacije kojima "
+"Flatpak nema pristup."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -792,15 +838,17 @@ msgstr ""
 msgid ""
 "Could not save the package list, so the backup may not have all of it: %s"
 msgstr ""
+"Nije moguće spremiti popis paketa, pa sigurnosna kopija možda neće "
+"sadržavati sve podatke: %s"
 
 #: fwbackups/operations/backup.py:588
 msgid "No supported package manager was found."
-msgstr ""
+msgstr "Nije pronađen podržani upravitelj paketima."
 
 #: fwbackups/operations/backup.py:604
 #, python-format
 msgid "It printed no packages (exit status %s)."
-msgstr ""
+msgstr "Nije ispisao nijedan paket (izlazni status %s)."
 
 #. Another package manager may be installed without being used for the system
 #: fwbackups/operations/backup.py:610
@@ -808,16 +856,19 @@ msgstr ""
 msgid ""
 "Could not get the package list. The file in the backup has the reason: %s"
 msgstr ""
+"Nije moguće dobiti popis paketa. Datoteka u sigurnosnoj kopiji sadrži "
+"razlog: %s"
 
 #: fwbackups/operations/backup.py:619
 #, python-format
 msgid "Could not get the disk information, so the backup does not have it: %s"
 msgstr ""
+"Nije moguće dobiti informacije o disku, pa ih sigurnosna kopija ne sadrži: %s"
 
 #: fwbackups/operations/backup.py:621
 #, python-format
 msgid "The backup does not have all disk information: %s"
-msgstr ""
+msgstr "Sigurnosna kopija ne sadrži sve informacije o disku: %s"
 
 #: fwbackups/operations/backup.py:661
 msgid ""
@@ -926,11 +977,13 @@ msgid ""
 "Could not keep the permissions or date of %(count)i files or folders on the "
 "server. The first one: %(error)s"
 msgstr ""
+"Nije moguće zadržati dozvole ili datum za %(count)i datoteka ili mapa na "
+"poslužitelju. Prva: %(error)s"
 
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i datoteka je već bilo na poslužitelju i nije promijenjeno"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1163,13 +1216,13 @@ msgstr "Praćenje pogreške: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' nije ispravna vrijednost za {field} rasporeda"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' nije ispravan raspored"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1224,7 +1277,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Sigurnosna kopija ondje ima mapu s datotekama koje su sada isključene"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1332,6 +1385,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Datoteka s postavkama je oštećena: %(error)s\n"
+"\n"
+"Želite li početi sa zadanim postavkama? Ako da, oštećena datoteka će biti "
+"sačuvana kao '%(path)s'. Ako ne, fwbackups će se zatvoriti i ostaviti "
+"datoteku kakva jest."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1455,7 +1513,7 @@ msgstr "Nije moguće sažeti sigurnosnu kopiju: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Prethodni raspored sigurnosnog kopiranja je zadržan."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1586,6 +1644,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"S ** na istom retku, tar dopušta da * i ? odgovaraju razdjelnicima mapa (/). "
+"Ovo može isključiti više datoteka nego što se očekuje. Pogledajte --exclude "
+"u man stranici tar-a za detalje."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1609,7 +1670,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Polja se provjeravaju kada spremite set."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1635,7 +1696,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Krajnji mjesec"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1810,7 +1871,7 @@ msgstr "Mapa:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Pregledaj..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1943,7 +2004,7 @@ msgstr "Komprimiraj arhivu koristeći"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Format kompresije"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2097,7 +2158,7 @@ msgstr "_Testiraj postavke"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Napredak provjere veze"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"

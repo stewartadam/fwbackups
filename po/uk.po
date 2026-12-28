@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/uk/>\n"
@@ -295,7 +295,7 @@ msgstr ""
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Підключатися до вказаного порту (типово: з ~/.ssh/config, або 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -322,6 +322,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Увага: інші користувачі цього комп'ютера можуть побачити пароль, вказаний "
+"через --remote-password. Використовуйте замість цього --remote-password-file "
+"або змінну середовища FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -580,6 +583,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Пропущено %(count)i сокетів, каналів, пристроїв або непрацюючих посилань. "
+"Перший: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, fuzzy, python-format
@@ -823,6 +828,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Пропущено «%s», оскільки там лише встановлені програми Flatpak, а Flatpak не "
+"має до них доступу."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -973,7 +980,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i файлів вже було на сервері, і вони не змінилися"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1209,13 +1216,13 @@ msgstr "Traceback: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "«{text}» не є допустимим значенням для {field} розкладу"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "«{entry}» не є допустимим розкладом"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1272,7 +1279,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "У резервній копії є тека з файлами, які тепер виключено"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1634,6 +1641,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Якщо в одному рядку є **, tar дозволяє * та ? збігатися з роздільниками тек "
+"(/). Це може виключити більше файлів, ніж очікувалося. Подробиці див. у --"
+"exclude на сторінці довідки tar."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1658,7 +1668,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Поля перевіряються під час збереження набору."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1684,7 +1694,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Місяць завершення"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1862,7 +1872,7 @@ msgstr "Тека:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Огляд..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 #, fuzzy
@@ -1999,7 +2009,7 @@ msgstr "Запакувати у архів використовуючи"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Формат стиснення"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2160,7 +2170,7 @@ msgstr "_Тест налаштувань"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Перебіг перевірки з'єднання"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"

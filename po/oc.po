@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/fwbackups/"
 "translations/oc/>\n"
@@ -48,6 +48,8 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups enregistra de còpias de vòstres documents, siá un còp, siá segon "
+"un agenda, e las restaura quand n'avètz besonh."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
@@ -111,10 +113,12 @@ msgstr "Executatz amb --help per las informacions d'utilizacion."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Las preferéncias an pas pogut èsser legidas, doncas las preferéncias per "
+"defaut son utilizadas : %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Utilizacion : "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -130,7 +134,7 @@ msgstr "Me mostrar pas mai aqueste messatge"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Aumentar la verbositat (afichar los messatges de debug)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -146,17 +150,19 @@ msgstr "Lo fil a tornat amb retval %s"
 #: fwbackups/cli.py:150 fwbackups/operations/backup.py:1320
 #: fwbackups/ui/operations.py:228
 msgid "There was an error while performing the backup!"
-msgstr ""
+msgstr "I a agut una error en realizant la salvagarda!"
 
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPTIONS] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) es una lista de noms dels ensembles de salvagarda de far, "
+"separats per espacis."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -165,14 +171,20 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estat de sortida :\n"
+"  0  :  Tot foguèt salvagardat\n"
+"  1  :  Una salvagarda a fracassat o foguèt anullada, o un jòc es pas estat "
+"trobat\n"
+"  3  :  Una salvagarda s'es acabada amb d'errors e foguèt enregistrada coma "
+"salvagarda parciala"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Afichar los messatges sonque dins lo fichièr de jornal"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Executar la salvagarda quitament se l'ensemble es desactivat"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -190,6 +202,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
+"Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -199,6 +213,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) es una lista de camins de far, separats per espacis.\n"
+"Destination es lo dossièr ont la salvagarda unica es plaçada.\n"
+"\n"
+"Las opcions --remote an pas cap d'efièch levat se lo tipe de destinacion es\n"
+"`remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -208,6 +227,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"D'autres utilizaires d'aqueste ordenador pòdon veire un senhal donat amb --"
+"remote-password\n"
+"pendent que la salvagarda s'executa. Per lo gardar privat, utilizatz --"
+"remote-password-file, o metètz\n"
+"lo senhal dins la variabla d'environament FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -216,6 +240,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Estat de sortida :\n"
+"  0  :  Tot foguèt salvagardat\n"
+"  1  :  La salvagarda a fracassat o foguèt anullada\n"
+"  3  :  Una salvagarda s'es acabada amb d'errors e foguèt enregistrada coma "
+"salvagarda parciala"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -237,7 +266,7 @@ msgstr "Imprimir los paquets installats dins un fichièr tèxte"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Enregistrar la disposicion del disc dins de fichièrs"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -248,14 +277,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Utilizar lo motor de salvagarda indicat : tar, tar.gz, tar.bz2 o copy (rsync "
+"fonciona totjorn)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
 msgstr ""
+"Ignorar los fichièrs que correspondon a PATTERN. Pòt èsser donat mantun còp"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Indicar la prioritat (niceness) del processus de salvagarda (-20 a 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -265,23 +297,23 @@ msgstr "Destinacion : dorsièr local sus %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Se connectar a l'òste distant `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Se connectar amb lo nom d'utilizaire indicat"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Se connectar amb lo senhal `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Se connectar amb lo senhal present a la primièra linha de FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Se connectar sul pòrt indicat (per defaut : dins ~/.ssh/config, o 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -308,6 +340,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Atencion : d'autres utilizaires d'aqueste ordenador pòdon veire un senhal "
+"donat amb --remote-password. Utilizatz puslèu --remote-password-file o la "
+"variabla d'environament FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -341,12 +376,12 @@ msgstr "Impossible de crear lo dossièr de configuracion `%s' :"
 #: fwbackups/config.py:70
 #, python-format
 msgid "You do not have read and write permissions on folder `%s'."
-msgstr ""
+msgstr "Avètz pas los dreches de lectura e d'escritura sul dossièr `%s'."
 
 #: fwbackups/config.py:170
 #, python-format
 msgid "Key %s of is not a dictionary of options"
-msgstr ""
+msgstr "La clau %s es pas un diccionari d'opcions"
 
 #: fwbackups/config.py:355
 #, fuzzy, python-format
@@ -388,6 +423,8 @@ msgid ""
 "Configuration section 'Options' in set configuration '%(a)s' failed to "
 "validate: Missing options '%(b)s'"
 msgstr ""
+"La seccion de configuracion 'Options' dins la configuracion del jòc '%(a)s' "
+"a pas pogut èsser validada : opcions mancantas '%(b)s'"
 
 #: fwbackups/config.py:701
 msgid "Preferences failed to pass section validation"
@@ -396,12 +433,14 @@ msgstr "Las preferéncias an fracassat la validacion de seccion"
 #: fwbackups/config.py:702
 #, python-brace-format
 msgid "'{path}' is not a fwbackups preferences file."
-msgstr ""
+msgstr "'{path}' es pas un fichièr de preferéncias fwbackups."
 
 #: fwbackups/config.py:703
 msgid ""
 "Configuration section 'General' in the preferences file failed to validate"
 msgstr ""
+"La seccion de configuracion 'General' del fichièr de preferéncias a pas "
+"pogut èsser validada"
 
 #: fwbackups/diagnostics.py:67
 msgid "unknown"
@@ -497,11 +536,11 @@ msgstr "Version del servidor SSH : %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups a pas pogut obtenir aquesta informacion de %s :"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "cap de disc es pas estat trobat"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -511,11 +550,12 @@ msgstr "Impossible de configurar lo jornal: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Impossible de verificar quins fichièrs lo Flatpak pòt accedir : %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
 msgstr ""
+"Lo Flatpak a pas cap d'accès a aqueste fichièr o dossièr de vòstre ordenador."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -566,6 +606,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"%(count)i sockets, tubs, periferics o ligams copats son estats ignorats. Lo "
+"primièr : %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -619,13 +661,15 @@ msgstr ""
 #: fwbackups/operations/backup.py:182
 #, python-format
 msgid "Could not look for leftover archives in `%(folder)s': %(error)s"
-msgstr ""
+msgstr "Impossible de cercar d'archius residuals dins `%(folder)s' : %(error)s"
 
 #: fwbackups/operations/backup.py:208
 #, python-format
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Suprimit `%(path)s' (%(size)s), daissat per una salvagarda qu'es estada "
+"interrompuda"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -793,6 +837,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"`%s' es estat ignorat, perque conten pas que d'aplicacions Flatpak "
+"installadas e Flatpak i a pas accès."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -947,7 +993,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i fichièrs èran ja sul servidor e an pas cambiat"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1182,13 +1228,13 @@ msgstr "Traçabilitat : %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' es pas una valor valida per {field} de l'agenda"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' es pas una agenda valida"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1212,7 +1258,7 @@ msgstr "Impossible de restaurar una salvagarda del crontab : {error}"
 
 #: fwbackups/scheduling.py:207
 msgid "The temporary crontab file could not be written."
-msgstr ""
+msgstr "Lo fichièr crontab temporari a pas pogut èsser escrich."
 
 #. The old entries still run
 #: fwbackups/scheduling.py:233 fwbackups/ui/__init__.py:519
@@ -1244,7 +1290,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "La salvagarda a un dossièr aquí amb de fichièrs qu'ara son exclús"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1351,6 +1397,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Lo fichièr de preferéncias es damatjat : %(error)s\n"
+"\n"
+"Volètz tornar partir amb las preferéncias per defaut ? Se òc, lo fichièr "
+"damatjat serà gardat coma '%(path)s'. Se non, fwbackups quitarà e daissarà "
+"lo fichièr coma es."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1409,7 +1460,7 @@ msgstr ""
 #. noqa: BLE001 - else the window would not open
 #: fwbackups/ui/__init__.py:491
 msgid "A backup of /etc/crontab could not be created"
-msgstr ""
+msgstr "Una salvagarda de /etc/crontab a pas pogut èsser creada"
 
 #: fwbackups/ui/__init__.py:491
 msgid ""
@@ -1443,7 +1494,7 @@ msgstr "Lo netejatge del crontab del sistèma a fracassat"
 
 #: fwbackups/ui/__init__.py:507
 msgid "Regenerating crontab"
-msgstr ""
+msgstr "Regeneracion del crontab"
 
 #: fwbackups/ui/__init__.py:508
 msgid "Please wait... Regenerating crontab"
@@ -1473,7 +1524,7 @@ msgstr "Impossible de resumir la salvagarda : %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "L'agenda de salvagarda precedenta es estada gardada."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1606,6 +1657,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Amb ** sus la meteissa linha, tar deixa * e ? correspondre als separadors de "
+"dossièr (/). Aquò pòt exclure mai de fichièrs que prevista. Vejatz --exclude "
+"dins la pagina de manual de tar per mai de detalhs."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1630,7 +1684,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Los camps son verificats quand enregistratz lo jòc de salvagarda."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1656,7 +1710,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Mes de fin"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1831,7 +1885,7 @@ msgstr "Dossièr :"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Percórrer..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1964,7 +2018,7 @@ msgstr "Compressar l'archiu amb"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Format de compression"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2118,7 +2172,7 @@ msgstr "_Testar los paramètres"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Progression del tèst de connexion"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"

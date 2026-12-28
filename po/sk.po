@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Slovak <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sk/>\n"
@@ -29,7 +29,7 @@ msgstr "fwbackups"
 
 #: data/com.diffingo.fwbackups.desktop.in:3
 msgid "Backup or restore your files"
-msgstr ""
+msgstr "Zálohujte alebo obnovte svoje súbory"
 
 #: data/com.diffingo.fwbackups.desktop.in:5
 msgid "backup;archive;archiving;"
@@ -161,6 +161,10 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Stav ukončenia:\n"
+"  0  :  Všetko bolo zálohované\n"
+"  1  :  Záloha zlyhala alebo bola zrušená, alebo sada nebola nájdená\n"
+"  3  :  Záloha sa dokončila s chybami a bola uložená ako čiastočná záloha"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
@@ -211,6 +215,10 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Stav ukončenia:\n"
+"  0  :  Všetko bolo zálohované\n"
+"  1  :  Záloha zlyhala alebo bola zrušená\n"
+"  3  :  Záloha sa dokončila s chybami a bola uložená ako čiastočná záloha"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -232,7 +240,7 @@ msgstr "Zapísať zoznam nainštalovaných balíkov do textového súboru"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Uložiť rozloženie diskov do súborov"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -268,7 +276,7 @@ msgstr ""
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Pripojiť sa pomocou hesla `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
@@ -493,11 +501,11 @@ msgstr "Verzia servera SSH: %s"
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups sa nepodarilo získať tieto informácie z %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "neboli nájdené žiadne disky"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -507,7 +515,7 @@ msgstr "Nepodarilo sa nastaviť záznamník: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Nepodarilo sa zistiť, ku ktorým súborom má Flatpak prístup: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
@@ -515,7 +523,7 @@ msgstr "Flatpak nemá prístup k tomuto súboru alebo priečinku vo vašom poč�
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
-msgstr ""
+msgstr "Táto funkcia je určená na to, aby bola rozšírená v podtriede"
 
 #: fwbackups/operations/__init__.py:96
 msgid "Canceling the current operation!"
@@ -562,6 +570,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Vynechaných %(count)i soketov, rúr, zariadení alebo nefunkčných odkazov. "
+"Prvý z nich: %(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -779,6 +789,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Vynechaný `%s', pretože obsahuje iba nainštalované aplikácie Flatpak a "
+"Flatpak k nemu nemá prístup."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -903,12 +915,16 @@ msgid ""
 "Could not upload all of path `%(a)s' to the server:\n"
 "%(b)s"
 msgstr ""
+"Nepodarilo sa nahrať celú cestu `%(a)s' na server:\n"
+"%(b)s"
 
 #: fwbackups/operations/backup.py:848
 msgid ""
 "It is not a file or folder, or the folder for it could not be created on the "
 "server."
 msgstr ""
+"Nejde o súbor ani priečinok, alebo sa pre neho nepodarilo vytvoriť priečinok "
+"na serveri."
 
 #. Not an error: some servers don't support it, and no data is missing
 #: fwbackups/operations/backup.py:862
@@ -923,7 +939,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i súbor(y) už boli na serveri a nezmenili sa"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -962,6 +978,8 @@ msgid ""
 "Using %s: Must backup all paths at once - Progress notification will be "
 "disabled."
 msgstr ""
+"Používa sa %s: Všetky cesty sa musia zálohovať naraz – upozornenie na "
+"priebeh bude vypnuté."
 
 #: fwbackups/operations/backup.py:958
 #, python-brace-format
@@ -978,17 +996,19 @@ msgstr "Odosielanie súûorov na server cez SFTP"
 
 #: fwbackups/operations/backup.py:979
 msgid "There are no paths to backup!"
-msgstr ""
+msgstr "Neexistujú žiadne cesty na zálohovanie!"
 
 #: fwbackups/operations/backup.py:1034
 msgid "Starting one-time backup operation"
-msgstr ""
+msgstr "Spúšťa sa jednorazová záloha"
 
 #: fwbackups/operations/backup.py:1065
 msgid ""
 "Another one-time backup to this destination was started in the same minute. "
 "Please try again in a minute."
 msgstr ""
+"Iná jednorazová záloha na tento cieľ bola spustená v tej istej minúte. "
+"Skúste to znova o minútu."
 
 #: fwbackups/operations/backup.py:1082
 msgid "Finished one-time backup"
@@ -996,7 +1016,7 @@ msgstr "Jednorazové zálohovanie dokončené"
 
 #: fwbackups/operations/backup.py:1153
 msgid "Command returned with a non-zero exit status!"
-msgstr ""
+msgstr "Príkaz vrátil nenulový stav ukončenia!"
 
 #: fwbackups/operations/backup.py:1172
 #, python-format
@@ -1004,6 +1024,8 @@ msgid ""
 "Could not check if another backup of this set is running, so incomplete "
 "backups will not be cleaned up: %s"
 msgstr ""
+"Nepodarilo sa zistiť, či už beží iná záloha tejto sady, takže nedokončené "
+"zálohy nebudú vyčistené: %s"
 
 #: fwbackups/operations/backup.py:1190
 #, python-format
@@ -1138,6 +1160,8 @@ msgid ""
 "Some files or folders could not be restored:\n"
 "%s"
 msgstr ""
+"Niektoré súbory alebo priečinky sa nepodarilo obnoviť:\n"
+"%s"
 
 #: fwbackups/operations/restore.py:313
 #, python-format
@@ -1148,13 +1172,13 @@ msgstr "Trasovanie: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "'{text}' nie je platná hodnota pre {field} plánu"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "'{entry}' nie je platný plán"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1204,10 +1228,12 @@ msgid ""
 "The server sent the unsafe file name `%(name)s' for folder `%(folder)s'. It "
 "was not restored."
 msgstr ""
+"Server odoslal nebezpečný názov súboru `%(name)s' pre priečinok `%(folder)"
+"s'. Nebol obnovený."
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Záloha tam obsahuje priečinok so súbormi, ktoré sú teraz vylúčené"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1269,7 +1295,7 @@ msgstr ""
 #: fwbackups/sshconfig.py:64
 #, python-format
 msgid "Ignoring the SSH configuration %(a)s, it could not be read: %(b)s"
-msgstr ""
+msgstr "Konfigurácia SSH %(a)s sa ignoruje, nepodarilo sa ju načítať: %(b)s"
 
 #: fwbackups/sshconfig.py:114
 #, python-format
@@ -1313,6 +1339,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Súbor s predvoľbami je poškodený: %(error)s\n"
+"\n"
+"Chcete začať s predvolenými nastaveniami? Ak áno, poškodený súbor zostane "
+"zachovaný ako '%(path)s'. Ak nie, fwbackups sa ukončí a súbor ponechá bez "
+"zmeny."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1431,7 +1462,7 @@ msgstr "Nepodarilo sa zhrnúť zálohu: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Predchádzajúci plán zálohovania bol zachovaný."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1563,6 +1594,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Ak sa ** nachádza na rovnakom riadku, tar umožňuje, aby * a ? zodpovedali "
+"oddeľovačom priečinkov (/). To môže vylúčiť viac súborov, než sa očakáva. "
+"Podrobnosti nájdete v manuálovej stránke tar pri popise --exclude."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1586,7 +1620,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Polia sa kontrolujú pri uložení sady."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1612,7 +1646,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Koncový mesiac"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1787,7 +1821,7 @@ msgstr "Priečinok:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Prehliadať..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1920,7 +1954,7 @@ msgstr "Komprimovať archív pomocou"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Formát kompresie"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"

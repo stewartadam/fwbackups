@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sv/>\n"
@@ -50,6 +50,8 @@ msgid ""
 "fwbackups saves copies of your documents, either once or on a schedule, and "
 "restores them when you need them."
 msgstr ""
+"fwbackups sparar kopior av dina dokument, antingen en gång eller enligt ett "
+"schema, och återställer dem när du behöver dem."
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:14
 msgid ""
@@ -68,7 +70,7 @@ msgstr ""
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
-msgstr ""
+msgstr "Konfigurera flera säkerhetskopieringar, var och en med eget schema"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:32 fwbackups/ui/gtk/main.ui:211
 #, fuzzy
@@ -107,10 +109,11 @@ msgstr "Kör med --help för information om användning."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Inställningarna kunde inte läsas, så standardinställningarna används: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Användning: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -126,7 +129,7 @@ msgstr "Visa inte det här meddelandet igen"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Öka utförligheten (skriv ut felsökningsmeddelanden)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -145,12 +148,14 @@ msgstr "Ett fel inträffade under säkerhetskopieringen!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [FLAGGOR] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) är en mellanslagsavgränsad lista över namnen på de set som ska "
+"säkerhetskopieras."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -159,14 +164,20 @@ msgid ""
 "  1  :  A backup failed or was cancelled, or a set was not found\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Avslutningsstatus:\n"
+"  0  :  Allt säkerhetskopierades\n"
+"  1  :  En säkerhetskopiering misslyckades eller avbröts, eller en "
+"uppsättning hittades inte\n"
+"  3  :  En säkerhetskopiering slutfördes med fel och sparades som en "
+"partiell säkerhetskopia"
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Skriv endast meddelanden till loggfilen"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Kör säkerhetskopieringen även om uppsättningen är inaktiverad"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -183,6 +194,7 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Sökväg(ar) Mål"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -192,6 +204,12 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) är en mellanslagsavgränsad lista över sökvägarna som ska "
+"säkerhetskopieras.\n"
+"Destination är mappen där engångssäkerhetskopian placeras.\n"
+"\n"
+"Flaggorna --remote har ingen effekt om inte destinationstypen är\n"
+"`remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -201,6 +219,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Andra användare av den här datorn kan se ett lösenord som anges med --remote-"
+"password\n"
+"medan säkerhetskopieringen körs. För att hålla det privat, använd --remote-"
+"password-file, eller lägg\n"
+"lösenordet i miljövariabeln FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -209,6 +232,11 @@ msgid ""
 "  1  :  The backup failed or was cancelled\n"
 "  3  :  A backup finished with errors and was saved as a partial backup"
 msgstr ""
+"Avslutningsstatus:\n"
+"  0  :  Allt säkerhetskopierades\n"
+"  1  :  Säkerhetskopieringen misslyckades eller avbröts\n"
+"  3  :  En säkerhetskopiering slutfördes med fel och sparades som en "
+"partiell säkerhetskopia"
 
 #: fwbackups/cli.py:225
 #, fuzzy
@@ -230,7 +258,7 @@ msgstr "Skriv installerade paket till en textfil"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Spara disklayouten till filer"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -241,14 +269,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Använd den angivna säkerhetskopieringsmotorn: tar, tar.gz, tar.bz2 eller "
+"copy (rsync fungerar fortfarande)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Hoppa över filer som matchar MÖNSTER. Kan anges flera gånger"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
 msgstr ""
+"Ange prioriteten (niceness) för säkerhetskopieringsprocessen (-20 till 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -258,19 +289,19 @@ msgstr "Destinationsmappen '%s' finns"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Anslut till fjärrvärden `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Anslut som angivet användarnamn"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Anslut med lösenordet `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Anslut med lösenordet på första raden i FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
@@ -301,6 +332,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Varning: andra användare av den här datorn kan se ett lösenord som anges "
+"med --remote-password. Använd --remote-password-file eller miljövariabeln "
+"FWBACKUPS_REMOTE_PASSWORD istället."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -492,11 +526,11 @@ msgstr ""
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:585
 #, python-format
 msgid "fwbackups could not get this information from %s:"
-msgstr ""
+msgstr "fwbackups kunde inte hämta denna information från %s:"
 
 #: fwbackups/diskinfo.py:117
 msgid "no disks were found"
-msgstr ""
+msgstr "inga diskar hittades"
 
 #: fwbackups/fwlogger.py:42
 #, python-format
@@ -506,11 +540,11 @@ msgstr "Kunde inte ställa in loggaren: %s"
 #: fwbackups/hostfiles.py:56
 #, python-format
 msgid "Could not check which files the Flatpak can access: %s"
-msgstr ""
+msgstr "Kunde inte kontrollera vilka filer Flatpak har åtkomst till: %s"
 
 #: fwbackups/hostfiles.py:128 fwbackups/hostfiles.py:140
 msgid "The Flatpak has no access to this file or folder of your computer."
-msgstr ""
+msgstr "Flatpak har ingen åtkomst till den här filen eller mappen på din dator."
 
 #: fwbackups/operations/__init__.py:92
 msgid "This function is designed to be subclassed"
@@ -561,6 +595,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Uteslöt %(count)i uttag, rör, enheter eller trasiga länkar. Den första: %"
+"(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, python-format
@@ -622,6 +658,8 @@ msgstr "Kunde inte döpa om set '%(a)s' till '%(b)s'"
 msgid ""
 "Removed `%(path)s' (%(size)s), left behind by a backup that was interrupted"
 msgstr ""
+"Tog bort `%(path)s' (%(size)s), som lämnades kvar av en säkerhetskopiering "
+"som avbröts"
 
 #: fwbackups/operations/backup.py:211
 #, python-format
@@ -1104,6 +1142,8 @@ msgid ""
 "Not restoring the folder `%s', because it is only for information. You can "
 "still open it in the backup."
 msgstr ""
+"Återställer inte mappen `%s', eftersom den endast är till för information. "
+"Du kan fortfarande öppna den i säkerhetskopian."
 
 #. Not an error: some filesystems don't support it, and no data is missing
 #: fwbackups/operations/restore.py:187
@@ -1244,7 +1284,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Säkerhetskopian har en mapp där med filer som nu är exkluderade"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1349,6 +1389,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Inställningsfilen är skadad: %(error)s\n"
+"\n"
+"Vill du börja med standardinställningarna? Om så är fallet kommer den "
+"skadade filen att behållas som '%(path)s'. Om inte kommer fwbackups att "
+"avslutas och lämna filen som den är."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1471,7 +1516,7 @@ msgstr "Kunde inte ta bort säkerhetskopia set '%s'"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Det tidigare säkerhetskopieringsschemat behölls."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1828,7 +1873,7 @@ msgstr "Mapp:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Bläddra..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 #, fuzzy

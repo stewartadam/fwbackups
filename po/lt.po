@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-27 01:13+0100\n"
-"PO-Revision-Date: 2026-12-27 00:16+0000\n"
+"PO-Revision-Date: 2026-12-28 00:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Lithuanian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/lt/>\n"
@@ -115,10 +115,11 @@ msgstr "Naudojimo informacijai, vykdykite su --help."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Nepavyko nuskaityti nuostatų, todėl naudojamos numatytosios nuostatos: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Naudojimas: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -133,7 +134,7 @@ msgstr "Daugiau nerodyti šio pranešimo"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Padidinti išsamumą (spausdinti derinimo pranešimus)"
 
 #: fwbackups/cli.py:141
 #, fuzzy
@@ -153,12 +154,14 @@ msgstr "Įvyko klaida atliekant atsarginę kopiją!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPTIONS] Rinkinio_pavadinimas(ai)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) yra tarpais atskirtas atsarginei kopijai skirtų rinkinių "
+"pavadinimų sąrašas."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -176,11 +179,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Rodyti pranešimus tik žurnalo faile"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Vykdyti atsarginę kopiją, net jei rinkinys išjungtas"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -199,6 +202,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
+"Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -208,6 +213,12 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Path(s) yra tarpais atskirtas kelių, kuriuos reikia nukopijuoti, sąrašas.\n"
+"Destination yra aplankas, kuriame bus patalpinta vienkartinė atsarginė "
+"kopija.\n"
+"\n"
+"--remote parinktys neturi jokio poveikio, nebent paskirties tipas yra\n"
+"`remote (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -217,6 +228,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Kiti šio kompiuterio naudotojai gali matyti slaptažodį, nurodytą su --remote-"
+"password,\n"
+"kol vykdoma atsarginė kopija. Norėdami jį apsaugoti, naudokite --remote-"
+"password-file arba\n"
+"nurodykite slaptažodį aplinkos kintamajame FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -251,7 +267,7 @@ msgstr "Įrašyti įdiegtų paketų sąrašą į tekstinį failą"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Įrašyti disko išdėstymą į failus"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:167
 msgid "Handle sparse files efficiently"
@@ -262,14 +278,16 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2 or copy (rsync still "
 "works)"
 msgstr ""
+"Naudoti nurodytą atsarginio kopijavimo variklį: tar, tar.gz, tar.bz2 arba "
+"copy (rsync vis dar veikia)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Praleisti failus, atitinkančius ŠABLONĄ. Galima nurodyti kelis kartus"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Nurodyti atsarginio kopijavimo proceso prioritetą (nuo -20 iki 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -279,23 +297,24 @@ msgstr "Paskirties vieta: vietinis aplankas sistemoje %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Prisijungti prie nuotolinio serverio `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Prisijungti nurodytu naudotojo vardu"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "Prisijungti naudojant slaptažodį „PASSWORD“"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Prisijungti naudojant slaptažodį, esantį pirmoje FILE eilutėje"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
 msgstr ""
+"Prisijungti per nurodytą prievadą (numatytasis: iš ~/.ssh/config arba 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -323,6 +342,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Įspėjimas: kiti šio kompiuterio naudotojai gali matyti slaptažodį, pateiktą "
+"su --remote-password. Verčiau naudokite --remote-password-file arba aplinkos "
+"kintamąjį FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -585,6 +607,8 @@ msgid ""
 "Left out %(count)i sockets, pipes, devices or broken links. The first one: "
 "%(path)s"
 msgstr ""
+"Praleista %(count)i lizdų, kanalų, įrenginių ar sugadintų nuorodų. Pirmasis: "
+"%(path)s"
 
 #: fwbackups/operations/__init__.py:153
 #, fuzzy, python-format
@@ -812,6 +836,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Praleista „%s“, nes jame yra tik įdiegtos „Flatpak“ programos, o „Flatpak“ "
+"neturi prie jo prieigos."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:567
@@ -963,7 +989,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:867
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i failai jau buvo serveryje ir nepasikeitė"
 
 #: fwbackups/operations/backup.py:868
 #, python-format
@@ -1195,13 +1221,13 @@ msgstr "Sekimas: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "„{text}“ nėra tinkama {field} reikšmė tvarkaraštyje"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "„{entry}“ nėra tinkamas tvarkaraštis"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1256,7 +1282,7 @@ msgstr ""
 
 #: fwbackups/sftp.py:699
 msgid "The backup has a folder there with files that are excluded now"
-msgstr ""
+msgstr "Atsarginėje kopijoje yra aplankas su failais, kurie dabar yra išskirti"
 
 #: fwbackups/sftp.py:760
 msgid "Authentication failed"
@@ -1365,6 +1391,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Nuostatų failas yra sugadintas: %(error)s\n"
+"\n"
+"Ar norėtumėte pradėti su numatytosiomis nuostatomis? Jei taip, sugadintas "
+"failas bus išsaugotas kaip „%(path)s“. Jei ne, fwbackups baigs darbą ir "
+"paliks failą tokį, koks yra."
 
 #: fwbackups/ui/__init__.py:328
 msgid "Could not setup the logger"
@@ -1484,7 +1515,7 @@ msgstr "Nepavyko apibendrinti atsarginės kopijos: %s"
 
 #: fwbackups/ui/__init__.py:521
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Ankstesnis atsarginio kopijavimo tvarkaraštis buvo išsaugotas."
 
 #: fwbackups/ui/__init__.py:536
 msgid "fwbackups is working"
@@ -1615,6 +1646,9 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Naudojant ** toje pačioje eilutėje, tar leidžia * ir ? atitikti aplankų "
+"skirtuklius (/). Dėl to gali būti neįtraukta daugiau failų, nei tikėtasi. "
+"Daugiau informacijos rasite tar žinyno puslapyje prie --exclude."
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "Configure Set"
@@ -1639,7 +1673,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:333
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Laukai patikrinami, kai išsaugote rinkinį."
 
 #: fwbackups/ui/gtk/backupset.ui:406
 msgid "Manual Configuration"
@@ -1659,11 +1693,11 @@ msgstr "Nuo:"
 
 #: fwbackups/ui/gtk/backupset.ui:498
 msgid "Start month"
-msgstr ""
+msgstr "Pradžios mėnuo"
 
 #: fwbackups/ui/gtk/backupset.ui:524
 msgid "End month"
-msgstr ""
+msgstr "Pabaigos mėnuo"
 
 #: fwbackups/ui/gtk/backupset.ui:531 fwbackups/ui/gtk/backupset.ui:692
 msgid "To:"
@@ -1838,7 +1872,7 @@ msgstr "Aplankas:"
 
 #: fwbackups/ui/gtk/destination_form.ui:83
 msgid "_Browse..."
-msgstr ""
+msgstr "_Naršyti..."
 
 #: fwbackups/ui/gtk/error_dia.ui:47
 msgid "Details"
@@ -1975,7 +2009,7 @@ msgstr "Suspausti archyvą naudojant"
 
 #: fwbackups/ui/gtk/options_form.ui:52
 msgid "Compression format"
-msgstr ""
+msgstr "Suspaudimo formatas"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Direct copy of the files and folders"
@@ -2131,7 +2165,7 @@ msgstr "_Patikrinti nustatymus"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Ryšio bandymo eiga"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
