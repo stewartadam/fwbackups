@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Slovak <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sk/>\n"
@@ -17,8 +17,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n "
-">= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && "
+"n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
@@ -98,7 +98,7 @@ msgstr "Konfigurácia plánu zálohovania"
 #: fwbackups/capabilities.py:58
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
-msgstr ""
+msgstr "Príkazy tohto počítača sa nepodarilo vyhľadať (návratový kód %s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -114,10 +114,11 @@ msgstr "Spustite s --help pre informácie o použití."
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Nastavenia sa nepodarilo načítať, preto sa použijú predvolené nastavenia: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Použitie: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -133,7 +134,7 @@ msgstr "Túto správu už nezobrazovať"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Zvýšiť podrobnosť výpisu (vypisovať ladiace správy)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -152,12 +153,13 @@ msgstr "Počas vykonávania zálohovania sa vyskytla chyba!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [OPTIONS] Set_Name(s)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Set_Name(s) je zoznam názvov sád oddelený medzerami, ktoré sa majú zálohovať."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -173,11 +175,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Vypisovať správy iba do súboru denníka"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Spustiť zálohovanie aj v prípade, že je sada vypnutá"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -194,6 +196,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
+"Destination"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -203,6 +207,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Cesta(-y) je zoznam ciest na zálohovanie oddelených medzerami.\n"
+"Cieľ je priečinok, do ktorého sa umiestni jednorazová záloha.\n"
+"\n"
+"Voľby --remote nemajú žiadny účinok, pokiaľ typ cieľa nie je\n"
+"`vzdialený (ssh)'."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -212,6 +221,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Ostatní používatelia tohto počítača môžu vidieť heslo zadané pomocou --"
+"remote-password\n"
+"počas behu zálohovania. Ak ho chcete udržať v súkromí, použite --remote-"
+"password-file alebo\n"
+"zadajte heslo do premennej prostredia FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -256,14 +270,16 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2, tar.zst or copy "
 "(rsync still works)"
 msgstr ""
+"Použiť zadaný nástroj na zálohovanie: tar, tar.gz, tar.bz2, tar.zst alebo "
+"copy (rsync stále funguje)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Preskočiť súbory vyhovujúce PATTERN. Môže byť zadané viackrát"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
-msgstr ""
+msgstr "Nastaviť prioritu (niceness) procesu zálohovania (-20 až 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -273,11 +289,11 @@ msgstr "Cieľ: miestny priečinok na %s"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "Pripojiť sa k vzdialenému hostiteľovi `HOSTNAME'"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "Pripojiť sa ako zadaný používateľ"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
@@ -285,11 +301,11 @@ msgstr "Pripojiť sa pomocou hesla `PASSWORD'"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "Pripojiť sa pomocou hesla na prvom riadku súboru FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Pripojiť sa na zadaný port (predvolené: z ~/.ssh/config, alebo 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -316,6 +332,9 @@ msgid ""
 "password. Use --remote-password-file or the FWBACKUPS_REMOTE_PASSWORD "
 "environment variable instead."
 msgstr ""
+"Upozornenie: ostatní používatelia tohto počítača môžu vidieť heslo zadané "
+"pomocou --remote-password. Namiesto toho použite --remote-password-file "
+"alebo premennú prostredia FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:282
 #, fuzzy, python-format
@@ -837,7 +856,7 @@ msgstr "Zálohovanie neobsahuje všetky informácie o disku: %s"
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s nie je nainštalovaný v tomto počítači."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -849,6 +868,8 @@ msgstr "Nepodarilo sa uložiť sadu „%(a)s“: %(b)s"
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Komprimuje sa pomocou %(program)s, maximálny počet použitých jadier CPU: %"
+"(count)i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -890,7 +911,7 @@ msgstr "Podproces s PID %(a)s sa ukončil so stavom %(b)s"
 #: fwbackups/operations/backup.py:802
 #, python-format
 msgid "Running command: %s"
-msgstr ""
+msgstr "Spúšťa sa príkaz: %s"
 
 #: fwbackups/operations/backup.py:818 fwbackups/operations/backup.py:1200
 #, python-format
@@ -1023,7 +1044,7 @@ msgstr "Neexistujú žiadne cesty na zálohovanie!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Nepodarilo sa vytvoriť zálohu %(engine)s: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1627,175 +1648,175 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "Január"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "Február"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "Marec"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "Apríl"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "Máj"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "Jún"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "Júl"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "August"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "September"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "Október"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "November"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "December"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "nedeľa"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "pondelok"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "utorok"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "streda"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "štvrtok"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "piatok"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "sobota"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (0:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (1:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (2:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (3:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (4:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (5:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (6:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (7:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (8:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (9:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (poludnie)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (13:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (14:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (15:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (16:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (17:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (18:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (19:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (20:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (21:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (22:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (23:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2153,15 +2174,15 @@ msgstr "Obnoviť"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: rýchly, odľahčený"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: pomalší, efektívnejší"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: najrýchlejší, efektívny"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2181,11 +2202,11 @@ msgstr "Formát kompresie"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd nie je nainštalovaný"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
-msgstr ""
+msgstr "Nainštalujte zstd pomocou správcu balíkov, inak zálohovanie zlyhá."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2261,11 +2282,11 @@ msgstr "jednorazová záloha"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Lokálny archív"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Vzdialený archív (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -2353,7 +2374,7 @@ msgstr "_Otestovať nastavenia"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Priebeh testovania pripojenia"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
@@ -2931,11 +2952,11 @@ msgstr "Cesta"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Prístup na čítanie a zápis"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Cesta chýba alebo nemá prístup na čítanie alebo zápis"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."

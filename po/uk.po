@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/fwbackups/"
 "translations/uk/>\n"
@@ -19,10 +19,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
-"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
-"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
-"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 "
+"? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > "
+"14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % "
+"100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/com.diffingo.fwbackups.desktop.in:2
@@ -106,7 +106,7 @@ msgstr "Ручне налаштування"
 #: fwbackups/capabilities.py:58
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
-msgstr ""
+msgstr "Не вдалося отримати список команд цього комп'ютера (код виходу %s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -122,10 +122,12 @@ msgstr "Запустіть з --help для отримання додатков�
 msgid ""
 "The preferences could not be read, so the default preferences are used: %s"
 msgstr ""
+"Не вдалося прочитати параметри, тому використовуються параметри за "
+"замовчуванням: %s"
 
 #: fwbackups/cli.py:69
 msgid "Usage: "
-msgstr ""
+msgstr "Використання: "
 
 #: fwbackups/cli.py:81
 #, fuzzy
@@ -140,7 +142,7 @@ msgstr "Не показувати більше це повідомлення"
 
 #: fwbackups/cli.py:83
 msgid "Increase verbosity (print debug messages)"
-msgstr ""
+msgstr "Збільшити детальність виведення (виводити налагоджувальні повідомлення)"
 
 #: fwbackups/cli.py:141
 msgid "An error occurred while initializing the backup operation!"
@@ -159,12 +161,14 @@ msgstr "Помилка при виконанні резервування!"
 #: fwbackups/cli.py:166
 #, python-format
 msgid "%(prog)s [OPTIONS] Set_Name(s)"
-msgstr ""
+msgstr "%(prog)s [ПАРАМЕТРИ] Назва_набору(ів)"
 
 #: fwbackups/cli.py:167
 msgid ""
 "Set_Name(s) is a space-separated list of the names of the sets to back up."
 msgstr ""
+"Назва_набору(ів) — список імен наборів для резервного копіювання, розділених "
+"пробілами."
 
 #: fwbackups/cli.py:168
 msgid ""
@@ -182,11 +186,11 @@ msgstr ""
 
 #: fwbackups/cli.py:172
 msgid "Print messages to log file only"
-msgstr ""
+msgstr "Виводити повідомлення лише у файл журналу"
 
 #: fwbackups/cli.py:173
 msgid "Run the backup even if the set is disabled"
-msgstr ""
+msgstr "Виконати резервне копіювання, навіть якщо набір вимкнено"
 
 #: fwbackups/cli.py:180
 msgid "Invalid usage: Requires at least one set name to backup"
@@ -205,6 +209,8 @@ msgid ""
 "%(prog)s --destination-type=TYPE --engine=ENGINE [OPTIONS] Path(s) "
 "Destination"
 msgstr ""
+"%(prog)s --destination-type=ТИП --engine=РУШІЙ [ПАРАМЕТРИ] Шлях(и) "
+"Призначення"
 
 #: fwbackups/cli.py:214
 msgid ""
@@ -214,6 +220,11 @@ msgid ""
 "The --remote options have no effect unless the destination type is\n"
 "`remote (ssh)'."
 msgstr ""
+"Шлях(и) — список шляхів для резервного копіювання, розділених пробілами.\n"
+"Призначення — це папка, у яку буде поміщено одноразову резервну копію.\n"
+"\n"
+"Параметри --remote не матимуть ефекту, якщо тип призначення не\n"
+"«remote (ssh)»."
 
 #: fwbackups/cli.py:219
 msgid ""
@@ -223,6 +234,11 @@ msgid ""
 "put\n"
 "the password in the FWBACKUPS_REMOTE_PASSWORD environment variable."
 msgstr ""
+"Інші користувачі цього комп’ютера можуть побачити пароль, переданий через --"
+"remote-password,\n"
+"поки виконується резервне копіювання. Щоб зберегти його в таємниці, "
+"використовуйте --remote-password-file\n"
+"або вкажіть пароль у змінній середовища FWBACKUPS_REMOTE_PASSWORD."
 
 #: fwbackups/cli.py:221
 msgid ""
@@ -256,7 +272,7 @@ msgstr "Вивід встановлених пакунків у файл"
 
 #: fwbackups/cli.py:229
 msgid "Save the disk layout to files"
-msgstr ""
+msgstr "Зберегти структуру дисків у файли"
 
 #: fwbackups/cli.py:230 fwbackups/ui/gtk/options_form.ui:182
 msgid "Handle sparse files efficiently"
@@ -267,14 +283,17 @@ msgid ""
 "Use the specified backup engine: tar, tar.gz, tar.bz2, tar.zst or copy "
 "(rsync still works)"
 msgstr ""
+"Використовувати вказаний механізм резервного копіювання: tar, tar.gz, "
+"tar.bz2, tar.zst або copy (rsync також працює)"
 
 #: fwbackups/cli.py:234
 msgid "Skip files matching PATTERN. Can be given several times"
-msgstr ""
+msgstr "Пропускати файли, що відповідають ШАБЛОНУ. Можна вказати кілька разів"
 
 #: fwbackups/cli.py:236
 msgid "Indicate the niceness of the backup process (-20 to 19)"
 msgstr ""
+"Вказати пріоритет (niceness) процесу резервного копіювання (від -20 до 19)"
 
 #: fwbackups/cli.py:238
 #, fuzzy
@@ -284,19 +303,19 @@ msgstr "Тека призначення `%s' вже існує"
 
 #: fwbackups/cli.py:239
 msgid "Connect to remote host `HOSTNAME'"
-msgstr ""
+msgstr "З'єднатися з віддаленим хостом «HOSTNAME»"
 
 #: fwbackups/cli.py:240
 msgid "Connect as specified username"
-msgstr ""
+msgstr "З'єднатися, використовуючи вказане ім'я користувача"
 
 #: fwbackups/cli.py:241
 msgid "Connect using password `PASSWORD'"
-msgstr ""
+msgstr "З'єднатися, використовуючи пароль «PASSWORD»"
 
 #: fwbackups/cli.py:243
 msgid "Connect using the password on the first line of FILE"
-msgstr ""
+msgstr "З'єднатися, використовуючи пароль із першого рядка файлу FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
@@ -875,7 +894,7 @@ msgstr "Резервна копія не містить повної інфор�
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s не встановлено на цьому комп'ютері."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -887,6 +906,8 @@ msgstr "Неможливо перейменувати набір '%(a)s' на '%
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Стиснення за допомогою %(program)s, використовується ядер ЦП не більше: %"
+"(count)i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -1066,7 +1087,7 @@ msgstr "Немає шляхів для резервування!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Не вдається створити резервну копію %(engine)s: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1412,6 +1433,11 @@ msgid ""
 "file will be kept as '%(path)s'. If not, fwbackups will exit and leave the "
 "file as it is."
 msgstr ""
+"Файл параметрів пошкоджено: %(error)s\n"
+"\n"
+"Бажаєте розпочати з параметрами за замовчуванням? Якщо так, пошкоджений файл "
+"буде збережено як «%(path)s». Якщо ні, fwbackups завершить роботу, залишивши "
+"файл без змін."
 
 #: fwbackups/ui/__init__.py:310
 msgid "Could not setup the logger"
@@ -1532,7 +1558,7 @@ msgstr "Неможливо вилучити набір резервування 
 
 #: fwbackups/ui/__init__.py:494
 msgid "The previous backup schedule was kept."
-msgstr ""
+msgstr "Попередній розклад резервного копіювання було збережено."
 
 #: fwbackups/ui/__init__.py:509
 msgid "fwbackups is working"
@@ -1673,175 +1699,175 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "Січень"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "Лютий"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "Березень"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "Квітень"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "Травень"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "Червень"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "Липень"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "Серпень"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "Вересень"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "Жовтень"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "Листопад"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "Грудень"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "Неділя"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "Понеділок"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "Вівторок"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "Середа"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "Четвер"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "П'ятниця"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "Субота"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (00:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (01:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (02:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (03:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (04:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (05:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (06:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (07:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (08:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (09:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (12:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (13:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (14:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (15:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (16:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (17:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (18:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (19:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (20:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (21:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (22:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (23:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -2207,15 +2233,15 @@ msgstr "Відновити"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: швидкий, легкий"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: повільніший, ефективніший"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: найшвидший, ефективний"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2235,11 +2261,13 @@ msgstr "Формат стиснення"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd не встановлено"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Встановіть zstd за допомогою менеджера пакунків, інакше резервне копіювання "
+"завершиться помилкою."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2319,11 +2347,11 @@ msgstr "Разова копія"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Локальний архів"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Віддалений архів (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -3004,11 +3032,11 @@ msgstr "Шлях"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Доступ на читання та запис"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Шлях відсутній або немає доступу на читання чи запис"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."

@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://hosted.weblate.org/projects/fwbackups/"
 "translations/\n"
 "POT-Creation-Date: 2026-12-28 01:53+0100\n"
-"PO-Revision-Date: 2026-12-28 00:52+0000\n"
+"PO-Revision-Date: 2026-12-29 01:52+0000\n"
 "Last-Translator: Anthropic <noreply-mt-anthropic@weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/fwbackups/"
 "translations/sv/>\n"
@@ -57,16 +57,22 @@ msgstr ""
 msgid ""
 "Save backups on your computer, on another drive or on a remote host over SSH"
 msgstr ""
+"Spara säkerhetskopior på din dator, på en annan enhet eller på en fjärrvärd "
+"via SSH"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:15
 msgid ""
 "Choose between a direct copy of your files and an archive, with optional "
 "compression"
 msgstr ""
+"Välj mellan en direkt kopia av dina filer och ett arkiv, med valfri "
+"komprimering"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:16
 msgid "Copy only files that changed (incremental backup) with direct copy"
 msgstr ""
+"Kopiera endast filer som har ändrats (inkrementell säkerhetskopiering) med "
+"direktkopiering"
 
 #: data/com.diffingo.fwbackups.metainfo.xml.in:17
 msgid "Configure multiple backups, each on their own schedule"
@@ -99,6 +105,8 @@ msgstr "Konfiguration av säkerhetskopieringsschema"
 #, python-format
 msgid "The commands of this computer could not be looked up (exit status %s)."
 msgstr ""
+"Det gick inte att slå upp kommandona för den här datorn (avslutningsstatus "
+"%s)."
 
 #: fwbackups/cli.py:37 fwbackups/cli.py:48
 #, python-format
@@ -314,7 +322,7 @@ msgstr "Anslut med lösenordet på första raden i FILE"
 
 #: fwbackups/cli.py:245
 msgid "Connect on specified port (default: from ~/.ssh/config, or 22)"
-msgstr ""
+msgstr "Anslut via angiven port (standard: från ~/.ssh/config, eller 22)"
 
 #: fwbackups/cli.py:255
 #, python-format
@@ -530,7 +538,7 @@ msgstr "%(type)s-filsystem, %(free)s ledigt av %(total)s"
 #: fwbackups/diagnostics.py:444
 #, python-format
 msgid "SSH server version: %s"
-msgstr ""
+msgstr "SSH-serverversion: %s"
 
 #: fwbackups/diskinfo.py:94 fwbackups/operations/backup.py:595
 #, python-format
@@ -677,6 +685,8 @@ msgid ""
 "Could not remove `%(path)s', left behind by a backup that was interrupted: "
 "%(error)s"
 msgstr ""
+"Det gick inte att ta bort ”%(path)s”, som lämnades kvar av en "
+"säkerhetskopiering som avbröts: %(error)s"
 
 #: fwbackups/operations/backup.py:314
 #, python-format
@@ -685,6 +695,9 @@ msgid ""
 "the Flatpak. Choose another one in the preferences, such as a folder in your "
 "home folder."
 msgstr ""
+"Den temporära mappen “%s” kan inte användas eftersom den bara är synlig "
+"inuti Flatpak-paketet. Välj en annan i inställningarna, till exempel en mapp "
+"i din hemmapp."
 
 #: fwbackups/operations/backup.py:316
 #, python-format
@@ -692,6 +705,8 @@ msgid ""
 "The destination `%s' can't be used, because it is only visible inside the "
 "Flatpak. Choose another one, such as a folder in your home folder."
 msgstr ""
+"Destinationen “%s” kan inte användas eftersom den bara är synlig inuti "
+"Flatpak-paketet. Välj en annan, till exempel en mapp i din hemmapp."
 
 #: fwbackups/operations/backup.py:328
 #, python-format
@@ -699,6 +714,8 @@ msgid ""
 "Could not restrict the permissions of `%(a)s' on the server, so other users "
 "there may be able to read the backup: %(b)s"
 msgstr ""
+"Det gick inte att begränsa behörigheterna för “%(a)s” på servern, så andra "
+"användare där kan eventuellt läsa säkerhetskopian: %(b)s"
 
 #: fwbackups/operations/backup.py:343
 msgid "The backup was interrupted before it finished."
@@ -842,6 +859,8 @@ msgid ""
 "Left out `%s', because it only has installed Flatpak apps and the Flatpak "
 "has no access to it."
 msgstr ""
+"Uteslöt ”%s”, eftersom den endast innehåller installerade Flatpak-program "
+"och Flatpak-programmet inte har åtkomst till den."
 
 #. such as a full disk: the backup can do without
 #: fwbackups/operations/backup.py:577
@@ -882,7 +901,7 @@ msgstr "Säkerhetskopian har inte all diskinformation: %s"
 #: fwbackups/operations/backup.py:651
 #, python-format
 msgid "%s is not installed on this computer."
-msgstr ""
+msgstr "%s är inte installerat på den här datorn."
 
 #: fwbackups/operations/backup.py:653
 #, fuzzy, python-format
@@ -894,6 +913,7 @@ msgstr "Kunde inte döpa om set '%(a)s' till '%(b)s'"
 #, python-format
 msgid "Compressing with %(program)s, CPU cores used at most: %(count)i"
 msgstr ""
+"Komprimerar med %(program)s, processorkärnor använda som mest: %(count)i"
 
 #: fwbackups/operations/backup.py:703
 msgid ""
@@ -1007,7 +1027,7 @@ msgstr ""
 #: fwbackups/operations/backup.py:909
 #, python-format
 msgid "%i files were on the server already and have not changed"
-msgstr ""
+msgstr "%i filer fanns redan på servern och har inte ändrats"
 
 #: fwbackups/operations/backup.py:910
 #, python-format
@@ -1073,7 +1093,7 @@ msgstr "Det finns inga sökvägar att säkerhetskopiera!"
 #: fwbackups/operations/backup.py:1037
 #, python-format
 msgid "Can't make a %(engine)s backup: %(reason)s"
-msgstr ""
+msgstr "Det går inte att göra en %(engine)s-säkerhetskopia: %(reason)s"
 
 #: fwbackups/operations/backup.py:1080
 msgid "Starting one-time backup operation"
@@ -1252,13 +1272,13 @@ msgstr "Bakåtspårning: %s"
 #: fwbackups/scheduling.py:56
 #, python-brace-format
 msgid "'{text}' is not a valid value for the {field} of the schedule"
-msgstr ""
+msgstr "“{text}” är inte ett giltigt värde för schemats {field}"
 
 #: fwbackups/scheduling.py:102 fwbackups/scheduling.py:123
 #: fwbackups/scheduling.py:139 fwbackups/scheduling.py:178
 #, python-brace-format
 msgid "'{entry}' is not a valid schedule"
-msgstr ""
+msgstr "“{entry}” är inte ett giltigt schema"
 
 #: fwbackups/scheduling.py:194
 msgid ""
@@ -1364,13 +1384,15 @@ msgstr "fwbackups arbetar"
 #: fwbackups/sshclient.py:243
 #, python-format
 msgid "Only %(a)s of %(b)s bytes arrived on the server"
-msgstr ""
+msgstr "Endast %(a)s av %(b)s byte kom fram till servern"
 
 #: fwbackups/sshclient.py:296
 msgid ""
 "The key of the server is not the one in your known_hosts file. Someone may "
 "be pretending to be the server, or it was installed again."
 msgstr ""
+"Serverns nyckel stämmer inte med den i din known_hosts-fil. Någon kan utge "
+"sig för att vara servern, eller så har den installerats om."
 
 #: fwbackups/sshconfig.py:64
 #, fuzzy, python-format
@@ -1680,178 +1702,181 @@ msgid ""
 "can exclude more files than expected. See --exclude in the tar man page for "
 "details."
 msgstr ""
+"Med ** på samma rad låter tar * och ? matcha mappavgränsare (/). Detta kan "
+"utesluta fler filer än väntat. Se --exclude i tar:s manualsida för mer "
+"information."
 
 #: fwbackups/ui/gtk/backupset.ui:9
 msgid "January"
-msgstr ""
+msgstr "januari"
 
 #: fwbackups/ui/gtk/backupset.ui:10
 msgid "February"
-msgstr ""
+msgstr "februari"
 
 #: fwbackups/ui/gtk/backupset.ui:11
 msgid "March"
-msgstr ""
+msgstr "mars"
 
 #: fwbackups/ui/gtk/backupset.ui:12
 msgid "April"
-msgstr ""
+msgstr "april"
 
 #: fwbackups/ui/gtk/backupset.ui:13
 msgid "May"
-msgstr ""
+msgstr "maj"
 
 #: fwbackups/ui/gtk/backupset.ui:14
 msgid "June"
-msgstr ""
+msgstr "juni"
 
 #: fwbackups/ui/gtk/backupset.ui:15
 msgid "July"
-msgstr ""
+msgstr "juli"
 
 #: fwbackups/ui/gtk/backupset.ui:16
 msgid "August"
-msgstr ""
+msgstr "augusti"
 
 #: fwbackups/ui/gtk/backupset.ui:17
 msgid "September"
-msgstr ""
+msgstr "september"
 
 #: fwbackups/ui/gtk/backupset.ui:18
 msgid "October"
-msgstr ""
+msgstr "oktober"
 
 #: fwbackups/ui/gtk/backupset.ui:19
 msgid "November"
-msgstr ""
+msgstr "November"
 
 #: fwbackups/ui/gtk/backupset.ui:20
 msgid "December"
-msgstr ""
+msgstr "December"
 
 #: fwbackups/ui/gtk/backupset.ui:25
 msgid "Sunday"
-msgstr ""
+msgstr "söndag"
 
 #: fwbackups/ui/gtk/backupset.ui:26
 msgid "Monday"
-msgstr ""
+msgstr "måndag"
 
 #: fwbackups/ui/gtk/backupset.ui:27
 msgid "Tuesday"
-msgstr ""
+msgstr "tisdag"
 
 #: fwbackups/ui/gtk/backupset.ui:28
 msgid "Wednesday"
-msgstr ""
+msgstr "onsdag"
 
 #: fwbackups/ui/gtk/backupset.ui:29
 msgid "Thursday"
-msgstr ""
+msgstr "torsdag"
 
 #: fwbackups/ui/gtk/backupset.ui:30
 msgid "Friday"
-msgstr ""
+msgstr "fredag"
 
 #: fwbackups/ui/gtk/backupset.ui:31
 msgid "Saturday"
-msgstr ""
+msgstr "lördag"
 
 #: fwbackups/ui/gtk/backupset.ui:36
 msgid "0 (12am)"
-msgstr ""
+msgstr "0 (00)"
 
 #: fwbackups/ui/gtk/backupset.ui:37
 msgid "1 (1am)"
-msgstr ""
+msgstr "1 (01)"
 
 #: fwbackups/ui/gtk/backupset.ui:38
 msgid "2 (2am)"
-msgstr ""
+msgstr "2 (02)"
 
 #: fwbackups/ui/gtk/backupset.ui:39
 msgid "3 (3am)"
-msgstr ""
+msgstr "3 (03)"
 
 #: fwbackups/ui/gtk/backupset.ui:40
 msgid "4 (4am)"
-msgstr ""
+msgstr "4 (04)"
 
 #: fwbackups/ui/gtk/backupset.ui:41
 msgid "5 (5am)"
-msgstr ""
+msgstr "5 (05)"
 
 #: fwbackups/ui/gtk/backupset.ui:42
 msgid "6 (6am)"
-msgstr ""
+msgstr "6 (06)"
 
 #: fwbackups/ui/gtk/backupset.ui:43
 msgid "7 (7am)"
-msgstr ""
+msgstr "7 (07)"
 
 #: fwbackups/ui/gtk/backupset.ui:44
 msgid "8 (8am)"
-msgstr ""
+msgstr "8 (08)"
 
 #: fwbackups/ui/gtk/backupset.ui:45
 msgid "9 (9am)"
-msgstr ""
+msgstr "9 (09)"
 
 #: fwbackups/ui/gtk/backupset.ui:46
 msgid "10 (10am)"
-msgstr ""
+msgstr "10 (10)"
 
 #: fwbackups/ui/gtk/backupset.ui:47
 msgid "11 (11am)"
-msgstr ""
+msgstr "11 (11:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:48
 msgid "12 (Noon)"
-msgstr ""
+msgstr "12 (12:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:49
 msgid "13 (1pm)"
-msgstr ""
+msgstr "13 (13:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:50
 msgid "14 (2pm)"
-msgstr ""
+msgstr "14 (14:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:51
 msgid "15 (3pm)"
-msgstr ""
+msgstr "15 (15:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:52
 msgid "16 (4pm)"
-msgstr ""
+msgstr "16 (16:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:53
 msgid "17 (5pm)"
-msgstr ""
+msgstr "17 (17:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:54
 msgid "18 (6pm)"
-msgstr ""
+msgstr "18 (18:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:55
 msgid "19 (7pm)"
-msgstr ""
+msgstr "19 (19:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:56
 msgid "20 (8pm)"
-msgstr ""
+msgstr "20 (20:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:57
 msgid "21 (9pm)"
-msgstr ""
+msgstr "21 (21:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:58
 msgid "22 (10pm)"
-msgstr ""
+msgstr "22 (22:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:59
 msgid "23 (11pm)"
-msgstr ""
+msgstr "23 (23:00)"
 
 #: fwbackups/ui/gtk/backupset.ui:66
 msgid "Configure Set"
@@ -1875,7 +1900,7 @@ msgstr ""
 
 #: fwbackups/ui/gtk/backupset.ui:386
 msgid "The fields are checked when you save the set."
-msgstr ""
+msgstr "Fälten kontrolleras när du sparar säkerhetskopieringsuppsättningen."
 
 #: fwbackups/ui/gtk/backupset.ui:459
 msgid "Manual Configuration"
@@ -1901,7 +1926,7 @@ msgstr "Stewart Adam"
 
 #: fwbackups/ui/gtk/backupset.ui:548
 msgid "End month"
-msgstr ""
+msgstr "Slutmånad"
 
 #: fwbackups/ui/gtk/backupset.ui:555 fwbackups/ui/gtk/backupset.ui:684
 msgid "To:"
@@ -2214,15 +2239,15 @@ msgstr "Återställ"
 
 #: fwbackups/ui/gtk/options_form.ui:6
 msgid "gzip: fast, lightweight"
-msgstr ""
+msgstr "gzip: snabb, lätt"
 
 #: fwbackups/ui/gtk/options_form.ui:7
 msgid "bzip2: slower, more efficient"
-msgstr ""
+msgstr "bzip2: långsammare, effektivare"
 
 #: fwbackups/ui/gtk/options_form.ui:8
 msgid "zstd: fastest, efficient"
-msgstr ""
+msgstr "zstd: snabbast, effektiv"
 
 #: fwbackups/ui/gtk/options_form.ui:18
 msgid "<b>Backup Format</b>"
@@ -2238,15 +2263,17 @@ msgstr "Komprimera arkiv med"
 
 #: fwbackups/ui/gtk/options_form.ui:55
 msgid "Compression format"
-msgstr ""
+msgstr "Komprimeringsformat"
 
 #: fwbackups/ui/gtk/options_form.ui:63
 msgid "zstd is not installed"
-msgstr ""
+msgstr "zstd är inte installerat"
 
 #: fwbackups/ui/gtk/options_form.ui:64
 msgid "Install zstd from your package manager, or the backup will fail."
 msgstr ""
+"Installera zstd via din pakethanterare, annars misslyckas "
+"säkerhetskopieringen."
 
 #: fwbackups/ui/gtk/options_form.ui:79
 msgid "Direct copy of the files and folders"
@@ -2322,11 +2349,11 @@ msgstr "One-time säkerhetskopiering"
 
 #: fwbackups/ui/gtk/restore.ui:40
 msgid "Local archive"
-msgstr ""
+msgstr "Lokalt arkiv"
 
 #: fwbackups/ui/gtk/restore.ui:42
 msgid "Remote archive (SSH)"
-msgstr ""
+msgstr "Fjärrarkiv (SSH)"
 
 #: fwbackups/ui/gtk/restore.ui:70
 msgid "Set:"
@@ -2414,7 +2441,7 @@ msgstr "_Testa inställningar"
 
 #: fwbackups/ui/gtk/server_form.ui:152
 msgid "Connection test progress"
-msgstr ""
+msgstr "Förlopp för anslutningstest"
 
 #: fwbackups/ui/log_page.py:45
 msgid "Would you like to clean up the log file?"
@@ -2994,11 +3021,11 @@ msgstr "Sökväg"
 
 #: fwbackups/widgets.py:353
 msgid "Read and write access"
-msgstr ""
+msgstr "Läs- och skrivbehörighet"
 
 #: fwbackups/widgets.py:353
 msgid "Path missing or lacking read or write access"
-msgstr ""
+msgstr "Sökvägen saknas eller saknar läs- eller skrivbehörighet"
 
 #: fwbackups/widgets.py:389
 msgid "Please select a path before choosing an action."
