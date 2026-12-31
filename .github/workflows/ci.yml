@@ -229,7 +229,7 @@ jobs:
           fetch-depth: 0
 
       - name: Download the test jobs' coverage
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: coverage-*
           path: coverage/
